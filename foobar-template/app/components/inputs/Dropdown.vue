@@ -49,6 +49,7 @@
         showSelectedHighlight: { type: Boolean, default: true,  required: false },  // highlight selected item
         hideDefaultItemLabel:  { type: Boolean, default: false, required: false },  // hide default item label 
         onlyPlaceholder:       { type: Boolean, default: false, required: false },  // always show placeholder instead of selected value
+        autoHide:              { type: Boolean, default: true,  required: false },  // auto-hide dropdown on item selection
     });
 
     // reactive reference to field name
@@ -141,8 +142,7 @@
         update(value);
         emit('itemSelected', value);
 
-        if (!props.multiselect)
-            setShow(false);
+        if (!props.multiselect && props.autoHide) setShow(false);
     }
 
     function isSelected(value: Record<string, any> | string | number | boolean) {

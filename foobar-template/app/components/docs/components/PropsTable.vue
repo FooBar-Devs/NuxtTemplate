@@ -37,7 +37,8 @@
                     bg-TBD-bg-light/5 dark:bg-TBD-bg-dark/5
                     even:bg-TBD-bg-dark/5 even:dark:bg-TBD-bg-light/5 transition-300">
                 
-                <div class="min-w-1/5 max-w-1/5 font-semibold text-TBD-primary-light dark:text-TBD-primary-dark transition-300">
+                <div class="min-w-1/5 max-w-1/5 font-semibold text-TBD-primary-light dark:text-TBD-primary-dark 
+                    transition-300 overflow-x-auto scrollbar-size-1.25">
                     {{ row.property }}
                 </div>
 

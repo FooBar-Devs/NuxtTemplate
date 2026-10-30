@@ -21,7 +21,7 @@
 </script>
 
 <template>
-    <section class="relative overflow-hidden rounded-lg border border-TBD-bg-dark/10 shadow-dark dark:border-TBD-bg-light/10 dark:shadow-light"
+    <section class="flex flex-col relative overflow-hidden rounded-lg border border-TBD-bg-dark/10 shadow-dark dark:border-TBD-bg-light/10 dark:shadow-light"
         :class="sticky ? 'sticky top-4 self-start' : ''">
         
         <TextBGEffect/>

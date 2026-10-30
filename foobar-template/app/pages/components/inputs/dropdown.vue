@@ -16,6 +16,7 @@
     const showSelectedHighlight = ref(true);
     const hideDefaultItemLabel = ref(false);
     const multiselect = ref(false);
+    const autoHide = ref(true);
 
     const dropdownHeight = ref(48);
     const itemHeight = ref(0);
@@ -212,7 +213,14 @@
             type: 'function',
             default: '(value) => {}',
             required: false,
-        }
+        },
+        {
+            property: 'autoHide',
+            description: 'Auto-hides the dropdown on item selection.',
+            type: 'boolean',
+            default: true,
+            required: false,
+        },
     ];
 
     const documentedSlots = [
@@ -320,6 +328,10 @@
                             <InputsText slim label="Placeholder" v-model="placeholder" name="dropdownPlaceholder" />
                             <InputsText slim label="Icon" v-model="icon" name="dropdownIcon" />
 
+                            <InputsNumber slim label="Dropdown Height" v-model="dropdownHeight" name="dropdownHeight" :min="0" />
+                            <InputsNumber slim label="Item Height" v-model="itemHeight" name="itemHeight" :min="0" />
+                            <InputsNumber slim label="Visible Items" v-model="showItemsAmount" name="dropdownItems" :min="1"/>
+                            <br>
                             <InputsCheckBox slim v-model="required" label="Required" name="dropdownRequired" />
                             <InputsCheckBox slim v-model="slim" label="Slim" name="dropdownSlim" />
                             <InputsCheckBox slim v-model="readonly" label="Readonly" name="dropdownReadonly" />
@@ -328,13 +340,10 @@
                             <InputsCheckBox slim v-model="hideDefaultItemLabel" label="Hide Default Item Label" name="dropdownHideLabel" />
                             <InputsCheckBox slim v-model="onlyPlaceholder" label="Only Placeholder" name="dropdownOnlyPlaceholder"/>
                             <InputsCheckBox slim v-model="showEmittedValue" label="Show Emitted Value" name="dropdownEmittedValue"/>
-
-                            <InputsNumber slim label="Dropdown Height" v-model="dropdownHeight" name="dropdownHeight" :min="0" />
-                            <InputsNumber slim label="Item Height" v-model="itemHeight" name="itemHeight" :min="0" />
-                            <InputsNumber slim label="Visible Items" v-model="showItemsAmount" name="dropdownItems" :min="1"/>
                             <InputsCheckBox slim v-model="multiselect" label="Multiselect" name="dropdownMultiselect"/>
+                            <InputsCheckBox slim v-model="autoHide" label="Auto Hide" name="dropdownAutoHide"/>
                         </div>
-                    </DocsPanel>
+                    </DocsPanel> 
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4" class="col-span-2">
                         <InputsDropdown
@@ -355,6 +364,7 @@
                             :show-selected-highlight="showSelectedHighlight"
                             :hide-default-item-label="hideDefaultItemLabel"
                             :only-placeholder="onlyPlaceholder"
+                            :auto-hide="autoHide"
                             :list="[
                                 { name: 'First', value: '1' },
                                 { name: 'Second', value: '2' },

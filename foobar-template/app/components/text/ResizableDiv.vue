@@ -1,204 +1,257 @@
 <script setup lang="ts">
     const props = defineProps({
-        minWidth:      { type: Number, default: 0 },
-        minHeight:     { type: Number, default: 0 },
-        maxWidth:      { type: Number, default: Infinity },
-        maxHeight:     { type: Number, default: Infinity },
-        initialWidth:  { type: Number, default: null },
-        initialHeight: { type: Number, default: null },
-        resizeTop:    { type: Boolean, default: false },
-        resizeBottom: { type: Boolean, default: false },
-        resizeLeft:   { type: Boolean, default: false },
-        resizeRight:  { type: Boolean, default: false },
-        inverseY:     { type: Boolean, default: false },
-        inverseX:     { type: Boolean, default: false },
-        hideEdges:    { type: Boolean, default: false },  // hides pill visuals on edges
-        hideCorners:  { type: Boolean, default: false },  // hides corner handles entirely
-        fullEdge:     { type: Boolean, default: true  },  // true = whole edge strip draggable, false = only pill
+        // size constraints
+        minWidth:      { type: Number,  default: 0 },           // minimum width in px
+        minHeight:     { type: Number,  default: 0 },           // minimum height in px
+        maxWidth:      { type: Number,  default: Infinity },    // maximum width in px
+        maxHeight:     { type: Number,  default: Infinity },    // maximum height in px
+
+        // initial size
+        initialWidth:  { type: Number,  default: null },        // starting width in px
+        initialHeight: { type: Number,  default: null },        // starting height in px
+
+        // which sides/corners can be dragged to resize
+        resizeTop:     { type: Boolean, default: false },       // top edge can be dragged
+        resizeBottom:  { type: Boolean, default: false },       // bottom edge can be dragged
+        resizeLeft:    { type: Boolean, default: false },       // left edge can be dragged
+        resizeRight:   { type: Boolean, default: false },       // right edge can be dragged
+
+        // handle visibility & style
+        hideEdges:     { type: Boolean, default: false },       // hide edge drag handles
+        hideCorners:   { type: Boolean, default: false },       // hide corner drag handles
+        fullEdge:      { type: Boolean, default: true },        // stretch edge handles across the full side vs. a compact centered handle
+
+        // size constraints
+        constraintWidthToParent:  { type: Boolean, default: false },  // constrain max width to parent
+        constraintHeightToParent: { type: Boolean, default: false },  // constrain max height to parent 
     });
 
+    // resizable container element
     const container = ref<HTMLElement | null>(null);
-    const width     = ref<number | null>(props.initialWidth);
-    const height    = ref<number | null>(props.initialHeight);
-    const offsetTop  = ref(0);
-    const offsetLeft = ref(0);
+
+    // current container dimensions
+    const width = ref<number | null>(props.initialWidth);
+    const height = ref<number | null>(props.initialHeight);
+    const renderedWidth = ref(0);
+    const renderedHeight = ref(0);
+    const expandedWidth = ref<number | null>(props.initialWidth);
+    const expandedHeight = ref<number | null>(props.initialHeight);
+    const isCollapsing = ref(false);
+    let transitionTimer: ReturnType<typeof setTimeout> | undefined;
+
+    // Runs a size mutation on the next frame with a collapsing/expanding transition applied
+    const animateSize = async (update: () => void) => {
+        if (transitionTimer) clearTimeout(transitionTimer);
+
+        isCollapsing.value = true;
+        await nextTick();
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        update();
+        transitionTimer = setTimeout(() => {
+            isCollapsing.value = false;
+        }, 500);
+    };
+
+    // Collapses only the width, remembering the previous value for expand()
+    const collapseWidth = () => {
+        expandedWidth.value = width.value;
+        return animateSize(() => { width.value = 0; });
+    };
+
+    // Collapses only the height, remembering the previous value for expand()
+    const collapseHeight = () => {
+        expandedHeight.value = height.value;
+        return animateSize(() => { height.value = 0; });
+    };
+
+    type ResizeDir = 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
+    // Edge handle configuration (top/bottom/left/right)
+    const edgeHandles = computed(() => [
+        { direction: 'top' as const,    enabled: props.resizeTop,    position: '-top-1.25',    axis: 'horizontal', fullTarget: 'left-6 right-6', compactTarget: 'left-1/2 w-10 -translate-x-1/2' },
+        { direction: 'bottom' as const, enabled: props.resizeBottom, position: '-bottom-1.25', axis: 'horizontal', fullTarget: 'left-6 right-6', compactTarget: 'left-1/2 w-10 -translate-x-1/2' },
+        { direction: 'left' as const,   enabled: props.resizeLeft,   position: '-left-1.25',   axis: 'vertical',   fullTarget: 'top-6 bottom-6', compactTarget: 'top-1/2 h-10 -translate-y-1/2' },
+        { direction: 'right' as const,  enabled: props.resizeRight,  position: '-right-1.25',  axis: 'vertical',   fullTarget: 'top-6 bottom-6', compactTarget: 'top-1/2 h-10 -translate-y-1/2' },
+    ]);
+
+    // Corner handle configuration (shown only when both adjacent edges are enabled)
+    const cornerHandles = computed(() => [
+        { direction: 'top-left' as const,     enabled: props.resizeTop && props.resizeLeft,     cursor: 'cursor-nwse-resize', position: '-top-1 -left-1',     outerPosition: 'top-1.5 left-1.5',     innerBorder: 'rounded-tl-md border-l-2 border-t-2' },
+        { direction: 'top-right' as const,    enabled: props.resizeTop && props.resizeRight,    cursor: 'cursor-nesw-resize', position: '-top-1 -right-1',    outerPosition: 'top-1.5 right-1.5',    innerBorder: 'rounded-tr-md border-r-2 border-t-2' },
+        { direction: 'bottom-left' as const,  enabled: props.resizeBottom && props.resizeLeft,  cursor: 'cursor-nesw-resize', position: '-bottom-1 -left-1',  outerPosition: 'bottom-1.5 left-1.5',  innerBorder: 'rounded-bl-md border-b-2 border-l-2' },
+        { direction: 'bottom-right' as const, enabled: props.resizeBottom && props.resizeRight, cursor: 'cursor-nwse-resize', position: '-bottom-1 -right-1', outerPosition: 'bottom-1.5 right-1.5', innerBorder: 'rounded-br-md border-b-2 border-r-2' },
+    ]);
+
+    // Collapses both dimensions to zero
+    const collapse = () => {
+        expandedWidth.value = width.value;
+        expandedHeight.value = height.value;
+        return animateSize(() => { width.value = 0; height.value = 0; });
+    };
+
+    // Expand helpers restore the last remembered size
+    const expandWidth  = () => animateSize(() => { width.value = expandedWidth.value; });
+    const expandHeight = () => animateSize(() => { height.value = expandedHeight.value; });
+    const expand       = () => animateSize(() => { width.value = expandedWidth.value; height.value = expandedHeight.value; });
+
+    // Resets to the initial props, skipping the animation
+    const resetSize = () => {
+        if (transitionTimer) clearTimeout(transitionTimer);
+        isCollapsing.value = false;
+        width.value = props.initialWidth;
+        height.value = props.initialHeight;
+    };
+
+    // Expose methods for parent components
+    defineExpose({
+        collapse, collapseWidth, collapseHeight,
+        expand, expandWidth, expandHeight,
+        resetSize
+    });
 
     const containerStyle = computed(() => ({
         width:  width.value  != null ? `${width.value}px`  : undefined,
         height: height.value != null ? `${height.value}px` : undefined,
-        top:    offsetTop.value  ? `${offsetTop.value}px`  : undefined,
-        left:   offsetLeft.value ? `${offsetLeft.value}px` : undefined,
     }));
 
-    type ResizeDir = 'top' | 'bottom' | 'left' | 'right'
-                    | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+    // Hides an edge handle once the container is too small to safely grab it
+    const canShowEdgeHandle = (axis: string) => {
+        const sideLength = axis === 'horizontal' ? renderedWidth.value : renderedHeight.value;
+        return sideLength >= 72;
+    };
 
-    let resizing:  ResizeDir | null = null;
-    let startX = 0, startY = 0;
-    let startW = 0, startH = 0;
-    let startTop = 0, startLeft = 0;
+    let resizing: ResizeDir | null = null;
+    let startX = 0;
+    let startY = 0;
+    let startW = 0;
+    let startH = 0;
+    const HANDLE_SAFE_SPACE = 32;
+    const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-    function clamp(value: number, min: number, max: number) {
-        return Math.min(max, Math.max(min, value));
-    }
+    // Begins a drag-resize on pointerdown
+    const onPointerDown = (event: PointerEvent, direction: ResizeDir) => {
+        if (!container.value || event.button !== 0) return;
+        resizing = direction;
+        startX = event.clientX;
+        startY = event.clientY;
+        startW = container.value.offsetWidth;
+        startH = container.value.offsetHeight;
+        event.preventDefault();
+        event.stopPropagation();
+        (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp, { once: true });
+        window.addEventListener('pointercancel', onPointerUp, { once: true });
+    };
 
-    function onMouseDown(e: MouseEvent, dir: ResizeDir) {
-        if (!container.value) return;
-        resizing  = dir;
-        startX    = e.clientX;
-        startY    = e.clientY;
-        startW    = container.value.offsetWidth;
-        startH    = container.value.offsetHeight;
-        startTop  = offsetTop.value;
-        startLeft = offsetLeft.value;
-        e.preventDefault();
-        window.addEventListener('mousemove', onMouseMove);
-        window.addEventListener('mouseup', onMouseUp);
-    }
-
-    function onMouseMove(e: MouseEvent) {
+    // Updates dimensions while resizing
+    const onPointerMove = (event: PointerEvent) => {
         if (!resizing) return;
-        const invY = props.inverseY;
-        const invX = props.inverseX;
-        const pointerX = clamp(e.clientX, 32, window.innerWidth-32);
-        const pointerY = clamp(e.clientY, 32, window.innerHeight-32);
-        const dx  = !invX ? pointerX - startX : startX - pointerX;
-        const dy  = !invY ? pointerY - startY : startY - pointerY;
-        const dir = resizing;
 
-        const movesRight  = dir === 'right'  || dir === 'top-right'    || dir === 'bottom-right';
-        const movesLeft   = dir === 'left'   || dir === 'top-left'     || dir === 'bottom-left';
-        const movesBottom = dir === 'bottom' || dir === 'bottom-left'  || dir === 'bottom-right';
-        const movesTop    = dir === 'top'    || dir === 'top-left'     || dir === 'top-right';
+        const deltaX = event.clientX - startX;
+        const deltaY = event.clientY - startY;
 
-        // right handle: normal → grow right; inverse → grow left (anchor right edge)
-        if (movesRight && !invX) {
-            width.value = Math.min(props.maxWidth, Math.max(props.minWidth, startW + dx));
-        } else if (movesRight && invX) {
-            const newW = Math.min(props.maxWidth, Math.max(props.minWidth, startW - dx));
-            offsetLeft.value = startLeft + (startW - newW);
-            width.value = newW;
+        const minWidth  = Math.max(props.minWidth, HANDLE_SAFE_SPACE);
+        const minHeight = Math.max(props.minHeight, HANDLE_SAFE_SPACE);
+
+        const parentWidth  = container.value?.parentElement?.offsetWidth ?? Infinity;
+        const parentHeight = container.value?.parentElement?.offsetHeight ?? Infinity;
+
+        const maxWidth  = props.constraintWidthToParent ? Math.max(minWidth, parentWidth) : props.maxWidth == -1 ? Infinity : props.maxWidth;
+        const maxHeight = props.constraintHeightToParent ? Math.max(minHeight, parentHeight) : props.maxHeight == -1 ? Infinity : props.maxHeight;
+
+        const movesRight  = resizing === 'right'  || resizing === 'top-right'   || resizing === 'bottom-right';
+        const movesLeft   = resizing === 'left'   || resizing === 'top-left'    || resizing === 'bottom-left';
+        const movesBottom = resizing === 'bottom' || resizing === 'bottom-left' || resizing === 'bottom-right';
+        const movesTop    = resizing === 'top'    || resizing === 'top-left'    || resizing === 'top-right';
+
+        // right handle
+        if (movesRight) {
+            width.value = clamp(startW + deltaX, minWidth, maxWidth);
         }
 
-        // left handle: normal → grow left (anchor right); inverse → grow right
-        if (movesLeft && !invY) {
-            const newW = Math.min(props.maxWidth, Math.max(props.minWidth, startW - dx));
-            offsetLeft.value = startLeft + (startW - newW);
-            width.value = newW;
-        } else if (movesLeft && invY) {
-            width.value = Math.min(props.maxWidth, Math.max(props.minWidth, startW + dx));
+        // left handle
+        if (movesLeft) {
+            const newWidth = clamp(startW - deltaX, minWidth, maxWidth);
+            width.value = newWidth;
         }
 
-        // bottom handle: normal → grow down; inverse → grow up (anchor bottom edge)
-        if (movesBottom && !invY) {
-            height.value = Math.min(props.maxHeight, Math.max(props.minHeight, startH + dy));
-        } else if (movesBottom && invY) {
-            const newH = Math.min(props.maxHeight, Math.max(props.minHeight, startH - dy));
-            offsetTop.value = startTop + (startH - newH);
-            height.value = newH;
+        // bottom handle
+        if (movesBottom) {
+            height.value = clamp(startH + deltaY, minHeight, maxHeight);
         }
 
-        // top handle: normal → grow up (anchor bottom); inverse → grow down
-        if (movesTop && !invY) {
-            const newH = Math.min(props.maxHeight, Math.max(props.minHeight, startH - dy));
-            offsetTop.value = startTop + (startH - newH);
-            height.value = newH;
-        } else if (movesTop && invY) {
-            height.value = Math.min(props.maxHeight, Math.max(props.minHeight, startH + dy));
+        // top handle
+        if (movesTop) {
+            const newHeight = clamp(startH - deltaY, minHeight, maxHeight);
+            height.value = newHeight;
         }
-    }
 
-    function onMouseUp() {
+        renderedWidth.value  = container.value?.offsetWidth  ?? renderedWidth.value;
+        renderedHeight.value = container.value?.offsetHeight ?? renderedHeight.value;
+    };
+
+    // Stops resizing and removes listeners
+    const onPointerUp = (event: PointerEvent) => {
         resizing = null;
-        window.removeEventListener('mousemove', onMouseMove);
-        window.removeEventListener('mouseup', onMouseUp);
-    }
 
-    onUnmounted(() => {
-        window.removeEventListener('mousemove', onMouseMove);
-        window.removeEventListener('mouseup', onMouseUp);
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+    };
+
+    onMounted(() => {
+        renderedWidth.value  = container.value?.offsetWidth  ?? 0;
+        renderedHeight.value = container.value?.offsetHeight ?? 0;
     });
 </script>
 
 <template>
-    <div ref="container" :style="containerStyle" class="relative">
-        <slot />
+    <div ref="container" :style="containerStyle" :class="{ 'transition-500': isCollapsing }" class="relative overflow-hidden">
+        <slot/>
 
-        <!-- Edge handles -->
-        <!-- When fullEdge=true the whole strip is the drag target; when false only the pill is -->
-        <div v-if="resizeTop"
-            class="group absolute top-0 left-4 right-4 h-3 flex-center select-none z-10 transition-opacity opacity-40 hover:opacity-100"
-            :class="fullEdge ? 'cursor-ns-resize' : 'pointer-events-none'"
-            @mousedown.stop="fullEdge && onMouseDown($event, 'top')">
-            <div v-if="!hideEdges"
-                class="w-10 h-1 rounded-full bg-current transition-all group-hover:w-16"
-                :class="!fullEdge ? 'cursor-ns-resize pointer-events-auto' : ''"
-                @mousedown.stop="!fullEdge && onMouseDown($event, 'top')" />
-        </div>
-        <div v-if="resizeBottom"
-            class="group absolute bottom-0 left-4 right-4 h-3 flex-center select-none z-10 transition-opacity opacity-40 hover:opacity-100"
-            :class="fullEdge ? 'cursor-ns-resize' : 'pointer-events-none'"
-            @mousedown.stop="fullEdge && onMouseDown($event, 'bottom')">
-            <div v-if="!hideEdges"
-                class="w-10 h-1 rounded-full bg-current transition-all group-hover:w-16"
-                :class="!fullEdge ? 'cursor-ns-resize pointer-events-auto' : ''"
-                @mousedown.stop="!fullEdge && onMouseDown($event, 'bottom')" />
-        </div>
-        <div v-if="resizeLeft"
-            class="group absolute left-0 top-4 bottom-4 w-3 flex-center select-none z-10 transition-opacity opacity-40 hover:opacity-100"
-            :class="fullEdge ? 'cursor-ew-resize' : 'pointer-events-none'"
-            @mousedown.stop="fullEdge && onMouseDown($event, 'left')">
-            <div v-if="!hideEdges"
-                class="h-10 w-1 rounded-full bg-current transition-all group-hover:h-16"
-                :class="!fullEdge ? 'cursor-ew-resize pointer-events-auto' : ''"
-                @mousedown.stop="!fullEdge && onMouseDown($event, 'left')" />
-        </div>
-        <div v-if="resizeRight"
-            class="group absolute right-0 top-4 bottom-4 w-3 flex-center select-none z-10 transition-opacity opacity-40 hover:opacity-100"
-            :class="fullEdge ? 'cursor-ew-resize' : 'pointer-events-none'"
-            @mousedown.stop="fullEdge && onMouseDown($event, 'right')">
-            <div v-if="!hideEdges"
-                class="h-10 w-1 rounded-full bg-current transition-all group-hover:h-16"
-                :class="!fullEdge ? 'cursor-ew-resize pointer-events-auto' : ''"
-                @mousedown.stop="!fullEdge && onMouseDown($event, 'right')" />
-        </div>
+        <!-- EDGE HANDLES -->
+        <template v-for="handle in edgeHandles" :key="handle.direction">
+            <div v-if="handle.enabled && !hideEdges && canShowEdgeHandle(handle.axis)"
+                class="group absolute flex-center select-none touch-none z-5 transition-opacity opacity-70 hover:opacity-100"
+                :class="[
+                    handle.position,
+                    handle.axis === 'horizontal' ? 'h-5 cursor-ns-resize' : 'w-5 cursor-ew-resize',
+                    fullEdge ? handle.fullTarget : handle.compactTarget,
+                ]"
+                @pointerdown="onPointerDown($event, handle.direction)">
 
-        <!-- Corner handles (shown when both adjacent edges are enabled) -->
-        <div v-if="!hideCorners && resizeTop && resizeLeft"
-            class="absolute -top-0.5 -left-0.5 w-5 h-5 cursor-nwse-resize select-none z-11 opacity-70 hover:opacity-100 transition-opacity">
-            <div class="absolute top-0 left-0 w-4 h-4 border-l border-t rounded-tl-md 
-                border-TBD-text-light dark:border-TBD-text-dark" 
-                @mousedown.stop="onMouseDown($event, 'top-left')" />
-            <div class="absolute top-1.5 left-1.5 w-2 h-2 border-l border-t rounded-tl-md 
-                border-TBD-text-light dark:border-TBD-text-dark" 
-                @mousedown.stop="onMouseDown($event, 'top-left')" />
-        </div>
-        <div v-if="!hideCorners && resizeTop && resizeRight"
-            class="absolute -top-0.5 -right-0.5 w-5 h-5 cursor-nesw-resize select-none z-11 opacity-70 hover:opacity-100 transition-opacity">
-                <div class="absolute top-2.25 right-2.25 w-1.25 h-1.25 border-r border-t rounded-tr-md
-                border-TBD-text-light dark:border-TBD-text-dark"
-            @mousedown.stop="onMouseDown($event, 'top-right')" />
-            <div class="absolute top-1.5 right-1.5 w-2 h-2 border-r border-t rounded-tr-md
-                border-TBD-text-light dark:border-TBD-text-dark"
-                @mousedown.stop="onMouseDown($event, 'top-right')" />
-        </div>
-        <div v-if="!hideCorners && resizeBottom && resizeLeft"
-            class="absolute -bottom-0.5 -left-0.5 w-5 h-5 cursor-nesw-resize select-none z-11 opacity-70 hover:opacity-100 transition-opacity">
-            <div class="absolute bottom-0 left-0 w-4 h-4 border-l border-b rounded-bl-md
-                border-TBD-text-light dark:border-TBD-text-dark"
-                @mousedown.stop="onMouseDown($event, 'bottom-left')" />
-            <div class="absolute bottom-1.5 left-1.5 w-2 h-2 border-l border-b rounded-bl-md
-                border-TBD-text-light dark:border-TBD-text-dark"
-                @mousedown.stop="onMouseDown($event, 'bottom-left')" />
-        </div>
-        <div v-if="!hideCorners && resizeBottom && resizeRight"
-            class="absolute -bottom-0.5 -right-0.5 w-5 h-5 cursor-nwse-resize select-none z-11 opacity-70 hover:opacity-100 transition-opacity">
-            <div class="absolute bottom-0 right-0 w-4 h-4 border-r border-b rounded-br-md
-                border-TBD-text-light dark:border-TBD-text-light"
-                @mousedown.stop="onMouseDown($event, 'bottom-right')" />
-            <div class="absolute bottom-1.5 right-1.5 w-2 h-2 border-r border-b rounded-br-md
-                border-TBD-text-light dark:border-TBD-text-dark"
-                @mousedown.stop="onMouseDown($event, 'bottom-right')" />
-        </div>
+                <div class="pointer-events-none flex-center rounded-full bg-TBD-text-light transition-all dark:bg-TBD-text-dark"
+                    :class="[
+                        handle.axis === 'horizontal'
+                            ? (fullEdge ? 'h-1 w-16 max-w-full group-hover:w-20' : 'h-1 w-6 group-hover:w-8')
+                            : (fullEdge ? 'h-16 max-h-full w-1 group-hover:h-20' : 'h-6 w-1 group-hover:h-8'),
+                    ]">
+
+                    <div class="rounded-full bg-TBD-text-dark transition-all dark:bg-TBD-text-light"
+                        :class="[
+                            handle.axis === 'horizontal'
+                                ? (fullEdge ? 'h-0.5 w-15.5 max-w-full group-hover:w-19.5' : 'h-0.5 w-5.5 group-hover:w-7.5')
+                                : (fullEdge ? 'h-15.5 max-h-full w-0.5 group-hover:h-19.5' : 'h-5.5 w-0.5 group-hover:h-7.5'),
+                        ]" />
+                </div>
+            </div>
+        </template>
+
+        <!-- CORNER HANDLES (shown when both adjacent edges are enabled) -->
+        <template v-for="handle in cornerHandles" :key="handle.direction">
+            <div v-if="handle.enabled && !hideCorners"
+                class="group absolute h-6 w-6 select-none touch-none z-5 opacity-70 transition-opacity hover:opacity-100"
+                :class="[handle.position, handle.cursor]"
+                @pointerdown="onPointerDown($event, handle.direction)">
+
+                <div class="pointer-events-none absolute h-3.5 w-3.5 border-TBD-text-light transition-all group-hover:h-4.5 group-hover:w-4.5 dark:border-TBD-text-dark"
+                    :class="[handle.outerPosition, handle.innerBorder]">
+
+                    <div class="pointer-events-none absolute h-3 w-3 border-TBD-text-dark transition-all group-hover:h-4 group-hover:w-4 dark:border-TBD-text-light"
+                        :class="[handle.innerBorder]" />
+                </div>
+            </div>
+        </template>
     </div>
 </template>

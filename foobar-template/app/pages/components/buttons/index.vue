@@ -169,7 +169,7 @@
                             <InputsCheckBox slim v-model="outline" label="Outline" name="buttonOutline"/>
                             <InputsCheckBox slim v-model="underline" label="Text hover underline" class="col-span-2" name="buttonUnderline"/>
                             <InputsDropdown v-model="color" slim name="buttonBackground" label="Color" class="col-span-2"
-                                :list="['primary', 'error', 'warning', 'confirm', 'neutral']" :showItemsAmount="5"/>
+                                :list="['primary', 'error', 'warning', 'confirm', 'neutral']" :showItemsAmount="5" :auto-hide="false"/>
                             <InputsNumber v-model="buttonDisableTime" slim name="buttonDisableTime" label="Disable time" description="(in seconds)"
                                 :min="0.1" :max="5" :increment="0.1"/>
                             <InputsButton slim outline color="neutral" class="whitespace-nowrap self-end text-2xs pt-0.5"

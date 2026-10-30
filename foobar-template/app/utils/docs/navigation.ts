@@ -20,6 +20,12 @@ export const docsSections: DocsNavSection[] = [
                 path: '/components',
                 status: 'ready',
             },
+            {
+                title: 'Background Effect',
+                description: 'Theme-backed background layer for positioned content containers.',
+                path: '/components/text/bgeffect',
+                status: 'ready',
+            }
         ],
     },
     {
@@ -121,6 +127,35 @@ export const docsSections: DocsNavSection[] = [
             },
         ]
     },
+    {
+        title: 'Text',
+        items: [
+            {
+                title: 'Mark',
+                description: 'Inline text highlight with color variants.',
+                path: '/components/text/mark',
+                status: 'ready',
+            },
+            {
+                title: 'Line',
+                description: 'Horizontal and vertical line with color variants.',
+                path: '/components/text/line',
+                status: 'ready',
+            },
+            {
+                title: 'Resizable Div',
+                description: 'Resizable container with configurable edges, corners, and constraints.',
+                path: '/components/text/resizablediv',
+                status: 'ready',
+            },
+            {
+                title: 'BG Effect',
+                description: 'Background effect with color variants.',
+                path: '/components/text/bgeffect',
+                status: 'ready',
+            },
+        ]
+    }
 ];
 
 export const docsReadyItems = docsSections.flatMap((section) =>
