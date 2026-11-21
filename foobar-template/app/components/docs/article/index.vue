@@ -7,11 +7,13 @@
 <template>
     <article class="flex flex-col gap-4 text-sm">
 
-        <header id="overview" class="scroll-mt-64 space-y-4">
+        <header id="overview" class="flex flex-col gap-2">
             <TextMark color="primary" hasOutline> 
                 <span class="normal-case">&lt;{{ title }}&gt;</span> 
             </TextMark>
-            <slot name="header"/>
+            <p class="text-justify">
+                <slot name="header"/>
+            </p>
         </header>
 
         <slot/>

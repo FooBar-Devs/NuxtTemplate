@@ -14,6 +14,7 @@
         "@nuxt/icon": "^2.1.0",
         "@nuxtjs/tailwindcss": "^6.13.2",
         "@tailwindcss/vite": "^4.1.17",
+        "@vee-validate/yup": "^4.15.1",
         "@vueform/slider": "^2.1.10",
         "highlight.js": "^11.12.0",
         "nuxt": "^4.5.2",
@@ -37,5 +38,10 @@
     "engines": {
         "node": "^24.20.0",
         "npm": "^11.19.0"
+    },
+    "overrides": {
+        "readdir-glob": {
+            "minimatch": "^11.0.9"
+        }
     }
 }

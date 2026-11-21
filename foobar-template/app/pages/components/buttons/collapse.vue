@@ -22,7 +22,7 @@
     ];
 
     const basicExample =`                        
-<div class="flex items-center gap-2 h-full overflow-hidden transition-300 bg-TBD-bg-light dark:bg-TBD-bg-dark rounded-md"
+<div class="flex items-center gap-2 h-full overflow-hidden transition-300 bg-TBD-bg-light dark:bg-TBD-bg-dark"
     :class="!modelValue ? 'w-3' : 'w-full'">
 
     <InputsCollapseButton v-model="modelValue"/>
@@ -40,7 +40,7 @@ const liveExample =`
         flip ? 'flex-row-reverse' : 'flex-row'">
     <!-- COLLAPSE BUTTON PREVIEW -->
     <div class="flex items-center gap-2 overflow-hidden transition-300
-        bg-TBD-bg-light dark:bg-TBD-bg-dark rounded-md"
+        bg-TBD-bg-light dark:bg-TBD-bg-dark"
         :class="[
 
             // Adjusts the flex direction based on rotation and flip props
@@ -90,7 +90,7 @@ const liveExample =`
 
                 <div class="flex items-center gap-3 h-16">
 
-                    <div class="flex items-center gap-2 h-full overflow-hidden transition-300 bg-TBD-bg-light dark:bg-TBD-bg-dark rounded-md"
+                    <div class="flex items-center gap-2 h-full overflow-hidden transition-300 bg-TBD-bg-light dark:bg-TBD-bg-dark"
                         :class="!modelValue ? 'w-3' : 'w-full'">
 
                         <InputsCollapseButton v-model="modelValue"/>
@@ -133,7 +133,7 @@ const liveExample =`
                         
                         <!-- COLLAPSE BUTTON PREVIEW -->
                         <div class="flex items-center gap-2 overflow-hidden transition-300
-                            bg-TBD-bg-light dark:bg-TBD-bg-dark rounded-md"
+                            bg-TBD-bg-light dark:bg-TBD-bg-dark"
                             :class="[
 
                                 // Adjusts the flex direction based on rotation and flip props

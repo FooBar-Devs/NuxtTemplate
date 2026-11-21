@@ -151,11 +151,7 @@
         </div>
 
         <!-- ERROR MESSAGE -->
-        <InputsErrorMessage
-            :error-message="errorMessage"
-            :error-absolute="errorAbsolute"
-            :slim="slim"
-        />
+        <InputsErrorMessage :error-message="errorMessage" :error-absolute="errorAbsolute"/>
 
     </label>
 </template>

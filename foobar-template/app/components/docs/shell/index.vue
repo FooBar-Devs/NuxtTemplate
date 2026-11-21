@@ -7,11 +7,11 @@
 </script>
 
 <template>
-    <div class="flex-col-full max-w-7xl items-center p-4 gap-4 text-TBD-text-dark dark:text-TBD-text-light">
+    <div class="flex flex-col w-full min-h-dvh self-start items-center p-4 gap-4 text-TBD-text-dark dark:text-TBD-text-light">
         
         <DocsShellHeader/>
 
-        <div class="w-full flex gap-4">
+        <div class="w-full flex items-start gap-4 grow">
             
             <DocsShellAside/>
                 

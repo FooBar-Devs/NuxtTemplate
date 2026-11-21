@@ -10,7 +10,7 @@
 
         if (section && item) {
             return {
-                eyebrow: `Components / ${section.title}`,
+                eyebrow: section.title ? `Components / ${section.title}` : '',
                 title: item.title,
                 summary: item.description,
             };

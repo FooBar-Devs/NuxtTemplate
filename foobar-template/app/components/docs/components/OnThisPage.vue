@@ -33,9 +33,13 @@
             if (el) observer.observe(el);
         });
 
-        const handleScroll = () => {
+        // The app scrolls inside a fixed container (app.vue), not the window,
+        // so listen in the capture phase and read the element that scrolled.
+        const handleScroll = (event: Event) => {
+            const target = event.target;
+            const scroller = target instanceof HTMLElement ? target : document.documentElement;
             const atBottom =
-                window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+                scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
 
             if (atBottom) {
                 const lastSection = props.sections.at(-1);
@@ -46,17 +50,17 @@
             }
         };
 
-        window.addEventListener('scroll', handleScroll, { passive: true });
+        document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
 
         onUnmounted(() => {
             observer.disconnect();
-            window.removeEventListener('scroll', handleScroll);
+            document.removeEventListener('scroll', handleScroll, { capture: true });
         });
     });
 </script>
 
 <template>
-    <DocsPanel eyebrow="Page" title="On This Page" tone="primary" bodyClass="p-2" class="min-w-48 w-48" sticky>
+    <DocsPanel eyebrow="Page" title="On This Page" tone="primary" bodyClass="p-2" class="min-w-48 w-48 top-23! max-h-[calc(100dvh-108px)] overflow-y-auto scrollbar-size-1.5" sticky>
         <div class="flex flex-col gap-1">
             <NuxtLink to="/components">
                 <InputsButton slim class="w-full" color="neutral">

@@ -1,10 +1,4 @@
 <script setup lang="ts">
-import ColorEditor from './settings/ColorEditor.vue';
-import ImageEditor from './settings/ImageEditor.vue';
-import ThemeActions from './settings/ThemeActions.vue';
-import ThemeSelector from './settings/ThemeSelector.vue';
-import UISettings from './settings/UISettings.vue';
-
     const themeStore = useThemeStore();
 
     debouncedWatch(
@@ -47,7 +41,7 @@ import UISettings from './settings/UISettings.vue';
 </script>
 
 <template>
-    <div class="fixed z-10 top-8 right-10 flex flex-col transition-300 ease-in px-6 pt-6 pb-6 pointer-events-none"
+    <div class="fixed z-100 top-8 right-10 flex flex-col transition-300 ease-in px-6 pt-6 pb-6 pointer-events-none"
         :class="!themeStore.settingsOpen ? 'opacity-0 pointer-events-none blur-sm z-2000' : 'opacity-100'">
         <TextResizableDiv resize-bottom resize-left hide-edges
             :min-width="408" :min-height="328" :initial-height="816"
@@ -79,7 +73,7 @@ import UISettings from './settings/UISettings.vue';
                 <div class="w-full min-w-102 h-fit py-2 overflow-x-hidden overflow-y-auto">
 
                     <!-- UI Postavke -->
-                    <UISettings />
+                    <AppSettingsUISettings />
 
                     <TextLine class="my-4"/>
 
@@ -87,7 +81,7 @@ import UISettings from './settings/UISettings.vue';
                         <p class="font-bold text-lg"> TEME: </p>
                         
                         <!-- Theme Selector -->
-                        <ThemeSelector
+                        <AppSettingsThemeSelector
                             :themes="colorThemesCombined"
                             :selectedTheme="themeStore.selectedTheme"
                             v-model:selectedThemeNewName="selectedThemeNewName"
@@ -96,14 +90,14 @@ import UISettings from './settings/UISettings.vue';
                             @select="selectTheme" />
 
                         <!-- Theme Actions -->
-                        <ThemeActions :selectedTheme="themeStore.selectedTheme"
+                        <AppSettingsThemeActions :selectedTheme="themeStore.selectedTheme"
                             v-model:selectedThemeNewName="selectedThemeNewName" />
                         
                         <!-- Color editor -->
-                        <ColorEditor :selectedTheme="themeStore.selectedTheme"/>
+                        <AppSettingsColorEditor :selectedTheme="themeStore.selectedTheme"/>
 
                         <!-- Image editor -->
-                        <ImageEditor :selectedTheme="themeStore.selectedTheme"/>
+                        <AppSettingsImageEditor :selectedTheme="themeStore.selectedTheme"/>
                     </div>
 
                 </div>

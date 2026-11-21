@@ -34,7 +34,7 @@
             <div v-if="eyebrow && title" class="flex items-center gap-4">
                 <Icon v-if="icon" :name="icon" class="text-lg"/>
                 <div>
-                    <p class="text-eyebrow uppercase opacity-75">
+                    <p class="text-2xs tracking-ultrawide uppercase opacity-75">
                         {{ eyebrow }}
                     </p>
                     <p class="text-base font-bold leading-5">

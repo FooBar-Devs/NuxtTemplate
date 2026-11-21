@@ -12,20 +12,15 @@ export interface DocsNavSection {
 
 export const docsSections: DocsNavSection[] = [
     {
-        title: 'Getting Started',
+        title: '',
         items: [
             {
-                title: 'Overview',
-                description: 'Browse the component docs, examples, and testing pages.',
+                title: 'FooBar UI - Overview',
+                description: `FooBar UI is a collection of reusable components and patterns for building web applications with a consistent look and feel.
+                    It's main goal is theme customization utilizing Tailwind CSS.`,
                 path: '/components',
                 status: 'ready',
             },
-            {
-                title: 'Background Effect',
-                description: 'Theme-backed background layer for positioned content containers.',
-                path: '/components/text/bgeffect',
-                status: 'ready',
-            }
         ],
     },
     {

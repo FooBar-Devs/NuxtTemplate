@@ -10,29 +10,6 @@
 
 <template>
     <div class="px-4 flex">
-        <div class="grow flex flex-col gap-1">
-            <p class="font-bold text-lg">
-                IZBORNIK:
-            </p>
-
-            <InputsCheckBox slim v-model="themeStore.uiSettings.fixedSidebar" 
-                label="Fiksiraj izbornik" name="fixedSidebar"/>
-            <InputsCheckBox slim v-model="themeStore.uiSettings.showSidebarOnHover"
-                label="Prikaži izbornik prijelazom miša" name="showSidebarOnHover"/>
-            <InputsCheckBox slim v-model="themeStore.uiSettings.showSettingsOnHover"
-                label="Prikaži postavke prijelazom miša" name="showSettingsOnHover"/>
-            
-            <p class="font-bold text-lg mt-2">
-                AKCIJE:
-            </p>
-
-            <InputsCheckBox slim v-model="themeStore.uiSettings.showQuickActionsOnHover"
-                label="Prikaži akcije prijelazom miša" name="showQuickActionsOnHover"/>
-            <InputsCheckBox slim v-model="themeStore.uiSettings.showPixelartButton"
-                label="Prikaži dugme za pozadinske slike" name="showPixelartButton"/>
-            <InputsCheckBox slim v-model="themeStore.uiSettings.showThemeButton"
-                label="Prikaži dugme za temu" name="showThemeButton"/>
-        </div>
 
         <div class="grow flex flex-col pr-1 gap-1">
             <p class="font-bold text-lg">

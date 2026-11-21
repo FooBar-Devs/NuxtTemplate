@@ -66,17 +66,17 @@
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4" class="col-span-2">
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 relative flex flex-col gap-2" class="col-span-2">
 
-                        <div class="relative min-h-14 rounded-md border border-TBD-bg-dark/10 p-4 dark:border-TBD-bg-light/10">
-
-                            <InputsErrorMessage
-                                :error-message="errorMessage"
-                                :error-absolute="errorAbsolute"
-                            >
-                            </InputsErrorMessage>
+                        <div class="min-h-14 rounded-md border border-TBD-bg-dark/10 p-4 dark:border-TBD-bg-light/10">
 
                         </div>
+
+                        <InputsErrorMessage
+                            :error-message="errorMessage"
+                            :error-absolute="errorAbsolute"
+                        >
+                        </InputsErrorMessage>
 
                     </DocsPanel>
 

@@ -37,6 +37,12 @@
     --drop-shadow-strong-dark: 0px 0px .5px rgba(var(--color-TBD-bg-dark-rgb), 0.5);
     --drop-shadow-strong-light: 0px 0px .5px rgba(var(--color-TBD-bg-light-rgb), 0.5);
 
+    --shadow-inner-dark: inset 0px 0px 2px rgba(var(--color-TBD-bg-dark-rgb), 0.25);
+    --shadow-inner-light: inset 0px 0px 1px rgba(var(--color-TBD-bg-light-rgb), 0.25);
+
+    --shadow-inner-strong-dark: inset 0px 0px 2px rgba(var(--color-TBD-bg-dark-rgb), 0.5);
+    --shadow-inner-strong-light: inset 0px 0px 2px rgba(var(--color-TBD-bg-light-rgb), 0.5);
+
     --text-2xs: 0.675rem;
 
     --text-1_5xl: 1.375rem;
@@ -114,9 +120,6 @@ body {
 @utility transition-1000 { @apply transition-all duration-1000 }
 
 /* TEXT */
-@utility text-eyebrow-thin { @apply text-2xs tracking-ultrawide uppercase }
-@utility text-eyebrow      { @apply text-2xs tracking-ultrawide uppercase font-semibold }
-@utility text-eyebrow-bold { @apply text-xs tracking-ultrawide uppercase font-bold }
 @utility text-link { @apply hover:underline text-TBD-secondary-light! dark:text-TBD-secondary-dark! visited:text-TBD-secondary-light/50! dark:visited:text-TBD-secondary-dark/50! }
 
 /* POSITION */
@@ -131,6 +134,7 @@ body {
 @utility wh-full { @apply w-full h-full }
 
 /* FLEX */
+@utility center { @apply items-center justify-center }
 @utility flex-full { @apply flex w-full h-full }
 @utility flex-center { @apply flex items-center justify-center }
 @utility flex-col-full { @apply flex flex-col w-full h-full }

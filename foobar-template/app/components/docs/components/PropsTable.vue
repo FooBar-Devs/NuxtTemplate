@@ -18,7 +18,7 @@
     <DocsPanel eyebrow="api reference" title="Props" bodyClass="p-0">
         
         <div class="flex bg-TBD-bg-light dark:bg-TBD-bg-dark px-3 py-1.5 
-            text-eyebrow-bold text-TBD-text-dark dark:text-TBD-text-light
+            text-xs tracking-ultrawide uppercase font-bold text-TBD-text-dark dark:text-TBD-text-light
             border-b border-TBD-bg-dark/10 dark:border-TBD-bg-light/10 transition-300">
             
             <div class="min-w-1/5 max-w-1/5">Property</div>

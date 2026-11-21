@@ -33,7 +33,7 @@
 
 <template>
     <span
-        class="flex-center w-fit gap-2 rounded-full px-2 pt-0.5 pb-px text-2xs font-semibold uppercase whitespace-nowrap transition-300"
+        class="inline-flex center w-fit gap-2 rounded-full px-2 pt-0.5 pb-px text-2xs font-semibold uppercase whitespace-nowrap transition-300"
         :class="[
             BackgroundColor[color],
 

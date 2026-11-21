@@ -5,9 +5,9 @@ export default defineNuxtConfig({
     compatibilityDate: '2026-08-19',
     ssr: false,
 
-    devtools: { enabled: true },
+    devtools: { enabled: false },
 
-    css: ['./assets/css/main.css'],
+    css: ['~/assets/css/main.css'],
     
     imports: {
         dirs: [

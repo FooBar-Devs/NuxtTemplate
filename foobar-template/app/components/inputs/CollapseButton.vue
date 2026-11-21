@@ -41,11 +41,16 @@
 
 
         <!-- TOGGLE BUTTON -->
-        <div class="group absolute flex-center-full bg-TBD-bg-light dark:bg-TBD-bg-dark 
-            hover:bg-TBD-primary-light dark:hover:bg-TBD-primary-light/50 -z-10
-            text-TBD-text-dark hover:text-TBD-bg-light dark:text-TBD-text-light 
-            transition-500 ease-out shadow-dark dark:shadow-light rounded-md"
-            :class="butttonClasses">
+        <div class="group absolute flex-center-full -z-10 transition-500 ease-out 
+            shadow-inner-dark dark:shadow-inner-light rounded-md drop-shadow-dark dark:drop-shadow-light
+            dark:bg-TBD-bg-dark bg-TBD-bg-light 
+            dark:hover:bg-TBD-bg-light hover:bg-TBD-bg-dark 
+            dark:text-TBD-text-light text-TBD-text-dark 
+            dark:hover:text-TBD-text-dark hover:text-TBD-text-light"
+            :class="[butttonClasses,
+                !rotate ? (flip ? 'rounded-r-none' : 'rounded-l-none') : 
+                        (flip ? 'rounded-b-none' : 'rounded-t-none'),
+            ]">
 
 
             <!-- ARROW ICON -->
