@@ -28,7 +28,13 @@
         label:           { type: String,  default: "",           required: false }, // label text above input
         description:     { type: String,  default: "",           required: false }, // helper text under label
         placeholder:     { type: String,  default: "",           required: false }, // placeholder text shown when empty
-        errorAbsolute:   { type: Boolean, default: false,        required: false }, // error message positioning mode
+
+        // error message props
+        errorAbsolute: { type: Boolean, default: false,        required: false }, // error message positioning mode
+        // position of error message relative to input (left or right)
+        errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, 
+        // optional style override for error message container
+        errorStyle:    { type: String, default: '', required: false },
 
         // optional icon & compact mode
         icon:            { type: String, default: "", required: false },            // Iconify icon
@@ -277,7 +283,7 @@
         ]">
 
         <InputsInputWrapper :label="label" :description="description" :required="required"
-            :error-message="errorMessage" :error-absolute="errorAbsolute" :slim="slim">
+            :error-message="errorMessage" :error-absolute="errorAbsolute"  :error-position="errorPosition" :error-style="errorStyle" :slim="slim">
 
             <!-- LABEL SLOT -->
             <template #label> <slot name="label"/> </template>

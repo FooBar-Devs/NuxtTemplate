@@ -10,7 +10,7 @@
 </script>
 
 <template>
-	<label v-if="label != ' ' || description != ' '" 
+	<label v-if="isNonEmptyString(label) || isNonEmptyString(description)" 
         class="font-bold relative transition-300"
         :class="[
             slim ? 'text-xs' : 'text-sm'
@@ -18,7 +18,7 @@
 
         <span class="relative"
             :class="[
-                description == ' ' || description == '' ? (slim ? '-bottom-0.5' : '-bottom-1') : ''
+                isNonEmptyString(description) ? (slim ? '-bottom-0.5' : 'bottom-0') : ''
             ]">
             <!-- MAIN LABEL TEXT -->
             {{ label }}
@@ -27,20 +27,20 @@
         </span>
 
 		<!-- REQUIRED MARK (when label exists) -->
-		<span v-if="required && label != ' ' && label" 
-            class="relative text-TBD-error-light dark:text-TBD-error-dark transition-300"
-            :class="slim ? '-top-1.75' : '-top-1.5'">
-
-			<span class="text-lg absolute transition-300">*</span>
+		<span v-if="required && isNonEmptyString(label)" 
+            class="relative text-TBD-error-light dark:text-TBD-error-dark transition-300">
+            
+			<span class="text-lg absolute transition-300"
+                :class="slim ? '-top-1.75' : '-top-1.5'">*</span>
 
 		</span>
 
 		<!-- DESCRIPTION / HELPER TEXT -->
-		<div v-if="description != ' '" 
+		<div v-if="isNonEmptyString(description)" 
             class="relative font-normal opacity-75 transition-300"
             :class="[
                 descriptionClass,
-                label != ' ' ? 'top-0.75' : '-top-0.75'
+                isNonEmptyString(label) ? (slim ? 'top-0.5' : 'top-0') : 'top-0.75'
             ]">
 
 			{{ description }}
@@ -48,14 +48,11 @@
 			<slot name="description"/>
 
 			<!-- REQUIRED MARK (fallback when no label, only description) -->
-			<span v-if="required && (label == ' ' || !label)" 
-                class="relative text-TBD-error-light dark:text-TBD-error-dark transition-300"
-                :class="[
-                    descriptionMarkClass,
-                    slim ? '-top-1.75' : '-top-1.25'
-                ]">
+			<span v-if="required && !isNonEmptyString(label)" 
+                class="relative text-TBD-error-light dark:text-TBD-error-dark transition-300">
 
-				<span class="text-lg absolute transition-300">*</span>
+				<span class="text-lg absolute transition-300"
+                    :class="[descriptionMarkClass, slim ? '-top-1.75' : '-top-1.25']">*</span>
                 
 			</span>
 

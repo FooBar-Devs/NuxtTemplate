@@ -14,6 +14,7 @@
     const minheight = ref(20);
     const maxheight = ref(200);
     const errorAbsolute = ref(false);
+    const errorPosition  = ref('right' as errorPositions);
     const disabled = ref(false);
     const readonly = ref(false);
     const showCounter = ref(true);
@@ -81,6 +82,20 @@
             description: 'Error message positioning mode.',
             type: 'boolean',
             default: false,
+            required: false,
+        },
+        {
+            property: 'errorPosition',
+            description: 'Position of error message relative to input (left or right).',
+            type: 'string',
+            default: 'right',
+            required: false,
+        },
+        {
+            property: 'errorStyle',
+            description: 'Optional style override for error message container.',
+            type: 'string',
+            default: '',
             required: false,
         },
         {
@@ -291,6 +306,9 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                                 <InputsCheckBox slim v-model="showCounter" label="Show Counter" name="textAreaShowCounter"/>
                                 <InputsCheckBox slim v-model="outsideCounter" label="Outside Counter" name="textAreaOutsideCounter"/>
                                 <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" class="col-span-2" name="textAreaErrorAbsolute"/>
+
+                                <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
+                                    :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]" class="col-span-2"/>
                             </div>
                         </div>
                     </DocsPanel>
@@ -311,6 +329,7 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                                 :minheight="minheight"
                                 :maxheight="maxheight"
                                 :errorAbsolute="errorAbsolute"
+                                :errorPosition="errorPosition"
                                 :show-counter="showCounter"
                                 :outside-counter="outsideCounter"
                                 :disabled="disabled"

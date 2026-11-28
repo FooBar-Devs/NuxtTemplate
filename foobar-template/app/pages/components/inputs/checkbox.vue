@@ -9,6 +9,8 @@
     const readonly = ref(false);
     const label = ref('Enable option');
     const description = ref('Use this option to enable the feature.');
+    const errorAbsolute = ref(false);
+    const errorPosition = ref<errorPositions>('right');
     const before = ref("");
     const after = ref("");
 
@@ -67,6 +69,13 @@
             description: 'Controls the positioning mode of the validation error.',
             type: 'boolean',
             default: false,
+            required: false,
+        },
+        {
+            property: 'errorPosition',
+            description: 'Position of the error message relative to the checkbox (left or right).',
+            type: '"left" | "right"',
+            default: '"left"',
             required: false,
         },
         {
@@ -229,6 +238,10 @@
                             <InputsCheckBox slim v-model="disabled" label="Disabled" name="checkboxDisabled"/>
                             <InputsCheckBox slim v-model="readonly" label="Readonly" name="checkboxReadonly"/>
                             <InputsCheckBox slim v-model="slim" label="Slim" name="checkboxSlim"/>
+
+                            <InputsCheckBox v-model="errorAbsolute" slim label="Error Absolute" name="errorAbsolute" class="col-span-2"/>
+                            <InputsDropdown v-model="errorPosition" slim label="Error Position" name="errorPosition" label-name="label" emit-name="value" class="col-span-2"
+                                :list="[{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }]"/>
                         </div>
                     </DocsPanel>
 
@@ -240,6 +253,8 @@
                                 :label="label"
                                 :description="description"
                                 :required="required"
+                                :error-absolute="errorAbsolute"
+                                :error-position="errorPosition"
                                 :slim="slim"
                                 :disabled="disabled"
                                 :readonly="readonly">

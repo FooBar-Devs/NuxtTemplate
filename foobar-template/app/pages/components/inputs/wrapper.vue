@@ -3,6 +3,7 @@
     const slim = ref(false);
     const errorAbsolute = ref(false);
     const errorMessage = ref('Example wrapper error');
+    const errorPosition = ref<errorPositions>('right');
     const inputValue = ref('');
 
     const documentedProps = [
@@ -12,6 +13,8 @@
         { property: 'slim', description: 'Uses the compact variant.', type: 'boolean', default: false, required: false },
         { property: 'errorMessage', description: 'Validation error message displayed below the input.', type: 'string', default: '', required: false },
         { property: 'errorAbsolute', description: 'Controls error message positioning mode.', type: 'boolean', default: false, required: false },
+        { property: 'errorPosition', description: 'Position of the error message relative to the input (left or right).', type: '"left" | "right"', default: '"left"', required: false },
+        { property: 'errorStyle', description: 'Optional style override for error message container.', type: 'string', default: '', required: false },
     ];
 
     const documentedSlots = [
@@ -121,6 +124,10 @@
                             <InputsCheckBox v-model="errorAbsolute" slim label="Error Absolute" name="errorAbsolute" class="col-span-2" >
                             </InputsCheckBox>
 
+                            <InputsDropdown v-model="errorPosition" slim label="Error Position" name="errorPosition" label-name="label"  emit-name="value" class="col-span-2"
+                                :list="[{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }]" >
+                            </InputsDropdown>
+
                         </div>
                     </DocsPanel>
 
@@ -133,6 +140,7 @@
                             :slim="slim"
                             :error-message="errorMessage"
                             :error-absolute="errorAbsolute"
+                            :error-position="errorPosition"
                         >
                             <template #input>
                                 <input

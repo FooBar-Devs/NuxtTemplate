@@ -6,6 +6,8 @@
     const icon = ref('tabler:number');
 
     const selectedExample = ref('');
+    const errorAbsolute = ref(false);
+    const errorPosition  = ref('right' as errorPositions);
 
     const required = ref(false);
     const disabled = ref(false);
@@ -114,6 +116,20 @@
             description: 'Controls the positioning mode of the validation error.',
             type: 'boolean',
             default: false,
+            required: false,
+        },
+        {
+            property: 'errorPosition',
+            description: 'Position of the error message relative to the dropdown (left or right).',
+            type: '"left" | "right"',
+            default: '"left"',
+            required: false,
+        },
+        {
+            property: 'errorStyle',
+            description: 'Optional style override for error message container.',
+            type: 'string',
+            default: '',
             required: false,
         },
         {
@@ -331,7 +347,8 @@
                             <InputsNumber slim label="Dropdown Height" v-model="dropdownHeight" name="dropdownHeight" :min="0" />
                             <InputsNumber slim label="Item Height" v-model="itemHeight" name="itemHeight" :min="0" />
                             <InputsNumber slim label="Visible Items" v-model="showItemsAmount" name="dropdownItems" :min="1"/>
-                            <br>
+                            <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
+                                :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]"/>
                             <InputsCheckBox slim v-model="required" label="Required" name="dropdownRequired" />
                             <InputsCheckBox slim v-model="slim" label="Slim" name="dropdownSlim" />
                             <InputsCheckBox slim v-model="readonly" label="Readonly" name="dropdownReadonly" />
@@ -342,6 +359,7 @@
                             <InputsCheckBox slim v-model="showEmittedValue" label="Show Emitted Value" name="dropdownEmittedValue"/>
                             <InputsCheckBox slim v-model="multiselect" label="Multiselect" name="dropdownMultiselect"/>
                             <InputsCheckBox slim v-model="autoHide" label="Auto Hide" name="dropdownAutoHide"/>
+                            <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="dropdownErrorAbsolute"/>
                         </div>
                     </DocsPanel> 
 

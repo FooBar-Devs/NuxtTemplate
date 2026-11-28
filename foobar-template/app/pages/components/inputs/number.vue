@@ -14,6 +14,7 @@
     const icon = ref('tabler:math');
     const required = ref(false);
     const errorAbsolute = ref(false);
+    const errorPosition  = ref('right' as errorPositions);
     const disabled = ref(false);
     const readonly = ref(false);
     const preventNull = ref(false);
@@ -92,6 +93,13 @@
             description: 'Changes the validation error message positioning.',
             type: 'boolean',
             default: false,
+            required: false,
+        },
+        {
+            property: 'errorPosition',
+            description: 'Position of the error message relative to the input (left or right).',
+            type: '"left" | "right"',
+            default: '"right"',
             required: false,
         },
         {
@@ -288,6 +296,9 @@
                             <InputsCheckBox slim v-model="slim" label="Slim" name="numberSlim"/>
                             <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" class="col-span-2" name="numberErrorAbsolute"/>
                             <InputsCheckBox slim v-model="preventNull" label="Prevent Null" class="col-span-2" name="numberPreventNull"/>
+                            
+                            <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
+                                :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]" class="col-span-2"/>
                         </div>
                     </DocsPanel>
 

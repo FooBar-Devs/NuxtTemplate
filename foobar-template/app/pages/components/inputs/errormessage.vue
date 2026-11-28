@@ -1,10 +1,15 @@
 <script setup lang="ts">
     const errorMessage = ref('Field is required.');
     const errorAbsolute = ref(false);
+    const errorPosition = ref<errorPositions>('right');
+    const slim = ref(false);
 
     const documentedProps = [
         { property: 'errorMessage', description: 'Displayed validation or error text.', type: 'string', default: '', required: false },
-        { property: 'errorAbsolute', description: 'Displays the error using absolute positioning.', type: 'boolean', default: false, required: false },
+        { property: 'errorAbsolute', description: 'Displays the error using absolute positioning.', type: 'boolean', default: false, required: false },        
+        { property: 'errorPosition', description: 'Position of the error message relative to the input (left or right).', type: '"left" | "right"', default: '"left"', required: false },
+        { property: 'errorStyle', description: 'Optional style override for error message container.', type: 'string', default: '', required: false },
+        { property: 'slim', description: 'Switches to a more compact layout for smaller inputs.', type: 'boolean', default: false, required: false },
     ];
 
     const pageSections = [
@@ -63,20 +68,31 @@
                             <InputsCheckBox v-model="errorAbsolute" slim label="Absolute" name="errorAbsolute" >
                             </InputsCheckBox>
 
+                            <InputsCheckBox v-model="slim" slim label="Slim" name="slim" >
+                            </InputsCheckBox>
+
+                            <InputsDropdown v-model="errorPosition" slim label="Position" name="errorPosition" label-name="label"  emit-name="value" class="col-span-2"
+                                :list="[{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }]" >
+                            </InputsDropdown>
+
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 relative flex flex-col gap-2" class="col-span-2">
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 flex flex-col gap-2" class="col-span-2">
 
-                        <div class="min-h-14 rounded-md border border-TBD-bg-dark/10 p-4 dark:border-TBD-bg-light/10">
+                        <div class="relative flex flex-col gap-1">
+                            <div class="min-h-14 rounded-md border border-TBD-bg-dark/10 p-4 dark:border-TBD-bg-light/10">
 
+                            </div>
+
+                            <InputsErrorMessage
+                                :error-message="errorMessage"
+                                :error-absolute="errorAbsolute"
+                                :error-position="errorPosition"
+                                :slim="slim"
+                            >
+                            </InputsErrorMessage>
                         </div>
-
-                        <InputsErrorMessage
-                            :error-message="errorMessage"
-                            :error-absolute="errorAbsolute"
-                        >
-                        </InputsErrorMessage>
 
                     </DocsPanel>
 

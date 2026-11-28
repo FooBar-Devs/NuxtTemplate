@@ -12,7 +12,13 @@
         name:          { type: String,  default: "nameNeeded", required: true  }, // checkbox name/id (also used for form + validation)
         label:         { type: String,  default: "",           required: false }, // checkbox label/id
         description:   { type: String,  default: "",           required: false }, // helper text
+        
+        // error message props
         errorAbsolute: { type: Boolean, default: false,        required: false }, // error message positioning mode
+        // position of error message relative to input (left or right)
+        errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, 
+        // optional style override for error message container
+        errorStyle:    { type: String, default: '', required: false },
 
         // optional label & compact mode
         slim:          { type: Boolean, default: false, required: false },        // alternative compact style
@@ -58,9 +64,9 @@
     defineExpose({ update })
 </script>
 
-<template>
-    <label class="w-fit" :class="slim ? 'mb-1' : 'mb-2'" :for="name">
-        <div class="relative flex items-center"
+<template>    
+    <div class="relative flex flex-col mb-1">
+        <label class="relative flex items-center -mb-1" :for="name"
             :class="[
                 slim ? 'gap-1' : 'gap-2',
 
@@ -75,7 +81,7 @@
             ]">
 
             <!-- CHECKBOX -->
-            <label class="relative flex-center justify-center py-1 pr-1 rounded-full group peer" :for="name">
+            <div class="relative flex-center justify-center py-1 pr-1 rounded-full group peer">
 
                 <input :id="name" :name="name" type="checkbox" :checked="inputValue" 
                     :disabled="disabled || readonly" :readonly="readonly"
@@ -114,7 +120,7 @@
                     :class="slim ? 'text-lg' : 'text-2xl'"
                     class="peer-not-checked:scale-0 peer-not-checked:opacity-0 transition-300 
                         absolute pointer-events-none text-TBD-text-light dark:text-TBD-text-dark"/>
-            </label>
+            </div>
 
             <!-- SLOT BEFORE-->
             <slot name="before"/>
@@ -122,8 +128,8 @@
             <InputsLabel v-if="label || description" :label="label" :for="name"
                 :description="description" :required="required" :slim="slim"
                 :description-class="
-                    description != '' && description
-                        ? slim ? 'text-2xs -top-0.25!' : 'text-xs -top-0.5!'
+                    isNonEmptyString(description)
+                        ? slim ? 'text-2xs -top-0.25!' : 'text-xs -top-0!'
                         : slim ? 'mt-0.5' : 'mt-2'
                 "
                 description-mark-class="-top-2!"
@@ -148,10 +154,11 @@
             <!-- SLOT AFTER-->
             <slot name="after"/>
 
-        </div>
+        </label>
 
         <!-- ERROR MESSAGE -->
-        <InputsErrorMessage :error-message="errorMessage" :error-absolute="errorAbsolute"/>
+        <InputsErrorMessage :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim" 
+            class="mt-1"/>
 
-    </label>
+    </div>
 </template>

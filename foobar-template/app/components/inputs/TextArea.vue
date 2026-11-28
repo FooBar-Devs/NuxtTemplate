@@ -13,7 +13,13 @@
         label:         { type: String,  default: "",           required: false }, // label text above textarea
         description:   { type: String,  default: "",           required: false }, // helper text under label
         placeholder: { type: String, default: "",  required: false },             // placeholder text shown when empty
+        
+        // error message props
         errorAbsolute: { type: Boolean, default: false,        required: false }, // error message positioning mode
+        // position of error message relative to input (left or right)
+        errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, 
+        // optional style override for error message container
+        errorStyle:    { type: String, default: '', required: false },
 
         // optional counter & compact mode
         showCounter:    { type: Boolean, default: true,   required: false },      // show character counter
@@ -65,6 +71,11 @@
 
     const inputField = ref(); // reference to actual textarea element
 
+    const counterRef = ref<HTMLDivElement | null>(null); // reference to character counter element (for outside counter positioning)
+
+    // Reactive rendered width of the outside counter (border-box, so padding is included)
+    const { width: counterWidth } = useElementSize(counterRef, undefined, { box: 'border-box' });
+
     // Keep internal value in sync if parent changes modelValue externally
     watch(() => props.modelValue, (newValue) => inputValue.value = newValue );
 
@@ -74,7 +85,9 @@
 
 <template>
     <InputsInputWrapper :label="label" :description="description" :required="required"
-        :error-message="errorMessage" :error-absolute="errorAbsolute" :slim="slim">
+        :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :slim="slim"
+        :errorStyle="errorStyle + (outsideCounter ? 
+            `max-width: calc(100% - ${counterWidth + 6}px);` : 'max-width: 100%;')">
 
         <!-- LABEL SLOT -->
         <template #label> <slot name="label"/> </template>
@@ -99,8 +112,8 @@
                         // disabled state opacity
                         { 'opacity-25' : disabled },
 
-                        // spacing adjustment when no label exists
-                        { 'mb-2' : label == '' || !label },
+                        // spacing adjustment when no label or description exists
+                        { 'mb-2' : !isNonEmptyString(label) && !isNonEmptyString(description) },
 
                         // readonly visual state
                         { 'opacity-50' : readonly && !disabled },
@@ -146,10 +159,15 @@
                 </div>
 
                 <!-- MAX LENGTH COUNTER OUTSIDE -->
-                <div v-if="maxlength > 0 && showCounter && outsideCounter"
-                    class="absolute text-2xs px-1.5 transition-300 right-0 -bottom-4 rounded-b-md input-ring input-bg"
+                <div ref="counterRef"
+                    class="absolute text-2xs px-1.5 transition-300 right-0 -bottom-4.25 rounded-b-md input-ring input-bg "
                     :class="[
                         slim ? 'pt-0.5 pb-px' : 'py-px',
+
+                        // show/hide outside counter based on props
+                        maxlength > 0 && showCounter && outsideCounter ? 
+                            'opacity-100 max-w-full' : 
+                            'opacity-0 max-w-0 pointer-events-none',
 
                         // error vs normal styles
                         !errorMessage

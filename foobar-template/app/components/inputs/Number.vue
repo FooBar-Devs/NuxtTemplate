@@ -13,7 +13,13 @@
         label:         { type: String,  default: "",           required: false }, // label text above input
         description:   { type: String,  default: "",           required: false }, // helper text under label
         placeholder:   { type: String, default: "",            required: false }, // placeholder text shown when empty (null)
+        
+        // error message props
         errorAbsolute: { type: Boolean, default: false,        required: false }, // error message positioning mode
+        // position of error message relative to input (left or right)
+        errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, 
+        // optional style override for error message container
+        errorStyle:    { type: String, default: '', required: false },
 
         // optional icon & compact mode
         icon: { type: String, default: "", required: false },                     // Iconify icon
@@ -197,7 +203,7 @@
 
 <template>
     <InputsInputWrapper :label="label" :description="description" :required="required"
-        :error-message="errorMessage" :error-absolute="errorAbsolute" :slim="slim"
+        :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim"
         @wheel.passive.stop="scroll($event)"
         @wheel.stop.prevent>
 
@@ -218,7 +224,10 @@
                         : 'input-bg-error input-ring-error input-text-error focus-within-input-ring-error focus-within-input-text-error',
 
                     // disabled state opacity
-                    { 'opacity-25': disabled },
+                    { 'opacity-25': disabled },                        
+                    
+                    // spacing adjustment when no label or description exists
+                    { 'mb-2' : !isNonEmptyString(label) && !isNonEmptyString(description) },
 
                     // readonly visual state
                     { 'opacity-50': readonly && !disabled },

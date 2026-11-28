@@ -16,7 +16,10 @@ export function STRINGIFY(object: any): any {
     return JSON.stringify(object);
 }
 
-import type { WatchStopHandle } from 'vue';
+//function to check whether a value is string and not empty or whitespace
+export function isNonEmptyString(value: any): boolean {
+    return typeof value === 'string' && value.trim().length > 0;
+}
 
 let lastExecutionTime: Record<string, number> = {};
 let timeoutHandles: Record<string, ReturnType<typeof setTimeout> | null> = {};
@@ -40,6 +43,8 @@ function scheduleExecution(key: string, callback: () => void) {
         timeoutHandles[key] = null;
     }, 500);
 }
+
+import type { WatchStopHandle } from 'vue';
 
 export function debouncedWatch<T>(
     getter: () => T,

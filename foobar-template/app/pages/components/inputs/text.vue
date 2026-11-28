@@ -12,6 +12,7 @@
     const description = ref('Text description');
     const icon = ref('tabler:user');
     const errorAbsolute = ref(false);
+    const errorPosition  = ref('right' as errorPositions);
     const disabled = ref(false);
     const readonly = ref(false);
 
@@ -77,6 +78,20 @@
             description: 'Error message positioning mode.',       
             type: 'boolean', 
             default: false,
+            required: false, 
+        },
+        { 
+            property: 'errorPosition',  
+            description: 'Position of error message relative to input (left or right).',       
+            type: 'string', 
+            default: 'right',
+            required: false, 
+        },
+        { 
+            property: 'errorStyle',  
+            description: 'Optional style override for error message container.',       
+            type: 'string', 
+            default: '',
             required: false, 
         },
         { 
@@ -267,6 +282,8 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                                 <InputsCheckBox slim v-model="readonly" label="Readonly" name="readonly"/>
                                 <InputsCheckBox slim v-model="slim" label="Slim" name="slim"/>
                                 <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="errorAbsolute" class="col-span-2"/>
+                                <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
+                                    :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]" class="col-span-2"/>
                             </div>
                         </div>
                     </DocsPanel>
@@ -284,6 +301,7 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                                 :description="description"
                                 :icon="icon"
                                 :errorAbsolute="errorAbsolute"
+                                :errorPosition="errorPosition"
                                 :disabled="disabled"
                                 :readonly="readonly"
                             />
