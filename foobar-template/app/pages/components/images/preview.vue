@@ -6,6 +6,7 @@
 
     const documentedProps = [
         { property: 'image', description: 'Image URL/path.', type: 'string', default: null, required: true },
+        { property: 'imageClass', description: 'Additional classes for the image element.', type: 'string', default: '', required: false },
         { property: 'background', description: 'Optional background rendering mode.', type: 'boolean', default: false, required: false },
         { property: 'pixelThreshold', description: 'Maximum dimensions for pixel-art detection.', type: 'number', default: 128, required: false },
     ];

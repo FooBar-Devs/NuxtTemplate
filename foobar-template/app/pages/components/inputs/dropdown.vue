@@ -168,22 +168,15 @@
             required: false,
         },
         {
-            property: 'height',
-            description: 'Height of the dropdown input and items.',
+            property: 'dropdownHeight',
+            description: 'Height of the input and of each item when itemHeight is 0. Becomes 28 in slim mode when left at the default.',
             type: 'number',
             default: 48,
             required: false,
         },
         {
-            property: 'dropdownItemHeight',
-            description: 'Custom height of individual dropdown items.',
-            type: 'number',
-            default: 0,
-            required: false,
-        },
-        {
-            property: 'dropdownHeight',
-            description: 'Additional height applied to the dropdown list.',
+            property: 'itemHeight',
+            description: 'Custom height of each list item. When 0, dropdownHeight is used.',
             type: 'number',
             default: 0,
             required: false,
@@ -210,7 +203,7 @@
             required: false,
         },
         {
-            property: 'hideDefaultLabel',
+            property: 'hideDefaultItemLabel',
             description: 'Hides the default item label when using the item slot.',
             type: 'boolean',
             default: false,
@@ -221,13 +214,6 @@
             description: 'Always displays the placeholder instead of the selected value.',
             type: 'boolean',
             default: false,
-            required: false,
-        },
-        {
-            property: 'itemSelected',
-            description: 'Event emitted when an item is selected.',
-            type: 'function',
-            default: '(value) => {}',
             required: false,
         },
         {
@@ -242,8 +228,18 @@
     const documentedSlots = [
         {
             name: 'item',
-            description: 'Custom content used to render each dropdown item.',
+            description: 'Custom content used to render each dropdown item. Receives item and id slot props.',
         },
+        { name: 'label', description: 'Custom content rendered after the label text.' },
+        { name: 'description', description: 'Custom content rendered after the description text. Only shown when description is set.' },
+    ];
+
+    const documentedEvents = [
+        { method: 'itemSelected', description: 'Emitted when an item is selected, with the emitted value.', parameters: [{ name: 'value', type: 'string | number | boolean | object | array', description: 'Selected value.', required: true, default: '' }], returns: 'void' },
+    ];
+
+    const documentedMethods = [
+        { method: 'calculateDropdownPosition()', description: 'Recalculates the list position and whether it opens above or below the input. Useful after moving the dropdown, e.g. inside an animated container.', parameters: [], returns: 'void' },
     ];
 
     const pageSections = [
@@ -251,6 +247,8 @@
         { id: 'basic-usage', title: 'Basic Usage' },
         { id: 'live-example', title: 'Live Example' },
         { id: 'slots', title: 'Slots' },
+        { id: 'events', title: 'Events' },
+        { id: 'methods', title: 'Methods' },
         { id: 'props', title: 'Props' },
     ];
 
@@ -445,6 +443,22 @@
                 <p> Selected values: {{ customContentDropdownValue }} </p>
 
                 <DocsSlotsTable :rows="documentedSlots" class="mt-6"/>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="events" title="Events">
+                <template #description>
+                    The component emits an event whenever an item is selected.
+                </template>
+
+                <DocsMethodsTable :rows="documentedEvents"/>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="methods" title="Methods">
+                <template #description>
+                    Call this method through a component ref.
+                </template>
+
+                <DocsMethodsTable :rows="documentedMethods"/>
             </DocsArticleSection>
 
             <!-- Props section -->

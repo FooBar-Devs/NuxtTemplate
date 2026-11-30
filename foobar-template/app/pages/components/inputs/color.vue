@@ -34,7 +34,7 @@
             required: false,
         },
         {
-            property: 'type',
+            property: 'valueType',
             description: 'Defines the color value type returned by the component.',
             type: 'HEX8 | RGBA | RGB | HEX',
             default: 'RGB',
@@ -205,7 +205,7 @@
 
                             <span class="text-xs opacity-50">{{ colorValue }}</span>
 
-                            <InputsLabel label="Current Color" description="The value updates as the picker changes."/>
+                            <InputsHelpersLabel label="Current Color" description="The value updates as the picker changes."/>
 
                             <div class="h-12 w-full rounded-md ring" :style="{ background: colorValue }"></div>
                         </div>

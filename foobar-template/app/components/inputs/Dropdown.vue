@@ -13,7 +13,8 @@
         list: {
             type: Array as () => Array<{ name: any; value: string | any } | any>,
             default: () => ['Option 1', 'Option 2', 'Option 3'],
-        },       
+            required: false,
+        },
         labelName:   { type: String, default: null, required: false },              // object property displayed as label
         emitName:    { type: String, default: null, required: false },              // object property emitted as value
         multiselect: { type: Boolean, default: false, required: false },            // enables multi-select mode
@@ -30,15 +31,15 @@
         placeholder:     { type: String,  default: "",           required: false }, // placeholder text shown when empty
 
         // error message props
-        errorAbsolute: { type: Boolean, default: false,        required: false }, // error message positioning mode
+        errorAbsolute: { type: Boolean, default: false,          required: false }, // error message positioning mode
         // position of error message relative to input (left or right)
         errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, 
         // optional style override for error message container
         errorStyle:    { type: String, default: '', required: false },
 
         // optional icon & compact mode
-        icon:            { type: String, default: "", required: false },            // Iconify icon
-        slim:                  { type: Boolean, default: false, required: false },  // compact dropdown variant
+        icon:            { type: String, default: "",     required: false },        // Iconify icon
+        slim:            { type: Boolean, default: false, required: false },        // compact dropdown variant
 
         // custom styling props
         inputClass:      { type: String, default: "", required: false },            // custom input classes
@@ -46,14 +47,14 @@
         itemClass:       { type: String, default: "", required: false },            // custom dropdown item classes
         
         // dropdown sizing props
-        dropdownHeight:      { type: Number, default: 48, required: false },        // dropdown input/item height
-        itemHeight:          { type: Number, default: 0,  required: false },        // custom dropdown height
+        dropdownHeight:      { type: Number, default: 48, required: false },        // input height (and item height when itemHeight is 0)
+        itemHeight:          { type: Number, default: 0,  required: false },        // custom list item height (0 = use dropdownHeight)
         showItemsAmount:     { type: Number, default: 3,  required: false },        // maximum visible items
 
         // dropdown behavior props
         showEmittedValue:      { type: Boolean, default: false, required: false },  // display emitted object value
         showSelectedHighlight: { type: Boolean, default: true,  required: false },  // highlight selected item
-        hideDefaultItemLabel:  { type: Boolean, default: false, required: false },  // hide default item label 
+        hideDefaultItemLabel:  { type: Boolean, default: false, required: false },  // hide default item label (when using the item slot)
         onlyPlaceholder:       { type: Boolean, default: false, required: false },  // always show placeholder instead of selected value
         autoHide:              { type: Boolean, default: true,  required: false },  // auto-hide dropdown on item selection
     });
@@ -282,7 +283,7 @@
             { 'pointer-events-none opacity-25': list.length == 0 },
         ]">
 
-        <InputsInputWrapper :label="label" :description="description" :required="required"
+        <InputsHelpersInputWrapper :label="label" :description="description" :required="required"
             :error-message="errorMessage" :error-absolute="errorAbsolute"  :error-position="errorPosition" :error-style="errorStyle" :slim="slim">
 
             <!-- LABEL SLOT -->
@@ -350,7 +351,7 @@
                     </div>
                 </div>
             </template>
-        </InputsInputWrapper>
+        </InputsHelpersInputWrapper>
 
         <!-- DROPDOWN -->
         <Teleport to="body">

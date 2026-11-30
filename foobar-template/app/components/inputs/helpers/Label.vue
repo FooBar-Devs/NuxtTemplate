@@ -1,11 +1,16 @@
 <script setup lang="ts">
     const props = defineProps({
-        label:                { type: String, default: " " },    // main label text (space means "empty")
-        description:          { type: String, default: " " },    // helper/description text
-        required:             { type: Boolean, default: false }, // shows required indicator (*)
-        slim:                 { type: Boolean, default: false }, // compact input variant
-        descriptionClass:     { type: String, default: "" },     // custom description classes
-        descriptionMarkClass: { type: String, default: "" },     // custom description required mark classes
+        // label content
+        label:                { type: String,  default: " ",   required: false }, // main label text (space means "empty")
+        description:          { type: String,  default: " ",   required: false }, // helper/description text
+
+        // field state & size
+        required:             { type: Boolean, default: false, required: false }, // shows required indicator (*)
+        slim:                 { type: Boolean, default: false, required: false }, // compact input variant
+
+        // custom styling props
+        descriptionClass:     { type: String,  default: "",    required: false }, // custom description classes
+        descriptionMarkClass: { type: String,  default: "",    required: false }, // custom description required mark classes
     });
 </script>
 

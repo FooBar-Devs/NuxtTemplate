@@ -11,7 +11,7 @@
         unToggledIcon: { type: String,  default: 'line-md:moon-loop',  required: false }, // Iconify icon shown when untoggled
 
         // animation options
-        altAnimation:  { type: Boolean, default: false, required: false },
+        altAnimation:  { type: Boolean, default: false, required: false }, // cross-fade icons instead of the default animation
     });
 
     // Vue v-model emit definition

@@ -11,7 +11,7 @@
         { property: 'rotate', description: 'Rotates the arrow 90 degrees.', type: 'boolean', default: false, required: false },
         { property: 'flip', description: 'Flips the arrow 180 degrees.', type: 'boolean', default: false, required: false },
         { property: 'wrapperClasses', description: 'Additional wrapper utility classes.', type: 'string', default: '', required: false },
-        { property: 'butttonClasses', description: 'Additional button utility classes.', type: 'string', default: '', required: false },
+        { property: 'buttonClasses', description: 'Additional button utility classes.', type: 'string', default: '', required: false },
     ];
 
     const pageSections = [

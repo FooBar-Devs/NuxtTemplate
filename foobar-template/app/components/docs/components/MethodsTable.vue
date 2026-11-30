@@ -35,7 +35,7 @@
                     bg-TBD-bg-light/5 dark:bg-TBD-bg-dark/5
                     even:bg-TBD-bg-dark/5 even:dark:bg-TBD-bg-light/5 transition-300">
 
-                <div class="min-w-1/5 max-w-1/5 font-semibold text-TBD-primary-light dark:text-TBD-primary-dark transition-300">
+                <div class="min-w-1/5 max-w-1/5 font-semibold text-TBD-primary-light dark:text-TBD-primary-dark transition-300 overflow-x-auto scrollbar-size-1.25">
                     {{ row.method }}
                 </div>
 
@@ -58,7 +58,7 @@
                             <span class="font-semibold relative">{{ param.name }} 
                                 <span class="text-TBD-error-light dark:text-TBD-error-dark
                                     absolute right-0.75 -top-0.5 leading-none text-base transition-300"
-                                    :class="{'opacity-0': param.required}">*
+                                    :class="{'opacity-0': !param.required}">*
                                 </span>:
                             </span>
                             <span class="text-TBD-secondary-light dark:text-TBD-secondary-dark font-medium transition-300"> {{ param.type }}</span>

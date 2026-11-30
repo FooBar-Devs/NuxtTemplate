@@ -12,7 +12,7 @@
 
         // wrapper styling
         wrapperClasses:         { type: String,  default: "",    required: false }, // custom border radius classes
-        butttonClasses:         { type: String,  default: "",    required: false }, // custom button classes
+        buttonClasses:         { type: String,  default: "",    required: false }, // custom button classes
     });
 
     // Vue v-model emit definition
@@ -44,10 +44,10 @@
         <div class="group absolute flex-center-full -z-10 transition-500 ease-out 
             shadow-inner-dark dark:shadow-inner-light rounded-md drop-shadow-dark dark:drop-shadow-light
             dark:bg-TBD-bg-dark bg-TBD-bg-light 
-            dark:hover:bg-TBD-bg-light hover:bg-TBD-bg-dark 
+            dark:hover:bg-TBD-primary-dark hover:bg-TBD-primary-light 
             dark:text-TBD-text-light text-TBD-text-dark 
             dark:hover:text-TBD-text-dark hover:text-TBD-text-light"
-            :class="[butttonClasses,
+            :class="[buttonClasses,
                 !rotate ? (flip ? 'rounded-r-none' : 'rounded-l-none') : 
                         (flip ? 'rounded-b-none' : 'rounded-t-none'),
             ]">

@@ -24,7 +24,7 @@
     <section class="flex flex-col relative overflow-hidden rounded-lg border border-TBD-bg-dark/10 shadow-dark dark:border-TBD-bg-light/10 dark:shadow-light"
         :class="sticky ? 'sticky top-4 self-start' : ''">
         
-        <TextBGEffect/>
+        <ContainersBGEffect/>
 
         <div class="flex items-center justify-between gap-2 border-b border-TBD-bg-dark/10 px-4 py-2 dark:border-TBD-bg-light/10 transition-300"
             :class="headerClass">

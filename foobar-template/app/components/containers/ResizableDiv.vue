@@ -1,29 +1,29 @@
 <script setup lang="ts">
     const props = defineProps({
         // size constraints
-        minWidth:      { type: Number,  default: 0 },           // minimum width in px
-        minHeight:     { type: Number,  default: 0 },           // minimum height in px
-        maxWidth:      { type: Number,  default: Infinity },    // maximum width in px
-        maxHeight:     { type: Number,  default: Infinity },    // maximum height in px
+        minWidth:                  { type: Number,  default: 0,        required: false }, // minimum width in px
+        minHeight:                 { type: Number,  default: 0,        required: false }, // minimum height in px
+        maxWidth:                  { type: Number,  default: Infinity, required: false }, // maximum width in px
+        maxHeight:                 { type: Number,  default: Infinity, required: false }, // maximum height in px
 
         // initial size
-        initialWidth:  { type: Number,  default: null },        // starting width in px
-        initialHeight: { type: Number,  default: null },        // starting height in px
+        initialWidth:              { type: Number,  default: null,     required: false }, // starting width in px
+        initialHeight:             { type: Number,  default: null,     required: false }, // starting height in px
 
         // which sides/corners can be dragged to resize
-        resizeTop:     { type: Boolean, default: false },       // top edge can be dragged
-        resizeBottom:  { type: Boolean, default: false },       // bottom edge can be dragged
-        resizeLeft:    { type: Boolean, default: false },       // left edge can be dragged
-        resizeRight:   { type: Boolean, default: false },       // right edge can be dragged
+        resizeTop:                 { type: Boolean, default: false,    required: false }, // top edge can be dragged
+        resizeBottom:              { type: Boolean, default: false,    required: false }, // bottom edge can be dragged
+        resizeLeft:                { type: Boolean, default: false,    required: false }, // left edge can be dragged
+        resizeRight:               { type: Boolean, default: false,    required: false }, // right edge can be dragged
 
         // handle visibility & style
-        hideEdges:     { type: Boolean, default: false },       // hide edge drag handles
-        hideCorners:   { type: Boolean, default: false },       // hide corner drag handles
-        fullEdge:      { type: Boolean, default: true },        // stretch edge handles across the full side vs. a compact centered handle
+        hideEdges:                 { type: Boolean, default: false,    required: false }, // hide edge drag handles
+        hideCorners:               { type: Boolean, default: false,    required: false }, // hide corner drag handles
+        fullEdge:                  { type: Boolean, default: true,     required: false }, // stretch edge handles across the full side vs. a compact centered handle
 
-        // size constraints
-        constraintWidthToParent:  { type: Boolean, default: false },  // constrain max width to parent
-        constraintHeightToParent: { type: Boolean, default: false },  // constrain max height to parent 
+        // parent constraints
+        constraintWidthToParent:   { type: Boolean, default: false,    required: false }, // constrain max width to parent
+        constraintHeightToParent:  { type: Boolean, default: false,    required: false }, // constrain max height to parent
     });
 
     // resizable container element

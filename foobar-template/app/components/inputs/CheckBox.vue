@@ -125,7 +125,7 @@
             <!-- SLOT BEFORE-->
             <slot name="before"/>
 
-            <InputsLabel v-if="label || description" :label="label" :for="name"
+            <InputsHelpersLabel v-if="label || description" :label="label" :for="name"
                 :description="description" :required="required" :slim="slim"
                 :description-class="
                     isNonEmptyString(description)
@@ -149,7 +149,7 @@
                 <template #label> <slot name="label"/> </template>
                 <template #description> <slot name="description"/> </template>
 
-            </InputsLabel>
+            </InputsHelpersLabel>
 
             <!-- SLOT AFTER-->
             <slot name="after"/>
@@ -157,7 +157,7 @@
         </label>
 
         <!-- ERROR MESSAGE -->
-        <InputsErrorMessage :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim" 
+        <InputsHelpersErrorMessage :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim" 
             class="mt-1"/>
 
     </div>

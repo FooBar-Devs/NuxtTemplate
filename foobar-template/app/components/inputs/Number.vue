@@ -202,7 +202,7 @@
 </script>
 
 <template>
-    <InputsInputWrapper :label="label" :description="description" :required="required"
+    <InputsHelpersInputWrapper :label="label" :description="description" :required="required"
         :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim"
         @wheel.passive.stop="scroll($event)"
         @wheel.stop.prevent>
@@ -298,7 +298,7 @@
             </div>
         </template>
 
-    </InputsInputWrapper>
+    </InputsHelpersInputWrapper>
 </template>
 
 <style scoped>

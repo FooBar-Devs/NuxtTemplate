@@ -2,6 +2,10 @@
     defineProps<{
         title: string;
     }>();
+
+    // icon of the current page, taken from the docs navigation
+    const route = useRoute();
+    const icon = computed(() => findDocsItem(route.path)?.icon);
 </script>
 
 <template>
@@ -9,7 +13,8 @@
 
         <header id="overview" class="flex flex-col gap-2">
             <TextMark color="primary" hasOutline> 
-                <span class="normal-case">&lt;{{ title }}&gt;</span> 
+                <Icon v-if="icon" :name="icon" class="text-base"/>
+                <span class="normal-case text-xs">&lt;{{ title }}&gt;</span> 
             </TextMark>
             <p class="text-justify">
                 <slot name="header"/>

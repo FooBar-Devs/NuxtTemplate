@@ -19,10 +19,15 @@
         },
     ];
 
+    const documentedSlots = [
+        { name: 'default', description: 'Highlighted text content.' },
+    ];
+
     const pageSections = [
         { id: 'basic-usage', title: 'Basic Usage' },
         { id: 'examples', title: 'Examples' },
         { id: 'live-example', title: 'Live Example' },
+        { id: 'slots', title: 'Slots' },
         { id: 'props', title: 'Props' },
     ];
 
@@ -106,6 +111,14 @@
                     </DocsPanel>
                 </div>
             </DocsArticleSection>
+            <DocsArticleSection id="slots" title="Slots">
+                <template #description>
+                    Place the highlighted text inside the default slot.
+                </template>
+
+                <DocsSlotsTable :rows="documentedSlots"/>
+            </DocsArticleSection>
+
 
             <DocsArticleSection id="props" title="Props">
                 <template #description>

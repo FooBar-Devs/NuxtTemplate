@@ -32,7 +32,7 @@
     ];
 
     const basicExample = `
-<InputsInputWrapper
+<InputsHelpersInputWrapper
     label="Wrapped Input"
     :error-message="errorMessage"
 >
@@ -41,10 +41,10 @@
         // text input...
     </template>
 
-</InputsInputWrapper>`;
+</InputsHelpersInputWrapper>`;
 
     const slotsExample = `
-<InputsInputWrapper>
+<InputsHelpersInputWrapper>
 
     <template #label>
         Custom Label
@@ -58,15 +58,15 @@
         Custom Input
     </template>
 
-</InputsInputWrapper>`;
+</InputsHelpersInputWrapper>`;
 </script>
 
 <template>
     <div class="flex gap-4">
-        <DocsArticle title="InputsInputWrapper">
+        <DocsArticle title="InputsHelpersInputWrapper">
 
             <template #header>
-                <b>InputsInputWrapper</b> is the shared scaffold used across form controls.
+                <b>InputsHelpersInputWrapper</b> is the shared scaffold used across form controls.
                 It combines labels, descriptions, input content, and validation feedback
                 into a single reusable structure for building custom input components.
             </template>
@@ -85,7 +85,7 @@
                     {{ basicExample }}
                 </DocsCodeExample>
 
-                <InputsInputWrapper
+                <InputsHelpersInputWrapper
                     label="Wrapped Input"
                     description="Input injected via slot"
                     :required="true"
@@ -97,7 +97,7 @@
                             placeholder="Type here"
                         >
                     </template>
-                </InputsInputWrapper>
+                </InputsHelpersInputWrapper>
 
             </DocsArticleSection>
 
@@ -133,7 +133,7 @@
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Wrapper" body-class="p-4" class="col-span-2">
 
-                        <InputsInputWrapper
+                        <InputsHelpersInputWrapper
                             label="Wrapped Input"
                             description="Input injected via slot"
                             :required="required"
@@ -149,7 +149,7 @@
                                     placeholder="Some input..."
                                 >
                             </template>
-                        </InputsInputWrapper>
+                        </InputsHelpersInputWrapper>
 
                     </DocsPanel>
 
@@ -169,7 +169,7 @@
                     {{ slotsExample }}
                 </DocsCodeExample>
 
-                <InputsInputWrapper>
+                <InputsHelpersInputWrapper>
                     <template #label>
                         Custom Labels
                     </template>
@@ -181,7 +181,7 @@
                     <template #input>
                         Custom Input
                     </template>
-                </InputsInputWrapper>
+                </InputsHelpersInputWrapper>
 
                 <DocsSlotsTable :rows="documentedSlots"/>
 

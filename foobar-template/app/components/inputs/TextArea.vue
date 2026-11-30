@@ -84,7 +84,7 @@
 </script>
 
 <template>
-    <InputsInputWrapper :label="label" :description="description" :required="required"
+    <InputsHelpersInputWrapper :label="label" :description="description" :required="required"
         :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :slim="slim"
         :errorStyle="errorStyle + (outsideCounter ? 
             `max-width: calc(100% - ${counterWidth + 6}px);` : 'max-width: 100%;')">
@@ -189,5 +189,5 @@
             
         </template>
 
-    </InputsInputWrapper>
+    </InputsHelpersInputWrapper>
 </template>

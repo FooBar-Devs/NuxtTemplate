@@ -4,6 +4,7 @@
         color: {
             type: String as () => keyof typeof BackgroundColor,
             default: "primary",
+            required: false,
         },
 
         // visual style modifiers

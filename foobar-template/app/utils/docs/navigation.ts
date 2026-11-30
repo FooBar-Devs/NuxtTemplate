@@ -2,7 +2,7 @@ export interface DocsNavItem {
     title: string;
     description: string;
     path?: string;
-    status: 'ready' | 'planned' | 'needs-review' | 'in-progress';
+    icon: string;
 }
 
 export interface DocsNavSection {
@@ -19,7 +19,7 @@ export const docsSections: DocsNavSection[] = [
                 description: `FooBar UI is a collection of reusable components and patterns for building web applications with a consistent look and feel.
                     It's main goal is theme customization utilizing Tailwind CSS.`,
                 path: '/components',
-                status: 'ready',
+                icon: 'tabler:layout-dashboard',
             },
         ],
     },
@@ -30,37 +30,37 @@ export const docsSections: DocsNavSection[] = [
                 title: 'Text Input',
                 description: 'Single-line input with vee-validate integration.',
                 path: '/components/inputs/text',
-                status: 'ready',
+                icon: 'tabler:forms',
             },
             {
                 title: 'Text Area Input',
                 description: 'Multi-line input with auto-resizing, max length, and vee-validate integration.',
                 path: '/components/inputs/textarea',
-                status: 'ready',
+                icon: 'tabler:align-left',
             },
             {
                 title: 'Number Input',
                 description: 'Single-line input with increment/decrement buttons, wheel support & vee-validate integration.',
                 path: '/components/inputs/number',
-                status: 'ready',
+                icon: 'tabler:number-123',
             },
             {
                 title: 'Checkbox Input',
                 description: 'Single-line checkbox input with vee-validate integration.',
                 path: '/components/inputs/checkbox',
-                status: 'ready',
+                icon: 'tabler:checkbox',
             },
             {
                 title: 'Dropdown Input',
                 description: 'Selection list patterns, examples, and behavior notes.',
                 path: '/components/inputs/dropdown',
-                status: 'ready',
+                icon: 'tabler:selector',
             },
             {
                 title: 'Color Input',
                 description: 'Color picker trigger used by theme editing surfaces.',
                 path: '/components/inputs/color',
-                status: 'ready',
+                icon: 'tabler:palette',
             },
         ],
     },
@@ -70,20 +70,20 @@ export const docsSections: DocsNavSection[] = [
             {
                 title: 'Label',
                 description: 'Reusable field label with description and required marker.',
-                path: '/components/inputs/label',
-                status: 'ready',
+                path: '/components/inputs/helpers/label',
+                icon: 'tabler:tag',
             },
             {
                 title: 'Error Message',
                 description: 'Animated validation feedback component.',
-                path: '/components/inputs/errormessage',
-                status: 'ready',
+                path: '/components/inputs/helpers/errormessage',
+                icon: 'tabler:alert-circle',
             },
             {
                 title: 'Input Wrapper',
                 description: 'Shared field wrapper for label, input, and error.',
-                path: '/components/inputs/wrapper',
-                status: 'ready',
+                path: '/components/inputs/helpers/wrapper',
+                icon: 'tabler:box-margin',
             },
         ],
     },
@@ -94,19 +94,19 @@ export const docsSections: DocsNavSection[] = [
                 title: 'Button',
                 description: 'Action variants, states, and usage guidance.',
                 path: '/components/buttons',
-                status: 'ready',
+                icon: 'tabler:click',
             },
             {
                 title: 'Toggle Button',
                 description: 'Compact binary switch with icon animations.',
                 path: '/components/buttons/toggle',
-                status: 'ready',
+                icon: 'tabler:toggle-right',
             },
             {
                 title: 'Collapse Button',
                 description: 'Directional compact trigger for collapsible UI panels.',
                 path: '/components/buttons/collapse',
-                status: 'ready',
+                icon: 'tabler:layout-sidebar-left-collapse',
             },
         ]
     }, 
@@ -118,7 +118,7 @@ export const docsSections: DocsNavSection[] = [
                 title: 'Image Preview',
                 description: 'Square image preview with pixel-art detection.',
                 path: '/components/images/preview',
-                status: 'ready',
+                icon: 'tabler:photo',
             },
         ]
     },
@@ -129,30 +129,42 @@ export const docsSections: DocsNavSection[] = [
                 title: 'Mark',
                 description: 'Inline text highlight with color variants.',
                 path: '/components/text/mark',
-                status: 'ready',
+                icon: 'tabler:highlight',
             },
             {
                 title: 'Line',
                 description: 'Horizontal and vertical line with color variants.',
                 path: '/components/text/line',
-                status: 'ready',
+                icon: 'tabler:separator',
             },
+        ]
+    },
+    {
+        title: 'Containers',
+        items: [
             {
                 title: 'Resizable Div',
                 description: 'Resizable container with configurable edges, corners, and constraints.',
-                path: '/components/text/resizablediv',
-                status: 'ready',
+                path: '/components/containers/resizablediv',
+                icon: 'tabler:arrows-diagonal',
             },
             {
                 title: 'BG Effect',
                 description: 'Background effect with color variants.',
-                path: '/components/text/bgeffect',
-                status: 'ready',
+                path: '/components/containers/bgeffect',
+                icon: 'tabler:background',
+            },
+            {
+                title: 'Block',
+                description: 'Themed content container with optional horizontal or vertical collapsing.',
+                path: '/components/containers/block',
+                icon: 'tabler:square-rounded',
             },
         ]
     }
 ];
 
-export const docsReadyItems = docsSections.flatMap((section) =>
-    section.items.filter((item) => item.status === 'ready')
-);
+export const docsItems = docsSections.flatMap((section) => section.items);
+
+// Finds the nav item for a given route path
+export const findDocsItem = (path: string) => docsItems.find((item) => item.path === path);

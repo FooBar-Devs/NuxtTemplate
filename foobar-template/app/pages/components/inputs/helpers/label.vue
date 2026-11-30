@@ -73,14 +73,14 @@
     ];
 
     const basicExample = `
-<InputsLabel 
+<InputsHelpersLabel 
     label="Display Name" 
     description="Shown under the label as helper text." 
     :required="true"
 />`;
 
     const slotsExample = `
-<InputsLabel label="" description="">
+<InputsHelpersLabel label="" description="">
 
     <template #label>
         <span class="font-medium">Slot Label</span>
@@ -90,14 +90,14 @@
         <span>Slot description</span>
     </template>
 
-</InputsLabel>`;
+</InputsHelpersLabel>`;
 </script>
 
 <template>
     <div class="flex gap-4">
-        <DocsArticle title="InputsLabel">
+        <DocsArticle title="InputsHelpersLabel">
             <template #header>
-                <b>InputsLabel</b> is the shared label component used across forms, dialogs, and
+                <b>InputsHelpersLabel</b> is the shared label component used across forms, dialogs, and
                 setting surfaces. It provides a consistent interface for displaying labels,
                 descriptions, and required indicators. It supports compact styling and custom
                 label and description content through slots.
@@ -116,8 +116,8 @@
                     {{ basicExample }}
                 </DocsCodeExample>
 
-                <InputsLabel label="Display Name" description="Shown under the label as helper text." :required="true" >
-                </InputsLabel>
+                <InputsHelpersLabel label="Display Name" description="Shown under the label as helper text." :required="true" >
+                </InputsHelpersLabel>
             </DocsArticleSection>
 
             <DocsArticleSection id="live-example" title="Live Example">
@@ -153,7 +153,7 @@
                     </DocsPanel>
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4" class="col-span-2">
-                        <InputsLabel
+                        <InputsHelpersLabel
                             :label="label"
                             :description="description"
                             :required="required"
@@ -168,7 +168,7 @@
                             <template v-if="customDescriptionSlot" #description>
                                 {{ customDescriptionSlot }}
                             </template>
-                        </InputsLabel>
+                        </InputsHelpersLabel>
                     </DocsPanel>
                 </div>
             </DocsArticleSection>
@@ -186,7 +186,7 @@
                     {{ slotsExample }}
                 </DocsCodeExample>
 
-                <InputsLabel label="" description="">
+                <InputsHelpersLabel label="" description="">
 
                     <template #label>
                         <span class="font-bold">Slot Label</span>
@@ -196,7 +196,7 @@
                         <span>Slot description</span>
                     </template>
 
-                </InputsLabel>
+                </InputsHelpersLabel>
 
                 <DocsSlotsTable :rows="documentedSlots" class="mt-6"/>
 

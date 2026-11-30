@@ -21,7 +21,7 @@
             
             <div class="transition-300 -mb-1"
                 :class="themeStore.uiSettings.glassEffect ? 'opacity-100 h-11': 'opacity-0 h-0 pointer-events-none'">
-                <InputsLabel label="Jačina efekta stakla" class="-mb-1 ml-1 mt-1" />
+                <InputsHelpersLabel label="Jačina efekta stakla" class="-mb-1 ml-1 mt-1" />
                 <div class="flex items-center gap-2">
                     <Icon name="material-symbols:refresh-rounded" @click="themeStore.uiSettings.blurStrength = 8"
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 
@@ -34,7 +34,7 @@
             </div>
             
             <div class="transition-300 -mb-1">
-                <InputsLabel label="Prozirnost elemenata" class="-mb-1 ml-1 mt-1" />
+                <InputsHelpersLabel label="Prozirnost elemenata" class="-mb-1 ml-1 mt-1" />
                 <div class="flex items-center gap-2">
                     <Icon name="material-symbols:refresh-rounded" @click="themeStore.uiSettings.cardOpacity = 0.25"
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 
@@ -47,7 +47,7 @@
             </div>
             
             <div class="transition-300 -mb-1">
-                <InputsLabel label="Zaobljenost elemenata" class="-mb-1 ml-1 mt-1" />
+                <InputsHelpersLabel label="Zaobljenost elemenata" class="-mb-1 ml-1 mt-1" />
                 <div class="flex items-center gap-2">
                     <Icon name="material-symbols:refresh-rounded" @click="themeStore.uiSettings.radiusSize = 1"
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 

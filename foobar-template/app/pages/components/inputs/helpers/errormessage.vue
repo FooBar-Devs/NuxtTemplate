@@ -20,15 +20,15 @@
     ];
 
     const basicExample = `
-<InputsErrorMessage error-message="Field is required.">`;
+<InputsHelpersErrorMessage error-message="Field is required.">`;
 </script>
 
 <template>
     <div class="flex gap-4">
-        <DocsArticle title="InputsErrorMessage">
+        <DocsArticle title="InputsHelpersErrorMessage">
 
             <template #header>
-                <b>InputsErrorMessage</b> is the shared validation feedback component used across
+                <b>InputsHelpersErrorMessage</b> is the shared validation feedback component used across
                 form inputs. It supports animated inline expansion and absolute positioning for
                 compact layouts.
             </template>
@@ -46,8 +46,8 @@
                     {{ basicExample }}
                 </DocsCodeExample>
 
-                <InputsErrorMessage error-message="Field is required." >
-                </InputsErrorMessage>
+                <InputsHelpersErrorMessage error-message="Field is required." >
+                </InputsHelpersErrorMessage>
 
             </DocsArticleSection>
 
@@ -85,13 +85,13 @@
 
                             </div>
 
-                            <InputsErrorMessage
+                            <InputsHelpersErrorMessage
                                 :error-message="errorMessage"
                                 :error-absolute="errorAbsolute"
                                 :error-position="errorPosition"
                                 :slim="slim"
                             >
-                            </InputsErrorMessage>
+                            </InputsHelpersErrorMessage>
                         </div>
 
                     </DocsPanel>

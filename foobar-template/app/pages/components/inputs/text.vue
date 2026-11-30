@@ -124,12 +124,23 @@
         },
     ];
 
+    const documentedSlots = [
+        { name: 'label', description: 'Custom content rendered after the label text.' },
+        { name: 'description', description: 'Custom content rendered after the description text. Only shown when description is set.' },
+    ];
+
+    const documentedMethods = [
+        { method: 'update(value)', description: 'Sets the input value and syncs v-model and the vee-validate field state.', parameters: [{ name: 'value', type: 'string', description: 'New input value.', required: true, default: '' }], returns: 'void' },
+    ];
+
     const pageSections = [
         { id: 'overview', title: 'Overview' },
         { id: 'basic-usage', title: 'Basic Usage' },
         { id: 'live-example', title: 'Live Example' },
         { id: 'onKeyPress', title: 'On Key Press' },
         { id: 'validation', title: 'Validation' },
+        { id: 'slots', title: 'Slots' },
+        { id: 'methods', title: 'Methods' },
         { id: 'props', title: 'Props' },
     ];
 
@@ -357,6 +368,22 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                 </Form>
 
             </DocsArticleSection>
+            <DocsArticleSection id="slots" title="Slots">
+                <template #description>
+                    Use slots to render custom label and description content.
+                </template>
+
+                <DocsSlotsTable :rows="documentedSlots"/>
+            </DocsArticleSection>
+            <DocsArticleSection id="methods" title="Methods">
+                <template #description>
+                    Call this method through a component ref.
+                </template>
+
+                <DocsMethodsTable :rows="documentedMethods"/>
+            </DocsArticleSection>
+
+
 
             <DocsArticleSection id="props" title="Props">
                 <template #description>

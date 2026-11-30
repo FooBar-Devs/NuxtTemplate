@@ -103,6 +103,13 @@
             required: false,
         },
         {
+            property: 'errorStyle',
+            description: 'Optional style override for error message container.',
+            type: 'string',
+            default: '',
+            required: false,
+        },
+        {
             property: 'icon',
             description: 'Optional Iconify icon displayed inside the input.',
             type: 'string',
@@ -151,13 +158,6 @@
             default: true,
             required: false,
         },
-        {
-            property: 'watch',
-            description: 'Emitted when the value changes, for parent component watchers.',
-            type: 'function',
-            default: '(value) => {}',
-            required: false,
-        }
     ];
 
     const basicExample =
@@ -227,10 +227,26 @@
 </template>
 `;
 
+    const documentedEvents = [
+        { method: 'watch', description: 'Emitted when the value changes, for parent component watchers.', parameters: [{ name: 'value', type: 'number | null', description: 'New value.', required: true, default: '' }], returns: 'void' },
+    ];
+
+    const documentedSlots = [
+        { name: 'label', description: 'Custom content rendered after the label text.' },
+        { name: 'description', description: 'Custom content rendered after the description text. Only shown when description is set.' },
+    ];
+
+    const documentedMethods = [
+        { method: 'update(value)', description: 'Sets the value, rounds it to the round prop, clamps it to min/max, and emits v-model and watch. Pass null to clear the input.', parameters: [{ name: 'value', type: 'number | null', description: 'New value, or null to clear.', required: true, default: '' }], returns: 'void' },
+    ];
+
     const pageSections = [
         { id: 'basic-usage', title: 'Basic Usage' },
         { id: 'live-example', title: 'Live Example' },
         { id: 'validation', title: 'Validation' },
+        { id: 'events', title: 'Events' },
+        { id: 'slots', title: 'Slots' },
+        { id: 'methods', title: 'Methods' },
         { id: 'props', title: 'Props' },
     ];
 </script>
@@ -346,6 +362,30 @@
                     <InputsNumber v-model="validationExampleValue" name="number" label="Number" :min="1" :max="100"/>
                     <InputsButton class="mt-3" slim type="submit">Submit</InputsButton>
                 </Form>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="events" title="Events">
+                <template #description>
+                    Besides <b>v-model</b>, the component emits <b>watch</b> on every value change.
+                </template>
+
+                <DocsMethodsTable :rows="documentedEvents"/>
+            </DocsArticleSection>
+            <DocsArticleSection id="slots" title="Slots">
+                <template #description>
+                    Use slots to render custom label and description content.
+                </template>
+
+                <DocsSlotsTable :rows="documentedSlots"/>
+            </DocsArticleSection>
+
+
+            <DocsArticleSection id="methods" title="Methods">
+                <template #description>
+                    Call this method through a component ref.
+                </template>
+
+                <DocsMethodsTable :rows="documentedMethods"/>
             </DocsArticleSection>
 
             <!-- Props section -->

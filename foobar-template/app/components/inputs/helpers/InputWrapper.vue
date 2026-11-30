@@ -26,15 +26,15 @@
         ]">
 
         <!-- LABEL -->
-        <InputsLabel :label="label" :description="description" :required="required" :slim="slim">
+        <InputsHelpersLabel :label="label" :description="description" :required="required" :slim="slim">
             <template #label> <slot name="label"/> </template>
             <template #description> <slot name="description"/> </template>
-        </InputsLabel>
+        </InputsHelpersLabel>
 
         <slot name="input"/>
 
         <!-- ERROR MESSAGE -->
-        <InputsErrorMessage :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim" />
+        <InputsHelpersErrorMessage :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim" />
 
     </div>
 </template>

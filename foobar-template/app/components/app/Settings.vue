@@ -43,7 +43,7 @@
 <template>
     <div class="fixed z-100 top-8 right-10 flex flex-col transition-300 ease-in px-6 pt-6 pb-6 pointer-events-none"
         :class="!themeStore.settingsOpen ? 'opacity-0 pointer-events-none blur-sm z-2000' : 'opacity-100'">
-        <TextResizableDiv resize-bottom resize-left hide-edges
+        <ContainersResizableDiv resize-bottom resize-left hide-edges
             :min-width="408" :min-height="328" :initial-height="816"
             class="overflow-hidden rounded-lg shadow-dark dark:shadow-light aspect-square z-5 wh-full
             flex-col-full text-xs dark:bg-TBD-bg-dark/50
@@ -51,7 +51,7 @@
             :class="themeStore.settingsOpen ? 'pointer-events-auto' : 'pointer-events-none'" ref="settingsPanel"
             id="TUTORIAL_settings">
 
-            <TextBGEffect/>
+            <ContainersBGEffect/>
             
             <div class="overflow-y-auto overflow-x-hidden flex-col-full">
                 <div class="w-full min-w-102 min-h-8 flex overflow-hidden text-center text-sm">
@@ -103,6 +103,6 @@
                 </div>
 
             </div>
-        </TextResizableDiv>
+        </ContainersResizableDiv>
     </div>
 </template>

@@ -54,15 +54,20 @@
         { method: 'resetSize()', description: 'Restores the configured initial dimensions.', parameters: [], returns: 'void' },
     ];
 
+    const documentedSlots = [
+        { name: 'default', description: 'Container content.' },
+    ];
+
     const pageSections = [
         { id: 'basic-usage', title: 'Basic Usage' },
         { id: 'live-example', title: 'Live Example' },
         { id: 'methods', title: 'Methods' },
+        { id: 'slots', title: 'Slots' },
         { id: 'props', title: 'Props' },
     ];
 
     const basicUsageExample = `
-<TextResizableDiv
+<ContainersResizableDiv
     :initial-width="320" :initial-height="180"
     resize-right resize-bottom
     constraintWidthToParent
@@ -70,14 +75,14 @@
     <div class="p-4">
         Resize me
     </div>
-</TextResizableDiv>`;
+</ContainersResizableDiv>`;
 </script>
 
 <template>
     <div class="flex gap-4">
-        <DocsArticle title="TextResizableDiv">
+        <DocsArticle title="ContainersResizableDiv">
             <template #header>
-                <b>TextResizableDiv</b> wraps content in a container that users can resize from
+                <b>ContainersResizableDiv</b> wraps content in a container that users can resize from
                 selected edges and corners.
             </template>
 
@@ -93,11 +98,11 @@
                     {{ basicUsageExample }}
                 </DocsCodeExample>
 
-                <TextResizableDiv :initial-width="320" :initial-height="120" resize-right resize-bottom constraintWidthToParent>
+                <ContainersResizableDiv :initial-width="320" :initial-height="120" resize-right resize-bottom constraintWidthToParent>
                     <div class="flex-center h-full rounded-md bg-TBD-bg-dark/10 p-4 dark:bg-TBD-bg-light/10">
                         Resize me
                     </div>
-                </TextResizableDiv>
+                </ContainersResizableDiv>
             </DocsArticleSection>
 
             <DocsArticleSection id="live-example" title="Live Example">
@@ -138,7 +143,7 @@
                     </DocsPanel>
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="flex-center grow">
-                        <TextResizableDiv
+                        <ContainersResizableDiv
                             ref="preview"
                             :key="previewKey"
                             :min-width="minWidth"
@@ -159,7 +164,7 @@
                             <div class="flex-center text-center h-full rounded-md bg-TBD-primary-light/15 p-4 dark:bg-TBD-primary-dark/15">
                                 Drag an enabled edge
                             </div>
-                        </TextResizableDiv>
+                        </ContainersResizableDiv>
                     </DocsPanel>
                 </div>
             </DocsArticleSection>
@@ -171,6 +176,14 @@
 
                 <DocsMethodsTable :rows="documentedMethods"/>
             </DocsArticleSection>
+            <DocsArticleSection id="slots" title="Slots">
+                <template #description>
+                    Content placed in the default slot fills the resizable area.
+                </template>
+
+                <DocsSlotsTable :rows="documentedSlots"/>
+            </DocsArticleSection>
+
 
             <DocsArticleSection id="props" title="Props">
                 <DocsPropsTable :rows="documentedProps"/>

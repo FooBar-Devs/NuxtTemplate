@@ -1,10 +1,7 @@
 <script setup lang="ts">
-    import { docsReadyItems, docsSections } from '~/utils/docs/navigation';
+    import { docsItems } from '~/utils/docs/navigation';
 
-    const featuredItems = docsReadyItems.filter((item) => item.path !== '/components');
-    const queuedItems = docsSections
-        .flatMap((section) => section.items)
-        .filter((item) => item.status !== 'ready');
+    const featuredItems = docsItems.filter((item) => item.path !== '/components');
 </script>
 
 <template>
@@ -47,20 +44,12 @@
                 </div>
             </div>
 
-            <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-                <DocsPanel icon="tabler:components" eyebrow="Available Pages" title="Current Docs Pages">
-                    <div class="grid gap-3 grid-cols-2">
-                        <NuxtLink v-for="item in featuredItems" :key="item.title" :to="item.path">
-                            <DocsCard :item="item" class="h-full"/>
-                        </NuxtLink>
-                    </div>
-                </DocsPanel>
-
-                <DocsPanel icon="tabler:clock-hour-4" eyebrow="Roadmap" title="Queued Components" tone="contrast">
-                    <div class="space-y-2">
-                        <DocsCard v-for="item in queuedItems" :key="item.title" :item="item"/>
-                    </div>
-                </DocsPanel>
-            </div>
+            <DocsPanel icon="tabler:components" eyebrow="Available Pages" title="Current Docs Pages">
+                <div class="grid gap-3 grid-cols-3">
+                    <NuxtLink v-for="item in featuredItems" :key="item.title" :to="item.path">
+                        <DocsCard :item="item" class="h-full"/>
+                    </NuxtLink>
+                </div>
+            </DocsPanel>
     </div>
 </template>

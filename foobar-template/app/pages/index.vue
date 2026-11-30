@@ -2,7 +2,7 @@
     <div class="w-full self-baseline px-window py-8 text-TBD-text-dark dark:text-TBD-text-light">
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-4">
             <section class="relative overflow-hidden rounded-2xl border border-TBD-bg-dark/10 shadow-dark dark:border-TBD-bg-light/10 dark:shadow-light">
-                <TextBGEffect/>
+                <ContainersBGEffect/>
 
                 <div class="relative z-1 space-y-4 p-6 sm:p-8">
                     <div class="space-y-2">

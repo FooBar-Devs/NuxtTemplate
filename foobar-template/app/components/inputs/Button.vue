@@ -4,6 +4,7 @@
         color: {
             type: String as () => keyof typeof ButtonBackground,
             default: "primary",
+            required: false,
         },
 
         // button style modifiers

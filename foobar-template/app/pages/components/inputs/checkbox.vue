@@ -79,6 +79,13 @@
             required: false,
         },
         {
+            property: 'errorStyle',
+            description: 'Optional style override for error message container.',
+            type: 'string',
+            default: '',
+            required: false,
+        },
+        {
             property: 'slim',
             description: 'Uses the compact checkbox sizing and spacing.',
             type: 'boolean',
@@ -95,7 +102,13 @@
         {
             name: 'after',
             description: 'Custom content displayed after the checkbox label and description.',
-        }
+        },
+        { name: 'label', description: 'Custom content rendered after the label text.' },
+        { name: 'description', description: 'Custom content rendered after the description text. Only shown when description is set.' },
+    ];
+
+    const documentedMethods = [
+        { method: 'update(value)', description: 'Sets the checked state and syncs v-model and the vee-validate field state.', parameters: [{ name: 'value', type: 'boolean', description: 'New checked state.', required: true, default: '' }], returns: 'void' },
     ];
 
     const pageSections = [
@@ -104,6 +117,7 @@
         { id: 'live-example', title: 'Live Example' },
         { id: 'validation', title: 'Validation' },
         { id: 'slots', title: 'Slots' },
+        { id: 'methods', title: 'Methods' },
         { id: 'props', title: 'Props' },
     ];    
 
@@ -332,6 +346,14 @@
 
                 <DocsSlotsTable :rows="documentedSlots" class="mt-6"/>
 
+            </DocsArticleSection>
+
+            <DocsArticleSection id="methods" title="Methods">
+                <template #description>
+                    Call this method through a component ref.
+                </template>
+
+                <DocsMethodsTable :rows="documentedMethods"/>
             </DocsArticleSection>
 
             <!-- Props section -->
