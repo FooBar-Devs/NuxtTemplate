@@ -1,7 +1,7 @@
 <script setup lang="ts">
     const props = defineProps({
         // v-model value
-        modelValue: { type: [Number, null], default: 0, required: true },
+        modelValue: { type: [Number, null], default: 0, required: false },
 
         // input interaction props
         disabled: { type: Boolean, default: false, required: false },             // disables input interaction
@@ -9,7 +9,7 @@
 
         // form field props
         required:      { type: Boolean, default: false,        required: false }, // marks field as required
-        name:          { type: String,  default: "nameNeeded", required: true },  // input name/id (also used for form + validation)
+        name:          { type: String,  default: "nameNeeded", required: false },  // input name/id (also used for form + validation)
         label:         { type: String,  default: "",           required: false }, // label text above input
         description:   { type: String,  default: "",           required: false }, // helper text under label
         placeholder:   { type: String, default: "",            required: false }, // placeholder text shown when empty (null)

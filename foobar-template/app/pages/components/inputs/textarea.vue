@@ -26,7 +26,7 @@
             description: 'Textarea value.',
             type: ['String', 'Number'],
             default: '',
-            required: true,
+            required: false,
         },
         {
             property: 'disabled',
@@ -54,7 +54,7 @@
             description: 'Textarea name/id (also used for form + validation).',
             type: 'string',
             default: 'nameNeeded',
-            required: true,
+            required: false,
         },
         {
             property: 'label',

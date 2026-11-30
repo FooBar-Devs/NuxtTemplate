@@ -37,7 +37,7 @@
             description: 'Numeric value synchronized with the parent component.',
             type: ['number', 'null'],
             default: 0,
-            required: true,
+            required: false,
         },
         {
             property: 'disabled',
@@ -65,7 +65,7 @@
             description: 'Input name/id used for form registration and validation.',
             type: 'string',
             default: 'nameNeeded',
-            required: true,
+            required: false,
         },
         {
             property: 'label',

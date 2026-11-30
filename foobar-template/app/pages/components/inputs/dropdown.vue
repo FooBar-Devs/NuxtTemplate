@@ -32,7 +32,7 @@
             description: 'Current selected value synchronized with the parent component.',
             type: 'object | string | number | boolean | null',
             default: '',
-            required: true,
+            required: false,
         },
         {
             property: 'list',
@@ -88,7 +88,7 @@
             description: 'Input name and id used for form registration and validation.',
             type: 'string',
             default: 'nameNeeded',
-            required: true,
+            required: false,
         },
         {
             property: 'label',

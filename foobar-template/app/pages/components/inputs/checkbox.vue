@@ -20,7 +20,7 @@
             description: 'Current checked state synchronized with the parent component.',
             type: 'boolean',
             default: false,
-            required: true,
+            required: false,
         },
         {
             property: 'disabled',
@@ -48,7 +48,7 @@
             description: 'Input name and id used for form registration and validation.',
             type: 'string',
             default: 'nameNeeded',
-            required: true,
+            required: false,
         },
         {
             property: 'label',

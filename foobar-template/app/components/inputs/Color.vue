@@ -4,10 +4,10 @@
     const props = defineProps({
 
         // v-model value
-        modelValue:   { type: String,  default: 'rgb(255, 255, 255)', required: true },
+        modelValue:   { type: String,  default: 'rgb(255, 255, 255)', required: false },
 
         // color item indices
-        name:         { type: String,  default: '',      required: true  }, // Unique name for the color item
+        name:         { type: String,  default: '',      required: false }, // Unique name for the color item
         label:        { type: String,  default: '',      required: false }, // Label for the color item
 
         // Color picker configuration

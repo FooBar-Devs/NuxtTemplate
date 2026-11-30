@@ -22,7 +22,7 @@
             description: 'Input value', 
             type: ['String', 'Number'],
             default: '',
-            required: true,
+            required: false,
         },
         { 
             property: 'disabled',  
@@ -50,7 +50,7 @@
             description: 'Input name/id (also used for form + validation).',                
             type: 'string',
             default: 'nameNeeded',
-            required: true, 
+            required: false, 
         },
         { 
             property: 'label',     

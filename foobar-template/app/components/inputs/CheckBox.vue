@@ -1,7 +1,7 @@
 <script setup lang="ts">
     const props = defineProps({
         // v-model value
-        modelValue: { type: Boolean, default: false, required: true },
+        modelValue: { type: Boolean, default: false, required: false },
 
         // input interaction props
         disabled:  { type: Boolean, default: false, required: false },            // disables input interaction
@@ -9,7 +9,7 @@
 
         // checkbox field props
         required:      { type: Boolean, default: false,        required: false }, // marks field as required
-        name:          { type: String,  default: "nameNeeded", required: true  }, // checkbox name/id (also used for form + validation)
+        name:          { type: String,  default: "nameNeeded", required: false }, // checkbox name/id (also used for form + validation)
         label:         { type: String,  default: "",           required: false }, // checkbox label/id
         description:   { type: String,  default: "",           required: false }, // helper text
         

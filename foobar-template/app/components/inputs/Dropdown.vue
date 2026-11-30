@@ -6,7 +6,7 @@
         // v-model value
         modelValue: { 
             type: [Array, Object, String, Number, Boolean] as PropType<Record<string, any> | string | number | boolean | null | Array<Record<string, any> | string | number | boolean>>, 
-            default: "", required: true, 
+            default: "", required: false, 
         },
 
         // dropdown data
@@ -24,7 +24,7 @@
 
         // form field props
         required:        { type: Boolean, default: false,        required: false }, // marks field as required
-        name:            { type: String,  default: "nameNeeded", required: true  }, // input name/id (also used for form + validation)
+        name:            { type: String,  default: "nameNeeded", required: false }, // input name/id (also used for form + validation)
         label:           { type: String,  default: "",           required: false }, // label text above input
         description:     { type: String,  default: "",           required: false }, // helper text under label
         placeholder:     { type: String,  default: "",           required: false }, // placeholder text shown when empty
