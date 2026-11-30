@@ -111,6 +111,9 @@ body {
         height: --spacing(--value(number));
     }
 }
+.scrollbar-none::-webkit-scrollbar {
+    display: none;
+}
 
 /* TRANSITION */
 @utility transition-100  { @apply transition-all duration-100 }

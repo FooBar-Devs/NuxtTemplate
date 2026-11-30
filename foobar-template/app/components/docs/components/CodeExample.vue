@@ -56,7 +56,7 @@
 </script>
 
 <template>
-    <DocsPanel :eyebrow="eyebrow" :title="title" tone="primary" :sticky="sticky" body-class="p-0">
+    <DocsPanel :eyebrow="eyebrow" :title="title" tone="primary" :sticky="sticky" body-class="p-0!">
         <template #header-right>
             <div class="flex items-center gap-3 text-[11px] opacity-70">
                 <span class="size-3 ring-1 ring-TBD-bg-light dark:ring-TBD-bg-dark  rounded-full bg-TBD-error-light dark:bg-TBD-error-dark"/>
@@ -69,7 +69,7 @@
             {{ description }}
         </div>
 
-<pre class="overflow-x-auto bg-TBD-bg-light/50 px-4 py-3 text-xs leading-6 text-TBD-text-dark dark:bg-TBD-bg-dark/50 dark:text-TBD-text-light">
+<pre class="overflow-x-auto bg-TBD-bg-light/50 px-4 py-3 text-xs my-0! leading-6 text-TBD-text-dark dark:bg-TBD-bg-dark/50 dark:text-TBD-text-light">
 <code ref="codeElement" :class="`language-${props.language}`"><slot/></code>
 </pre>
 

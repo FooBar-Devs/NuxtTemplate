@@ -37,9 +37,9 @@
                         </InputsButton>
                     </div>
                     
-                    <div class="flex w-full gap-1">
-                        <InputsImagePreview :image="themeStore.getImagePreview(image)"/>
-                        <InputsTextArea class="grow w-0!" :height="80" v-model="image.style" 
+                    <div class="flex w-full gap-1 -mb-4">
+                        <InputsImagePreview class="aspect-square max-h-24 min-w-24 mb-2" :image="themeStore.getImagePreview(image)"/>
+                        <InputsTextArea class="grow w-0!" :height="96" v-model="image.style" 
                             slim name="imageStyle" placeholder="Stil slike..."/>
                     </div>
                 </div>

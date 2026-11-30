@@ -32,8 +32,6 @@
     // current container dimensions
     const width = ref<number | null>(props.initialWidth);
     const height = ref<number | null>(props.initialHeight);
-    const renderedWidth = ref(0);
-    const renderedHeight = ref(0);
     const expandedWidth = ref<number | null>(props.initialWidth);
     const expandedHeight = ref<number | null>(props.initialHeight);
     const isCollapsing = ref(false);
@@ -114,95 +112,247 @@
         height: height.value != null ? `${height.value}px` : undefined,
     }));
 
+    // smallest size that keeps the handles grabbable
+    const HANDLE_SAFE_SPACE = 32;
+
+    // edge handles are hidden below this side length
+    const EDGE_HANDLE_MIN_SIZE = 72;
+
+    // whether the container is large enough to show edge handles (only re-renders when this flips)
+    const wideEnough = ref(true);
+    const tallEnough = ref(true);
+
     // Hides an edge handle once the container is too small to safely grab it
-    const canShowEdgeHandle = (axis: string) => {
-        const sideLength = axis === 'horizontal' ? renderedWidth.value : renderedHeight.value;
-        return sideLength >= 72;
+    const canShowEdgeHandle = (axis: string) => axis === 'horizontal' ? wideEnough.value : tallEnough.value;
+
+    const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+    // Visible viewport size (excludes scrollbars)
+    const viewportSize = () => ({
+        width:  document.documentElement.clientWidth,
+        height: document.documentElement.clientHeight,
+    });
+
+    // Effective minimum size
+    const minSize = () => ({
+        width:  Math.max(props.minWidth, HANDLE_SAFE_SPACE),
+        height: Math.max(props.minHeight, HANDLE_SAFE_SPACE),
+    });
+
+    // Applies a size to the refs and directly to the element, so it can be measured right away
+    const applySize = (newWidth: number | null, newHeight: number | null) => {
+        width.value = newWidth;
+        height.value = newHeight;
+        if (!container.value) return;
+        if (newWidth  != null) container.value.style.width  = `${newWidth}px`;
+        if (newHeight != null) container.value.style.height = `${newHeight}px`;
     };
 
-    let resizing: ResizeDir | null = null;
-    let startX = 0;
-    let startY = 0;
-    let startW = 0;
-    let startH = 0;
-    const HANDLE_SAFE_SPACE = 32;
-    const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+    // Allowed area in viewport coordinates
+    interface Bounds { left: number; right: number; top: number; bottom: number }
+
+    // Shrinks the container when it overflows the allowed area. Works for any layout,
+    // because it measures where the container actually ended up.
+    const keepInBounds = (bounds: Bounds, checkWidth: boolean, checkHeight: boolean) => {
+        const el = container.value;
+        if (!el) return;
+
+        const rect = el.getBoundingClientRect();
+        const min = minSize();
+
+        if (checkWidth && width.value != null) {
+            const overflow = Math.max(0, rect.right - bounds.right) + Math.max(0, bounds.left - rect.left);
+            if (overflow > 0) applySize(Math.max(min.width, width.value - overflow), height.value);
+        }
+
+        if (checkHeight && height.value != null) {
+            const overflow = Math.max(0, rect.bottom - bounds.bottom) + Math.max(0, bounds.top - rect.top);
+            if (overflow > 0) applySize(width.value, Math.max(min.height, height.value - overflow));
+        }
+    };
+
+    // Resize direction as axis multipliers (-1 = grows towards left/top, 1 = towards right/bottom)
+    const DIRECTION_AXES: Record<ResizeDir, { x: -1 | 0 | 1; y: -1 | 0 | 1 }> = {
+        'top':          { x:  0, y: -1 },
+        'bottom':       { x:  0, y:  1 },
+        'left':         { x: -1, y:  0 },
+        'right':        { x:  1, y:  0 },
+        'top-left':     { x: -1, y: -1 },
+        'top-right':    { x:  1, y: -1 },
+        'bottom-left':  { x: -1, y:  1 },
+        'bottom-right': { x:  1, y:  1 },
+    };
+
+    // Active drag state, computed once on pointerdown
+    interface DragState {
+        axes: { x: number; y: number };
+        startX: number;
+        startY: number;
+        startW: number;
+        startH: number;
+        minW: number;
+        minH: number;
+        maxW: number;
+        maxH: number;
+        bounds: Bounds;
+    }
+
+    let drag: DragState | null = null;
+    let latestPointer: { x: number; y: number } | null = null;
+    let dragFrame = 0;
+
+    // Applies the latest pointer position (at most once per animation frame)
+    const applyDrag = () => {
+        dragFrame = 0;
+        if (!drag || !latestPointer) return;
+
+        const { axes } = drag;
+        const deltaX = latestPointer.x - drag.startX;
+        const deltaY = latestPointer.y - drag.startY;
+
+        applySize(
+            axes.x ? clamp(drag.startW + axes.x * deltaX, drag.minW, drag.maxW) : width.value,
+            axes.y ? clamp(drag.startH + axes.y * deltaY, drag.minH, drag.maxH) : height.value,
+        );
+
+        // never let the dragged size leave the screen
+        keepInBounds(drag.bounds, axes.x !== 0, axes.y !== 0);
+    };
 
     // Begins a drag-resize on pointerdown
     const onPointerDown = (event: PointerEvent, direction: ResizeDir) => {
-        if (!container.value || event.button !== 0) return;
-        resizing = direction;
-        startX = event.clientX;
-        startY = event.clientY;
-        startW = container.value.offsetWidth;
-        startH = container.value.offsetHeight;
+        const el = container.value;
+        if (!el || event.button !== 0) return;
+
         event.preventDefault();
         event.stopPropagation();
-        (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-        window.addEventListener('pointermove', onPointerMove);
-        window.addEventListener('pointerup', onPointerUp, { once: true });
-        window.addEventListener('pointercancel', onPointerUp, { once: true });
+
+        const min = minSize();
+        const parent = el.parentElement;
+        const rect = el.getBoundingClientRect();
+        const viewport = viewportSize();
+
+        drag = {
+            axes: DIRECTION_AXES[direction],
+            startX: event.clientX,
+            startY: event.clientY,
+            startW: el.offsetWidth,
+            startH: el.offsetHeight,
+            minW: min.width,
+            minH: min.height,
+            maxW: props.constraintWidthToParent
+                ? Math.max(min.width, parent?.offsetWidth ?? Infinity)
+                : props.maxWidth === -1 ? Infinity : props.maxWidth,
+            maxH: props.constraintHeightToParent
+                ? Math.max(min.height, parent?.offsetHeight ?? Infinity)
+                : props.maxHeight === -1 ? Infinity : props.maxHeight,
+            // the screen, widened only by parts that were already off-screen when the drag started
+            bounds: {
+                left:   Math.min(0, rect.left),
+                top:    Math.min(0, rect.top),
+                right:  Math.max(viewport.width, rect.right),
+                bottom: Math.max(viewport.height, rect.bottom),
+            },
+        };
+        latestPointer = { x: event.clientX, y: event.clientY };
+
+        const handle = event.currentTarget as HTMLElement;
+        handle.setPointerCapture(event.pointerId);
+
+        // keep the resize cursor and block text selection for the whole drag
+        document.body.style.cursor = getComputedStyle(handle).cursor;
+        document.body.style.userSelect = 'none';
+
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+        window.addEventListener('pointerup', stopDrag);
+        window.addEventListener('pointercancel', stopDrag);
     };
 
-    // Updates dimensions while resizing
+    // Stores the latest pointer position and schedules one update per frame
     const onPointerMove = (event: PointerEvent) => {
-        if (!resizing) return;
-
-        const deltaX = event.clientX - startX;
-        const deltaY = event.clientY - startY;
-
-        const minWidth  = Math.max(props.minWidth, HANDLE_SAFE_SPACE);
-        const minHeight = Math.max(props.minHeight, HANDLE_SAFE_SPACE);
-
-        const parentWidth  = container.value?.parentElement?.offsetWidth ?? Infinity;
-        const parentHeight = container.value?.parentElement?.offsetHeight ?? Infinity;
-
-        const maxWidth  = props.constraintWidthToParent ? Math.max(minWidth, parentWidth) : props.maxWidth == -1 ? Infinity : props.maxWidth;
-        const maxHeight = props.constraintHeightToParent ? Math.max(minHeight, parentHeight) : props.maxHeight == -1 ? Infinity : props.maxHeight;
-
-        const movesRight  = resizing === 'right'  || resizing === 'top-right'   || resizing === 'bottom-right';
-        const movesLeft   = resizing === 'left'   || resizing === 'top-left'    || resizing === 'bottom-left';
-        const movesBottom = resizing === 'bottom' || resizing === 'bottom-left' || resizing === 'bottom-right';
-        const movesTop    = resizing === 'top'    || resizing === 'top-left'    || resizing === 'top-right';
-
-        // right handle
-        if (movesRight) {
-            width.value = clamp(startW + deltaX, minWidth, maxWidth);
-        }
-
-        // left handle
-        if (movesLeft) {
-            const newWidth = clamp(startW - deltaX, minWidth, maxWidth);
-            width.value = newWidth;
-        }
-
-        // bottom handle
-        if (movesBottom) {
-            height.value = clamp(startH + deltaY, minHeight, maxHeight);
-        }
-
-        // top handle
-        if (movesTop) {
-            const newHeight = clamp(startH - deltaY, minHeight, maxHeight);
-            height.value = newHeight;
-        }
-
-        renderedWidth.value  = container.value?.offsetWidth  ?? renderedWidth.value;
-        renderedHeight.value = container.value?.offsetHeight ?? renderedHeight.value;
+        if (!drag) return;
+        latestPointer = { x: event.clientX, y: event.clientY };
+        if (!dragFrame) dragFrame = requestAnimationFrame(applyDrag);
     };
 
     // Stops resizing and removes listeners
-    const onPointerUp = (event: PointerEvent) => {
-        resizing = null;
+    const stopDrag = () => {
+        if (dragFrame) {
+            cancelAnimationFrame(dragFrame);
+            applyDrag(); // apply the final pointer position
+        }
+        drag = null;
+        latestPointer = null;
+
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
 
         window.removeEventListener('pointermove', onPointerMove);
-        window.removeEventListener('pointerup', onPointerUp);
-        window.removeEventListener('pointercancel', onPointerUp);
+        window.removeEventListener('pointerup', stopDrag);
+        window.removeEventListener('pointercancel', stopDrag);
     };
 
+    // Re-fits the container when the browser window gets smaller
+    let viewportFrame = 0;
+    let lastViewport = { width: 0, height: 0 };
+
+    const onWindowResize = () => {
+        if (viewportFrame) return;
+        viewportFrame = requestAnimationFrame(() => {
+            viewportFrame = 0;
+            const el = container.value;
+            if (!el || drag || isCollapsing.value) return;
+
+            const viewport = viewportSize();
+            const rect = el.getBoundingClientRect();
+
+            // only clamp an edge that was on screen before the window changed size
+            keepInBounds({
+                left:   Math.min(0, rect.left),
+                top:    Math.min(0, rect.top),
+                right:  rect.right  <= lastViewport.width  ? viewport.width  : Infinity,
+                bottom: rect.bottom <= lastViewport.height ? viewport.height : Infinity,
+            }, true, true);
+
+            lastViewport = viewport;
+        });
+    };
+
+    // Tracks the rendered size for handle visibility without reading layout on every move
+    let resizeObserver: ResizeObserver | null = null;
+
     onMounted(() => {
-        renderedWidth.value  = container.value?.offsetWidth  ?? 0;
-        renderedHeight.value = container.value?.offsetHeight ?? 0;
+        const el = container.value;
+        if (!el) return;
+
+        lastViewport = viewportSize();
+
+        resizeObserver = new ResizeObserver(([entry]) => {
+            const box = entry?.borderBoxSize?.[0];
+            const w = box ? box.inlineSize : el.offsetWidth;
+            const h = box ? box.blockSize : el.offsetHeight;
+            wideEnough.value = w >= EDGE_HANDLE_MIN_SIZE;
+            tallEnough.value = h >= EDGE_HANDLE_MIN_SIZE;
+        });
+        resizeObserver.observe(el);
+
+        window.addEventListener('resize', onWindowResize, { passive: true });
+
+        // an initial size larger than the screen is fitted right away
+        keepInBounds({
+            left: Math.min(0, el.getBoundingClientRect().left),
+            top: Math.min(0, el.getBoundingClientRect().top),
+            right: lastViewport.width,
+            bottom: Infinity,
+        }, true, false);
+    });
+
+    onBeforeUnmount(() => {
+        if (drag) stopDrag();
+        if (viewportFrame) cancelAnimationFrame(viewportFrame);
+        if (transitionTimer) clearTimeout(transitionTimer);
+        resizeObserver?.disconnect();
+        window.removeEventListener('resize', onWindowResize);
     });
 </script>
 

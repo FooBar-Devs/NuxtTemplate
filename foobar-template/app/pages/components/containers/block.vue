@@ -1,18 +1,22 @@
 <script setup lang="ts">
     const collapsable = ref(true);
     const vertical = ref(false);
+    const flip = ref(false);
+    const fit = ref(false);
     const rounded = ref(true);
     const shadow = ref(true);
 
-    const previewKey = computed(() => `${collapsable.value}-${vertical.value}`);
+    const previewKey = computed(() => `${collapsable.value}-${vertical.value}-${flip.value}-${fit.value}`);
     const preview = ref<{ triggerCollapse: (value?: boolean) => void } | null>(null);
 
     const documentedProps = [
         { property: 'collapsable', description: 'Shows a collapse button and allows the block to be collapsed.', type: 'boolean', default: false, required: false },
         { property: 'vertical', description: 'Collapses the height instead of the width. The collapse button moves to the top edge.', type: 'boolean', default: false, required: false },
+        { property: 'flip', description: 'Moves the collapse button to the opposite edge: right instead of left, or bottom instead of top.', type: 'boolean', default: false, required: false },
         { property: 'expandedClass', description: 'Utility classes applied while the block is expanded, e.g. a fixed width or height to expand to.', type: 'string', default: '', required: false },
         { property: 'rounded', description: 'Applies rounded corners.', type: 'boolean', default: true, required: false },
         { property: 'shadow', description: 'Applies a subtle drop shadow.', type: 'boolean', default: true, required: false },
+        { property: 'class="h-fit" / "w-fit"', description: 'Not a prop: add h-fit (vertical) or w-fit (horizontal) to size a collapsable block by its content. Collapsing still animates.', type: 'class', default: '', required: false },
     ];
 
     const documentedSlots = [
@@ -43,9 +47,25 @@
     <p>Collapsable content</p>
 </ContainersBlock>
 
+<!-- horizontal, button on the right edge -->
+<ContainersBlock collapsable flip expanded-class="min-w-64">
+    <p>Collapsable content</p>
+</ContainersBlock>
+
 <!-- vertical: collapses height -->
 <ContainersBlock collapsable vertical expanded-class="min-h-32">
     <p>Collapsable content</p>
+</ContainersBlock>`;
+
+    const fitExample = `
+<!-- vertical: height follows the content -->
+<ContainersBlock collapsable vertical class="h-fit">
+    <p>Any amount of content.</p>
+</ContainersBlock>
+
+<!-- horizontal: width follows the content -->
+<ContainersBlock collapsable class="w-fit">
+    <p>Any amount of content.</p>
 </ContainersBlock>`;
 
     const methodsExample = `
@@ -91,7 +111,10 @@
                 <template #description>
                     Enable <b>collapsable</b> to add a collapse button. A collapsable block starts at zero
                     size and grows into its parent, so use <b>expandedClass</b> to give it a size while expanded.
-                    Add <b>vertical</b> to collapse the height instead of the width.
+                    Add <b>vertical</b> to collapse the height instead of the width, and <b>flip</b> to
+                    move the collapse button to the right or bottom edge.
+                    To size the block by its content instead, add <b>h-fit</b> (vertical) or <b>w-fit</b>
+                    (horizontal) to its class. Collapsing and expanding animate smoothly in both modes.
                 </template>
 
                 <DocsCodeExample
@@ -101,15 +124,40 @@
                     {{ collapsableExample }}
                 </DocsCodeExample>
 
-                <div class="grid grid-cols-2 gap-4 h-48">
+                <div class="grid grid-cols-3 gap-4 h-48">
                     <div class="flex h-full">
                         <ContainersBlock collapsable expanded-class="min-w-64">
                             <p>Collapsable content</p>
                         </ContainersBlock>
                     </div>
+                    <div class="flex h-full justify-end">
+                        <ContainersBlock collapsable flip expanded-class="min-w-64">
+                            <p>Flipped content</p>
+                        </ContainersBlock>
+                    </div>
                     <div class="flex flex-col h-full">
                         <ContainersBlock collapsable vertical expanded-class="min-h-32">
                             <p>Collapsable content</p>
+                        </ContainersBlock>
+                    </div>
+                </div>
+
+                <DocsCodeExample
+                    eyebrow="Example"
+                    title="Fit to Content"
+                    description="Add h-fit or w-fit to let the content decide the expanded size.">
+                    {{ fitExample }}
+                </DocsCodeExample>
+
+                <div class="grid grid-cols-2 gap-4 items-start">
+                    <div class="flex flex-col">
+                        <ContainersBlock collapsable vertical class="h-fit">
+                            <p>The height of this block follows its content, and it still animates when collapsing.</p>
+                        </ContainersBlock>
+                    </div>
+                    <div class="flex h-24">
+                        <ContainersBlock collapsable class="w-fit">
+                            <p class="whitespace-nowrap">Width follows the content</p>
                         </ContainersBlock>
                     </div>
                 </div>
@@ -126,6 +174,8 @@
                         <div class="grid gap-2 grid-cols-2">
                             <InputsCheckBox slim v-model="collapsable" label="Collapsable" name="collapsable"/>
                             <InputsCheckBox slim v-model="vertical" label="Vertical" name="vertical"/>
+                            <InputsCheckBox slim v-model="flip" label="Flip" name="flip"/>
+                            <InputsCheckBox slim v-model="fit" label="Fit content" name="fit"/>
                             <InputsCheckBox slim v-model="rounded" label="Rounded" name="rounded"/>
                             <InputsCheckBox slim v-model="shadow" label="Shadow" name="shadow"/>
                             <InputsButton slim class="col-span-2" v-if="collapsable"
@@ -136,16 +186,18 @@
                     </DocsPanel>
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" class="col-span-2"
-                        :body-class="'p-6 h-56 flex ' + (vertical ? 'flex-col' : 'flex-row')">
+                        :body-class="'p-6 h-56 flex ' + (vertical ? 'flex-col' : 'flex-row') + (flip ? ' justify-end' : '')">
                         <ContainersBlock
                             ref="preview"
                             :key="previewKey"
                             :collapsable="collapsable"
                             :vertical="vertical"
+                            :flip="flip"
                             :rounded="rounded"
                             :shadow="shadow"
-                            :expanded-class="vertical ? 'min-h-32' : 'min-w-64'">
-                            <p>Block content</p>
+                            :class="fit ? (vertical ? 'h-fit' : 'w-fit') : ''"
+                            :expanded-class="fit ? '' : (vertical ? 'min-h-32' : 'min-w-64')">
+                            <p class="whitespace-nowrap">Block content</p>
                         </ContainersBlock>
                     </DocsPanel>
                 </div>

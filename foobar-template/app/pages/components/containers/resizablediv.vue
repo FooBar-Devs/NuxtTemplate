@@ -83,7 +83,8 @@
         <DocsArticle title="ContainersResizableDiv">
             <template #header>
                 <b>ContainersResizableDiv</b> wraps content in a container that users can resize from
-                selected edges and corners.
+                selected edges and corners. Resizing is always kept within the screen, and the container
+                shrinks back into view when the browser window gets smaller.
             </template>
 
             <DocsArticleSection id="basic-usage" title="Basic Usage">
