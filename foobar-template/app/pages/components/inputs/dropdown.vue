@@ -1,11 +1,13 @@
 <script lang="ts" setup>
+    import * as Yup from 'yup';
 
     const label = ref('Example Dropdown');
     const description = ref('Select an option from the list.');
+    const hint = ref('You can change this later.');
     const placeholder = ref('Choose an option...');
     const icon = ref('tabler:number');
 
-    const selectedExample = ref('');
+    const selectedExample = ref<any>('');
     const errorAbsolute = ref(false);
     const errorPosition  = ref('right' as errorPositions);
 
@@ -18,7 +20,22 @@
     const showSelectedHighlight = ref(true);
     const hideDefaultItemLabel = ref(false);
     const multiselect = ref(false);
-    const autoHide = ref(true);
+    const closeOnSelect = ref(true);
+    const deselectable = ref(false);
+    watch(multiselect, (value) => {
+        closeOnSelect.value = !value;          // mirror the component default
+        selectedExample.value = value ? [] : ''; // reset to the empty value of the new mode
+    });
+
+    // preview validation: fails when nothing is selected (single or multiselect)
+    const validationSchema = Yup.object({
+        dropdownPreview: Yup.mixed().test('selected', 'Please select an option.', (value) =>
+            Array.isArray(value) ? value.length > 0 : value !== null && value !== undefined && value !== ''
+        ),
+    });
+
+    const onSubmit = () => alert('Form submitted successfully.');
+    const onInvalidSubmit = () => {};
 
     const dropdownHeight = ref(48);
     const itemHeight = ref(0);
@@ -85,9 +102,9 @@
         },
         {
             property: 'name',
-            description: 'Input name and id used for form registration and validation.',
+            description: 'Input name and id used for form registration and validation. Without it a unique id is generated (and a dev warning is logged); pass one for a stable form field.',
             type: 'string',
-            default: 'nameNeeded',
+            default: '',
             required: false,
         },
         {
@@ -100,6 +117,13 @@
         {
             property: 'description',
             description: 'Optional helper text displayed below the label.',
+            type: 'string',
+            default: '',
+            required: false,
+        },
+        {
+            property: 'hint',
+            description: 'Helper text under the input, on the same line as the error message (opposite side). Custom content: #below slot.',
             type: 'string',
             default: '',
             required: false,
@@ -190,7 +214,7 @@
         },
         {
             property: 'showItemsAmount',
-            description: 'Maximum number of visible items before the list scrolls.',
+            description: 'Maximum number of visible items before the list scrolls. Use -1 to show all items without scrolling.',
             type: 'number',
             default: 3,
             required: false,
@@ -224,10 +248,17 @@
             required: false,
         },
         {
-            property: 'autoHide',
-            description: 'Auto-hides the dropdown on item selection.',
+            property: 'closeOnSelect',
+            description: 'Closes the list after an item is selected. When not set, it is true for single select and false for multiselect.',
             type: 'boolean',
-            default: true,
+            default: 'true (single) / false (multiselect)',
+            required: false,
+        },
+        {
+            property: 'deselectable',
+            description: 'Single select only: clicking the already selected item clears the value and emits null.',
+            type: 'boolean',
+            default: false,
             required: false,
         },
     ];
@@ -238,11 +269,12 @@
             description: 'Custom content used to render each dropdown item. Receives item and id slot props.',
         },
         { name: 'label', description: 'Custom content rendered after the label text.' },
-        { name: 'description', description: 'Custom content rendered after the description text. Only shown when description is set.' },
+        { name: 'description', description: 'Custom content rendered after the description text. Also renders the description on its own.' },
+        { name: 'below', description: 'Custom hint content under the input, on the same line as the error message.' },
     ];
 
     const documentedEvents = [
-        { method: 'itemSelected', description: 'Emitted when an item is selected, with the emitted value.', parameters: [{ name: 'value', type: 'string | number | boolean | object | array', description: 'Selected value.', required: true, default: '' }], returns: 'void' },
+        { method: 'itemSelected', description: 'Emitted when an item is selected, with the emitted value (null when a deselectable single select is cleared).', parameters: [{ name: 'value', type: 'string | number | boolean | object | array | null', description: 'Selected value.', required: true, default: '' }], returns: 'void' },
     ];
 
     const documentedMethods = [
@@ -346,14 +378,13 @@
                         <div class="grid gap-2 grid-cols-4">
                             <InputsText slim label="Label" v-model="label" name="dropdownLabel" />
                             <InputsText slim label="Description" v-model="description" name="dropdownDescription" />
+                            <InputsText slim label="Hint" v-model="hint" name="dropdownPlaygroundHint" />
                             <InputsText slim label="Placeholder" v-model="placeholder" name="dropdownPlaceholder" />
                             <InputsText slim label="Icon" v-model="icon" name="dropdownIcon" />
 
                             <InputsNumber slim label="Dropdown Height" v-model="dropdownHeight" name="dropdownHeight" :min="0" />
                             <InputsNumber slim label="Item Height" v-model="itemHeight" name="itemHeight" :min="0" />
-                            <InputsNumber slim label="Visible Items" v-model="showItemsAmount" name="dropdownItems" :min="1"/>
-                            <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
-                                :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]"/>
+                            <InputsNumber slim label="Visible Items" v-model="showItemsAmount" name="dropdownItems" :min="-1"/>
                             <InputsCheckBox slim v-model="required" label="Required" name="dropdownRequired" />
                             <InputsCheckBox slim v-model="slim" label="Slim" name="dropdownSlim" />
                             <InputsCheckBox slim v-model="readonly" label="Readonly" name="dropdownReadonly" />
@@ -363,44 +394,58 @@
                             <InputsCheckBox slim v-model="onlyPlaceholder" label="Only Placeholder" name="dropdownOnlyPlaceholder"/>
                             <InputsCheckBox slim v-model="showEmittedValue" label="Show Emitted Value" name="dropdownEmittedValue"/>
                             <InputsCheckBox slim v-model="multiselect" label="Multiselect" name="dropdownMultiselect"/>
-                            <InputsCheckBox slim v-model="autoHide" label="Auto Hide" name="dropdownAutoHide"/>
-                            <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="dropdownErrorAbsolute"/>
+                            <InputsCheckBox slim v-model="closeOnSelect" label="Close On Select" name="dropdownCloseOnSelect"/>
+                            <InputsCheckBox slim v-model="deselectable" label="Deselectable" name="dropdownDeselectable" class="col-span-2"/>
+
+                            <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
+                                :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]"/>
+                            <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="dropdownErrorAbsolute" inline-align/>
                         </div>
                     </DocsPanel> 
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4" class="col-span-2">
-                        <InputsDropdown
-                            v-model="selectedExample"
-                            name="dropdownPreview"
-                            :label="label"
-                            :description="description"
-                            :placeholder="placeholder"
-                            :required="required"
-                            :disabled="disabled"
-                            :readonly="readonly"
-                            :slim="slim"
-                            :icon="icon"
-                            :dropdown-height="dropdownHeight"
-                            :item-height="itemHeight"
-                            :show-items-amount="showItemsAmount"
-                            :show-emitted-value="showEmittedValue"
-                            :show-selected-highlight="showSelectedHighlight"
-                            :hide-default-item-label="hideDefaultItemLabel"
-                            :only-placeholder="onlyPlaceholder"
-                            :auto-hide="autoHide"
-                            :list="[
-                                { name: 'First', value: '1' },
-                                { name: 'Second', value: '2' },
-                                { name: 'Third', value: '3' },
-                            ]"
-                            :multiselect="multiselect"
-                            label-name="name"
-                            emit-name="value"
-                        />
+                        <Form :validation-schema="validationSchema" @submit="onSubmit" @invalid-submit="onInvalidSubmit">
+                            <InputsDropdown
+                                v-model="selectedExample"
+                                name="dropdownPreview"
+                                :label="label"
+                                :description="description"
+                                :hint="hint"
+                                :placeholder="placeholder"
+                                :required="required"
+                                :error-absolute="errorAbsolute"
+                                :error-position="errorPosition"
+                                :disabled="disabled"
+                                :readonly="readonly"
+                                :slim="slim"
+                                :icon="icon"
+                                :dropdown-height="dropdownHeight"
+                                :item-height="itemHeight"
+                                :show-items-amount="showItemsAmount"
+                                :show-emitted-value="showEmittedValue"
+                                :show-selected-highlight="showSelectedHighlight"
+                                :hide-default-item-label="hideDefaultItemLabel"
+                                :only-placeholder="onlyPlaceholder"
+                                :close-on-select="closeOnSelect"
+                                :deselectable="deselectable"
+                                :list="[
+                                    { name: 'First', value: '1' },
+                                    { name: 'Second', value: '2' },
+                                    { name: 'Third', value: '3' },
+                                ]"
+                                :multiselect="multiselect"
+                                label-name="name"
+                                emit-name="value"
+                            />
 
-                        <p class="mt-3 text-xs opacity-75">
-                            Selected value: {{ selectedExample }}
-                        </p>
+                            <p class="text-xs opacity-75 mt-2">
+                                Selected value: {{ selectedExample }}
+                            </p>
+
+                            <InputsButton class="mt-4" slim type="submit">
+                                Submit
+                            </InputsButton>
+                        </Form>
                     </DocsPanel>
                 </div>
             </DocsArticleSection>

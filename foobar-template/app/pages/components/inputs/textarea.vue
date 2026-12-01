@@ -10,6 +10,7 @@
     const label = ref('Text area label');
     const required = ref(true);
     const description = ref('Text area description');
+    const hint = ref('Markdown is not supported.');
     const height = ref(100);
     const minheight = ref(20);
     const maxheight = ref(200);
@@ -19,6 +20,10 @@
     const readonly = ref(false);
     const showCounter = ref(true);
     const outsideCounter = ref(false);
+    const autoGrow = ref(false);
+    const minLines = ref(0);
+    const maxLines = ref(-1);
+    const warnAt = ref(0.8);
 
     const documentedProps = [
         {
@@ -51,9 +56,9 @@
         },
         {
             property: 'name',
-            description: 'Textarea name/id (also used for form + validation).',
+            description: 'Textarea name/id (also used for form + validation). Without it a unique id is generated (and a dev warning is logged); pass one for a stable form field.',
             type: 'string',
-            default: 'nameNeeded',
+            default: '',
             required: false,
         },
         {
@@ -66,6 +71,13 @@
         {
             property: 'description',
             description: 'Helper text under label.',
+            type: 'string',
+            default: '',
+            required: false,
+        },
+        {
+            property: 'hint',
+            description: 'Helper text under the input, on the same line as the error message (opposite side). Custom content: #below slot.',
             type: 'string',
             default: '',
             required: false,
@@ -121,55 +133,92 @@
         },
         {
             property: 'height',
-            description: 'Explicit starting textarea height.',
+            description: 'Starting textarea height in px. The user can resize it vertically. Ignored when autoGrow is on.',
             type: 'number',
-            default: 140,
+            default: 100,
             required: false,
         },
         {
             property: 'minheight',
-            description: 'Minimum textarea height.',
+            description: 'Minimum textarea height in px. 0 = one row (28px slim / 48px), so it can not be resized away.',
             type: 'number',
             default: 0,
             required: false,
         },
         {
             property: 'maxheight',
-            description: 'Maximum textarea height, -1 = no limit.',
+            description: 'Maximum textarea height in px, -1 = no limit.',
             type: 'number',
             default: -1,
             required: false,
         },
         {
-            property: 'maxlength',
-            description: 'Maximum allowed textarea length.',
+            property: 'minLines',
+            description: 'Minimum height in text lines (line height + padding). Overrides minheight when above 0.',
             type: 'number',
-            default: 180,
+            default: 0,
             required: false,
         },
-        { 
-            property: 'onkeypress',
-            description: 'Custom keypress handler.',            
-            type: '(event: KeyboardEvent) => void',
-            default: '() => {}',
-            required: false, 
+        {
+            property: 'maxLines',
+            description: 'Maximum height in text lines. Overrides maxheight when above 0; the textarea scrolls past it.',
+            type: 'number',
+            default: -1,
+            required: false,
+        },
+        {
+            property: 'autoGrow',
+            description: 'Grows and shrinks with the content between the min and max height (minLines/maxLines or minheight/maxheight), then scrolls. Disables manual resizing.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'maxlength',
+            description: 'Maximum allowed textarea length. Use -1 for no limit (also hides the counter).',
+            type: 'number',
+            default: 300,
+            required: false,
+        },
+        {
+            property: 'warnAt',
+            description: 'Share of maxlength (0-1) after which the counter turns red and screen readers hear a near-limit message. -1 = never warn.',
+            type: 'number',
+            default: 0.8,
+            required: false,
+        },
+        {
+            property: 'allowedPattern',
+            description: 'Regex every character must match, e.g. /[a-z]/i. Applied on typing, paste and drop; other characters are removed.',
+            type: 'RegExp',
+            default: 'null',
+            required: false,
+        },
+        {
+            property: 'sanitize',
+            description: 'Custom transform of the typed value, runs after allowedPattern (e.g. value => value.toUpperCase()).',
+            type: '(value: string) => string',
+            default: 'null',
+            required: false,
         },
     ];
 
     const documentedSlots = [
         { name: 'label', description: 'Custom content rendered after the label text.' },
-        { name: 'description', description: 'Custom content rendered after the description text. Only shown when description is set.' },
+        { name: 'description', description: 'Custom content rendered after the description text. Also renders the description on its own.' },
+        { name: 'below', description: 'Custom hint content under the input, on the same line as the error message.' },
     ];
 
     const documentedMethods = [
         { method: 'update(value)', description: 'Sets the textarea value and syncs v-model and the vee-validate field state.', parameters: [{ name: 'value', type: 'string', description: 'New textarea value.', required: true, default: '' }], returns: 'void' },
+        { method: 'focus()', description: 'Focuses the textarea.', parameters: [], returns: 'void' },
     ];
 
     const pageSections = [
         { id: 'overview', title: 'Overview' },
         { id: 'basic-usage', title: 'Basic Usage' },
         { id: 'live-example', title: 'Live Example' },
-        { id: 'onKeyPress', title: 'On Key Press' },
+        { id: 'allowed-characters', title: 'Allowed Characters' },
         { id: 'validation', title: 'Validation' },
         { id: 'slots', title: 'Slots' },
         { id: 'methods', title: 'Methods' },
@@ -220,33 +269,19 @@
 </template>
 `;
 
-const onkeypressExampleTextValue = ref('');
-const onkeypressExample =
-`<script setup lang="ts">
-    const textValue = ref('');
-
-    const onkeypress = (event: KeyboardEvent) => { 
-        if (event.key < 'a' || event.key > 'z') 
-            event.preventDefault(); 
-    };
-<\/script>
-<template>
+const allowedExampleValue = ref('');
+const allowedExample =
+`<template>
     <InputsTextArea
         v-model="textValue"
-        name="textarea"
-        label="Textarea"
-        description="Only letters are allowed."
+        name="lettersOnly"
+        label="Letters only"
+        description="Digits and symbols are removed, also when pasted."
         placeholder="FooBar"
-        :onkeypress="onkeypress"
+        :allowed-pattern="/[a-z]/i"
     />
 </template>
 `;
-
-const onkeypressExampleFun = (event: KeyboardEvent) => {
-    if (event.key < 'a' || event.key > 'z') {
-        event.preventDefault();
-    }
-};
 
 </script>
 
@@ -296,19 +331,20 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                     component and see how the textarea behaves.
                 </template>
 
-                <div class="grid gap-4 grid-cols-3">
+                <div class="grid gap-4 grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
 
                         <div class="space-y-4">
                             <div class="grid gap-2 grid-cols-2">
-                                <InputsText :maxlength="100" slim label="Label" v-model="label" name="textAreaLabel" class="col-span-2"/>
-                                <InputsText :maxlength="100" slim label="Description" v-model="description" name="textAreaDescription" class="col-span-2"/>
-                                <InputsText :maxlength="100" slim label="Placeholder" v-model="placeholder" name="textAreaPlaceholder" class="col-span-2"/>
+                                <InputsText :maxlength="100" slim label="Label" v-model="label" name="textAreaLabel"/>
+                                <InputsText :maxlength="100" slim label="Description" v-model="description" name="textAreaDescription"/>
+                                <InputsText :maxlength="100" slim label="Placeholder" v-model="placeholder" name="textAreaPlaceholder"/>
+                                <InputsText :maxlength="100" slim label="Hint" v-model="hint" name="textareaPlaygroundHint"/>
 
-                                <InputsNumber slim label="Max text length" v-model="maxlength" name="textAreaMaxlength" :min="0"/>
+                                <InputsNumber slim label="Max text length" v-model="maxlength" name="textAreaMaxlength" :min="-1"/>
                                 <InputsNumber slim label="Height" v-model="height" name="textAreaHeight" :min="0"/>
                                 <InputsNumber slim label="Min height" v-model="minheight" name="textAreaMinheight" :min="0"/>
-                                <InputsNumber slim label="Max height" v-model="maxheight" name="textAreaMaxheight" :min="0"/>
+                                <InputsNumber slim label="Max height" v-model="maxheight" name="textAreaMaxheight" :min="-1"/>
 
                                 <InputsCheckBox slim v-model="required" label="Required" name="textAreaRequired"/>
                                 <InputsCheckBox slim v-model="disabled" label="Disabled" name="textAreaDisabled"/>
@@ -316,15 +352,19 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                                 <InputsCheckBox slim v-model="slim" label="Slim" name="textAreaSlim"/>
                                 <InputsCheckBox slim v-model="showCounter" label="Show Counter" name="textAreaShowCounter"/>
                                 <InputsCheckBox slim v-model="outsideCounter" label="Outside Counter" name="textAreaOutsideCounter"/>
-                                <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" class="col-span-2" name="textAreaErrorAbsolute"/>
+                                <InputsCheckBox slim v-model="autoGrow" label="Auto Grow" name="textAreaAutoGrow"/>
+                                <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="textAreaErrorAbsolute" inlineAlign/>
 
+                                <InputsNumber slim label="Min lines" v-model="minLines" name="textAreaMinLines" :min="0"/>
+                                <InputsNumber slim label="Max lines" v-model="maxLines" name="textAreaMaxLines" :min="-1"/>
+                                <InputsNumber slim label="Warn at" v-model="warnAt" name="textAreaWarnAt" :min="-1" :max="1" :increment="0.1" :round="2"/>
                                 <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
-                                    :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]" class="col-span-2"/>
+                                    :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]"/>
                             </div>
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4" class="col-span-2">
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4">
 
                         <Form :validation-schema="schema" @submit="onSubmit" @invalid-submit="onInvalidSubmit">
                             <InputsTextArea
@@ -336,9 +376,14 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                                 :placeholder="placeholder"
                                 :label="label"
                                 :description="description"
+                                :hint="hint"
                                 :height="height"
                                 :minheight="minheight"
                                 :maxheight="maxheight"
+                                :min-lines="minLines"
+                                :max-lines="maxLines"
+                                :auto-grow="autoGrow"
+                                :warn-at="warnAt"
                                 :errorAbsolute="errorAbsolute"
                                 :errorPosition="errorPosition"
                                 :show-counter="showCounter"
@@ -347,7 +392,7 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                                 :readonly="readonly"
                             />
 
-                            <InputsButton class="mt-3" slim type="submit">
+                            <InputsButton class="mt-2" slim type="submit">
                                 Submit
                             </InputsButton>
                         </Form>
@@ -355,26 +400,29 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                 </div>
             </DocsArticleSection>
 
-            <DocsArticleSection id="onKeyPress" title="On Key Press">
+            <DocsArticleSection id="allowed-characters" title="Allowed Characters">
                 <template #description>
-                    The <b>onkeypress</b> prop allows you to provide a custom keypress handler for the textarea field.
-                    This can be used to restrict input to certain characters or implement custom behavior when keys are pressed.
+                    Use <b>allowedPattern</b> to limit which characters can be entered. Every character is tested
+                    against the regex and the rest are removed. It also works for pasted and dropped text and for
+                    mobile keyboards, which a keypress handler would miss. For other changes (e.g. upper-casing),
+                    pass a <b>sanitize</b> function. Any other attribute or listener, such as <b>autocomplete</b>
+                    or <b>@keydown</b>, is passed straight to the native textarea.
                 </template>
 
                 <DocsCodeExample
                     eyebrow="Example"
-                    title="On Key Press Example"
-                    description="This example demonstrates how to use the onkeypress prop to restrict input to letters only.">
-                    {{ onkeypressExample }}
+                    title="Letters Only"
+                    description="Only letters can be typed or pasted.">
+                    {{ allowedExample }}
                 </DocsCodeExample>
 
                 <InputsTextArea
-                    v-model="onkeypressExampleTextValue"
-                    name="textarea"
-                    label="Textarea"
-                    description="Only letters are allowed."
+                    v-model="allowedExampleValue"
+                    name="lettersOnly"
+                    label="Letters only"
+                    description="Digits and symbols are removed, also when pasted."
                     placeholder="FooBar"
-                    :onkeypress="onkeypressExampleFun"/>
+                    :allowed-pattern="/[a-z]/i"/>
             </DocsArticleSection>
 
             <DocsArticleSection id="validation" title="Validation">

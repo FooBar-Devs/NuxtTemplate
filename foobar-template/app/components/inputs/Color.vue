@@ -1,14 +1,25 @@
 <script setup lang="ts">
+    import { inputStateProps } from '~/utils/inputs/props';
+
     const themeStore = useThemeStore();
 
     const props = defineProps({
-
-        // v-model value
+        // v-model value (any CSS colour, or a gradient in gradient mode)
         modelValue:   { type: String,  default: 'rgb(255, 255, 255)', required: false },
 
-        // color item indices
-        name:         { type: String,  default: '',      required: false }, // Unique name for the color item
-        label:        { type: String,  default: '',      required: false }, // Label for the color item
+        // field props
+        name:         { type: String,  default: '',    required: false }, // name/id (also used for form + validation)
+        label:        { type: String,  default: '',    required: false }, // label next to the swatch
+        required:     { type: Boolean, default: false, required: false }, // marks field as required
+
+        // state props
+        ...inputStateProps,  // disabled (swatch can not be opened), readonly (value visible and copyable, not changeable)
+
+        // swatch & extras
+        swatchSize:   { type: Number,  default: 16,    required: false }, // swatch size in px
+        showValue:    { type: Boolean, default: false, required: false }, // shows the value as text next to the label
+        editable:     { type: Boolean, default: false, required: false }, // value text is an input (applied on Enter/blur when valid)
+        copyable:     { type: Boolean, default: false, required: false }, // shows a copy-to-clipboard button
 
         // Color picker configuration
         valueType:    { type: String as PropType<'HEX8' | 'RGBA' | 'RGB' | 'HEX'>,        default: 'RGB',   required: false }, // Type of color value returned by the component
@@ -17,7 +28,7 @@
 
         // Color picker feature toggles
         showAlpha:      { type: Boolean, default: false, required: false }, // Indicates if the alpha channel should be shown in the color picker
-        showColorList:  { type: Boolean, default: true,  required: false }, // Show color list in the color picker
+        showColorList:  { type: Boolean, default: true,  required: false }, // Show color list (saved/preset colours) in the color picker
         showEyeDrop:    { type: Boolean, default: true,  required: false }, // Show eyedropper tool in the color picker
         showPickerMode: { type: Boolean, default: true,  required: false }, // Show picker mode toggle in the color picker
         showInputMenu:  { type: Boolean, default: true,  required: false }, // Show input menu in the color picker
@@ -25,203 +36,258 @@
 
     });
 
-    // element references
-    const parentRef = ref<HTMLElement | null>(null);
-    const childRef = ref<HTMLElement | null>(null);
-
-    // color picker state
-    const gadgetStyles = ref({ top: "0px", left: "0px" });
-    const color = ref(props.modelValue);
-    const active = ref(false);
-
-    // Color picker theme variables
-    const colorPickerTheme = computed(() => {
-        return themeStore.isDarkMode
-            ? {
-                '--cp-primary': 'var(--color-TBD-primary-dark)',
-                '--cp-container-bg': 'rgba(var(--color-TBD-bg-dark-rgb), .75)',
-                '--cp-select-color': 'rgba(var(--color-TBD-primary-dark-rgb), .75)',
-                '--cp-range-border': 'var(--color-TBD-text-dark)',
-                '--cp-range-shadow': 'var(--color-TBD-primary-dark)',
-                '--cp-container-shadow': 'rgba(var(--color-TBD-bg-light-rgb), .25)',
-                '--cp-gray-100': 'rgba(var(--color-TBD-text-light-rgb), .25)',
-                '--cp-gray-200': 'rgba(var(--color-TBD-text-light-rgb), .25)',
-                '--cp-gray-300': 'rgba(var(--color-TBD-text-light-rgb), .5)',
-                '--cp-gray-400': 'rgba(var(--color-TBD-text-light-rgb), .5)',
-                '--cp-gray-500': 'rgba(var(--color-TBD-text-light-rgb), 1)',
-                '--cp-gray-600': 'rgba(var(--color-TBD-text-light-rgb), 1)',
-                '--cp-gray-700': 'rgba(var(--color-TBD-text-light-rgb), 1)',
-                '--cp-gray-800': 'rgba(var(--color-TBD-text-light-rgb), 1)',
-                '--cp-gray-900': 'rgba(var(--color-TBD-text-light-rgb), 1)',
-                '--cp-inverse-dark': 'rgba(var(--color-TBD-text-light-rgb), .25)',
-                '--cp-inverse-white': 'rgba(var(--color-TBD-text-light-rgb), .5)',
-            }
-            : {
-                '--cp-primary': 'var(--color-TBD-primary-light)',
-                '--cp-container-bg': 'rgba(var(--color-TBD-bg-light-rgb), .5)',
-                '--cp-select-color': 'rgba(var(--color-TBD-primary-light-rgb), .75)',
-                '--cp-range-border': 'var(--color-TBD-bg-light)',
-                '--cp-range-shadow': 'var(--color-TBD-primary-light)',
-                '--cp-container-shadow': 'rgba(var(--color-TBD-bg-dark-rgb), .25)',
-                '--cp-gray-100': 'rgba(var(--color-TBD-text-dark-rgb), .25)',
-                '--cp-gray-200': 'rgba(var(--color-TBD-text-dark-rgb), .25)',
-                '--cp-gray-300': 'rgba(var(--color-TBD-text-dark-rgb), .5)',
-                '--cp-gray-400': 'rgba(var(--color-TBD-text-dark-rgb), .5)',
-                '--cp-gray-500': 'rgba(var(--color-TBD-text-dark-rgb), 1)',
-                '--cp-gray-600': 'rgba(var(--color-TBD-text-dark-rgb), 1)',
-                '--cp-gray-700': 'rgba(var(--color-TBD-text-dark-rgb), 1)',
-                '--cp-gray-800': 'rgba(var(--color-TBD-text-dark-rgb), 1)',
-                '--cp-gray-900': 'rgba(var(--color-TBD-text-dark-rgb), 1)',
-                '--cp-inverse-dark': 'rgba(var(--color-TBD-text-light-rgb), .25)',
-                '--cp-inverse-white': 'rgba(var(--color-TBD-text-light-rgb), .5)',
-            };
-    });
-
     // Vue event definitions
     const emit = defineEmits<{
         (e: "update:modelValue", value: string): void;
-        (e: "leaveColor"): void;
-        (e: "clickColor"): void;
+        (e: "clickColor"): void; // picker opened
+        (e: "leaveColor"): void; // picker closed
     }>();
 
-    // Central update function
+    // given name or a unique fallback
+    const name = useFieldName(() => props.name, 'InputsColor');
+
+    // Optional form field integration (vee-validate useField)
+    const { value: fieldValue, handleBlur, setValue } = useField<string>(name, undefined, {
+        initialValue: props.modelValue,
+    });
+
+    // element references
+    const swatchRef = ref<HTMLButtonElement | null>(null);
+    const pickerEl = ref<HTMLElement | null>(null); // positioned wrapper around the (async) picker
+
+    // color picker state
+    const gadgetStyles = ref({ top: "0px", left: "0px" });
+    const color = ref(props.modelValue); // value inside the open picker
+    const active = ref(false);
+
+    // ------------------------------------------------------------------ value sync
+
+    // Central update function (field + v-model), skips unchanged values
     const update = function (value: string) {
+        if (value === props.modelValue) return;
+        setValue(value);
         emit("update:modelValue", value);
     }
 
-    // Sync color picker value with v-model
-    watch(() => color.value, (newValue) => {
-        update(newValue as string);
+    // picker -> v-model
+    watch(color, (value) => update(value));
+
+    // v-model -> field and open picker (undo, reset, theme switch while open)
+    watch(() => props.modelValue, (value) => {
+        if (value !== color.value) color.value = value;
+        if (value !== fieldValue.value) setValue(value, false);
     });
 
-    // Calculates color picker position relative to the color item
-    function calculateGadgetPosition() {
+    // ------------------------------------------------------------------ open / close
 
-        // Only calculate position if the color item is active
+    function open() {
+        if (props.disabled || props.readonly || active.value) return;
+        color.value = props.modelValue;
+        active.value = true;
+        emit('clickColor');
+    }
+
+    function close(returnFocus = false) {
         if (!active.value) return;
-
-        if (parentRef.value && childRef.value) {
-
-            // Get bounding rectangles of parent and child elements
-            const parentRect = parentRef.value.getBoundingClientRect();
-            const childRect = childRef.value.getBoundingClientRect();
-            const windowWidth = window.innerWidth;
-            const windowHeight = window.innerHeight;
-
-            // Calculate initial position (centered below the parent)
-            let left = parentRect.left + parentRect.width / 2 - childRect.width / 2;
-            let top = parentRect.bottom;
-
-            // Check if the gadget goes out of the window bounds
-            if (left + childRect.width > windowWidth) {
-                left = windowWidth - childRect.width;
-            } else if (left < 0) {
-                left = 0;
-            }
-
-            // Check if the gadget goes out of the window bounds vertically
-            if (top + childRect.height > windowHeight) {
-                top = parentRect.top - childRect.height;
-            } else if (top < 0) {
-                top = 0;
-            }
-
-            // Ensure the gadget stays within the window bounds
-            left = Math.min(windowWidth - childRect.width, Math.max(left, 0));
-            top = Math.min(windowHeight - childRect.height, Math.max(top, 0));
-
-            // Update the gadget styles with the calculated position
-            gadgetStyles.value = {
-                top: `${top}px`,
-                left: `${left}px`,
-            };
-        }
-    }
-
-    // Handles clicks outside the color picker
-    function handleClickOutside(event: MouseEvent) {
-        let target = event.target as HTMLElement;
-
-        // Traverse up the DOM tree to check if the click was inside the color picker or color item
-        while (target) {
-            if (target.id === `color_${props.name}` || target.id === `parent_color_${props.name}`) {
-                return;
-            }
-            target = target.parentElement as HTMLElement;
-        }
-
-        // If the click was outside, deactivate the color picker and emit the leave event
         active.value = false;
-        emit("leaveColor");
+        handleBlur();
+        emit('leaveColor');
+        if (returnFocus) swatchRef.value?.focus();
     }
 
-    // ResizeObserver to watch for changes in the color picker size
-    const resizeObserver = ref<ResizeObserver | null>(null);
+    const toggle = () => active.value ? close() : open();
 
-    // Initialize color picker after v-if renders it
-    async function initializeColorPicker() {
-        if (!active.value) {
-            resizeObserver.value?.disconnect();
-            resizeObserver.value = null;
-            childRef.value = null;
-            return;
-        }
+    // click outside (only listening while open); clicks on the swatch toggle instead
+    let stopClickOutside: (() => void) | undefined;
+    const onEscape = (event: Event) => { if ((event as KeyboardEvent).key === 'Escape') close(true); };
 
-        // Wait for v-if to mount the ColorPicker
-        await nextTick();
+    // ------------------------------------------------------------------ positioning
 
-        // Get the child element reference based on the unique property
-        childRef.value = document.getElementById(`color_${props.name}`) as HTMLElement | null;
+    let positionFrame: number | null = null;
+    const GAP = 4;
 
-        // If the child element exists, set up the ResizeObserver and calculate position
-        if (childRef.value) {
-            resizeObserver.value?.disconnect();
-            resizeObserver.value = new ResizeObserver(() => { calculateGadgetPosition(); });
-            resizeObserver.value.observe(childRef.value);
+    // Positions the picker centered below the swatch (above when there is no room), kept inside the window
+    function calculateGadgetPosition() {
+        if (!active.value || !swatchRef.value || !pickerEl.value) return;
 
-            // Calculate only after the ColorPicker has been rendered and measured
+        const parentRect = swatchRef.value.getBoundingClientRect();
+        const childRect = pickerEl.value.getBoundingClientRect();
+        const { innerWidth: windowWidth, innerHeight: windowHeight } = window;
+
+        let left = parentRect.left + parentRect.width / 2 - childRect.width / 2;
+        let top = parentRect.bottom + GAP;
+        if (top + childRect.height > windowHeight) top = parentRect.top - childRect.height - GAP;
+
+        left = Math.min(windowWidth - childRect.width, Math.max(left, 0));
+        top = Math.min(windowHeight - childRect.height, Math.max(top, 0));
+
+        gadgetStyles.value = { top: `${top}px`, left: `${left}px` };
+    }
+
+    // one measurement per frame
+    function schedulePosition() {
+        if (positionFrame !== null) return;
+        positionFrame = requestAnimationFrame(() => {
+            positionFrame = null;
             calculateGadgetPosition();
+        });
+    }
+
+    // picker size changes (gradient bar, input menu, async load) -> reposition
+    useResizeObserver(pickerEl, schedulePosition);
+
+    // listeners only while the picker is open
+    watch(active, (isActive) => {
+        const method = isActive ? 'addEventListener' : 'removeEventListener';
+        window[method]('resize', schedulePosition);
+        window[method]('scroll', schedulePosition, true);
+        document[method]('keydown', onEscape);
+
+        stopClickOutside?.();
+        stopClickOutside = isActive
+            ? onClickOutside(pickerEl, () => close(), { ignore: [swatchRef] })
+            : undefined;
+
+        if (isActive) nextTick(calculateGadgetPosition);
+    });
+
+    onBeforeUnmount(() => {
+        if (active.value) active.value = false;
+        window.removeEventListener('resize', schedulePosition);
+        window.removeEventListener('scroll', schedulePosition, true);
+        document.removeEventListener('keydown', onEscape);
+        stopClickOutside?.();
+        if (positionFrame !== null) cancelAnimationFrame(positionFrame);
+    });
+
+    // ------------------------------------------------------------------ swatch, value text, copy
+
+    // checkerboard under the colour so transparency is visible
+    const CHECKER = 'repeating-conic-gradient(#c8c8c8 0 25%, #ffffff 0 50%) 0 0 / 8px 8px';
+    const isGradient = (value: string) => /gradient\(/i.test(value);
+
+    const swatchStyle = computed(() => {
+        const value = props.modelValue;
+        const layer = isGradient(value) ? value : `linear-gradient(${value}, ${value})`;
+        return {
+            width: `${props.swatchSize}px`,
+            height: `${props.swatchSize}px`,
+            background: `${layer}, ${CHECKER}`,
+        };
+    });
+
+    // editable value text: applied on Enter/blur when the browser accepts it
+    const draft = ref<string | null>(null);
+    const isValidColor = (value: string) =>
+        isGradient(value) ? CSS.supports('background-image', value) : CSS.supports('color', value);
+
+    function commitDraft() {
+        if (draft.value === null) return;
+        const value = draft.value.trim();
+        draft.value = null;
+        if (value && isValidColor(value)) {
+            color.value = value; // also updates v-model through the watcher
+            update(value);
         }
     }
 
-    // Watch active so the position is calculated after v-if mounts the ColorPicker
-    watch(active, () => {
-        initializeColorPicker();
-    });
+    const { copy, copied, isSupported: canCopy } = useClipboard({ copiedDuring: 1500 });
 
-    // Initialize window and document listeners
-    onMounted(() => {
-        // Add event listeners for window resize, scroll, and document click
-        window.addEventListener("resize", calculateGadgetPosition);
-        window.addEventListener("scroll", calculateGadgetPosition, true);
-        document.addEventListener("click", handleClickOutside);
-    });
+    const swatchLabel = computed(() => `${props.label || 'Boja'}: ${props.modelValue}`);
 
-    // Clean up listeners and observer
-    onUnmounted(() => {
-        // Disconnect the ResizeObserver if it exists
-        resizeObserver.value?.disconnect();
-        
-        // Remove event listeners when the component is unmounted
-        window.removeEventListener("resize", calculateGadgetPosition);
-        window.removeEventListener("scroll", calculateGadgetPosition, true);
-        document.removeEventListener("click", handleClickOutside);
+    // Expose methods for parent components
+    defineExpose({ open, close, update, calculateGadgetPosition });
+
+    // Color picker theme variables (used by the library and by the styles below)
+    const colorPickerTheme = computed(() => {
+        const dark = themeStore.isDarkMode;
+        const text = dark ? 'text-light' : 'text-dark';
+        const bg = dark ? 'bg-dark' : 'bg-light';
+        const primary = dark ? 'primary-dark' : 'primary-light';
+        return {
+            '--cp-primary': `var(--color-TBD-${primary})`,
+            '--cp-container-bg': `rgba(var(--color-TBD-${bg}-rgb), ${dark ? .75 : .5})`,
+            '--cp-select-color': `rgba(var(--color-TBD-${primary}-rgb), .75)`,
+            '--cp-range-border': dark ? 'var(--color-TBD-text-dark)' : 'var(--color-TBD-bg-light)',
+            '--cp-range-shadow': `var(--color-TBD-${primary})`,
+            '--cp-container-shadow': `rgba(var(--color-TBD-${dark ? 'bg-light' : 'bg-dark'}-rgb), .25)`,
+            '--cp-gray-100': `rgba(var(--color-TBD-${text}-rgb), .25)`,
+            '--cp-gray-200': `rgba(var(--color-TBD-${text}-rgb), .25)`,
+            '--cp-gray-300': `rgba(var(--color-TBD-${text}-rgb), .5)`,
+            '--cp-gray-400': `rgba(var(--color-TBD-${text}-rgb), .5)`,
+            '--cp-gray-500': `rgba(var(--color-TBD-${text}-rgb), 1)`,
+            '--cp-gray-600': `rgba(var(--color-TBD-${text}-rgb), 1)`,
+            '--cp-gray-700': `rgba(var(--color-TBD-${text}-rgb), 1)`,
+            '--cp-gray-800': `rgba(var(--color-TBD-${text}-rgb), 1)`,
+            '--cp-gray-900': `rgba(var(--color-TBD-${text}-rgb), 1)`,
+            '--cp-inverse-dark': 'rgba(var(--color-TBD-text-light-rgb), .25)',
+            '--cp-inverse-white': 'rgba(var(--color-TBD-text-light-rgb), .5)',
+
+            // own variables for the overrides below (one block for both modes)
+            '--tbd-cp-text': `var(--color-TBD-${text})`,
+            '--tbd-cp-text-rgb': `var(--color-TBD-${text}-rgb)`,
+            '--tbd-cp-bg': `var(--color-TBD-${bg})`,
+            '--tbd-cp-border': `rgba(var(--color-TBD-${dark ? 'bg-light' : 'bg-dark'}-rgb), .25)`,
+            '--tbd-cp-primary': `var(--color-TBD-${primary})`,
+            '--tbd-cp-on-primary': `var(--color-TBD-${dark ? 'text-dark' : 'text-light'})`,
+        };
     });
 </script>
 
 <template>
-    <div class="flex items-center gap-1.5">
-        <div ref="parentRef" :id="`parent_color_${name}`"
-            class="color cursor-pointer rounded-sm ring overflow-hidden group hover:overflow-visible w-4 h-4 hover:scale-125 transition-150"
-            :style="`background-color: ${modelValue}; background-image: ${modelValue};`"
-            @click="
-                $emit('clickColor');
-                active = true;
-                color = modelValue;
-            ">
-            <Teleport to="body">
-                <Transition name="fade" mode="out-in">
-                    <ColorPicker v-if="active" v-model="color"
+    <div class="relative flex flex-col">
+        <div class="flex items-center gap-1.5">
+
+            <!-- SWATCH -->
+            <button ref="swatchRef" type="button" :id="name" :name="name"
+                class="shrink-0 rounded-sm ring transition-150 outline-none
+                    focus-visible:ring-2 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+                :class="[
+                    disabled ? 'opacity-25 cursor-not-allowed'
+                        : readonly ? 'opacity-50 cursor-default'
+                        : 'cursor-pointer hover:scale-125',
+                ]"
+                :style="swatchStyle"
+                :disabled="disabled"
+                :aria-label="swatchLabel"
+                aria-haspopup="dialog"
+                :aria-expanded="active"
+                :aria-readonly="readonly || undefined"
+                @click="toggle"/>
+
+            <!-- LABEL -->
+            <label v-if="label" :for="name" class="text-xs pt-0.5"
+:class="disabled ? 'opacity-25 cursor-not-allowed' : readonly ? 'cursor-default' : 'cursor-pointer'">
+                {{ label }}<span v-if="required" class="text-TBD-error-light dark:text-TBD-error-dark"> *</span>
+            </label>
+
+            <!-- VALUE TEXT -->
+            <input v-if="showValue && editable && !readonly && !disabled" type="text" spellcheck="false"
+                :value="draft ?? modelValue" :aria-label="`${label || 'Boja'} (vrijednost)`"
+                class="min-w-0 flex-1 bg-transparent font-mono text-2xs opacity-75 outline-none rounded px-1 py-0.5
+                    input-ring focus:ring-TBD-primary-light dark:focus:ring-TBD-primary-dark"
+                @input="draft = ($event.target as HTMLInputElement).value"
+                @keydown.enter.prevent="commitDraft" @keydown.esc="draft = null" @blur="commitDraft"/>
+            <span v-else-if="showValue" class="min-w-0 truncate font-mono text-2xs opacity-75" :title="modelValue">
+                {{ modelValue }}
+            </span>
+
+            <!-- COPY -->
+            <button v-if="copyable && canCopy" type="button" class="flex-center shrink-0 opacity-50 hover:opacity-100 transition-150 cursor-pointer"
+                :aria-label="copied ? 'Kopirano' : 'Kopiraj vrijednost'" @click="copy(modelValue)">
+                <Icon :name="copied ? 'tabler:check' : 'tabler:copy'" class="text-sm"/>
+            </button>
+        </div>
+
+        <!-- PICKER (teleported, lazy-loaded library) -->
+        <Teleport to="body">
+            <Transition enter-active-class="transition-opacity duration-300 ease-in-out" enter-from-class="opacity-0"
+                leave-active-class="transition-opacity duration-300 ease-in-out" leave-to-class="opacity-0">
+                <div v-if="active" ref="pickerEl" role="dialog" :aria-label="`Odabir boje${label ? ': ' + label : ''}`"
+                    class="tbd-color-picker fixed z-10" :style="gadgetStyles">
+
+                    <!-- theme variables inline on the picker root: they must beat the library's own [cp-theme] variables -->
+                    <ColorPicker v-model="color"
                         :showAlpha="showAlpha"
                         :showColorList="showColorList"
                         :showEyeDrop="showEyeDrop"
@@ -232,202 +298,104 @@
                         :inputType="inputType"
                         :mode="mode"
                         :theme="themeStore.isDarkMode ? 'dark' : 'light'"
-                        :id="`color_${name}`"
-                        class="fixed z-10 transition-opacity duration-300 ease-in-out backdrop-blur-sm"
-                        :class="[
-                            themeStore.isDarkMode ? 'dark' : 'light', 'outline-TBD-bg-dark/5 dark:outline-TBD-bg-light/10'
-                        ]"
-                        :style="{ ...gadgetStyles, ...colorPickerTheme }"
-                        @blur="
-                            $emit('leaveColor');
-                            active = false;
-                        "
-                    />
-                </Transition>
-            </Teleport>
-        </div>
-        <label class="text-xs pt-0.5"> {{ label }} </label>
+                        class="backdrop-blur-sm outline-TBD-bg-dark/5 dark:outline-TBD-bg-light/10"
+                        :style="colorPickerTheme"/>
+                </div>
+            </Transition>
+        </Teleport>
     </div>
 </template>
 
 <style lang="scss">
-    .fade-enter-active, .fade-leave-active {
-        transition: opacity 0.3s ease-in-out;
-    }
-    .fade-enter-from, .fade-leave-to {
-        opacity: 0;
-    }
-    .fade-enter-to, .fade-leave-from {
-        opacity: 1;
-    }
-    .ck-cp-container {
+    // Overrides for the picker library's internals (one block for light and dark, colours come from --tbd-cp-* variables)
+    .tbd-color-picker .ck-cp-container {
         backdrop-filter: blur(8px);
+        background-color: var(--cp-container-bg);
+
+        * {
+            fill: var(--tbd-cp-text);
+            border-color: var(--tbd-cp-border);
+        }
+
+        .ck-cp-input-label, button, input, .ck-gradient-set-label, .cp-btn, .ck-cp-local-color-container * {
+            color: var(--tbd-cp-text);
+        }
+
+        .ck-cp-linear-angle-container input[type="range"] {
+            background-color: var(--tbd-cp-bg);
+            outline: 1px solid rgba(var(--tbd-cp-text-rgb), 0.25);
+        }
+        .opacity_slider, .picker-hue-range-slider {
+            outline: 1px solid rgba(var(--tbd-cp-text-rgb), 0.25);
+        }
+
         .ck-gradient-set-label span {
             position: relative;
             left: 18px;
+            color: var(--tbd-cp-primary);
             &::before {
                 position: absolute;
                 bottom: -7px;
                 left: -22px;
                 font-weight: bold;
                 font-size: 24px;
+                color: var(--tbd-cp-text);
             }
         }
+
         .ck-cp-input-content * {
             transition: all .1s ease-in-out;
         }
         .ck-cp-input-label {
             border-radius: .25rem;
+            background-color: var(--tbd-cp-bg);
         }
-        .ck-cp-input-checkbox-checked {
-            min-height: 16px;
-            min-width: 16px;
-            margin-top: 1px;
-        }
+
+        .ck-cp-input-checkbox-checked,
         .ck-cp-input-checkbox-unchecked {
             min-height: 16px;
             min-width: 16px;
             margin-top: 1px;
         }
+        .ck-cp-input-checkbox-checked {
+            background-color: var(--tbd-cp-primary);
+            * { fill: var(--tbd-cp-on-primary); }
+        }
+
         #cp-btn-eyedropper,
         .cp-main-btn {
-            transition: all .1s ease-in-out;
             padding: 4px;
             margin: -4px;
             min-height: 28px;
             min-width: 28px;
             border-radius: .25rem;
-            cursor: pointer;
         }
         .cp-btn {
-            transition: all .1s ease-in-out;
             background-color: transparent;
             padding: 0 .5rem;
             margin: 0 -.5rem;
+            &:last-child { margin-right: 0; }
+        }
+        #cp-btn-eyedropper,
+        .cp-main-btn,
+        .cp-btn {
+            transition: all .1s ease-in-out;
             cursor: pointer;
-            &:last-child {
-                margin-right: 0;
-            }
+            &:hover { background-color: rgba(var(--tbd-cp-text-rgb), .1); }
         }
-        .ck-cp-color-item {
-            transition: all .1s ease-in-out;
-            &:hover {
-                scale: 1.1;
-            }
-        }
+
+        .ck-cp-color-item,
         .cp-btn-save-color {
             transition: all .1s ease-in-out;
+            border: 1px solid rgba(var(--tbd-cp-text-rgb), .5);
             &:hover {
                 scale: 1.1;
+                border-color: rgba(var(--tbd-cp-text-rgb), .75);
             }
         }
-    }
-
-    .dark .ck-cp-container {
-        background-color: rgba(var(--color-TBD-bg-dark-rgb), 0.75);
-        .ck-cp-linear-angle-container input[type="range"] {
-            background-color: var(--color-TBD-bg-dark);
-            outline: 1px solid rgba(var(--color-TBD-text-light-rgb), 0.25);
-        }
-        .opacity_slider, .picker-hue-range-slider {
-            outline: 1px solid rgba(var(--color-TBD-text-light-rgb), 0.25);
-        }
-        .ck-cp-input-label, button, input, .ck-gradient-set-label, .cp-btn, .ck-cp-local-color-container * {
-            color: var(--color-TBD-text-light);
-        }
-        * {
-            fill: var(--color-TBD-text-light);
-            border-color: rgba(var(--color-TBD-bg-light-rgb), 0.25);
-        }
-        .ck-gradient-set-label span {
-            color: var(--color-TBD-primary-dark);
-            &::before {
-                color: var(--color-TBD-text-light);
-            }
-        }
-        .ck-cp-input-checkbox-checked {
-            background-color: var(--color-TBD-primary-dark);
-            * {
-                fill: var(--color-TBD-text-dark);
-            }
-        }
-        .ck-cp-input-label {
-            background-color: var(--color-TBD-bg-dark);
-        }
-        #cp-btn-eyedropper,
-        .cp-main-btn,
-        .cp-btn {
-            &:hover {
-                background-color: rgba(var(--color-TBD-text-light-rgb), .1);
-            }
-        }
-        .ck-cp-color-item {
-            border: 1px solid rgba(var(--color-TBD-text-light-rgb), .5);
-            &:hover {
-                border-color: rgba(var(--color-TBD-text-light-rgb), .75);
-            }
-        }
-        .cp-btn-save-color {
-            border: 1px solid rgba(var(--color-TBD-text-light-rgb), .5);
-            &:hover {
-                background-color: var(--color-TBD-bg-dark);
-                border-color: rgba(var(--color-TBD-text-light-rgb), .75);
-                color: var(--color-TBD-text-light);
-            }
-        }
-    }
-
-    .light .ck-cp-container {
-        background-color: rgba(var(--color-TBD-bg-light-rgb), 0.5);
-        .ck-cp-linear-angle-container input[type="range"] {
-            background-color: var(--color-TBD-bg-light);
-            outline: 1px solid rgba(var(--color-TBD-text-dark-rgb), 0.25);
-        }
-        .opacity_slider, .picker-hue-range-slider {
-            outline: 1px solid rgba(var(--color-TBD-text-dark-rgb), 0.25);
-        }
-        .ck-cp-input-label, button, input, .ck-gradient-set-label, .cp-btn, .ck-cp-local-color-container * {
-            color: var(--color-TBD-text-dark);
-        }
-        * {
-            fill: var(--color-TBD-text-dark);
-            border-color: rgba(var(--color-TBD-bg-dark-rgb), 0.25);
-        }
-        .ck-gradient-set-label span {
-            color: var(--color-TBD-primary-light);
-            &::before {
-                color: var(--color-TBD-text-dark);
-            }
-        }
-        .ck-cp-input-checkbox-checked {
-            background-color: var(--color-TBD-primary-light);
-            * {
-                fill: var(--color-TBD-text-light);
-            }
-        }
-        .ck-cp-input-label {
-            background-color: var(--color-TBD-bg-light);
-        }
-        #cp-btn-eyedropper,
-        .cp-main-btn,
-        .cp-btn {
-            &:hover {
-                background-color: rgba(var(--color-TBD-text-dark-rgb), .1);
-            }
-        }
-        .ck-cp-color-item {
-            border: 1px solid rgba(var(--color-TBD-text-dark-rgb), .5);
-            &:hover {
-                border-color: rgba(var(--color-TBD-text-dark-rgb), .75);
-            }
-        }
-        .cp-btn-save-color {
-            border: 1px solid rgba(var(--color-TBD-text-dark-rgb), .5);
-            &:hover {
-                background-color: var(--color-TBD-bg-light);
-                border-color: rgba(var(--color-TBD-text-dark-rgb), .75);
-                color: var(--color-TBD-text-dark);
-            }
+        .cp-btn-save-color:hover {
+            background-color: var(--tbd-cp-bg);
+            color: var(--tbd-cp-text);
         }
     }
 </style>

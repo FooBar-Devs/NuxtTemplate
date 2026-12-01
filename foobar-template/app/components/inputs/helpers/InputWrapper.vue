@@ -3,7 +3,9 @@
         required:      { type: Boolean, default: false, required: false }, // marks field as required
         label:         { type: String,  default: "",    required: false }, // label text above input
         description:   { type: String,  default: "",    required: false }, // optional helper text under label
+        hint:          { type: String,  default: "",    required: false }, // helper text under the input (same line as the error)
         slim:          { type: Boolean, default: false, required: false }, // compact input variant
+        inputId:       { type: String,  default: "",    required: false }, // id of the input: links label (for), description and error ids
         
         // error message props
         errorMessage:  { type: String,  default: "",    required: false }, // validation error message
@@ -16,25 +18,26 @@
 </script>
 
 <template>
-    <div class="relative flex flex-col gap-1 mb-1 transition-300" 
+    <div class="relative flex flex-col gap-1 transition-300" 
         :class="[
-            // text size depending on input size variant
-            {'text-xs' : slim},
-
             // spacing adjustment when no label or description exists
             { 'mb-1' : !isNonEmptyString(label) && !isNonEmptyString(description) },
         ]">
 
         <!-- LABEL -->
-        <InputsHelpersLabel :label="label" :description="description" :required="required" :slim="slim">
-            <template #label> <slot name="label"/> </template>
-            <template #description> <slot name="description"/> </template>
+        <InputsHelpersLabel :input-id="inputId" :label="label" :description="description" :required="required" :slim="slim">
+            <!-- only forwarded when provided, so an empty slot does not render an empty label -->
+            <template v-if="$slots.label" #label> <slot name="label"/> </template>
+            <template v-if="$slots.description" #description> <slot name="description"/> </template>
         </InputsHelpersLabel>
 
         <slot name="input"/>
 
-        <!-- ERROR MESSAGE -->
-        <InputsHelpersErrorMessage :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim" />
+        <!-- HINT + ERROR MESSAGE (one line, opposite sides); #below slot = hint content -->
+        <InputsHelpersMessages :input-id="inputId" :slim="slim" :hint="hint"
+            :error-message="errorMessage" :error-absolute="errorAbsolute" :error-position="errorPosition" :error-style="errorStyle">
+            <template v-if="$slots.below" #hint> <slot name="below"/> </template>
+        </InputsHelpersMessages>
 
     </div>
 </template>

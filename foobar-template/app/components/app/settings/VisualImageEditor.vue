@@ -1834,7 +1834,7 @@
                                             <InputsNumber slim v-model="zIndex" name="visualImageEditorZ" label="Sloj (z-index)"
                                                 description="Ispod sadržaja < 0" :round="0" :prevent-null="false"/>
                                             <InputsNumber slim v-model="rotation" name="visualImageEditorRotation" label="Rotacija (°)"
-                                                description="Od -180 do 180" :min="-180" :max="180" :round="1" :prevent-null="false"/>
+                                                description="Od -180 do 180" :min="-180" :max="180" :round="0" :prevent-null="false"/>
                                         </div>
 
                                         <!-- object-fit previews -->

@@ -1,164 +1,258 @@
 <script setup lang="ts">
+    import { inputBaseProps } from '~/utils/inputs/props';
+
+    // attributes (aria-*, data-*, @focus, ...) go to the <input>; class/style stay on the root
+    defineOptions({ inheritAttrs: false });
+
+    type GroupValue = string | number | boolean | Record<string, any>;
+
     const props = defineProps({
-        // v-model value
-        modelValue: { type: Boolean, default: false, required: false },
+        // disabled, readonly, required, label, description, errorAbsolute, errorPosition, errorStyle, slim
+        ...inputBaseProps,
 
-        // input interaction props
-        disabled:  { type: Boolean, default: false, required: false },            // disables input interaction
-        readonly:  { type: Boolean, default: false, required: false },            // read-only mode (no editing)
+        // v-model value: boolean, or an array when `value` is set (checkbox group)
+        modelValue: { type: [Boolean, Array] as PropType<boolean | GroupValue[]>,      default: false,     required: false },
+        // group mode: added to / removed from the v-model array    
+        value:      { type: [String, Number, Boolean, Object] as PropType<GroupValue>, default: undefined, required: false }, 
 
-        // checkbox field props
-        required:      { type: Boolean, default: false,        required: false }, // marks field as required
-        name:          { type: String,  default: "nameNeeded", required: false }, // checkbox name/id (also used for form + validation)
-        label:         { type: String,  default: "",           required: false }, // checkbox label/id
-        description:   { type: String,  default: "",           required: false }, // helper text
-        
-        // error message props
-        errorAbsolute: { type: Boolean, default: false,        required: false }, // error message positioning mode
-        // position of error message relative to input (left or right)
-        errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, 
-        // optional style override for error message container
-        errorStyle:    { type: String, default: '', required: false },
+        // form field props
+        name:          { type: String,  default: "",    required: false },        // checkbox name/id (also used for form + validation)
+        indeterminate: { type: Boolean, default: false, required: false },        // "some selected" state (e.g. select all), cleared by the browser on click
 
-        // optional label & compact mode
-        slim:          { type: Boolean, default: false, required: false },        // alternative compact style
+        // look & compact mode
+        toggle:        { type: Boolean, default: false, required: false },        // toggle switch look instead of a checkbox
+        inlineAlign:   { type: Boolean, default: false, required: false },        // aligns with the inputs next to it in a row
     });
 
-    // Reactive reference to field name
-    const name = toRef(props, 'name');
+    // split fallthrough attributes between the root and the <input>
+    const attrs = useAttrs();
+    const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style }));
+    const inputAttrs = computed(() => {
+        const { class: _class, style: _style, ...rest } = attrs;
+        return rest;
+    });
+
+    // given name or a unique fallback
+    const name = useFieldName(() => props.name, 'InputsCheckBox');
 
     // Optional form field integration (vee-validate useField)
     const {
-        value: inputValue, // reactive input value
+        value: inputValue, // reactive field value (boolean, or array in group mode)
         errorMessage,      // validation error message
         handleBlur,        // blur handler for validation trigger
-        handleChange,      // change handler for validation sync
-    } = useField(name, undefined, {
+        setValue,          // set value with optional validation
+    } = useField<boolean | GroupValue[]>(name, undefined, {
         initialValue: props.modelValue, // initialize field with v-model value
     });
 
+    const inputField = ref<HTMLInputElement | null>(null);
 
-    // Handles native input event
-    const handleInput = (event: Event) => {
-        const input = event.target as HTMLInputElement;
-        update(input.checked); // sync local + parent state
-    };
+    // group mode: v-model is an array and this checkbox adds/removes `value`
+    const isGroup = computed(() => props.value !== undefined);
 
-    // Vue v-model emit definition
-    const emit = defineEmits<{ (e: 'update:modelValue', value: boolean): void; }>();  
+    // group array: from v-model (shared by all checkboxes of the group), else from the shared form field
+    const groupValues = (): GroupValue[] =>
+        Array.isArray(props.modelValue) ? props.modelValue
+        : Array.isArray(inputValue.value) ? inputValue.value
+        : [];
 
-    // Central update function (syncs local + parent state)
-    const update = function (value: boolean) {
-        inputValue.value = value;
-        handleChange(value);
-        emit('update:modelValue', value); // emit v-model update
-    }
-
-    // Keep internal value in sync if parent changes modelValue externally
-    watch(() => props.modelValue, (newValue) => {
-        inputValue.value = newValue;
-        handleChange(newValue);
+    const checked = computed(() => {
+        if (!isGroup.value) return !!inputValue.value;
+        const key = STRINGIFY(props.value);
+        return groupValues().some((item) => STRINGIFY(item) === key);
     });
 
-    // Expose method for parent components
-    defineExpose({ update })
+    // element id: unique per checkbox, also inside a group that shares one name
+    const inputId = computed(() =>
+        isGroup.value ? `${name.value}-${String(STRINGIFY(props.value)).replace(/[^\w-]/g, '')}` : name.value
+    );
+
+    // Vue v-model emit definition
+    const emit = defineEmits<{ (e: 'update:modelValue', value: boolean | GroupValue[]): void; }>();
+
+    // Central update function: checked state in, field + v-model updated (validates once)
+    const update = function (state: boolean) {
+        let newValue: boolean | GroupValue[] = state;
+
+        if (isGroup.value) {
+            const key = STRINGIFY(props.value);
+            const without = groupValues().filter((item) => STRINGIFY(item) !== key);
+            newValue = state ? [...without, props.value as GroupValue] : without;
+        }
+
+        setValue(newValue);
+        emit('update:modelValue', newValue);
+    }
+
+    // Handles native change event
+    const handleInput = (event: Event) => update((event.target as HTMLInputElement).checked);
+
+    // readonly: stay focusable but block the toggle
+    const onClick = (event: MouseEvent) => {
+        if (props.readonly) event.preventDefault();
+    };
+
+    // Keep the field in sync when the parent changes modelValue (no validation, e.g. on form reset)
+    watch(() => props.modelValue, (newValue) => {
+        if (STRINGIFY(newValue) !== STRINGIFY(inputValue.value)) setValue(newValue, false);
+    }, { deep: true });
+
+    // indeterminate is a DOM property only (no attribute)
+    watchEffect(() => {
+        if (inputField.value) inputField.value.indeterminate = props.indeterminate;
+    });
+
+    // ids used to link the description and error to the input
+    const descriptionId = computed(() => isNonEmptyString(props.description) ? `${inputId.value}-description` : undefined);
+    const errorId = computed(() => errorMessage.value ? `${inputId.value}-error` : undefined);
+    const slots = useSlots();
+    const hintId = computed(() => isNonEmptyString(props.hint) || !!slots.below ? `${inputId.value}-hint` : undefined);
+    const describedBy = computed(() => [descriptionId.value, hintId.value, errorId.value].filter(Boolean).join(' ') || undefined);
+
+
+    // Expose methods for parent components
+    defineExpose({ update, focus: () => inputField.value?.focus() })
 </script>
 
-<template>    
-    <div class="relative flex flex-col mb-1">
-        <label class="relative flex items-center -mb-1" :for="name"
+<template>
+    <div v-bind="rootAttrs" class="relative flex flex-col justify-center"
+        :class="[{ 'self-end' : inlineAlign }]">
+        <label class="relative flex items-center" :for="inputId"
             :class="[
-                slim ? 'gap-1' : 'gap-2',
+                // vertical sizing depending on input size variant
+                slim ? 'h-4 gap-1' : 'h-6 gap-2',
 
-                // disable cursor for all children when disabled
-                { 'cursor-not-allowed *:cursor-not-allowed' : disabled },
+                // bottom spacing to line up with inputs in the same row
+                inlineAlign ? (slim ? 'mb-1.5' : 'mb-3' ) : '',
 
-                // force text cursor for readonly input
-                { '*:cursor-default' : readonly && !disabled },
-
-                // cursor pointer for normal state
-                { 'cursor-pointer *:cursor-pointer' : !disabled && !readonly },
+                // cursor per state
+                disabled ? 'cursor-not-allowed *:cursor-not-allowed'
+                    : readonly ? 'cursor-default *:cursor-default'
+                    : 'cursor-pointer *:cursor-pointer',
             ]">
 
-            <!-- CHECKBOX -->
-            <div class="relative flex-center justify-center py-1 pr-1 rounded-full group peer">
+            <!-- CONTROL (box or switch); opacity here so the tick/knob fades with it -->
+            <div class="relative flex-center shrink-0 pr-1"
+                :class="{ 'opacity-25' : disabled, 'opacity-50' : readonly && !disabled }">
 
-                <input :id="name" :name="name" type="checkbox" :checked="inputValue" 
-                    :disabled="disabled || readonly" :readonly="readonly"
-                    @change="handleInput" @blur="handleBlur"
-                    class="relative peer aspect-square appearance-none rounded transition-300
+                <input v-bind="inputAttrs" ref="inputField" :id="inputId" :name="name" type="checkbox"
+                    :checked="checked" :value="isGroup ? STRINGIFY(value) : undefined"
+                    :disabled="disabled"
+                    :role="toggle ? 'switch' : undefined"
+                    :aria-readonly="readonly || undefined"
+                    :aria-required="required || undefined"
+                    :aria-invalid="!!errorMessage || undefined"
+                    :aria-describedby="describedBy"
+                    @change="handleInput" @click="onClick" @blur="handleBlur"
+                    class="relative peer appearance-none transition-300 outline-none
+                        focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark
                         checked:ring-TBD-primary-light dark:checked:ring-TBD-primary-dark
-                        checked:hover:ring-TBD-text-dark dark:checked:hover:ring-TBD-text-light
-                        checked:bg-TBD-primary-light dark:checked:bg-TBD-primary-dark/75"
+                        checked:bg-TBD-primary-light dark:checked:bg-TBD-primary-dark/75
+                        indeterminate:ring-TBD-primary-light dark:indeterminate:ring-TBD-primary-dark"
                     :class="[
-                        slim ? 'h-4' : 'h-6',
+                        // shape
+                        toggle
+                            ? ['rounded', slim ? 'h-4 w-7' : 'h-6 w-11']
+                            : ['rounded aspect-square', slim ? 'h-4' : 'h-6'],
+
+                        // indeterminate fill: full box, or the track filled up to the centered knob
+                        toggle
+                            ? `indeterminate:bg-[linear-gradient(to_right,var(--color-TBD-primary-light)_50%,transparent_50%)]
+                                dark:indeterminate:bg-[linear-gradient(to_right,color-mix(in_srgb,var(--color-TBD-primary-dark)_75%,transparent)_50%,transparent_50%)]
+                                ${errorMessage
+                                    ? 'indeterminate:checked:bg-TBD-error-light/25 dark:indeterminate:checked:bg-TBD-error-light/10'
+                                    : 'indeterminate:checked:bg-TBD-bg-light dark:indeterminate:checked:bg-TBD-bg-dark/25'}`
+                            : 'indeterminate:bg-TBD-primary-light dark:indeterminate:bg-TBD-primary-dark/75',
+
+                        // hover ring only when it can change
+                        { 'checked:hover:ring-TBD-text-dark dark:checked:hover:ring-TBD-text-light' : !disabled && !readonly },
 
                         // error vs normal styles
                         errorMessage
                             ? 'input-ring-error bg-TBD-error-light/25 dark:bg-TBD-error-light/10'
                             : 'input-ring bg-TBD-bg-light dark:bg-TBD-bg-dark/25',
-
-                        // disabled state opacity
-                        { 'opacity-25' : disabled }, 
-
-                        // readonly visual state
-                        { 'opacity-50' : readonly && !disabled },
-
-                        // disable cursor for all children when disabled
-                        { 'cursor-not-allowed *:cursor-not-allowed' : disabled },
-
-                        // force text cursor for readonly input
-                        { '[&>input]:cursor-default' : readonly && !disabled },
-
-                        // cursor pointer for normal state
-                        { 'cursor-pointer *:cursor-pointer' : !disabled && !readonly },
                     ]"
                 />
 
-                <!-- CHECK ICON -->
-                <Icon name="material-symbols:check-rounded"
-                    :class="slim ? 'text-lg' : 'text-2xl'"
-                    class="peer-not-checked:scale-0 peer-not-checked:opacity-0 transition-300 
-                        absolute pointer-events-none text-TBD-text-light dark:text-TBD-text-dark"/>
+                <!-- SWITCH KNOB (indeterminate: centered, wins over checked) -->
+                <template v-if="toggle">
+                    <span aria-hidden="true"
+                        class="absolute left-0.5 rounded-[4px] pointer-events-none transition-300 shadow 
+                            bg-TBD-text-dark dark:bg-TBD-text-light                            
+                            peer-checked:bg-TBD-text-light dark:peer-checked:bg-TBD-text-dark
+                            peer-indeterminate:outline-2
+                            peer-indeterminate:bg-TBD-text-light! dark:peer-indeterminate:bg-TBD-text-dark!"
+                        :class="[slim
+                            ? 'size-3 peer-checked:translate-x-3 peer-indeterminate:translate-x-1.5!'
+                            : 'size-5 peer-checked:translate-x-5 peer-indeterminate:translate-x-2.5!',
+                            errorMessage ? 'outline-TBD-error-light dark:outline-TBD-error-dark' : 
+                            'outline-TBD-primary-light dark:outline-TBD-primary-dark'
+                        ]"/>
+
+                    <!-- INDETERMINATE DASH (on the centered knob) -->
+                    <Icon name="material-symbols:remove-rounded" aria-hidden="true"
+                        :class="slim ? 'text-xs' : 'text-base'"
+                        class="peer-not-indeterminate:scale-0 peer-not-indeterminate:opacity-0
+                            transition-300 absolute pointer-events-none text-TBD-primary-light dark:text-TBD-primary-dark"/>
+                </template>
+
+                <!-- CHECK / INDETERMINATE ICON -->
+                <template v-else>
+                    <Icon name="material-symbols:check-rounded" aria-hidden="true"
+                        :class="slim ? 'text-lg' : 'text-2xl'"
+                        class="peer-not-checked:scale-0 peer-not-checked:opacity-0 peer-indeterminate:scale-0 peer-indeterminate:opacity-0
+                            transition-300 absolute pointer-events-none text-TBD-text-light dark:text-TBD-text-dark"/>
+                    <Icon name="material-symbols:remove-rounded" aria-hidden="true"
+                        :class="slim ? 'text-lg' : 'text-2xl'"
+                        class="peer-not-indeterminate:scale-0 peer-not-indeterminate:opacity-0
+                            transition-300 absolute pointer-events-none text-TBD-text-light dark:text-TBD-text-dark"/>
+                </template>
             </div>
 
-            <!-- SLOT BEFORE-->
-            <slot name="before"/>
+            <div class="flex items-center" :class="slim ? 'gap-1 h-6' : 'gap-2 h-8'">
 
-            <InputsHelpersLabel v-if="label || description" :label="label" :for="name"
-                :description="description" :required="required" :slim="slim"
-                :description-class="
-                    isNonEmptyString(description)
-                        ? slim ? 'text-2xs -top-0.25!' : 'text-xs -top-0!'
-                        : slim ? 'mt-0.5' : 'mt-2'
-                "
-                description-mark-class="-top-2!"
-                class="font-normal mb-0"
-                :class="[
-                    slim ? '-mb-px' : '-mb-px',
-                    { 'text-TBD-error-light' : errorMessage },
+                <!-- SLOT BEFORE-->
+                <slot name="before"/>
 
-                    // disabled state opacity
-                    { 'opacity-25' : disabled }, 
+                <!-- span: the outer <label> already labels the input (no nested labels) -->
+                <InputsHelpersLabel v-if="label || description || $slots.label || $slots.description" as="span" :input-id="inputId" :label="label"
+                    :description="description" :required="required" :slim="slim"
+                    :description-class="
+                        isNonEmptyString(description)
+                            ? slim ? 'text-2xs -top-0.25!' : 'text-xs -top-0!'
+                            : slim ? 'mt-0.5' : 'mt-2'
+                    "
+                    description-mark-class="-top-2!"
+                    class="font-normal"
+                    :class="[
+                        { 'text-TBD-error-light dark:text-TBD-error-dark' : errorMessage },
 
-                    // readonly visual state
-                    { 'opacity-50' : readonly && !disabled },
-                ]">
-                
-                <!-- LABEL SLOT -->
-                <template #label> <slot name="label"/> </template>
-                <template #description> <slot name="description"/> </template>
+                        // disabled state opacity
+                        { 'opacity-25' : disabled },
 
-            </InputsHelpersLabel>
+                        // readonly visual state
+                        { 'opacity-50' : readonly && !disabled },
+                    ]">
 
-            <!-- SLOT AFTER-->
-            <slot name="after"/>
+                    <!-- LABEL SLOT -->
+                    <template v-if="$slots.label" #label> <slot name="label"/> </template>
+                    <template v-if="$slots.description" #description> <slot name="description"/> </template>
+
+                </InputsHelpersLabel>
+
+                <!-- SLOT AFTER-->
+                <slot name="after"/>
+
+            </div>
 
         </label>
 
         <!-- ERROR MESSAGE -->
-        <InputsHelpersErrorMessage :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim" 
-            class="mt-1"/>
+        <!-- HINT + ERROR MESSAGE (one line, opposite sides); #below slot = hint content -->
+        <InputsHelpersMessages :input-id="inputId" :slim="slim" :hint="hint" class="mt-1"
+            :error-message="errorMessage" :error-absolute="errorAbsolute" :error-position="errorPosition" :error-style="errorStyle">
+            <template v-if="$slots.below" #hint> <slot name="below"/> </template>
+        </InputsHelpersMessages>
 
     </div>
 </template>

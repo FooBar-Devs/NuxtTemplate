@@ -10,71 +10,42 @@
         errorStyle:    { type: String, default: '', required: false },
     });
 
-    // Reference to the DOM element containing error text
-    const errorDiv = ref<HTMLDivElement | null>(null);
+    // last non-empty message: stays visible while the box collapses/fades out
+    const shownMessage = ref(props.errorMessage);
+    watch(() => props.errorMessage, (message) => { if (message) shownMessage.value = message; });
 
-    // Stores computed height of error content for smooth expand/collapse animation
-    const errorDivHeight = ref(0);
-
-    // Measures actual rendered height of error text
-    const updateErrorDivHeight = () => {
-        if (errorDiv.value) {
-            // scrollHeight gives full content height even if hidden
-            errorDivHeight.value = errorDiv.value.scrollHeight;
-        }
-    };
-
-    // Recalculate height whenever error message changes
-    watch(
-        () => props.errorMessage,
-        async () => {
-            await nextTick();       // wait for DOM update before measuring
-            updateErrorDivHeight(); // update stored height for animation
-        }
-    );
-
-    // Initial measurement after component mounts
-    onMounted(() => {
-        updateErrorDivHeight();
-    });
+    const visible = computed(() => !!props.errorMessage);
 </script>
 
 <template>
 
-    <!-- NON-ABSOLUTE ERROR MODE (pushes layout, animated height) -->
-    <div v-if="!errorAbsolute" 
-        class="relative overflow-clip text-TBD-error-light dark:text-TBD-error-dark transition-300 -mb-2 text-xs"
-        :style="[{ height: errorMessage ? errorDivHeight + 'px' : '0' }, errorStyle]"
-        :class="[
-            errorMessage ? 'opacity-100' : 'opacity-0',
-
-            // horizontal positioning depending on input size variant
-            errorPosition === 'left' ? 'text-left ml-1.5' : 'text-right mr-1.5',
-
-            // vertical positioning depending on input size variant
-            slim ? 'bottom-0' : '-bottom-0.5',
-        ]">
-
-        <!-- Hidden measurement container (used for height calculation) -->
-        <div ref="errorDiv" class="transition-300"
-            :class="isNonEmptyString(errorMessage) ? '-mt-0.5 opacity-100' : 'mt-0 opacity-0'"> {{ errorMessage }} </div>
-        
-    </div>
-    
-    <!-- ABSOLUTE ERROR MODE -->
-    <div v-else class="absolute -bottom-4 text-TBD-error-light dark:text-TBD-error-dark text-xs" 
+    <!-- NON-ABSOLUTE ERROR MODE (pushes layout; grid rows 0fr -> 1fr animate to the natural height, no measuring) -->
+    <div v-if="!errorAbsolute" aria-live="polite"
+        class="grid text-TBD-error-light dark:text-TBD-error-dark text-xs -mb-1
+            transition-[grid-template-rows,opacity] duration-300 ease-in-out"
         :style="errorStyle"
         :class="[
-            errorMessage ? 'opacity-100' : 'opacity-0',
-
-            // horizontal positioning depending on input size variant
-            errorPosition === 'left' ? 'left-1.5' : 'right-1.5',
-
-            // vertical positioning depending on input size variant
-            slim ? '-mb-0.5' : '-mb-1',
+            visible ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+            errorPosition === 'left' ? 'text-left ml-1.5' : 'text-right mr-1.5',
+            slim ? 'mt-px' : 'mt-0.75'
         ]">
 
-        <div> {{ errorMessage }} </div>
+        <div class="overflow-hidden min-h-0">
+            <div class="-mt-0.5">{{ visible ? errorMessage : shownMessage }}</div>
+        </div>
+
+    </div>
+
+    <!-- ABSOLUTE ERROR MODE (overlays below the input, fades) -->
+    <div v-else aria-live="polite"
+        class="absolute text-TBD-error-light dark:text-TBD-error-dark text-xs transition-opacity duration-300 ease-in-out"
+        :style="[errorStyle, { top: slim ? 'calc(100% + 0.2rem)' : 'calc(100% + 0.3rem)' }]"
+        :class="[
+            visible ? 'opacity-100' : 'opacity-0 pointer-events-none',
+            errorPosition === 'left' ? 'text-left left-1.5' : 'text-right right-1.5',
+        ]">
+
+        <div>{{ visible ? errorMessage : shownMessage }}</div>
 
     </div>
 

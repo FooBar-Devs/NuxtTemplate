@@ -90,7 +90,7 @@
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" 
                         body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">
-                            <InputsNumber slim v-model="thickness" label="Thickness" :min="1" :max="100" class="col-span-2"/>
+                            <InputsNumber slim v-model="thickness" label="Thickness" name="lineThickness" :min="1" :max="100" class="col-span-2"/>
                             <InputsCheckBox slim v-model="vertical" label="Vertical" name="vertical"/>
                             <InputsCheckBox slim v-model="slim" label="Slim" name="slim"/>
                         </div>    

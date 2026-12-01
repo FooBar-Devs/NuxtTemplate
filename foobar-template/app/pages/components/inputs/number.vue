@@ -8,8 +8,10 @@
     const increment = ref(1);
     const round = ref(0);
     const slim = ref(false);
+    const sideArrows = ref(false);
     const label = ref('Quantity');
-    const description = ref('Try wheel scrolling and arrow hold');
+    const description = ref('Focus, then scroll the wheel or hold an arrow');
+    const hint = ref('Shift = finer, Alt = bigger step.');
     const placeholder = ref('Enter a number');
     const icon = ref('tabler:math');
     const required = ref(false);
@@ -20,7 +22,7 @@
     const preventNull = ref(false);
 
     const schema = Yup.object({
-        docsNumberValue: Yup.number()
+        docsNumberValue: Yup.number().required('Value is required').typeError('Value must be a number')
             .test('is-perfect-square', 'Value must have an integer square root', (value) => {
                 if (value === undefined || value === null) return true;
                 const rounded = Math.round(value);
@@ -62,9 +64,9 @@
         },
         {
             property: 'name',
-            description: 'Input name/id used for form registration and validation.',
+            description: 'Input name/id used for form registration and validation. Without it a unique id is generated (and a dev warning is logged); pass one for a stable form field.',
             type: 'string',
-            default: 'nameNeeded',
+            default: '',
             required: false,
         },
         {
@@ -77,6 +79,13 @@
         {
             property: 'description',
             description: 'Helper text displayed under the label.',
+            type: 'string',
+            default: '',
+            required: false,
+        },
+        {
+            property: 'hint',
+            description: 'Helper text under the input, on the same line as the error message (opposite side). Custom content: #below slot.',
             type: 'string',
             default: '',
             required: false,
@@ -124,6 +133,13 @@
             required: false,
         },
         {
+            property: 'sideArrows',
+            description: 'Alternative look: decrease arrow on the left, increase arrow on the right, number centered between them (still inside the input).',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
             property: 'min',
             description: 'Minimum allowed value.',
             type: 'number',
@@ -139,16 +155,37 @@
         },
         {
             property: 'increment',
-            description: 'Step size used by wheel and arrow interactions.',
+            description: 'Step size used by the wheel (while focused), arrow keys and arrow buttons.',
             type: 'number',
             default: 1,
             required: false,
         },
         {
+            property: 'shiftIncrement',
+            description: 'Finer step used while Shift is held. Defaults to increment / 10 (never smaller than what round keeps).',
+            type: 'number | null',
+            default: null,
+            required: false,
+        },
+        {
+            property: 'altIncrement',
+            description: 'Bigger step used while Alt is held and for PageUp/PageDown. Defaults to increment * 10.',
+            type: 'number | null',
+            default: null,
+            required: false,
+        },
+        {
             property: 'round',
-            description: 'Number of decimal places used when rounding values.',
+            description: 'Number of decimal places values are rounded to. -1 disables rounding (floating point noise from steps is still removed).',
             type: 'number',
             default: 2,
+            required: false,
+        },
+        {
+            property: 'maxDecimals',
+            description: 'Maximum number of decimals that can be typed or kept; extra decimals are cut off, not rounded. -1 = unlimited.',
+            type: 'number',
+            default: -1,
             required: false,
         },
         {
@@ -228,15 +265,17 @@
 `;
 
     const documentedEvents = [
-        { method: 'watch', description: 'Emitted when the value changes, for parent component watchers.', parameters: [{ name: 'value', type: 'number | null', description: 'New value.', required: true, default: '' }], returns: 'void' },
+        { method: 'watch', description: 'Emitted once per value change (own or from the parent), not on mount unless min/max/round changed the initial value.', parameters: [{ name: 'value', type: 'number | null', description: 'New value.', required: true, default: '' }], returns: 'void' },
     ];
 
     const documentedSlots = [
         { name: 'label', description: 'Custom content rendered after the label text.' },
-        { name: 'description', description: 'Custom content rendered after the description text. Only shown when description is set.' },
+        { name: 'description', description: 'Custom content rendered after the description text. Also renders the description on its own.' },
+        { name: 'below', description: 'Custom hint content under the input, on the same line as the error message.' },
     ];
 
     const documentedMethods = [
+        { method: 'focus()', description: 'Focuses the input.', parameters: [], returns: 'void' },
         { method: 'update(value)', description: 'Sets the value, rounds it to the round prop, clamps it to min/max, and emits v-model and watch. Pass null to clear the input.', parameters: [{ name: 'value', type: 'number | null', description: 'New value, or null to clear.', required: true, default: '' }], returns: 'void' },
     ];
 
@@ -259,8 +298,12 @@
                 <b>InputsNumber</b> is the shared numeric input component used for quantities,
                 bounded values, and other numeric form fields. It supports <b>v-model</b>,
                 <b>vee-validate</b>, minimum and maximum values, configurable increments,
-                decimal rounding, wheel interaction, hold-to-increment controls, optional icons,
-                compact sizing, and disabled or read-only states.
+                decimal rounding (or none), a decimal limit, hold-to-increment arrow buttons (mouse and touch),
+                finer steps with <b>Shift</b> and bigger steps with <b>Alt</b>, optional icons, compact sizing, and disabled
+                or read-only states. The mouse wheel only changes the value while the field is focused, so scrolling the
+                page past it is safe. Keys: <b>↑/↓</b> step, <b>PageUp/PageDown</b> big step, <b>Home/End</b> jump to
+                min/max. Decimals can be typed with a dot or a comma (<b>1,5</b> becomes <b>1.5</b>); the typed
+                text is kept while writing and tidied up when the field loses focus or on <b>Enter</b>.
             </template>
 
             <!-- Basic usage section -->
@@ -293,40 +336,44 @@
                     and test its bounds, rounding, interaction states, and compact styling.
                 </template>
 
-                <div class="grid gap-4 grid-cols-3">
+                <div class="grid gap-4 grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">
                             <InputsNumber slim label="Min" v-model="min" name="numberMin"/>
                             <InputsNumber slim label="Max" v-model="max" name="numberMax"/>
-                            <InputsNumber slim label="Increment" v-model="increment" name="numberIncrement" :min="0" :round="8"/>
-                            <InputsNumber slim label="Round" v-model="round" name="numberRound" :min="0"/>
+                            <InputsNumber slim label="Increment" v-model="increment" name="numberIncrement" :min="0"/>
+                            <InputsNumber slim label="Round" v-model="round" name="numberRound" :min="-1" :round="0"/>
                             
-                            <InputsText slim label="Label" v-model="label" name="numberLabel" class="col-span-2"/>
-                            <InputsText slim label="Description" v-model="description" name="numberDescription" class="col-span-2"/>
-                            <InputsText slim label="Placeholder" v-model="placeholder" name="numberPlaceholder" class="col-span-2"/>
+                            <InputsText slim label="Label" v-model="label" name="numberLabel"/>
+                            <InputsText slim label="Description" v-model="description" name="numberDescription"/>
+                            <InputsText slim label="Hint" v-model="hint" name="numberPlaygroundHint"/>
+                            <InputsText slim label="Placeholder" v-model="placeholder" name="numberPlaceholder"/>
                             <InputsText slim label="Icon" v-model="icon" name="numberIcon" class="col-span-2"/>
                             
                             <InputsCheckBox slim v-model="required" label="Required" name="numberRequired"/>
                             <InputsCheckBox slim v-model="disabled" label="Disabled" name="numberDisabled"/>
                             <InputsCheckBox slim v-model="readonly" label="Readonly" name="numberReadonly"/>
                             <InputsCheckBox slim v-model="slim" label="Slim" name="numberSlim"/>
-                            <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" class="col-span-2" name="numberErrorAbsolute"/>
-                            <InputsCheckBox slim v-model="preventNull" label="Prevent Null" class="col-span-2" name="numberPreventNull"/>
+                            <InputsCheckBox slim v-model="sideArrows" label="Side Arrows" name="numberSideArrows"/>
+                            <InputsCheckBox slim v-model="preventNull" label="Prevent Null" name="numberPreventNull"/>
                             
                             <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
-                                :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]" class="col-span-2"/>
+                                :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]"/>
+                            <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="numberErrorAbsolute" inlineAlign/>
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4" class="col-span-2">
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4">
                         <Form :validation-schema="schema" @submit="onSubmit" @invalid-submit="onInvalidSubmit">
                             <InputsNumber 
                                 v-model="value" 
-                                :slim="slim" 
+                                :slim="slim"
+                                :side-arrows="sideArrows" 
                                 :required="required" 
                                 name="docsNumberValue" 
                                 :label="label" 
-                                :description="description" 
+                                :description="description"
+                                :hint="hint" 
                                 :placeholder="placeholder" 
                                 :icon="icon" 
                                 :min="min" 
@@ -338,7 +385,7 @@
                                 :readonly="readonly"
                                 :preventNull="preventNull"
                             />
-                            <InputsButton class="mt-3" slim type="submit">Submit</InputsButton>
+                            <InputsButton slim class="mt-2" type="submit">Submit</InputsButton>
                         </Form>
                     </DocsPanel>
                 </div>

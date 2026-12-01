@@ -10,11 +10,14 @@
     const label = ref('Text label');
     const required = ref(true);
     const description = ref('Text description');
+    const hint = ref('Shown under the input.');
     const icon = ref('tabler:user');
     const errorAbsolute = ref(false);
     const errorPosition  = ref('right' as errorPositions);
     const disabled = ref(false);
     const readonly = ref(false);
+    const clearable = ref(false);
+    const inputType = ref<'text' | 'password' | 'email' | 'search' | 'tel' | 'url'>('text');
 
     const documentedProps = [
         { 
@@ -47,9 +50,9 @@
         },
         {
             property: 'name',  
-            description: 'Input name/id (also used for form + validation).',                
+            description: 'Input name/id (also used for form + validation). Without it a unique id is generated (and a dev warning is logged); pass one for a stable form field.',                
             type: 'string',
-            default: 'nameNeeded',
+            default: '',
             required: false, 
         },
         { 
@@ -63,6 +66,13 @@
             property: 'description',   
             description: 'Helper text under label.',         
             type: 'string', 
+            default: '',
+            required: false,
+        },
+        {
+            property: 'hint',
+            description: 'Helper text under the input, on the same line as the error message (opposite side). Custom content: #below slot.',
+            type: 'string',
             default: '',
             required: false,
         },
@@ -110,34 +120,58 @@
         },
         { 
             property: 'maxlength',
-            description: 'Max allowed input length.',           
+            description: 'Max allowed input length. Use -1 for no limit.',           
             type: 'number', 
             default: 64,
             required: false,  
         },
-        { 
-            property: 'onkeypress',
-            description: 'Custom keypress handler.',            
-            type: '(event: KeyboardEvent) => void',
-            default: '() => {}',
-            required: false, 
+        {
+            property: 'type',
+            description: 'Native input type.',
+            type: "'text' | 'password' | 'email' | 'search' | 'tel' | 'url'",
+            default: 'text',
+            required: false,
+        },
+        {
+            property: 'clearable',
+            description: 'Shows a clear (x) button while the field has a value. Hidden when disabled or readonly.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'allowedPattern',
+            description: 'Regex every character must match, e.g. /[a-z]/i. Applied on typing, paste and drop; other characters are removed.',
+            type: 'RegExp',
+            default: 'null',
+            required: false,
+        },
+        {
+            property: 'sanitize',
+            description: 'Custom transform of the typed value, runs after allowedPattern (e.g. value => value.toUpperCase()).',
+            type: '(value: string) => string',
+            default: 'null',
+            required: false,
         },
     ];
 
     const documentedSlots = [
         { name: 'label', description: 'Custom content rendered after the label text.' },
-        { name: 'description', description: 'Custom content rendered after the description text. Only shown when description is set.' },
+        { name: 'description', description: 'Custom content rendered after the description text. Also renders the description on its own.' },
+        { name: 'below', description: 'Custom hint content under the input, on the same line as the error message.' },
+        { name: 'suffix', description: 'Content rendered at the end of the field, after the input (e.g. a unit or a button).' },
     ];
 
     const documentedMethods = [
         { method: 'update(value)', description: 'Sets the input value and syncs v-model and the vee-validate field state.', parameters: [{ name: 'value', type: 'string', description: 'New input value.', required: true, default: '' }], returns: 'void' },
+        { method: 'focus()', description: 'Focuses the input.', parameters: [], returns: 'void' },
     ];
 
     const pageSections = [
         { id: 'overview', title: 'Overview' },
         { id: 'basic-usage', title: 'Basic Usage' },
         { id: 'live-example', title: 'Live Example' },
-        { id: 'onKeyPress', title: 'On Key Press' },
+        { id: 'allowed-characters', title: 'Allowed Characters' },
         { id: 'validation', title: 'Validation' },
         { id: 'slots', title: 'Slots' },
         { id: 'methods', title: 'Methods' },
@@ -199,33 +233,19 @@ const validationExample = `<script setup lang="ts">
 </template>
 `;
 
-const onkeypressExampleTextValue = ref('');
-const onkeypressExample = 
-`<script setup lang="ts">
-    const textValue = ref('');
-
-    const onkeypress = (event: KeyboardEvent) => { 
-        if (event.key < 'a' || event.key > 'z') 
-            event.preventDefault(); 
-    };
-<\/script>
-<template>
+const allowedExampleValue = ref('');
+const allowedExample =
+`<template>
     <InputsText
         v-model="textValue"
-        name="'Username'"
-        label="Username"
-        description="Only letters are allowed."
+        name="lettersOnly"
+        label="Letters only"
+        description="Digits and symbols are removed, also when pasted."
         placeholder="FooBar"
-        :onkeypress="onkeypress"
+        :allowed-pattern="/[a-z]/i"
     />
 </template>
 `;
-
-const onkeypressExampleFun = (event: KeyboardEvent) => {
-    if (event.key < 'a' || event.key > 'z') {
-        event.preventDefault();
-    }
-};
 
 </script>
 
@@ -238,7 +258,7 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                 setting surfaces. It provides a consistent and reusable interface for entering and
                 editing text while integrating directly with <b>v-model</b> and <b>vee-validate</b>.
                 It supports configurable labels, descriptions, required fields, placeholders,
-                maximum input lengths, optional icons, compact sizing, and custom keypress handling.
+                maximum input lengths, optional icons, compact sizing, a clear button, and character filtering.
                 Through <b>vee-validate</b>, the component keeps its internal field value synchronized
                 with the form state and automatically handles change, blur, and validation error
                 feedback. It also provides dedicated disabled and read-only states, optional absolute
@@ -277,29 +297,31 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                     You can also test validation by submitting the form.
                 </template>
 
-                <div class="grid gap-4 grid-cols-3">
+                <div class="grid gap-4 grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
-                        <div class="space-y-4">
-                            <div class="grid gap-2 grid-cols-2">
-                                <InputsText :maxlength="100" slim label="Label" v-model="label" name="label" class="col-span-2"/>
-                                <InputsText :maxlength="100" slim label="Description" v-model="description" name="description" class="col-span-2"/>
-                                <InputsText :maxlength="100" slim label="Placeholder" v-model="placeholder" name="placeholder" class="col-span-2"/>
-                                <InputsText :maxlength="100" slim label="Icon" v-model="icon" name="icon"/>
-                                
-                                <InputsNumber slim label="Maxlength" v-model="maxlength" name="maxlength"/>
+                        <div class="grid gap-2 grid-cols-2">
+                            <InputsText :maxlength="100" slim label="Label" v-model="label" name="label"/>
+                            <InputsText :maxlength="100" slim label="Description" v-model="description" name="description"/>
+                            <InputsText :maxlength="100" slim label="Placeholder" v-model="placeholder" name="placeholder"/>
+                            <InputsText :maxlength="100" slim label="Hint" v-model="hint" name="textPlaygroundHint"/>
+                            <InputsText :maxlength="100" slim label="Icon" v-model="icon" name="icon"/>
+                            
+                            <InputsNumber slim label="Maxlength" v-model="maxlength" name="maxlength" :min="-1"/>
+                            <InputsDropdown slim label="Type" v-model="inputType" name="inputType" :show-items-amount="-1"
+                                :list="['text', 'password', 'email', 'search', 'tel', 'url']"/>
 
-                                <InputsCheckBox slim v-model="required" label="Required" name="required"/>
-                                <InputsCheckBox slim v-model="disabled" label="Disabled" name="disabled"/>
-                                <InputsCheckBox slim v-model="readonly" label="Readonly" name="readonly"/>
-                                <InputsCheckBox slim v-model="slim" label="Slim" name="slim"/>
-                                <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="errorAbsolute" class="col-span-2"/>
-                                <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
-                                    :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]" class="col-span-2"/>
-                            </div>
+                            <InputsCheckBox slim v-model="required" label="Required" name="required" inline-align/>
+                            <InputsCheckBox slim v-model="disabled" label="Disabled" name="disabled"/>
+                            <InputsCheckBox slim v-model="readonly" label="Readonly" name="readonly"/>
+                            <InputsCheckBox slim v-model="slim" label="Slim" name="slim"/>
+                            <InputsCheckBox slim v-model="clearable" label="Clearable" name="clearable"/>
+                            <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
+                                :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]"/>
+                            <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="errorAbsolute" inline-align/>
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4" class="col-span-2">
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4">
                         <Form :validation-schema="schema" @submit="onSubmit" @invalid-submit="onInvalidSubmit">
                             <InputsText
                                 v-model="textValue"
@@ -310,14 +332,16 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                                 :placeholder="placeholder"
                                 :label="label"
                                 :description="description"
+                                :hint="hint"
                                 :icon="icon"
                                 :errorAbsolute="errorAbsolute"
                                 :errorPosition="errorPosition"
                                 :disabled="disabled"
                                 :readonly="readonly"
+                                :clearable="clearable"
+                                :type="inputType"
                             />
-
-                            <InputsButton class="mt-3" slim type="submit">
+                            <InputsButton class="mt-2" slim type="submit">
                                 Submit
                             </InputsButton>
                         </Form>
@@ -325,24 +349,29 @@ const onkeypressExampleFun = (event: KeyboardEvent) => {
                 </div>
             </DocsArticleSection>
 
-            <DocsArticleSection id="onKeyPress" title="On Key Press">
+            <DocsArticleSection id="allowed-characters" title="Allowed Characters">
                 <template #description>
-                    The <b>onkeypress</b> prop allows you to provide a custom keypress handler for the input field. 
-                    This can be used to restrict input to certain characters or implement custom behavior when keys are pressed.
+                    Use <b>allowedPattern</b> to limit which characters can be entered. Every character is tested
+                    against the regex and the rest are removed. It also works for pasted and dropped text and for
+                    mobile keyboards, which a keypress handler would miss. For other changes (e.g. upper-casing),
+                    pass a <b>sanitize</b> function. Any other attribute or listener, such as <b>autocomplete</b>
+                    or <b>@keydown</b>, is passed straight to the native input.
                 </template>
+
                 <DocsCodeExample
                     eyebrow="Example"
-                    title="On Key Press Example"
-                    description="This example demonstrates how to use the onkeypress prop to restrict input to letters only.">
-                    {{ onkeypressExample }}
+                    title="Letters Only"
+                    description="Only letters can be typed or pasted.">
+                    {{ allowedExample }}
                 </DocsCodeExample>
+
                 <InputsText
-                    v-model="onkeypressExampleTextValue"
-                    name="'Username'"
-                    label="Username"
-                    description="Only letters are allowed."
+                    v-model="allowedExampleValue"
+                    name="lettersOnly"
+                    label="Letters only"
+                    description="Digits and symbols are removed, also when pasted."
                     placeholder="FooBar"
-                    :onkeypress="onkeypressExampleFun"/>
+                    :allowed-pattern="/[a-z]/i"/>
             </DocsArticleSection>
 
             <DocsArticleSection id="validation" title="Validation">

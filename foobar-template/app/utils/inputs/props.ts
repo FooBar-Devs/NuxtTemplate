@@ -1,0 +1,40 @@
+import type { PropType } from "vue";
+
+// Props shared by the form inputs (Text, TextArea, Number, Dropdown, CheckBox, Color).
+// Spread them into defineProps so every input has the same names, types, defaults and comments:
+//     const props = defineProps({ ...inputBaseProps, ...ownProps });
+// Import them explicitly (import { inputBaseProps } from '~/utils/inputs/props'), defineProps is hoisted.
+
+// interaction state
+export const inputStateProps = {
+    disabled: { type: Boolean, default: false, required: false }, // disables input interaction
+    readonly: { type: Boolean, default: false, required: false }, // read-only mode (visible, not changeable)
+} as const;
+
+// label area (see InputsHelpersLabel)
+export const inputFieldProps = {
+    required:    { type: Boolean, default: false, required: false }, // marks field as required (* + aria-required)
+    label:       { type: String,  default: "",    required: false }, // label text
+    description: { type: String,  default: "",    required: false }, // helper text under the label
+    hint:        { type: String,  default: "",    required: false }, // helper text under the input, same line as the error (or #below slot)
+} as const;
+
+// error message (see InputsHelpersErrorMessage)
+export const inputErrorProps = {
+    errorAbsolute: { type: Boolean, default: false, required: false },                       // error overlays below the input instead of pushing layout
+    errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, // side of the error message
+    errorStyle:    { type: String,  default: "",    required: false },                       // optional style override for the error container
+} as const;
+
+// compact variant
+export const inputSlimProp = {
+    slim: { type: Boolean, default: false, required: false }, // compact style
+} as const;
+
+// everything above
+export const inputBaseProps = {
+    ...inputStateProps,
+    ...inputFieldProps,
+    ...inputErrorProps,
+    ...inputSlimProp,
+} as const;

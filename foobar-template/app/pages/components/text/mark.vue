@@ -99,7 +99,7 @@
                         <div class="grid grid-cols-2 gap-3">
                             <InputsDropdown v-model="color" slim name="markColor" label="Color"
                                 :list="['primary', 'secondary', 'error', 'warning', 'confirm', 'neutral']"
-                                :showItemsAmount="6" :auto-hide="false"/>
+                                :showItemsAmount="6" :close-on-select="false"/>
                             <InputsCheckBox v-model="hasOutline" slim label="Outline" name="markOutline" class="self-end mb-2.25"/>
                         </div>
                     </DocsPanel>

@@ -5,20 +5,77 @@
     const checkedExample = ref(false);
     const required = ref(false);
     const slim = ref(false);
+    const inlineAlign = ref(false);
     const disabled = ref(false);
     const readonly = ref(false);
     const label = ref('Enable option');
     const description = ref('Use this option to enable the feature.');
+    const hint = ref('You can turn this off anytime.');
     const errorAbsolute = ref(false);
     const errorPosition = ref<errorPositions>('right');
     const before = ref("");
+    const toggle = ref(false);
+    const indeterminate = ref(false);
+
+    // switch & indeterminate example
+    const notifications = ref(true);
+    const options = ref({ email: true, sms: false, push: false });
+    const allOptions = computed(() => Object.values(options.value).every(Boolean));
+    const someOptions = computed(() => !allOptions.value && Object.values(options.value).some(Boolean));
+    const optionLabels = { email: 'E-mail', sms: 'SMS', push: 'Push' } as const;
+    const optionsStatus = computed(() =>
+        allOptions.value ? { icon: 'tabler:checks', text: 'All channels selected' }
+        : someOptions.value ? { icon: 'tabler:minus', text: 'Some channels selected' }
+        : { icon: 'tabler:x', text: 'No channels selected' }
+    );
+    const setAllOptions = (value: boolean) => { for (const key in options.value) options.value[key as keyof typeof options.value] = value; };
+
+    const switchExample =
+`<script setup lang="ts">
+    const notifications = ref(true);
+    const options = ref({ email: true, sms: false, push: false });
+
+    const all = computed(() => Object.values(options.value).every(Boolean));
+    const some = computed(() => !all.value && Object.values(options.value).some(Boolean));
+    const setAll = (value: boolean) => { for (const key in options.value) options.value[key] = value; };
+<\/script>
+
+<template>
+    <InputsCheckBox v-model="notifications" name="notifications" label="Notifications" toggle/>
+
+    <InputsCheckBox :model-value="all" :indeterminate="some" name="allChannels" label="All channels"
+        @update:model-value="setAll"/>
+    <InputsCheckBox v-model="options.email" name="email" label="E-mail"/>
+    <InputsCheckBox v-model="options.sms" name="sms" label="SMS"/>
+    <InputsCheckBox v-model="options.push" name="push" label="Push"/>
+</template>
+`;
+
+    // group example
+    const fruits = ref<string[]>(['apple']);
+    const fruitOptions = [
+        { value: 'apple', label: 'Apple', icon: 'tabler:apple' },
+        { value: 'banana', label: 'Banana', icon: 'tabler:lemon' },
+        { value: 'cherry', label: 'Cherry', icon: 'tabler:cherry' },
+    ];
+    const groupExample =
+`<script setup lang="ts">
+    const fruits = ref<string[]>(['apple']);
+<\/script>
+
+<template>
+    <InputsCheckBox v-model="fruits" name="fruits" value="apple" label="Apple"/>
+    <InputsCheckBox v-model="fruits" name="fruits" value="banana" label="Banana"/>
+    <InputsCheckBox v-model="fruits" name="fruits" value="cherry" label="Cherry"/>
+</template>
+`;
     const after = ref("");
 
     const documentedProps = [
         {
             property: 'v-model / modelValue',
-            description: 'Current checked state synchronized with the parent component.',
-            type: 'boolean',
+            description: 'Checked state synchronized with the parent component. An array of values in group mode (when value is set).',
+            type: 'boolean | array',
             default: false,
             required: false,
         },
@@ -31,7 +88,7 @@
         },
         {
             property: 'readonly',
-            description: 'Prevents checkbox interaction while keeping the field visible.',
+            description: 'Keeps the checkbox focusable and readable (aria-readonly) but blocks toggling. Unlike disabled, it stays in the tab order.',
             type: 'boolean',
             default: false,
             required: false,
@@ -45,14 +102,14 @@
         },
         {
             property: 'name',
-            description: 'Input name and id used for form registration and validation.',
+            description: 'Input name and id used for form registration and validation. Without it a unique id is generated (and a dev warning is logged); pass one for a stable form field.',
             type: 'string',
-            default: 'nameNeeded',
+            default: '',
             required: false,
         },
         {
             property: 'label',
-            description: 'Checkbox label and input id fallback.',
+            description: 'Checkbox label text.',
             type: 'string',
             default: '',
             required: false,
@@ -60,6 +117,13 @@
         {
             property: 'description',
             description: 'Optional helper text displayed alongside the label.',
+            type: 'string',
+            default: '',
+            required: false,
+        },
+        {
+            property: 'hint',
+            description: 'Helper text under the input, on the same line as the error message (opposite side). Custom content: #below slot.',
             type: 'string',
             default: '',
             required: false,
@@ -91,10 +155,39 @@
             type: 'boolean',
             default: false,
             required: false,
+        },
+        {
+            property: 'value',
+            description: 'Group mode: the value this checkbox adds to or removes from the v-model array. Checkboxes of one group share the same v-model (and name).',
+            type: 'string | number | boolean | object',
+            default: 'undefined',
+            required: false,
+        },
+        {
+            property: 'indeterminate',
+            description: 'Shows the "some selected" state (dash icon), e.g. for a select-all checkbox. Clicking clears it in the browser, so keep it computed from your data.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'toggle',
+            description: 'Shows a toggle switch (role="switch") instead of a checkbox. Same props and behavior.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'inlineAlign',
+            description: 'Adds bottom margin (mb-3, or mb-1.5 with slim) so the checkbox lines up with the input fields next to it in the same row.',
+            type: 'boolean',
+            default: false,
+            required: false,
         }
     ];
 
     const documentedSlots = [
+        { name: 'below', description: 'Custom hint content under the checkbox, on the same line as the error message.' },
         {
             name: 'before',
             description: 'Custom content displayed before the checkbox label and description.',
@@ -108,13 +201,16 @@
     ];
 
     const documentedMethods = [
-        { method: 'update(value)', description: 'Sets the checked state and syncs v-model and the vee-validate field state.', parameters: [{ name: 'value', type: 'boolean', description: 'New checked state.', required: true, default: '' }], returns: 'void' },
+        { method: 'update(value)', description: 'Sets the checked state and syncs v-model and the vee-validate field state. In group mode it adds or removes value from the array.', parameters: [{ name: 'value', type: 'boolean', description: 'New checked state.', required: true, default: '' }], returns: 'void' },
+        { method: 'focus()', description: 'Focuses the checkbox.', parameters: [], returns: 'void' },
     ];
 
     const pageSections = [
         { id: 'overview', title: 'Overview' },
         { id: 'basic-usage', title: 'Basic Usage' },
         { id: 'live-example', title: 'Live Example' },
+        { id: 'switch-indeterminate', title: 'Switch & Indeterminate' },
+        { id: 'group', title: 'Checkbox Group' },
         { id: 'validation', title: 'Validation' },
         { id: 'slots', title: 'Slots' },
         { id: 'methods', title: 'Methods' },
@@ -240,38 +336,53 @@
                     Change the checkbox properties below to preview the component interactively.
                 </template>
 
-                <div class="grid gap-4 grid-cols-3">
+                <div class="grid gap-4 grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">
-                            <InputsText :maxlength="60" slim label="Label" v-model="label" name="checkboxLabel" class="col-span-2"/>
-                            <InputsText :maxlength="120" slim label="Description" v-model="description" name="checkboxDescription" class="col-span-2"/>
-                            <InputsText :maxlength="60" slim label="Before Slot" v-model="before" name="checkboxBefore" class="col-span-2"/>
-                            <InputsText :maxlength="60" slim label="After Slot" v-model="after" name="checkboxAfter" class="col-span-2"/>
+                            <InputsText :maxlength="60" slim label="Label" v-model="label" name="checkboxLabel"/>
+                            <InputsText :maxlength="120" slim label="Description" v-model="description" name="checkboxDescription"/>
+                            <InputsText :maxlength="120" slim label="Hint" v-model="hint" name="checkboxPlaygroundHint" class="col-span-2"/>
+                            <InputsText :maxlength="60" slim label="Before Slot" v-model="before" name="checkboxBefore"/>
+                            <InputsText :maxlength="60" slim label="After Slot" v-model="after" name="checkboxAfter"/>
 
                             <InputsCheckBox slim v-model="required" label="Required" name="checkboxRequired"/>
                             <InputsCheckBox slim v-model="disabled" label="Disabled" name="checkboxDisabled"/>
                             <InputsCheckBox slim v-model="readonly" label="Readonly" name="checkboxReadonly"/>
                             <InputsCheckBox slim v-model="slim" label="Slim" name="checkboxSlim"/>
-
-                            <InputsCheckBox v-model="errorAbsolute" slim label="Error Absolute" name="errorAbsolute" class="col-span-2"/>
-                            <InputsDropdown v-model="errorPosition" slim label="Error Position" name="errorPosition" label-name="label" emit-name="value" class="col-span-2"
-                                :list="[{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }]"/>
+                            <InputsCheckBox slim v-model="inlineAlign" label="Inline Align" name="checkboxInlineAlign"/>
+                            <InputsCheckBox slim v-model="toggle" label="Toggle" name="checkboxSwitch"/>
+                            <InputsCheckBox slim v-model="indeterminate" label="Indeterminate" name="checkboxIndeterminate"/>
+                            <InputsCheckBox v-model="errorAbsolute" slim label="Error Absolute" name="errorAbsolute"/>
+                            <InputsDropdown v-model="errorPosition" slim label="Error Position" name="errorPosition" label-name="label" emit-name="value"
+                                :list="[{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }]" class="col-span-2"/>
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4" class="col-span-2">
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4">
                         <Form :validation-schema="validationSchema" @submit="onSubmit" @invalid-submit="onInvalidSubmit">
+                            <div class="relative grid grid-cols-2 gap-2 mb-4">                                
+                                <InputsText name="checkboxInlineTestText" label="Inline Align Test" :slim="slim"/>
+                                <InputsCheckBox
+                                    name="checkboxInlineTest"
+                                    label="Inline Align test"
+                                    :slim="slim"
+                                    :inline-align="inlineAlign">
+                                </InputsCheckBox>
+                            </div>
                             <InputsCheckBox
                                 v-model="checkedExample"
                                 name="checkboxPreview"
                                 :label="label"
                                 :description="description"
+                                :hint="hint"
                                 :required="required"
                                 :error-absolute="errorAbsolute"
                                 :error-position="errorPosition"
                                 :slim="slim"
                                 :disabled="disabled"
-                                :readonly="readonly">
+                                :readonly="readonly"
+                                :toggle="toggle"
+                                :indeterminate="indeterminate">
 
                                 <template #before>
                                     <span class="text-xs opacity-75" v-if="before !== ''">{{ before }}</span>
@@ -282,11 +393,132 @@
                                 </template>
                             </InputsCheckBox>
 
-                            <InputsButton class="mt-3" slim type="submit">
+                            <InputsCheckBox toggle
+                                name="tooglePreview"
+                                label="Togle example"
+                                :slim="slim"
+                                :disabled="disabled"
+                                :readonly="readonly"                                
+                                :indeterminate="indeterminate"
+                                class="mt-4">
+
+                                <template #before>
+                                    <span class="text-xs opacity-75" v-if="before !== ''">{{ before }}</span>
+                                </template>
+
+                                <template #after>
+                                    <span class="text-xs opacity-75" v-if="after !== ''">{{ after }}</span>
+                                </template>
+                            </InputsCheckBox>
+
+                            <InputsButton class="mt-4" slim type="submit">
                                 Submit
                             </InputsButton>
                         </Form>
                     </DocsPanel>
+                </div>
+            </DocsArticleSection>
+
+            <!-- Switch & indeterminate section -->
+            <DocsArticleSection id="switch-indeterminate" title="Switch & Indeterminate">
+                <template #description>
+                    Set <b>toggle</b> for on/off settings; it renders a switch with <b>role="switch"</b> and the
+                    same props. <b>indeterminate</b> shows the "some selected" state, typically on a select-all
+                    checkbox whose state is computed from the others.
+                </template>
+
+                <DocsCodeExample title="Switch & Select All" eyebrow="Example" description="A switch, and a select-all checkbox that is indeterminate while only some channels are on.">
+                    {{ switchExample }}
+                </DocsCodeExample>
+
+                <div class="grid grid-cols-2 gap-4 items-start">
+                    <div class="flex flex-col h-full gap-3 p-3 rounded-md text-xs input-bg input-ring">
+                        <InputsCheckBox v-model="notifications" name="exampleNotifications" label="Notifications" toggle/>
+
+                        <InputsCheckBox :model-value="allOptions" :indeterminate="someOptions" name="exampleAllChannels" label="All channels"
+                            @update:model-value="(value) => setAllOptions(!!value)"/>
+                        <div class="flex flex-col gap-2 pl-6">
+                            <InputsCheckBox v-model="options.email" name="exampleEmail" label="E-mail"/>
+                            <InputsCheckBox v-model="options.sms" name="exampleSms" label="SMS"/>
+                            <InputsCheckBox v-model="options.push" name="examplePush" label="Push"/>
+                        </div>
+
+                    </div>
+
+                    <!-- LIVE STATE -->
+                    <div class="flex flex-col gap-3 p-3 rounded-md text-xs input-bg input-ring">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold opacity-75 uppercase tracking-wide text-2xs">State</span>
+                            <span class="flex items-center gap-1 px-2 py-0.5 rounded-full transition-300"
+                                :class="notifications
+                                    ? 'bg-TBD-primary-light dark:bg-TBD-primary-dark text-TBD-text-light dark:text-TBD-text-dark'
+                                    : 'bg-TBD-text-dark/10 dark:bg-TBD-text-light/10'">
+                                <Icon :name="notifications ? 'tabler:bell' : 'tabler:bell-off'"/>
+                                Notifications {{ notifications ? 'on' : 'off' }}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 font-bold">
+                            <Icon :name="optionsStatus.icon" class="text-base"/>
+                            {{ optionsStatus.text }}
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5">
+                            <span v-for="(enabled, key) in options" :key="key"
+                                class="flex items-center gap-1 px-2 py-0.5 rounded-full transition-300"
+                                :class="enabled
+                                    ? 'bg-TBD-primary-light dark:bg-TBD-primary-dark text-TBD-text-light dark:text-TBD-text-dark'
+                                    : 'bg-TBD-text-dark/10 dark:bg-TBD-text-light/10 opacity-60'">
+                                <Icon :name="enabled ? 'tabler:check' : 'tabler:x'"/>
+                                {{ optionLabels[key] }}
+                            </span>
+                        </div>
+
+                        <pre class="font-mono text-2xs opacity-60 whitespace-pre-wrap">{{ JSON.stringify(options, null, 2) }}</pre>
+                    </div>
+                </div>
+            </DocsArticleSection>
+
+            <!-- Group section -->
+            <DocsArticleSection id="group" title="Checkbox Group">
+                <template #description>
+                    Set <b>value</b> on each checkbox and bind them all to the same array with <b>v-model</b> (and the
+                    same <b>name</b>). Checking one adds its value to the array, unchecking removes it. Each checkbox
+                    still gets its own element id, so labels stay correct.
+                </template>
+
+                <DocsCodeExample title="Group Example" eyebrow="Example" description="Three checkboxes sharing one array.">
+                    {{ groupExample }}
+                </DocsCodeExample>
+
+                <div class="grid grid-cols-2 gap-4 items-start">
+                    <div class="flex flex-col h-full gap-3 p-3 rounded-md text-xs input-bg input-ring">
+                        <InputsCheckBox v-for="fruit in fruitOptions" :key="fruit.value"
+                            v-model="fruits" name="exampleFruits" :value="fruit.value" :label="fruit.label"/>
+                    </div>
+
+                    <!-- LIVE STATE -->
+                    <div class="flex flex-col gap-3 p-3 rounded-md text-xs input-bg input-ring">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold opacity-75 uppercase tracking-wide text-2xs">State</span>
+                            <span class="px-2 py-0.5 rounded-full bg-TBD-text-dark/10 dark:bg-TBD-text-light/10">
+                                {{ fruits.length }} / {{ fruitOptions.length }} selected
+                            </span>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5">
+                            <span v-for="fruit in fruitOptions" :key="fruit.value"
+                                class="flex items-center gap-1 px-2 py-0.5 rounded-full transition-300"
+                                :class="fruits.includes(fruit.value)
+                                    ? 'bg-TBD-primary-light dark:bg-TBD-primary-dark text-TBD-text-light dark:text-TBD-text-dark'
+                                    : 'bg-TBD-text-dark/10 dark:bg-TBD-text-light/10 opacity-60'">
+                                <Icon :name="fruit.icon"/>
+                                {{ fruit.label }}
+                            </span>
+                        </div>
+
+                        <pre class="font-mono text-2xs opacity-60 whitespace-pre-wrap">fruits = {{ JSON.stringify(fruits) }}</pre>
+                    </div>
                 </div>
             </DocsArticleSection>
 

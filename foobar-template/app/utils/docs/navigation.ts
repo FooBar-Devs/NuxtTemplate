@@ -24,6 +24,23 @@ export const docsSections: DocsNavSection[] = [
         ],
     },
     {
+        title: 'Guidelines',
+        items: [
+            {
+                title: 'UI Guidelines',
+                description: 'Colors, surfaces, typography, spacing, states, motion and layering rules for building screens.',
+                path: '/components/guidelines/ui',
+                icon: 'tabler:brush',
+            },
+            {
+                title: 'Code Guidelines',
+                description: 'Project structure, naming, component anatomy and coding conventions.',
+                path: '/components/guidelines/code',
+                icon: 'tabler:code',
+            },
+        ],
+    },
+    {
         title: 'Inputs',
         items: [
             {
@@ -80,8 +97,20 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:alert-circle',
             },
             {
+                title: 'Hint',
+                description: 'Helper text under an input, styled like the error message.',
+                path: '/components/inputs/helpers/hint',
+                icon: 'tabler:info-circle',
+            },
+            {
+                title: 'Messages',
+                description: 'Hint and error message on one line under an input.',
+                path: '/components/inputs/helpers/messages',
+                icon: 'tabler:layout-bottombar',
+            },
+            {
                 title: 'Input Wrapper',
-                description: 'Shared field wrapper for label, input, and error.',
+                description: 'Shared field wrapper for label, input, hint, and error.',
                 path: '/components/inputs/helpers/wrapper',
                 icon: 'tabler:box-margin',
             },

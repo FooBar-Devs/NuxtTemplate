@@ -11,16 +11,16 @@
     const documentedProps = [
         {
             property: 'label',
-            description: 'Main label text. A single space is treated as empty.',
+            description: 'Main label text. Only this part is the <label> (the input\'s accessible name). Renders when the text or the label slot is given.',
             type: 'string',
-            default: ' ',
+            default: "''",
             required: false,
         },
         {
             property: 'description',
-            description: 'Helper or description text displayed below the label.',
+            description: 'Helper text below the label, outside the <label> and linked to the input through aria-describedby (id <inputId>-description).',
             type: 'string',
-            default: ' ',
+            default: "''",
             required: false,
         },
         {
@@ -35,6 +35,20 @@
             description: 'Uses the compact label variant.',
             type: 'boolean',
             default: false,
+            required: false,
+        },
+        {
+            property: 'as',
+            description: "Root tag. Use 'span' when the label is already inside a <label> (e.g. the checkbox), since labels can not be nested.",
+            type: "'label' | 'span'",
+            default: 'label',
+            required: false,
+        },
+        {
+            property: 'inputId',
+            description: 'Id of the input this label belongs to. Sets the for attribute (clicking the label focuses the input) and the description id <inputId>-description.',
+            type: 'string',
+            default: '',
             required: false,
         },
         {

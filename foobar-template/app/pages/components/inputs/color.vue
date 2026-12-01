@@ -10,6 +10,13 @@
     const showInputMenu = ref(true);
     const showInputSet = ref(true);
     const mode = ref<'solid' | 'gradient'>('solid');
+    const required = ref(false);
+    const disabled = ref(false);
+    const readonly = ref(false);
+    const showValue = ref(true);
+    const editable = ref(false);
+    const copyable = ref(true);
+    const swatchSize = ref(16);
 
     const documentedProps = [
         {
@@ -21,16 +28,65 @@
         },
         {
             property: 'name',
-            description: 'Unique identifier used for the color item and teleported picker.',
+            description: 'Name/id used for the swatch and the vee-validate field. Without it a unique id is generated (and a dev warning is logged).',
             type: 'string',
-            default: '',
-            required: true,
+            default: "''",
+            required: false,
         },
         {
             property: 'label',
-            description: 'Optional label for the color item.',
+            description: 'Optional label next to the swatch. Clicking it opens the picker.',
             type: 'string',
             default: '',
+            required: false,
+        },
+        {
+            property: 'required',
+            description: 'Shows a required mark next to the label.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'disabled',
+            description: 'The swatch can not be opened.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'readonly',
+            description: 'The value is visible (and copyable) but the picker does not open.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'swatchSize',
+            description: 'Swatch size in px.',
+            type: 'number',
+            default: 16,
+            required: false,
+        },
+        {
+            property: 'showValue',
+            description: 'Shows the current value as text next to the label.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'editable',
+            description: 'With showValue: the value text becomes an input, applied on Enter or blur when it is a valid colour (or gradient).',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'copyable',
+            description: 'Shows a button that copies the value to the clipboard.',
+            type: 'boolean',
+            default: false,
             required: false,
         },
         {
@@ -101,16 +157,24 @@
     const documentedEvents = [
         {
             method: 'click-color',
-            description: 'Triggered when the color swatch is clicked.',
+            description: 'Triggered when the picker opens.',
             parameters: [],
             returns: 'void',
         },
         {
             method: 'leave-color',
-            description: 'Triggered when the cursor leaves the color picker.',
+            description: 'Triggered when the picker closes (click outside, Esc, or clicking the swatch again).',
             parameters: [],
             returns: 'void',
         },
+    ];
+
+
+    const documentedMethods = [
+        { method: 'open()', description: 'Opens the picker (ignored when disabled or readonly).', parameters: [], returns: 'void' },
+        { method: 'close()', description: 'Closes the picker.', parameters: [], returns: 'void' },
+        { method: 'update(value)', description: 'Sets the value and syncs v-model and the vee-validate field.', parameters: [{ name: 'value', type: 'string', description: 'Any CSS colour or gradient.', required: true, default: '' }], returns: 'void' },
+        { method: 'calculateGadgetPosition()', description: 'Recalculates the picker position, e.g. after the swatch moved.', parameters: [], returns: 'void' },
     ];
 
     const pageSections = [
@@ -118,6 +182,7 @@
         { id: 'basic-usage', title: 'Basic Usage' },
         { id: 'live-example', title: 'Live Example' },
         { id: 'events', title: 'Events' },
+        { id: 'methods', title: 'Methods' },
         { id: 'props', title: 'Props' },
     ];
 
@@ -183,6 +248,13 @@
                             <InputsCheckBox slim name="showPickerMode" label="Picker Mode" v-model="showPickerMode"/>
                             <InputsCheckBox slim name="showInputMenu" label="Input Menu" v-model="showInputMenu"/>
                             <InputsCheckBox slim name="showInputSet" label="Input Set" v-model="showInputSet"/>
+                            <InputsCheckBox slim name="colorShowValue" label="Show Value" v-model="showValue"/>
+                            <InputsCheckBox slim name="colorEditable" label="Editable" v-model="editable"/>
+                            <InputsCheckBox slim name="colorCopyable" label="Copyable" v-model="copyable"/>
+                            <InputsCheckBox slim name="colorRequired" label="Required" v-model="required"/>
+                            <InputsCheckBox slim name="colorDisabled" label="Disabled" v-model="disabled"/>
+                            <InputsCheckBox slim name="colorReadonly" label="Readonly" v-model="readonly"/>
+                            <InputsNumber slim name="colorSwatchSize" label="Swatch Size" v-model="swatchSize" :min="8" :max="64" class="col-span-2"/>
                         </div>
                     </DocsPanel>
 
@@ -201,9 +273,14 @@
                                 :show-picker-mode="showPickerMode"
                                 :show-input-menu="showInputMenu"
                                 :show-input-set="showInputSet"
+                                :show-value="showValue"
+                                :editable="editable"
+                                :copyable="copyable"
+                                :required="required"
+                                :disabled="disabled"
+                                :readonly="readonly"
+                                :swatch-size="swatchSize"
                             />
-
-                            <span class="text-xs opacity-50">{{ colorValue }}</span>
 
                             <InputsHelpersLabel label="Current Color" description="The value updates as the picker changes."/>
 
@@ -220,6 +297,15 @@
                 </template>
 
                 <DocsMethodsTable :rows="documentedEvents"/>
+            </DocsArticleSection>
+
+
+            <DocsArticleSection id="methods" title="Methods">
+                <template #description>
+                    Exposed methods available through a template ref.
+                </template>
+
+                <DocsMethodsTable :rows="documentedMethods"/>
             </DocsArticleSection>
 
             <DocsArticleSection id="props" title="Props">

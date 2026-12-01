@@ -1,99 +1,123 @@
 <script setup lang="ts">
+    import { inputBaseProps } from '~/utils/inputs/props';
+
+    // attributes (autocomplete, inputmode, @keydown, aria-*, ...) go to the <input>; class/style stay on the root
+    defineOptions({ inheritAttrs: false });
+
     const props = defineProps({
+        // disabled, readonly, required, label, description, errorAbsolute, errorPosition, errorStyle, slim
+        ...inputBaseProps,
+
         // v-model value
         modelValue:    { type: [String, Number], default: "", required: false },
 
-        // input interaction props
-        disabled:      { type: Boolean, default: false, required: false },        // disables input interaction
-        readonly:      { type: Boolean, default: false, required: false },        // read-only mode (no editing)
-        
         // form field props
-        required:      { type: Boolean, default: false,        required: false }, // marks field as required
-        name:          { type: String,  default: "nameNeeded", required: false }, // input name/id (also used for form + validation)
-        label:         { type: String,  default: "",           required: false }, // label text above input
-        description:   { type: String,  default: "",           required: false }, // helper text under label
+        name:          { type: String,  default: "",           required: false }, // input name/id (also used for form + validation)
         placeholder:   { type: String,  default: "",           required: false }, // placeholder text shown when empty
+        type:          { type: String as PropType<'text' | 'password' | 'email' | 'search' | 'tel' | 'url'>, default: "text", required: false }, // native input type
 
-        // error message props
-        errorAbsolute: { type: Boolean, default: false,        required: false }, // error message positioning mode
-        // position of error message relative to input (left or right)
-        errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, 
-        // optional style override for error message container
-        errorStyle:    { type: String, default: '', required: false },
-        
         // optional icon & compact mode
-        icon:          { type: String, default: "",     required: false },        // Iconify icon
-        slim:          { type: Boolean, default: false, required: false },        // alternative compact style
+        icon:          { type: String,  default: "",     required: false },       // Iconify icon
+        clearable:     { type: Boolean, default: false, required: false },        // shows a clear (x) button when not empty
 
         // input behavior props
-        maxlength:     { type: Number, default: 64,  required: false },           // max allowed input length
-        onkeypress:    {                                                          // custom keypress handler
-            type: Function as PropType<(event: KeyboardEvent) => void>, 
-            default: () => {},
-            required: false 
-        }, 
+        maxlength:      { type: Number, default: 64, required: false },           // max allowed input length, -1 = no limit
+        allowedPattern: { type: RegExp, default: null, required: false },         // every character must match (e.g. /[a-z]/i), also applies to paste
+        sanitize:       {                                                         // custom transform of the typed value
+            type: Function as PropType<(value: string) => string>,
+            default: null,
+            required: false,
+        },
+    });
+
+    // split fallthrough attributes between the root and the <input>
+    const attrs = useAttrs();
+    const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style }));
+    const inputAttrs = computed(() => {
+        const { class: _class, style: _style, ...rest } = attrs;
+        return rest;
     });
 
     // reactive reference to field name
-    const name = toRef(props, 'name');
+    const name = useFieldName(() => props.name, 'InputsText'); // given name or a unique fallback
 
     // Optional form field integration (vee-validate useField)
     const {
         value: inputValue, // reactive input value
         errorMessage,      // validation error message
         handleBlur,        // blur handler for validation trigger
-        handleChange,      // change handler for validation sync
-    } = useField(name, undefined, {
+    } = useField<string | number | null>(name, undefined, {
         initialValue: props.modelValue, // initialize field with v-model value
     });
 
-    // Handles native input event
+    const inputField = ref<HTMLInputElement | null>(null); // reference to actual input element
+
+    // ids used to link the label, description and error to the input
+    const descriptionId = computed(() => isNonEmptyString(props.description) ? `${name.value}-description` : undefined);
+    const errorId = computed(() => errorMessage.value ? `${name.value}-error` : undefined);
+    const slots = useSlots();
+    const hintId = computed(() => isNonEmptyString(props.hint) || !!slots.below ? `${name.value}-hint` : undefined);
+    const describedBy = computed(() => [descriptionId.value, hintId.value, errorId.value].filter(Boolean).join(' ') || undefined);
+
+    const hasValue = computed(() => inputValue.value !== null && inputValue.value !== undefined && inputValue.value !== '');
+
+    // Clears the value and keeps focus in the field
+    function clear() {
+        update('');
+        inputField.value?.focus();
+    }
+
+    // Handles native input event (also called on compositionend)
     const handleInput = (event: Event) => {
-        handleChange(event); // sync with validation system
-        const input = event.target as HTMLInputElement;
-        update(input.value); // sync local + parent state
+        const value = sanitizeInputEvent(event, {
+            allowedPattern: props.allowedPattern,
+            sanitize: props.sanitize,
+            maxlength: props.maxlength,
+        });
+        if (value !== null) update(value);
     };
 
     // Vue v-model emit definition
     const emit = defineEmits<{ (e: 'update:modelValue', value: string): void; }>();
 
-    // Central update function (syncs local + parent state)
-    const update = function (value: string) {         
-        emit('update:modelValue', value); // emit v-model update
-        inputValue.value = value;         // update internal form state
+    // Central update function (syncs local + parent state, setting the field value also validates)
+    const update = function (value: string) {
+        inputValue.value = value;
+        emit('update:modelValue', value);
     }
 
-    const inputField = ref(); // reference to actual input element
-
     // Keep internal value in sync if parent changes modelValue externally
-    watch(() => props.modelValue, (newValue) => inputValue.value = newValue );
+    watch(() => props.modelValue, (newValue) => {
+        if (newValue !== inputValue.value) inputValue.value = newValue;
+    });
 
-    // Expose method for parent components
-    defineExpose({ update })
+    // Expose methods for parent components
+    defineExpose({ update, focus: () => inputField.value?.focus() })
 </script>
 
 <template>
-    <InputsHelpersInputWrapper :label="label" :description="description" :required="required"
+    <InputsHelpersInputWrapper :hint="hint" v-bind="rootAttrs" :input-id="name" :label="label" :description="description" :required="required"
         :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim">
 
         <!-- LABEL SLOT -->
-        <template #label> <slot name="label"/> </template>
-        <template #description> <slot name="description"/> </template>
-c
+        <template v-if="$slots.label" #label> <slot name="label"/> </template>
+        <template v-if="$slots.description" #description> <slot name="description"/> </template>
+        <template v-if="$slots.below" #below> <slot name="below"/> </template>
+
         <!-- INPUT SLOT -->
         <template #input>
-            <div @click="inputField.focus()" 
+            <div @click="inputField?.focus()"
                 class="relative flex-center pr-0.5 rounded-md overflow-hidden outline-none transition-300"
                 :class="[
-                    slim ? 'h-7 gap-1.5 pl-1.5': 'h-12 gap-2 pl-3', 
+                    slim ? 'h-7 gap-1.5 pl-1.5': 'h-12 gap-2 pl-3',
 
                     // error vs normal styles
-                    !errorMessage 
-                        ? 'input-bg input-ring input-text focus-within-input-ring focus-within-input-text' 
+                    !errorMessage
+                        ? 'input-bg input-ring input-text focus-within-input-ring focus-within-input-text'
                         : 'input-bg-error input-ring-error input-text-error focus-within-input-ring-error focus-within-input-text-error',
 
                     // disabled state opacity
-                    { 'opacity-25' : disabled }, 
+                    { 'opacity-25' : disabled },
 
                     // readonly visual state
                     { 'opacity-50' : readonly && !disabled },
@@ -104,36 +128,42 @@ c
                     // force text cursor for readonly input
                     { '[&>input]:cursor-text' : readonly },
                 ]">
-                
 
                 <!-- OPTIONAL ICON -->
-                <div v-if="icon != ''" class="flex-center transition-300" 
+                <div v-if="icon" class="flex-center"
                     :class="slim ? 'text-xl' : 'text-2xl'">
                     <Icon :name="icon"/>
                 </div>
 
+                <!-- TEXT INPUT FIELD (native placeholder, faded and hidden on focus) -->
+                <input v-bind="inputAttrs" :name="name" :id="name" :type="type" ref="inputField"
 
-                <!-- TEXT INPUT FIELD -->
-                <input :name="name" :id="name" type="text" ref="inputField"
+                    :value="inputValue ?? ''"  :maxlength="maxlength >= 0 ? maxlength : undefined"
+                    :disabled="disabled"       :readonly="readonly"
+                    :placeholder="placeholder"
 
-                    :value="inputValue"   :maxlength="maxlength"
-                    :disabled="disabled"  :readonly="readonly"
+                    :aria-required="required || undefined"
+                    :aria-invalid="!!errorMessage || undefined"
+                    :aria-describedby="describedBy"
 
-                    @input="handleInput" @blur="handleBlur" @keypress="onkeypress"
+                    @input="handleInput" @compositionend="handleInput" @blur="handleBlur"
 
-                    class="peer wh-full bg-transparent outline-none placeholder:text-TBD-bg-light mt-px pr-1 transition-300" 
+                    class="wh-full bg-transparent outline-none mt-px pr-1
+                        placeholder:text-current placeholder:opacity-50 focus:placeholder:opacity-0
+                        placeholder:transition-opacity placeholder:duration-300
+                        [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
                     :class="[slim ? '' : '-mb-px']"/>
 
+                <!-- CLEAR BUTTON -->
+                <button v-if="clearable && hasValue && !disabled && !readonly" type="button" tabindex="-1"
+                    aria-label="Očisti" @click.stop="clear"
+                    class="flex-center shrink-0 opacity-50 hover:opacity-100 transition-300 cursor-pointer"
+                    :class="slim ? 'text-base mr-1' : 'text-xl mr-2'">
+                    <Icon name="tabler:x"/>
+                </button>
 
-                <!-- PLACEHOLDER -->
-                <div v-if="inputValue == ''" 
-                    class="peer-focus:opacity-0 pointer-events-none flex-center absolute opacity-50
-                        whitespace-nowrap mt-0.5 transition-300" 
-                    :class="icon != '' ? slim ? 'left-8' : 'left-11' : slim ? 'left-1.5' : 'left-3'">
-
-                    {{ placeholder }}
-
-                </div>
+                <!-- SUFFIX SLOT (unit, button, ...) -->
+                <slot name="suffix"/>
 
             </div>
         </template>

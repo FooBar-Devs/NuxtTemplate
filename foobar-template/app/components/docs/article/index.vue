@@ -1,7 +1,11 @@
 <script lang="ts" setup>
-    defineProps<{
+    withDefaults(defineProps<{
         title: string;
-    }>();
+        // shows the title as a component tag (<Title>); turn off for non-component pages such as guidelines
+        tag?: boolean;
+    }>(), {
+        tag: true,
+    });
 
     // icon of the current page, taken from the docs navigation
     const route = useRoute();
@@ -12,9 +16,12 @@
     <article class="flex flex-col gap-4 text-sm">
 
         <header id="overview" class="flex flex-col gap-2">
-            <TextMark color="primary" hasOutline> 
+            <TextMark color="primary" hasOutline>
                 <Icon v-if="icon" :name="icon" class="text-base"/>
-                <span class="normal-case text-xs">&lt;{{ title }}&gt;</span> 
+                <span class="normal-case text-xs">
+                    <template v-if="tag">&lt;{{ title }}&gt;</template>
+                    <template v-else>{{ title }}</template>
+                </span>
             </TextMark>
             <p class="text-justify">
                 <slot name="header"/>

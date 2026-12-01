@@ -11,9 +11,11 @@
         { property: 'label', description: 'Label text displayed above the input.', type: 'string', default: '', required: false },
         { property: 'description', description: 'Optional helper text displayed below the label.', type: 'string', default: '', required: false },
         { property: 'slim', description: 'Uses the compact variant.', type: 'boolean', default: false, required: false },
+        { property: 'hint', description: 'Helper text under the input, on the same line as the error (opposite side). Also the #below slot.', type: 'string', default: '', required: false },
+        { property: 'inputId', description: 'Id of the input inside the slot. Sets the label for attribute and gives the description and error the ids <inputId>-description and <inputId>-error, for aria-describedby.', type: 'string', default: '', required: false },
         { property: 'errorMessage', description: 'Validation error message displayed below the input.', type: 'string', default: '', required: false },
         { property: 'errorAbsolute', description: 'Controls error message positioning mode.', type: 'boolean', default: false, required: false },
-        { property: 'errorPosition', description: 'Position of the error message relative to the input (left or right).', type: '"left" | "right"', default: '"left"', required: false },
+        { property: 'errorPosition', description: 'Position of the error message relative to the input (left or right).', type: '"left" | "right"', default: '"right"', required: false },
         { property: 'errorStyle', description: 'Optional style override for error message container.', type: 'string', default: '', required: false },
     ];
 
@@ -21,6 +23,7 @@
         { name: 'label', description: 'Custom content rendered after the label text.' },
         { name: 'description', description: 'Custom content rendered after the description text.' },
         { name: 'input', description: 'Input control rendered inside the wrapper.' },
+        { name: 'below', description: 'Custom hint content: rendered as the hint, on the same line as the error (opposite side).' },
     ];
 
     const pageSections = [

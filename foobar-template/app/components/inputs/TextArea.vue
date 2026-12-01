@@ -1,119 +1,226 @@
 <script setup lang="ts">
+    import { inputBaseProps } from '~/utils/inputs/props';
+
+    // attributes (autocomplete, @keydown, aria-*, ...) go to the <textarea>; class/style stay on the root
+    defineOptions({ inheritAttrs: false });
+
     const props = defineProps({
+        // disabled, readonly, required, label, description, errorAbsolute, errorPosition, errorStyle, slim
+        ...inputBaseProps,
+
         // v-model value
         modelValue:    { type: String, default: "", required: false },
 
-        // input interaction props
-        disabled:      { type: Boolean, default: false, required: false },        // disables input interaction
-        readonly:      { type: Boolean, default: false, required: false },        // read-only mode (no editing)
-
         // form field props
-        required:      { type: Boolean, default: false,        required: false }, // marks field as required
-        name:          { type: String,  default: "nameNeeded", required: true },  // textarea name/id
-        label:         { type: String,  default: "",           required: false }, // label text above textarea
-        description:   { type: String,  default: "",           required: false }, // helper text under label
-        placeholder: { type: String, default: "",  required: false },             // placeholder text shown when empty
-        
-        // error message props
-        errorAbsolute: { type: Boolean, default: false,        required: false }, // error message positioning mode
-        // position of error message relative to input (left or right)
-        errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, 
-        // optional style override for error message container
-        errorStyle:    { type: String, default: '', required: false },
+        name:          { type: String,  default: "",           required: false }, // textarea name/id
+        placeholder:   { type: String,  default: "",           required: false }, // placeholder text shown when empty
 
         // optional counter & compact mode
         showCounter:    { type: Boolean, default: true,   required: false },      // show character counter
         outsideCounter: { type: Boolean, default: false,  required: false },      // show character counter outside input
-        slim:           { type: Boolean, default: false,  required: false },      // alternative compact style
 
         // textarea sizing props
-        height:      { type: Number, default: 100, required: false },             // fixed textarea height
-        minheight:   { type: Number, default: 0,  required: false },              // min textarea height
-        maxheight:   { type: Number, default: -1,  required: false },             // max textarea height, -1 = no limit
+        height:      { type: Number,  default: 100,   required: false },          // starting height (ignored with autoGrow)
+        minheight:   { type: Number,  default: 0,     required: false },          // min height, 0 = one row (28px slim / 48px)
+        maxheight:   { type: Number,  default: -1,    required: false },          // max height, -1 = no limit
+        minLines:    { type: Number,  default: 0,     required: false },          // min height in text lines (overrides minheight), 0 = unused
+        maxLines:    { type: Number,  default: -1,    required: false },          // max height in text lines (overrides maxheight), -1 = unused
+        autoGrow:    { type: Boolean, default: false, required: false },          // grows with the content between the min and max height
 
         // textarea behavior props
-        maxlength:   { type: Number, default: 300, required: false },             // max allowed input length
-        onkeypress:  {                                                            // custom keypress handler
-            type: Function as PropType<(event: KeyboardEvent) => void>,
-            default: () => {},
-            required: false
+        maxlength:      { type: Number, default: 300, required: false  },         // max allowed input length, -1 = no limit (hides the counter)
+        warnAt:         { type: Number, default: 0.8, required: false  },         // counter turns red past this share of maxlength (0-1), -1 = never
+        allowedPattern: { type: RegExp, default: null, required: false },         // every character must match (e.g. /[a-z\s]/i), also applies to paste
+        sanitize:       {                                                         // custom transform of the typed value
+            type: Function as PropType<(value: string) => string>,
+            default: null,
+            required: false,
         },
     });
 
+    // split fallthrough attributes between the root and the <textarea>
+    const attrs = useAttrs();
+    const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style }));
+    const textareaAttrs = computed(() => {
+        const { class: _class, style: _style, ...rest } = attrs;
+        return rest;
+    });
+
     // reactive reference to field name
-    const name = toRef(props, 'name');
+    const name = useFieldName(() => props.name, 'InputsTextArea'); // given name or a unique fallback
 
     // Optional form field integration (vee-validate useField)
     const {
         value: inputValue, // reactive input value
         errorMessage,      // validation error message
         handleBlur,        // blur handler for validation trigger
-        handleChange,      // change handler for validation sync
-    } = useField(name, undefined, {
+    } = useField<string | null>(name, undefined, {
         initialValue: props.modelValue, // initialize field with v-model value
     });
 
-    // Handles native textarea input event
+    // ids used to link the description and error to the textarea
+    const descriptionId = computed(() => isNonEmptyString(props.description) ? `${name.value}-description` : undefined);
+    const errorId = computed(() => errorMessage.value ? `${name.value}-error` : undefined);
+    const slots = useSlots();
+    const hintId = computed(() => isNonEmptyString(props.hint) || !!slots.below ? `${name.value}-hint` : undefined);
+    const describedBy = computed(() => [descriptionId.value, hintId.value, errorId.value].filter(Boolean).join(' ') || undefined);
+
+    // current length (safe for null values) and whether the counter is shown
+    const valueLength = computed(() => (inputValue.value ?? '').length);
+    const hasCounter = computed(() => props.maxlength > 0 && props.showCounter);
+    const nearLimit = computed(() => props.maxlength > 0 && props.warnAt >= 0 && valueLength.value > props.maxlength * props.warnAt);
+    const atLimit = computed(() => props.maxlength > 0 && valueLength.value >= props.maxlength);
+
+    // screen reader message, only changes when a threshold is crossed (not on every keystroke)
+    const limitMessage = computed(() =>
+        atLimit.value ? 'Dosegnut je maksimalan broj znakova.' : nearLimit.value ? 'Blizu maksimalnog broja znakova.' : ''
+    );
+
+    // Handles native textarea input event (also called on compositionend)
     const handleInput = (event: Event) => {
-        handleChange(event); // sync with validation system
-        const input = event.target as HTMLTextAreaElement;
-        update(input.value); // sync local + parent state
+        const value = sanitizeInputEvent(event, {
+            allowedPattern: props.allowedPattern,
+            sanitize: props.sanitize,
+            maxlength: props.maxlength,
+        });
+        if (value !== null) update(value);
     };
 
     // Vue v-model emit definition
     const emit = defineEmits<{ (e: 'update:modelValue', value: string): void; }>();
 
-    // Central update function (syncs local + parent state)
+    // Central update function (syncs local + parent state, setting the field value also validates)
     const update = function (value: string) {
-        emit('update:modelValue', value); // emit v-model update
-        inputValue.value = value;         // update internal form state
+        inputValue.value = value;
+        emit('update:modelValue', value);
     }
 
-    const inputField = ref(); // reference to actual textarea element
+    const inputField = ref<HTMLTextAreaElement | null>(null); // reference to actual textarea element
+    const boxRef = ref<HTMLDivElement | null>(null);           // field box (sized element)
 
     const counterRef = ref<HTMLDivElement | null>(null); // reference to character counter element (for outside counter positioning)
 
-    // Reactive rendered width of the outside counter (border-box, so padding is included)
+    // Reactive rendered width of the outside counter (border-box, so padding is included); 0 while it is not rendered
     const { width: counterWidth } = useElementSize(counterRef, undefined, { box: 'border-box' });
 
-    // Keep internal value in sync if parent changes modelValue externally
-    watch(() => props.modelValue, (newValue) => inputValue.value = newValue );
+    // error message style; the outside counter reserves its width (';' keeps a style without a trailing semicolon valid)
+    const errorStyleCombined = computed(() =>
+        `${props.errorStyle};max-width: ${props.outsideCounter && hasCounter.value ? `calc(100% - ${counterWidth.value + 6}px)` : '100%'};`
+    );
 
-    // Expose method for parent components
-    defineExpose({ update })
+    // line metrics of the textarea (line height + vertical padding), measured from its computed style
+    const lineMetrics = ref({ lineHeight: 20, padding: 24 });
+
+    function measureLines() {
+        const field = inputField.value;
+        if (!field) return;
+
+        const style = getComputedStyle(field);
+        const lineHeight = parseFloat(style.lineHeight);
+        lineMetrics.value = {
+            lineHeight: Number.isNaN(lineHeight) ? parseFloat(style.fontSize) * 1.2 : lineHeight, // 'normal' fallback
+            padding: parseFloat(style.paddingTop) + parseFloat(style.paddingBottom),
+        };
+    }
+
+    // box height that fits the given number of text lines
+    const linesToPx = (lines: number) => lines * lineMetrics.value.lineHeight + lineMetrics.value.padding;
+
+    // sizing: lines win over px; without either the minimum is one row so the box can not be resized away
+    const minHeightPx = computed(() =>
+        props.minLines > 0 ? linesToPx(props.minLines)
+        : props.minheight > 0 ? props.minheight
+        : (props.slim ? 28 : 48)
+    );
+    const maxHeightPx = computed(() =>
+        props.maxLines > 0 ? Math.max(linesToPx(props.maxLines), minHeightPx.value)
+        : props.maxheight > 0 ? props.maxheight
+        : Infinity
+    );
+
+    // remeasure when anything that changes font size or padding changes
+    watch([() => props.slim, hasCounter, () => props.outsideCounter], () => nextTick(measureLines));
+    onMounted(measureLines);
+    const autoHeight = ref<number | null>(null);
+
+    // Measures the content height and fits the box to it (autoGrow)
+    function fitToContent() {
+        const field = inputField.value;
+        if (!props.autoGrow || !field) return;
+
+        // collapse temporarily so scrollHeight is the content height, not the stretched height
+        const { height, minHeight } = field.style;
+        field.style.minHeight = '0';
+        field.style.height = '0';
+        const contentHeight = field.scrollHeight;
+        field.style.height = height;
+        field.style.minHeight = minHeight;
+
+        autoHeight.value = Math.min(Math.max(contentHeight, minHeightPx.value), maxHeightPx.value);
+    }
+
+    // refit when the value, width or limits change
+    const { width: boxWidth } = useElementSize(boxRef);
+    watch([inputValue, boxWidth, minHeightPx, maxHeightPx, () => props.autoGrow, () => props.slim],
+        () => nextTick(fitToContent), { immediate: true });
+
+    // height the user dragged the box to (manual resize); Vue re-applies the whole style object on every
+    // render, so without remembering it the box would snap back to `height` on the next keystroke
+    const manualHeight = ref<number | null>(null);
+    watch(() => props.height, () => manualHeight.value = null); // a new height prop wins again
+
+    const appliedHeight = computed(() =>
+        props.autoGrow && autoHeight.value !== null ? autoHeight.value : (manualHeight.value ?? props.height)
+    );
+
+    // the browser writes the dragged size into the inline style; pick it up when it differs from ours
+    useResizeObserver(boxRef, () => {
+        if (props.autoGrow || !boxRef.value) return;
+        const inline = parseFloat(boxRef.value.style.height);
+        if (!Number.isNaN(inline) && Math.abs(inline - appliedHeight.value) > 0.5) manualHeight.value = inline;
+    });
+
+    const boxStyle = computed(() => ({
+        minHeight: `${minHeightPx.value}px`,
+        maxHeight: Number.isFinite(maxHeightPx.value) ? `${maxHeightPx.value}px` : 'none',
+        height: `${appliedHeight.value}px`,
+    }));
+
+    // Keep internal value in sync if parent changes modelValue externally
+    watch(() => props.modelValue, (newValue) => {
+        if (newValue !== inputValue.value) inputValue.value = newValue;
+    });
+
+    // Expose methods for parent components
+    defineExpose({ update, focus: () => inputField.value?.focus() })
 </script>
 
 <template>
-    <InputsHelpersInputWrapper :label="label" :description="description" :required="required"
+    <InputsHelpersInputWrapper :hint="hint" v-bind="rootAttrs" :input-id="name" :label="label" :description="description" :required="required"
         :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :slim="slim"
-        :errorStyle="errorStyle + (outsideCounter ? 
-            `max-width: calc(100% - ${counterWidth + 6}px);` : 'max-width: 100%;')">
+        :errorStyle="errorStyleCombined">
 
         <!-- LABEL SLOT -->
-        <template #label> <slot name="label"/> </template>
-        <template #description> <slot name="description"/> </template>
+        <template v-if="$slots.label" #label> <slot name="label"/> </template>
+        <template v-if="$slots.description" #description> <slot name="description"/> </template>
+        <template v-if="$slots.below" #below> <slot name="below"/> </template>
 
         <!-- INPUT SLOT -->
         <template #input>
             <div class="relative">
-                <div @click="inputField.focus()"
-                    class="relative flex rounded-md rounded-br-none overflow-hidden outline-none transition-colors duration-300 resize-y scrollbar-none"
+                <div ref="boxRef" @click="inputField?.focus()"
+                    class="relative flex rounded-md rounded-br-none overflow-hidden outline-none transition-colors duration-300 scrollbar-none"
                     :class="[
-                        slim ? 'h-7 gap-1.5' : 'h-12 gap-3',
+                        // manual resizing only without autoGrow
+                        autoGrow ? 'resize-none' : 'resize-y',
 
                         // error vs normal styles
                         !errorMessage
                             ? 'input-bg input-ring input-text focus-within-input-ring focus-within-input-text'
                             : 'input-bg-error input-ring-error input-text-error focus-within-input-ring-error focus-within-input-text-error',
 
-                        // disabled state opacity and cursor
-                        { 'opacity-25 cursor-not-allowed' : disabled },
-
                         // disabled state opacity
                         { 'opacity-25' : disabled },
-
-                        // spacing adjustment when no label or description exists
-                        { 'mb-2' : !isNonEmptyString(label) && !isNonEmptyString(description) },
 
                         // readonly visual state
                         { 'opacity-50' : readonly && !disabled },
@@ -122,60 +229,53 @@
                         { 'cursor-not-allowed *:cursor-not-allowed' : disabled && !readonly },
 
                         // force text cursor for readonly input
-                        { '[&>input]:cursor-text' : readonly },
+                        { '[&>textarea]:cursor-text' : readonly },
                     ]"
-                    :style="`min-height: ${minheight}px; height: ${height}px; max-height: ${maxheight > 0 ? maxheight + 'px' : 'none'};`">
+                    :style="boxStyle">
 
                     <!-- MAX LENGTH COUNTER INSIDE -->
-                    <div v-if="maxlength > 0 && showCounter && !outsideCounter"
+                    <div v-if="hasCounter && !outsideCounter" aria-hidden="true"
                         class="absolute text-2xs py-px px-1 rounded transition-300 bottom-0.5 right-2 backdrop-blur-sm"
-                        :class="[inputValue.length > maxlength * 0.8 ? 'text-TBD-text-error' : '']">
-                        <span class="opacity-50">{{ inputValue.length }} / {{ maxlength }}</span>
+                        :class="{ 'text-TBD-error-light dark:text-TBD-error-dark font-bold' : nearLimit }">
+                        <span class="opacity-50">{{ valueLength }} / {{ maxlength }}</span>
                     </div>
 
                     <!-- TEXTAREA FIELD -->
-                    <textarea :name="name" :id="name" ref="inputField"
+                    <textarea v-bind="textareaAttrs" :name="name" :id="name" ref="inputField"
 
-                        :value="inputValue"   :maxlength="maxlength"
-                        :disabled="disabled"  :readonly="readonly"
+                        :value="inputValue ?? ''"  :maxlength="maxlength >= 0 ? maxlength : undefined"
+                        :disabled="disabled"       :readonly="readonly"
+                        :placeholder="placeholder"
 
-                        @input="handleInput" @blur="handleBlur" @keypress="onkeypress"
+                        :aria-required="required || undefined"
+                        :aria-invalid="!!errorMessage || undefined"
+                        :aria-describedby="describedBy"
 
-                        class="peer min-h-full px-2.5 w-full bg-transparent outline-none text-TBD-text-dark dark:text-TBD-text-light
-                            placeholder:text-TBD-bg-light pt-2 transition-300 resize-none disabled:cursor-not-allowed"
-                        
-                        :class="[
-                            slim ? '' : '-mb-px', 
-                            !outsideCounter && showCounter ? 'pb-4' : 'pb-2'
-                        ]"/>
+                        @input="handleInput" @compositionend="handleInput" @blur="handleBlur"
 
-                    <!-- PLACEHOLDER -->
-                    <div v-if="inputValue == ''"
-                        class="peer-focus:opacity-0 pointer-events-none flex-center absolute top-1.5 opacity-50 
-                            whitespace-nowrap mt-0.5 left-2.5 transition-300">
-                        {{ placeholder }}
-                    </div>
+                        class="min-h-full px-2.5 pt-2 w-full bg-transparent outline-none resize-none
+                            placeholder:text-current placeholder:opacity-50 focus:placeholder:opacity-0
+                            placeholder:transition-opacity placeholder:duration-300"
+                        :class="!outsideCounter && hasCounter ? 'pb-4' : 'pb-2'"/>
+
+                    <!-- LIMIT ANNOUNCEMENT (screen readers only) -->
+                    <span class="sr-only" aria-live="polite">{{ limitMessage }}</span>
 
                 </div>
 
                 <!-- MAX LENGTH COUNTER OUTSIDE -->
-                <div ref="counterRef"
-                    class="absolute text-2xs px-1.5 transition-300 right-0 -bottom-4.25 rounded-b-md input-ring input-bg "
+                <div v-if="hasCounter && outsideCounter" ref="counterRef" aria-hidden="true"
+                    class="absolute text-2xs px-1.5 transition-300 right-0 -bottom-4.25 rounded-b-md"
                     :class="[
-                        slim ? 'pt-0.5 pb-px' : 'py-px',
-
-                        // show/hide outside counter based on props
-                        maxlength > 0 && showCounter && outsideCounter ? 
-                            'opacity-100 max-w-full' : 
-                            'opacity-0 max-w-0 pointer-events-none',
+                        slim ? 'pt-0.5 pb-0.5' : 'py-px',
 
                         // error vs normal styles
                         !errorMessage
                             ? 'input-bg input-ring input-text'
                             : 'input-bg-error input-ring-error input-text-error',
 
-                        // disabled state opacity and cursor
-                        { 'opacity-25 cursor-not-allowed' : disabled },
+                        // near-limit warning
+                        { 'text-TBD-error-light! dark:text-TBD-error-dark! font-bold' : nearLimit },
 
                         // disabled state opacity
                         { 'opacity-25' : disabled },
@@ -183,7 +283,7 @@
                         // readonly visual state
                         { 'opacity-50' : readonly && !disabled },
                     ]">
-                    <span class="opacity-50">{{ inputValue.length }} / {{ maxlength }}</span>
+                    <span class="opacity-50">{{ valueLength }} / {{ maxlength }}</span>
                 </div>
             </div>
             

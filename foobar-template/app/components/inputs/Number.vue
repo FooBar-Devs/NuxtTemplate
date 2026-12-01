@@ -1,222 +1,346 @@
 <script setup lang="ts">
-    const props = defineProps({
-        // v-model value
-        modelValue: { type: [Number, null], default: 0, required: false },
+    import { inputBaseProps } from '~/utils/inputs/props';
 
-        // input interaction props
-        disabled: { type: Boolean, default: false, required: false },             // disables input interaction
-        readonly: { type: Boolean, default: false, required: false },             // read-only mode (no editing)
+    // attributes (aria-*, data-*, @keydown, ...) go to the <input>; class/style stay on the root
+    defineOptions({ inheritAttrs: false });
+
+    const props = defineProps({
+        // disabled, readonly, required, label, description, errorAbsolute, errorPosition, errorStyle, slim
+        ...inputBaseProps,
+
+        // v-model value
+        modelValue: { type: [Number, null] as PropType<number | null>, default: 0, required: false },
 
         // form field props
-        required:      { type: Boolean, default: false,        required: false }, // marks field as required
-        name:          { type: String,  default: "nameNeeded", required: false },  // input name/id (also used for form + validation)
-        label:         { type: String,  default: "",           required: false }, // label text above input
-        description:   { type: String,  default: "",           required: false }, // helper text under label
-        placeholder:   { type: String, default: "",            required: false }, // placeholder text shown when empty (null)
-        
-        // error message props
-        errorAbsolute: { type: Boolean, default: false,        required: false }, // error message positioning mode
-        // position of error message relative to input (left or right)
-        errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, 
-        // optional style override for error message container
-        errorStyle:    { type: String, default: '', required: false },
+        name:          { type: String,  default: "",           required: false }, // input name/id (also used for form + validation)
+        placeholder:   { type: String,  default: "",           required: false }, // placeholder text shown when empty (null)
 
         // optional icon & compact mode
         icon: { type: String, default: "", required: false },                     // Iconify icon
-        slim: { type: Boolean, default: false, required: false },                 // alternative compact style
+        sideArrows: { type: Boolean, default: false, required: false },           // arrows left (decrease) and right (increase) of a centered number
 
         // number input behavior props
-        min:         { type: Number, default: null, required: false },            // minimum allowed value
-        max:         { type: Number, default: null, required: false },            // maximum allowed value
-        increment:   { type: Number, default: 1,    required: false },            // step used for wheel/arrow updates
-        round:       { type: Number, default: 2,    required: false },            // decimal precision used when rounding
-        preventNull: { type: Boolean, default: true, required: false },           // prevents the input from being empty (null), becomes 0 instead
+        min:            { type: Number,  default: null,  required: false },       // minimum allowed value
+        max:            { type: Number,  default: null,  required: false },       // maximum allowed value
+        increment:      { type: Number,  default: 1,     required: false },       // step for wheel, arrow keys and arrow buttons
+        shiftIncrement: { type: Number,  default: null,  required: false },       // finer step while Shift is held (null = increment / 10)
+        altIncrement:   { type: Number,  default: null,  required: false },       // bigger step while Alt is held and for PageUp/PageDown (null = increment * 10)
+        round:          { type: Number,  default: 2,     required: false },       // decimals to round to, -1 = no rounding
+        maxDecimals:    { type: Number,  default: -1,    required: false },       // max decimals that can be typed or kept (truncated), -1 = unlimited
+        preventNull:    { type: Boolean, default: true,  required: false },       // prevents the input from being empty (null), becomes 0 instead
+    });
+
+    // split fallthrough attributes between the root and the <input>
+    const attrs = useAttrs();
+    const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style }));
+    const inputAttrs = computed(() => {
+        const { class: _class, style: _style, ...rest } = attrs;
+        return rest;
     });
 
     // reactive reference to field name
-    const name = toRef(props, 'name');
+    const name = useFieldName(() => props.name, 'InputsNumber'); // given name or a unique fallback
 
     // Optional form field integration (vee-validate useField)
     const {
-        value: inputValue, // reactive input value
+        value: inputValue, // reactive input value (always a number or null)
         errorMessage,      // validation error message
         handleBlur,        // blur handler for validation trigger
-        handleChange,      // change handler for validation sync
     } = useField<number | null>(name, undefined, {
         initialValue: props.modelValue,
     });
 
-    const exit = ref(true); // controls continuous increment/decrement loop
-    const speed = ref(200); // current repeat speed for held arrow buttons
+    const inputField = ref<HTMLInputElement | null>(null); // reference to actual input element
 
-    // Wait before starting continuous updates
-    const loopDelay = async () => {
-        for (let i = 2; i > 0; i--) {
-            if (exit.value) return;
-            await wait(0.1);
+    // ------------------------------------------------------------------ number helpers
+
+    // number of decimals of a value (handles exponent notation such as 1e-7)
+    const decimalsOf = (value: number) => {
+        if (!Number.isFinite(value)) return 0;
+        const [mantissa = '', exponent = '0'] = value.toString().toLowerCase().split('e');
+        const decimals = (mantissa.split('.')[1] ?? '').length - Number(exponent);
+        return Math.max(0, decimals);
+    };
+
+    // Moves the decimal point by `places` through the string form, so there is no float error (1.005 -> 100.5)
+    // and numbers already written in exponent form (1e-7, 1e21) stay valid
+    const shiftDecimal = (value: number, places: number) => {
+        const [mantissa = '0', exponent = '0'] = value.toString().toLowerCase().split('e');
+        return Number(`${mantissa}e${Number(exponent) + places}`);
+    };
+
+    // Rounds to a number of decimals (also removes floating point noise like 0.30000000000000004)
+    const roundTo = (value: number, decimals: number) =>
+        Number.isFinite(value) ? shiftDecimal(Math.round(shiftDecimal(value, decimals)), -decimals) : value;
+
+    // Cuts extra decimals without rounding (maxDecimals)
+    const truncateTo = (value: number, decimals: number) =>
+        Number.isFinite(value) ? shiftDecimal(Math.trunc(shiftDecimal(value, decimals)), -decimals) : value;
+
+    // Applies rounding (round) and the decimal limit (maxDecimals)
+    const applyPrecision = (value: number) => {
+        let result = value;
+        if (props.round >= 0) result = roundTo(result, props.round);
+        if (props.maxDecimals >= 0) result = truncateTo(result, props.maxDecimals);
+        return result;
+    };
+
+    // min/max, swapped if given the wrong way round
+    const bounds = computed(() => {
+        const { min, max } = props;
+        if (min !== null && max !== null && min > max) {
+            if (import.meta.dev) console.warn(`[InputsNumber:${name.value}] min (${min}) is greater than max (${max}), swapping them.`);
+            return { min: max, max: min };
         }
+        return { min, max };
+    });
+
+    // Keeps the value within min/max
+    const clamp = (value: number) => {
+        let result = value;
+        if (bounds.value.max !== null) result = Math.min(result, bounds.value.max);
+        if (bounds.value.min !== null) result = Math.max(result, bounds.value.min);
+        return result;
     };
 
-    // Gradually increase update speed while button is held
-    const loopSpeedIncrease = async () => {
-        while (!exit.value && speed.value > 1) {
-            speed.value -= 25;
-            await wait(0.25);
-        }
-    };
+    // Text shown for a value
+    const format = (value: number | null) => value === null || value === undefined ? '' : String(value);
 
-    // Handles mouse wheel number updates
-    const scroll = (event: WheelEvent) => {
-        if (props.disabled || props.readonly) return;
-        updateValue(event.deltaY < 0);
-    };
+    // ------------------------------------------------------------------ step & modifiers
 
-    // Starts increment/decrement interaction
-    const startUpdate = async (increase: boolean) => {
-        if (inputValue.value === null) inputValue.value = 0;
+    type Modifiers = { shiftKey?: boolean; altKey?: boolean };
 
-        speed.value = 150;
-        exit.value = false;
+    // smallest step that still survives rounding
+    const smallestStep = computed(() => props.round >= 0 ? Math.pow(10, -props.round) : 0);
 
-        updateValue(increase);
-
-        await loopDelay();
-
-        if (increase) incrementLoop();
-        else decrementLoop();
-
-        await loopSpeedIncrease();
-
-        speed.value = 1;
+    // Step for the given modifier keys: Shift = finer, Alt = bigger
+    const stepFor = ({ shiftKey, altKey }: Modifiers = {}) => {
+        if (shiftKey) return Math.max(props.shiftIncrement ?? props.increment / 10, smallestStep.value);
+        if (altKey) return props.altIncrement ?? props.increment * 10;
+        return props.increment;
     };
 
     // Calculates and applies the next number value
-    const updateValue = (increase: boolean) => {
-        if (inputValue.value === null) inputValue.value = 0;
+    const updateValue = (increase: boolean, modifiers: Modifiers = {}) => {
+        const current = inputValue.value ?? 0;
+        const { min, max } = bounds.value;
 
-        const newValue = increase
-            ? inputValue.value >= props.max && props.max !== null
-                ? inputValue.value
-                : inputValue.value + props.increment
-            : inputValue.value <= props.min && props.min !== null
-                ? inputValue.value
-                : inputValue.value - props.increment;
+        if (increase && max !== null && current >= max) return;
+        if (!increase && min !== null && current <= min) return;
 
-        update(newValue);
+        const step = stepFor(modifiers);
+        // rounding to the decimals of value and step removes floating point noise, also when round is -1
+        const precision = Math.min(12, Math.max(decimalsOf(current), decimalsOf(step)));
+        update(roundTo(increase ? current + step : current - step, precision));
     };
 
-    // Continuously increments while arrow button is held
-    const incrementLoop = async () => {
-        while (!exit.value) {
-            updateValue(true);
-            await wait(speed.value / 1000);
+    // ------------------------------------------------------------------ wheel (only while focused)
+
+    const onWheel = (event: WheelEvent) => {
+        if (props.disabled || props.readonly || document.activeElement !== inputField.value) return; // page scrolls normally
+        // with Shift some browsers report the wheel as horizontal
+        const delta = event.deltaY || event.deltaX;
+        if (!delta) return;
+        event.preventDefault();
+        updateValue(delta < 0, event);
+    };
+
+    // ------------------------------------------------------------------ held arrow buttons
+
+    let holdToken = 0;                              // changes on every start/stop, so only one loop runs
+    const holdModifiers: Modifiers = {};            // live Shift/Alt state while holding
+
+    const trackModifiers = (event: KeyboardEvent) => {
+        holdModifiers.shiftKey = event.shiftKey;
+        holdModifiers.altKey = event.altKey;
+    };
+
+    const stopHold = () => {
+        holdToken++;
+        window.removeEventListener('pointerup', stopHold);
+        window.removeEventListener('pointercancel', stopHold);
+        window.removeEventListener('blur', stopHold);
+        window.removeEventListener('keydown', trackModifiers);
+        window.removeEventListener('keyup', trackModifiers);
+    };
+
+    // Steps once, then repeats while the pointer is held, speeding up to one step per frame
+    const startHold = async (increase: boolean, event: PointerEvent) => {
+        if (props.disabled || props.readonly || event.button !== 0) return;
+
+        stopHold();
+        const token = holdToken;
+        trackModifiers(event as unknown as KeyboardEvent);
+        window.addEventListener('pointerup', stopHold);
+        window.addEventListener('pointercancel', stopHold);
+        window.addEventListener('blur', stopHold);
+        window.addEventListener('keydown', trackModifiers);
+        window.addEventListener('keyup', trackModifiers);
+
+        inputField.value?.focus(); // so the wheel and arrow keys keep working afterwards
+        commitDraft();
+        updateValue(increase, holdModifiers);
+
+        await wait(0.3); // delay before repeating
+        let interval = 150;
+        while (token === holdToken) {
+            updateValue(increase, holdModifiers);
+            await wait(interval / 1000);
+            interval = Math.max(16, interval * 0.85);
         }
     };
 
-    // Continuously decrements while arrow button is held
-    const decrementLoop = async () => {
-        while (!exit.value) {
-            updateValue(false);
-            await wait(speed.value / 1000);
+    onBeforeUnmount(stopHold);
+
+    // ------------------------------------------------------------------ typing
+
+    // text being typed; null when the field shows the formatted value
+    const draft = ref<string | null>(null);
+    const displayValue = computed(() => draft.value ?? format(inputValue.value));
+
+    // Cleans typed text: comma becomes a dot, only digits, one dot and a leading minus, decimals limited
+    const sanitize = (text: string) => {
+        let result = text.replace(/,/g, '.').replace(/[^\d.-]/g, '');
+        const negative = result.startsWith('-') && (bounds.value.min === null || bounds.value.min < 0);
+        result = result.replace(/-/g, '');
+
+        const dot = result.indexOf('.');
+        if (dot !== -1) {
+            let fraction = result.slice(dot + 1).replace(/\./g, '');
+            if (props.maxDecimals >= 0) fraction = fraction.slice(0, props.maxDecimals);
+            result = props.maxDecimals === 0 ? result.slice(0, dot) : `${result.slice(0, dot)}.${fraction}`;
         }
+        return (negative ? '-' : '') + result;
     };
 
-    // Handles native input event
-    const handleInput = async (event: Event) => {
+    // Parses typed text; null while it is not a number yet ("", "-", ".")
+    const parse = (text: string) => /\d/.test(text) ? Number(text) : null;
+
+    // Handles native input event: keeps the typed text (e.g. "1." while writing 1.5) and emits the value
+    const handleInput = (event: Event) => {
         const input = event.target as HTMLInputElement;
+        const raw = input.value;
+        const cleaned = sanitize(raw);
 
-        // Allow the field to temporarily be empty
-        if (input.value === '' && !props.preventNull) {
-            inputValue.value = null;
-            emit('update:modelValue', null);
-            emit('watch', null);
-
-            handleChange(event);
-
-            await wait(0.01);
-            return;
+        // keep the caret in place when characters were changed or removed
+        if (cleaned !== raw) {
+            const caret = Math.max(0, (input.selectionStart ?? raw.length) - (raw.length - cleaned.length));
+            input.value = cleaned;
+            input.setSelectionRange(caret, caret);
         }
 
-        update(Number(input.value));
-        handleChange(event);
+        draft.value = cleaned;
 
-        await wait(0.01);
+        const value = parse(cleaned);
+        if (value !== null) update(value, true);
+        else if (cleaned === '' && !props.preventNull) update(null, true);
     };
+
+    // Applies the typed text and shows the final (rounded, clamped) value
+    const commitDraft = () => {
+        if (draft.value === null) return;
+        const value = parse(draft.value);
+        draft.value = null;
+        if (value !== null) update(value);
+        else update(props.preventNull ? clamp(0) : null);
+    };
+
+    const onBlur = (event: Event) => {
+        commitDraft();
+        handleBlur(event);
+    };
+
+    // Arrows step (Shift finer, Alt bigger), PageUp/PageDown big step, Home/End min/max, Enter applies the text
+    const onKeydown = (event: KeyboardEvent) => {
+        if (props.disabled || props.readonly) return;
+
+        switch (event.key) {
+            case 'ArrowUp':
+            case 'ArrowDown':
+                event.preventDefault();
+                commitDraft();
+                updateValue(event.key === 'ArrowUp', event);
+                break;
+            case 'PageUp':
+            case 'PageDown':
+                event.preventDefault();
+                commitDraft();
+                updateValue(event.key === 'PageUp', { altKey: true });
+                break;
+            case 'Home':
+            case 'End': {
+                const target = event.key === 'Home' ? bounds.value.min : bounds.value.max;
+                if (target === null) return; // keep normal caret movement
+                event.preventDefault();
+                draft.value = null;
+                update(target);
+                break;
+            }
+            case 'Enter':
+                commitDraft();
+                break;
+        }
+    };
+
+    // ------------------------------------------------------------------ v-model
 
     // Vue v-model emit definition
     const emit = defineEmits<{
         (e: 'update:modelValue', value: number | null): void;
-        (e: 'watch', value: number | null): void; // for parent component watchers
+        (e: 'watch', value: number | null): void; // fired once per value change, also for parent changes
     }>();
 
-    const inputField = ref(); // reference to actual input element
-
-    // Central update function (syncs local + parent state)
-    const update = function (value: number | null) {
-        // Allow the input to remain empty
-        if (value === null) {
-            inputValue.value = null;
-            emit('update:modelValue', null);
-            emit('watch', null);
-
-            if (inputField.value)
-                inputField.value.value = '';
-
-            return;
-        }
-
-        let newValue = Math.round(
-            value * Math.pow(10, props.round)
-        ) / Math.pow(10, props.round);
-
-        // enforce maximum value
-        if (props.max !== null)
-            newValue = Math.min(newValue, props.max);
-
-        // enforce minimum value
-        if (props.min !== null)
-            newValue = Math.max(newValue, props.min);
+    // Central update function (syncs local + parent state, setting the field value also validates).
+    // keepDraft: called while typing, so the typed text stays as it is (e.g. "1." or "-")
+    const update = function (value: number | null, keepDraft = false) {
+        const newValue = value === null || Number.isNaN(value) ? null : clamp(applyPrecision(value));
+        const changed = newValue !== inputValue.value;
 
         inputValue.value = newValue;
-        emit('update:modelValue', newValue);
-        emit('watch', newValue);
+        if (newValue !== props.modelValue) emit('update:modelValue', newValue);
+        if (changed) emit('watch', newValue);
 
-        // sync native input value
-        if (inputField.value)
-            inputField.value.value = newValue;
+        // stepping while focused replaces the typed text with the new value
+        if (!keepDraft && draft.value !== null) draft.value = format(newValue);
     };
 
-    // Keep internal value in sync if parent changes modelValue externally
+    // Keep internal value in sync if parent changes modelValue externally (own emits are already in sync)
     watch(() => props.modelValue, (newValue) => {
+        if (newValue === inputValue.value) return;
         inputValue.value = newValue;
         emit('watch', newValue);
     });
 
-    // Expose method for parent components
-    defineExpose({ update });
+    // Clamp/round the initial value; emits only when that changed it
+    onMounted(() => update(props.modelValue));
 
-    // Initialize native input value after mounting
-    onMounted(() => {
-        update(props.modelValue);
-    });
+    // ids used to link the description and error to the input
+    const descriptionId = computed(() => isNonEmptyString(props.description) ? `${name.value}-description` : undefined);
+    const errorId = computed(() => errorMessage.value ? `${name.value}-error` : undefined);
+    const slots = useSlots();
+    const hintId = computed(() => isNonEmptyString(props.hint) || !!slots.below ? `${name.value}-hint` : undefined);
+    const describedBy = computed(() => [descriptionId.value, hintId.value, errorId.value].filter(Boolean).join(' ') || undefined);
+
+    // Expose methods for parent components
+    defineExpose({ update, focus: () => inputField.value?.focus() });
 </script>
 
 <template>
-    <InputsHelpersInputWrapper :label="label" :description="description" :required="required"
-        :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim"
-        @wheel.passive.stop="scroll($event)"
-        @wheel.stop.prevent>
+    <InputsHelpersInputWrapper :hint="hint" v-bind="rootAttrs" :input-id="name" :label="label" :description="description" :required="required"
+        :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim">
 
         <!-- LABEL SLOT -->
-        <template #label> <slot name="label"/> </template>
-        <template #description> <slot name="description"/> </template>
+        <template v-if="$slots.label" #label> <slot name="label"/> </template>
+        <template v-if="$slots.description" #description> <slot name="description"/> </template>
+        <template v-if="$slots.below" #below> <slot name="below"/> </template>
 
         <!-- INPUT SLOT -->
         <template #input>
-            <div @click="inputField.focus()"
+            <div @click="inputField?.focus()" @wheel="onWheel"
                 class="relative flex-center rounded-md outline-none transition-300"
                 :class="[
-                    slim ? 'h-7 gap-1.5 pl-1.5': 'h-12 gap-2 pl-3',
+                    slim ? 'h-7 gap-1.5' : 'h-12 gap-2',
+                    sideArrows ? (slim ? 'px-0.5' : 'px-1') : (slim ? 'pl-1.5' : 'pl-3'),
 
                     // error vs normal styles
                     !errorMessage
@@ -224,10 +348,7 @@
                         : 'input-bg-error input-ring-error input-text-error focus-within-input-ring-error focus-within-input-text-error',
 
                     // disabled state opacity
-                    { 'opacity-25': disabled },                        
-                    
-                    // spacing adjustment when no label or description exists
-                    { 'mb-2' : !isNonEmptyString(label) && !isNonEmptyString(description) },
+                    { 'opacity-25': disabled },
 
                     // readonly visual state
                     { 'opacity-50': readonly && !disabled },
@@ -239,38 +360,63 @@
                     { '[&>input]:cursor-text': readonly },
                 ]">
 
-
                 <!-- OPTIONAL ICON -->
-                <div v-if="icon != ''" class="flex-center transition-300"
+                <div v-if="icon && !sideArrows" class="flex-center"
                     :class="slim ? 'text-xl' : 'text-2xl'">
                     <Icon :name="icon"/>
                 </div>
 
+                <!-- SIDE ARROW: DECREASE -->
+                <button v-if="sideArrows" type="button" tabindex="-1" aria-hidden="true"
+                    class="flex-center shrink-0 cursor-pointer touch-none transition-300 hover:text-TBD-primary-light/75 dark:hover:text-TBD-primary-dark"
+                    :class="[
+                        slim ? 'text-lg' : 'text-2xl',
+                        { 'pointer-events-none': disabled || readonly },
+                        errorMessage ? '' : 'text-TBD-text-dark/75 dark:text-TBD-text-light/50',
+                    ]"
+                    @pointerdown.prevent="startHold(false, $event)" @mousedown.prevent>
+                    <Icon name="material-symbols:chevron-left-rounded"/>
+                </button>
 
-                <!-- NUMBER INPUT FIELD -->
-                <input :name="name" :id="name" type="number" ref="inputField"
+                <!-- NUMBER INPUT FIELD (native placeholder, faded and hidden on focus) -->
+                <input v-bind="inputAttrs" :name="name" :id="name" type="text" inputmode="decimal" autocomplete="off" ref="inputField"
 
-                    :value="inputValue"
+                    :value="displayValue"
                     :disabled="disabled" :readonly="readonly"
+                    :placeholder="placeholder"
 
-                    @input="handleInput" @blur="handleBlur"
+                    role="spinbutton"
+                    :aria-valuenow="inputValue ?? undefined"
+                    :aria-valuemin="bounds.min ?? undefined"
+                    :aria-valuemax="bounds.max ?? undefined"
+                    :aria-required="required || undefined"
+                    :aria-invalid="!!errorMessage || undefined"
+                    :aria-describedby="describedBy"
 
-                    class="peer wh-full bg-transparent text-right outline-none placeholder:text-TBD-bg-light mt-px transition-300"
-                    :class="[slim ? 'pr-6' : '-mb-px pr-9']"/>
+                    @input="handleInput" @blur="onBlur" @keydown="onKeydown"
 
-                <!-- PLACEHOLDER -->
-                <div v-if="inputValue === null"
-                    class="peer-focus:opacity-0 pointer-events-none flex-center absolute opacity-50 z-10
-                        whitespace-nowrap mt-0.5 transition-300"
-                    :class="[slim ? ' right-6' : ' right-9']">
+                    class="wh-full min-w-0 bg-transparent outline-none mt-px transition-300
+                        placeholder:text-current placeholder:opacity-50 focus:placeholder:opacity-0
+                        placeholder:transition-opacity placeholder:duration-300"
+                    :class="[
+                        slim ? '' : '-mb-px',
+                        sideArrows ? 'text-center' : ['text-right', slim ? 'pr-6' : 'pr-9'],
+                    ]"/>
 
-                    {{ placeholder }}
+                <!-- SIDE ARROW: INCREASE -->
+                <button v-if="sideArrows" type="button" tabindex="-1" aria-hidden="true"
+                    class="flex-center shrink-0 cursor-pointer touch-none transition-300 hover:text-TBD-primary-light/75 dark:hover:text-TBD-primary-dark"
+                    :class="[
+                        slim ? 'text-lg' : 'text-2xl',
+                        { 'pointer-events-none': disabled || readonly },
+                        errorMessage ? '' : 'text-TBD-text-dark/75 dark:text-TBD-text-light/50',
+                    ]"
+                    @pointerdown.prevent="startHold(true, $event)" @mousedown.prevent>
+                    <Icon name="material-symbols:chevron-right-rounded"/>
+                </button>
 
-                </div>
-
-
-                <!-- NUMBER ARROWS -->
-                <div class="absolute right-0 pt-px flex flex-col items-end justify-center transition-300"
+                <!-- NUMBER ARROWS (pointer events: mouse, pen and touch; mousedown.prevent keeps focus in the input) -->
+                <div v-if="!sideArrows" aria-hidden="true" class="absolute right-0 pt-px flex flex-col items-end justify-center transition-300"
                     :class="[
                         { 'pointer-events-none': disabled || readonly },
                         slim ? 'pr-1 gap-0.75 text-base' : 'pr-1.25 gap-1 text-2xl',
@@ -279,19 +425,13 @@
 
                     <!-- UP ARROW -->
                     <Icon name="material-symbols:chevron-left-rounded"
-                        class="rotate-90 -mb-1 cursor-pointer transition-300 hover:text-TBD-primary-light/75 dark:hover:text-TBD-primary-dark"
-                        @mousedown="startUpdate(true)"
-                        @mouseleave="exit = true"
-                        @mouseout="exit = true"
-                        @mouseup="exit = true"/>
+                        class="rotate-90 -mb-1 cursor-pointer touch-none transition-300 hover:text-TBD-primary-light/75 dark:hover:text-TBD-primary-dark"
+                        @pointerdown.prevent="startHold(true, $event)" @mousedown.prevent/>
 
                     <!-- DOWN ARROW -->
                     <Icon name="material-symbols:chevron-right-rounded"
-                        class="rotate-90 -mt-1 cursor-pointer transition-300 hover:text-TBD-primary-light/75 dark:hover:text-TBD-primary-dark"
-                        @mousedown="startUpdate(false)"
-                        @mouseleave="exit = true"
-                        @mouseout="exit = true"
-                        @mouseup="exit = true"/>
+                        class="rotate-90 -mt-1 cursor-pointer touch-none transition-300 hover:text-TBD-primary-light/75 dark:hover:text-TBD-primary-dark"
+                        @pointerdown.prevent="startHold(false, $event)" @mousedown.prevent/>
 
                 </div>
 
@@ -300,16 +440,3 @@
 
     </InputsHelpersInputWrapper>
 </template>
-
-<style scoped>
-input::-webkit-outer-spin-button,
-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-input[type=number] {
-    -moz-appearance: textfield;
-    appearance: textfield;
-}
-</style>
