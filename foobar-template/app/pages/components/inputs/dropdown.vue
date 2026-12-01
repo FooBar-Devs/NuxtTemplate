@@ -182,6 +182,13 @@
             required: false,
         },
         {
+            property: 'itemHeightOffset',
+            description: 'Extra pixels added to the open list height, e.g. for headers or padding in a custom item slot. Only applies when itemHeight is set.',
+            type: 'number',
+            default: 0,
+            required: false,
+        },
+        {
             property: 'showItemsAmount',
             description: 'Maximum number of visible items before the list scrolls.',
             type: 'number',

@@ -20,6 +20,8 @@ declare global {
 	type ThemeImage = {
 		url: string;
 		style: string;
+		hidden?: boolean; // not shown on the page (toggled in the visual image editor)
+		locked?: boolean; // cannot be selected or moved on the editor canvas
 	};
 
 	type UISettings = {

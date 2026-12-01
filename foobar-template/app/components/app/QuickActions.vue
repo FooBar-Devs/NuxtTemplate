@@ -20,6 +20,9 @@
                 <InputsToggle v-model="themeStore.settingsOpen" 
                     altAnimation :toggledIcon="'line-md:cog'"  :unToggledIcon="'line-md:cog-off'"/> 
 
+                <InputsToggle v-model="themeStore.fun" 
+                    altAnimation :toggledIcon="'material-symbols:play-circle-outline-rounded'"  :unToggledIcon="'material-symbols:stop-circle-outline-rounded'"/> 
+
                 <InputsToggle @onToggle="themeStore.toggleTheme()" v-model="themeStore.isDarkMode" manualUpdate/> 
 
                 <div class="bg-TBD-bg-dark fixed z-1 rounded-full aspect-square transition-1000 pointer-events-none"

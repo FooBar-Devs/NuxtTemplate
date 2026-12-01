@@ -233,7 +233,7 @@
                         :mode="mode"
                         :theme="themeStore.isDarkMode ? 'dark' : 'light'"
                         :id="`color_${name}`"
-                        class="fixed transition-opacity duration-300 ease-in-out backdrop-blur-sm"
+                        class="fixed z-10 transition-opacity duration-300 ease-in-out backdrop-blur-sm"
                         :class="[
                             themeStore.isDarkMode ? 'dark' : 'light', 'outline-TBD-bg-dark/5 dark:outline-TBD-bg-light/10'
                         ]"

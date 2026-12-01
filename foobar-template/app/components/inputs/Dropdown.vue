@@ -49,6 +49,7 @@
         // dropdown sizing props
         dropdownHeight:      { type: Number, default: 48, required: false },        // input height (and item height when itemHeight is 0)
         itemHeight:          { type: Number, default: 0,  required: false },        // custom list item height (0 = use dropdownHeight)
+        itemHeightOffset:    { type: Number, default: 0,  required: false },        // offset for item height (used for custom item slot)
         showItemsAmount:     { type: Number, default: 3,  required: false },        // maximum visible items
 
         // dropdown behavior props
@@ -167,7 +168,7 @@
             return (props.slim && props.dropdownHeight == 48 ? 28 : props.dropdownHeight)
                 * Math.min(props.list.length, props.showItemsAmount);
 
-        return props.itemHeight * Math.min(props.list.length, props.showItemsAmount)
+        return props.itemHeight * Math.min(props.list.length, props.showItemsAmount) + props.itemHeightOffset;
     });
 
     // Calculates dropdown position relative to the input

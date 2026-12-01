@@ -1,20 +1,52 @@
 <script setup lang="ts">    
     const globalStore = useThemeStore();
+    const route = useRoute();
+
+    // the visual image editor's preview frame must never write the shared localStorage,
+    // or its (older) store state would overwrite the editor's newer changes.
+    // Patching this window's Storage prototype does not affect the main app.
+    if (import.meta.client && route.query['theme-preview'] && window.parent !== window) {
+        Storage.prototype.setItem = () => {};
+    }
 
     onBeforeMount(async () => { 
         globalStore.toggleTheme();
         globalStore.toggleTheme();
     })
+
+    // loaded as the visual image editor's preview frame: follow the editor's light/dark mode and colors
+    const onThemePreviewMessage = (event: MessageEvent) => {
+        if (event.origin !== window.location.origin || event.source !== window.parent) return;
+        if (event.data?.type !== 'theme-preview') return;
+
+        const { dark, vars } = event.data as { dark: boolean; vars: Record<string, string> };
+
+        // switch through the store, so every element (incl. teleported lists, tooltips…) follows
+        if (globalStore.isDarkMode !== dark) globalStore.toggleTheme();
+
+        // then apply the editor's (possibly unsaved) colors over the stored ones
+        Object.entries(vars ?? {}).forEach(([property, value]) =>
+            document.documentElement.style.setProperty(property, value));
+    };
+
+    onMounted(() => {
+        if (!route.query['theme-preview'] || window.parent === window) return;
+        window.addEventListener('message', onThemePreviewMessage);
+        window.parent.postMessage({ type: 'theme-preview-ready' }, window.location.origin);
+    });
+
+    onBeforeUnmount(() => window.removeEventListener('message', onThemePreviewMessage));
 </script>
 
 <template>
-    <div class="fixed flex-center-full transition-1000 overflow-auto scroll-smooth" 
+    <div id="app-root" data-app-root class="fixed flex-center-full transition-1000 overflow-auto scroll-smooth" 
         :class="[globalStore.isDarkMode ? 'dark bg-dark-radial' : 'light bg-light-radial']">    
 
         <AppQuickActions/>
         <AppSettings/>
         <AppTooltip/>
         <AppPopups/>
+        <AppFun/>
 
         <NuxtLayout class="transition-500 wh-full">
             <NuxtPage/>

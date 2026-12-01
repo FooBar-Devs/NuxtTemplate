@@ -75,6 +75,8 @@ export const useThemeStore = defineStore('themeStore', () => {
         setRootStyle();
         toggleTheme();
         toggleTheme();
+        toggleTheme();
+        toggleTheme();
     }
 
     const setRootStyle = () => {
