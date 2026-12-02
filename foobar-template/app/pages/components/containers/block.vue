@@ -77,7 +77,7 @@
     <p>Content</p>
 </ContainersBlock>
 
-<InputsButton @click="block?.triggerCollapse()">Toggle</InputsButton>`;
+<ButtonsButton @click="block?.triggerCollapse()">Toggle</ButtonsButton>`;
 </script>
 
 <template>
@@ -178,10 +178,10 @@
                             <InputsCheckBox slim v-model="fit" label="Fit content" name="fit"/>
                             <InputsCheckBox slim v-model="rounded" label="Rounded" name="rounded"/>
                             <InputsCheckBox slim v-model="shadow" label="Shadow" name="shadow"/>
-                            <InputsButton slim class="col-span-2" v-if="collapsable"
+                            <ButtonsButton slim class="col-span-2" v-if="collapsable"
                                 @click="preview?.triggerCollapse()">
                                 Toggle collapse
-                            </InputsButton>
+                            </ButtonsButton>
                         </div>
                     </DocsPanel>
 

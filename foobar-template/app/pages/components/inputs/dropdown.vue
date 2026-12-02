@@ -442,9 +442,9 @@
                                 Selected value: {{ selectedExample }}
                             </p>
 
-                            <InputsButton class="mt-4" slim type="submit">
+                            <ButtonsButton class="mt-4" slim type="submit">
                                 Submit
-                            </InputsButton>
+                            </ButtonsButton>
                         </Form>
                     </DocsPanel>
                 </div>

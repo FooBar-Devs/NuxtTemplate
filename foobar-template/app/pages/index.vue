@@ -17,12 +17,12 @@
                     </div>
 
                     <div class="flex flex-wrap gap-2.5">
-                        <InputsButton class="min-w-fit" @click="navigateTo('/components')">
+                        <ButtonsButton class="min-w-fit" @click="navigateTo('/components')">
                             Open Docs
-                        </InputsButton>
-                        <InputsButton outline class="min-w-fit" @click="navigateTo('/components/textinput')">
+                        </ButtonsButton>
+                        <ButtonsButton outline class="min-w-fit" @click="navigateTo('/components/textinput')">
                             View Text Input Example
-                        </InputsButton>
+                        </ButtonsButton>
                     </div>
                 </div>
             </section>

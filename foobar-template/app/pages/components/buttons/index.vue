@@ -2,14 +2,41 @@
     const slim = ref(false);
     const outline = ref(false);
     const underline = ref(false);
-    const color = ref<'primary' | 'error' | 'warning' | 'confirm' | 'neutral'>('primary');
+    const color = ref<'primary' | 'secondary' | 'error' | 'warning' | 'confirm' | 'neutral'>('primary');
     const buttonDisableTime = ref(1);
+    const icon = ref(false);
+    const disabled = ref(false);
+    const loading = ref(false);
+
+    // examples matrix: colour x (filled/outline x normal/slim) x state
+    const exampleColors = ['primary', 'secondary', 'neutral', 'confirm', 'warning', 'error'] as const;
+    const exampleVariants = [
+        { title: 'Filled', outline: false, slim: false },
+        { title: 'Outline', outline: true, slim: false },
+        { title: 'Filled · Slim', outline: false, slim: true },
+        { title: 'Outline · Slim', outline: true, slim: true },
+    ];
+    // every combination of the state flags that looks different (8 of the 2^4 = 16)
+    const stateFlags = ['underline', 'icon', 'loading', 'disabled'] as const;
+    type StateFlag = typeof stateFlags[number];
+    const exampleStates = Array.from({ length: 2 ** stateFlags.length }, (_, mask) => {
+        const flags = Object.fromEntries(stateFlags.map((flag, i) => [flag, !!(mask & (1 << i))])) as Record<StateFlag, boolean>;
+        const active = stateFlags.filter((flag) => flags[flag]);
+        return { key: mask, flags, label: active.length ? active.join(' + ') : 'default' };
+    }).filter(({ flags }) =>
+        // loading already disables and hides the content, and underline is a hover effect that disabled buttons do not get,
+        // so these combinations look exactly like the one without the extra flag
+        !(flags.loading && (flags.underline || flags.disabled)) && !(flags.disabled && flags.underline)
+    ).sort((a, b) => Number(a.flags.icon) - Number(b.flags.icon)); // text buttons first, then icon buttons (stable order otherwise)
+
+    // typed template ref for the exposed method
+    const buttonRef = ref<{ toggleButtonDisable: (duration?: number) => Promise<void> } | null>(null);
 
     const documentedProps = [
         {
             property: 'color',
             description: 'Button color theme.',
-            type: "'primary' | 'error' | 'warning' | 'confirm' | 'neutral'",
+            type: "'primary' | 'secondary' | 'error' | 'warning' | 'confirm' | 'neutral'",
             default: 'primary',
             required: false,
         },
@@ -29,9 +56,58 @@
         },
         {
             property: 'underline',
-            description: 'Underline text on hover.',
+            description: 'Underline (and slightly scale) the text on hover. Links (to / href) are always underlined; set underline to false to remove that.',
+            type: 'boolean',
+            default: 'false',
+            required: false,
+        },
+        {
+            property: 'icon',
+            description: 'Square icon-only button (28px slim / 48px). Give it an aria-label.',
             type: 'boolean',
             default: false,
+            required: false,
+        },
+        {
+            property: 'disabled',
+            description: 'Disables the button. Combined with loading and toggleButtonDisable().',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'loading',
+            description: 'Shows a spinner over the (hidden, width-keeping) content, disables the button and sets aria-busy.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'type',
+            description: 'Native button type.',
+            type: "'button' | 'submit' | 'reset'",
+            default: 'button',
+            required: false,
+        },
+        {
+            property: 'to',
+            description: 'Renders a NuxtLink to this route, styled as a button. Disabled links get aria-disabled and are not focusable.',
+            type: 'string | RouteLocation',
+            default: undefined,
+            required: false,
+        },
+        {
+            property: 'href',
+            description: 'Renders a link to an external URL, styled as a button.',
+            type: 'string',
+            default: undefined,
+            required: false,
+        },
+        {
+            property: 'target',
+            description: "Link target, e.g. '_blank'.",
+            type: 'string',
+            default: undefined,
             required: false,
         },
         {
@@ -53,7 +129,7 @@
     const documentedMethods = [
         {
             method: 'toggleButtonDisable',
-            description: 'Temporarily disables button interaction for a short duration to prevent rapid repeated actions.',
+            description: 'Temporarily disables button interaction for a short duration to prevent rapid repeated actions. A new call replaces a running one.',
             parameters: [ 
                 {
                     name: 'duration',
@@ -77,18 +153,18 @@
     ];
 
     const basicUsageExample = `
-<InputsButton slim outline underline color="confirm">
+<ButtonsButton slim outline underline color="confirm">
     Save Changes
-</InputsButton>`;
+</ButtonsButton>`;
 
 </script>
 
 <template>
     <div class="flex gap-4">
-        <DocsArticle title="InputsButton">
+        <DocsArticle title="ButtonsButton">
 
             <template #header>
-                <b>InputsButton</b> is the shared action component used across forms, dialogs, and
+                <b>ButtonsButton</b> is the shared action component used across forms, dialogs, and
                 setting surfaces. It provides themed background variants, optional outline mode,
                 compact sizing, and subtle hover motion while keeping interactions visually consistent.
             </template>
@@ -103,55 +179,60 @@
                 <DocsCodeExample
                     eyebrow="Example"
                     title="Basic Template"
-                    description="Use InputsButton for primary actions, then layer style props for visual priority and compactness.">
+                    description="Use ButtonsButton for primary actions, then layer style props for visual priority and compactness.">
                     {{ basicUsageExample }}
                 </DocsCodeExample>
 
-                <InputsButton slim outline underline color="confirm">
+                <ButtonsButton slim outline underline color="confirm">
                     Save Changes
-                </InputsButton>
+                </ButtonsButton>
             </DocsArticleSection>
 
             <DocsArticleSection id="Examples" title="Examples">
                 <template #description>
-                    The following examples show how to combine the available props to achieve different
-                    visual styles. Use these as a reference for your own button usage.
+                    All permutations: 6 <b>colors</b> × filled / <b>outline</b> × normal / <b>slim</b> × every combination of
+                    <b>underline</b>, <b>icon</b>, <b>loading</b> and <b>disabled</b> that looks different (192 buttons). Left out:
+                    <b>loading</b> + <b>disabled</b> / <b>underline</b> (loading already disables and hides the text) and
+                    <b>disabled</b> + <b>underline</b> (no hover effects when disabled). Hover the buttons to see the hover styles.
                 </template>
 
-                <div class="grid gap-2 grid-cols-3">
-                    <InputsButton color="primary"> Primary </InputsButton>
-                    <InputsButton color="secondary"> Secondary </InputsButton>
-                    <InputsButton color="error"> Error </InputsButton>
-                    <InputsButton color="warning"> Warning </InputsButton>
-                    <InputsButton color="confirm"> Confirm </InputsButton>
-                    <InputsButton color="neutral"> Neutral </InputsButton>
-                </div>
+                <div class="flex flex-col gap-4">
+                    <DocsPanel v-for="variant in exampleVariants" :key="variant.title"
+                        icon="tabler:layout-grid" eyebrow="Combination" :title="`${variant.title} (${exampleStates.length * exampleColors.length} buttons)`" body-class="p-4 overflow-x-auto">
 
-                <div class="grid gap-2 grid-cols-3">
-                    <InputsButton outline color="primary"> Primary </InputsButton>
-                    <InputsButton outline color="secondary"> Secondary </InputsButton>
-                    <InputsButton outline color="error"> Error </InputsButton>
-                    <InputsButton outline color="warning"> Warning </InputsButton>
-                    <InputsButton outline color="confirm"> Confirm </InputsButton>
-                    <InputsButton outline color="neutral"> Neutral </InputsButton>
-                </div>
+                        <div class="grid items-center gap-2 min-w-max grid-cols-[11rem_repeat(6,minmax(7rem,1fr))]">
+                            <!-- header: colours -->
+                            <span class="text-2xs font-bold uppercase tracking-wide opacity-60">State flags</span>
+                            <span v-for="exampleColor in exampleColors" :key="exampleColor"
+                                class="text-2xs font-bold uppercase tracking-wide opacity-60 text-center">{{ exampleColor }}</span>
 
-                <div class="grid gap-2 grid-cols-3">
-                    <InputsButton slim color="primary"> Primary </InputsButton>
-                    <InputsButton slim color="secondary"> Secondary </InputsButton>
-                    <InputsButton slim color="error"> Error </InputsButton>
-                    <InputsButton slim color="warning"> Warning </InputsButton>
-                    <InputsButton slim color="confirm"> Confirm </InputsButton>
-                    <InputsButton slim color="neutral"> Neutral </InputsButton>
-                </div>
+                            <!-- one row per state combination -->
+                            <template v-for="state in exampleStates" :key="state.key">
+                                <span class="text-xs font-mono opacity-75">{{ state.label }}</span>
 
-                <div class="grid gap-2 grid-cols-3">
-                    <InputsButton slim outline color="primary"> Primary </InputsButton>
-                    <InputsButton slim outline color="secondary"> Secondary </InputsButton>
-                    <InputsButton slim outline color="error"> Error </InputsButton>
-                    <InputsButton slim outline color="warning"> Warning </InputsButton>
-                    <InputsButton slim outline color="confirm"> Confirm </InputsButton>
-                    <InputsButton slim outline color="neutral"> Neutral </InputsButton>
+                                <div v-for="exampleColor in exampleColors" :key="exampleColor" class="flex justify-center">
+                                    <ButtonsButton :color="exampleColor" :outline="variant.outline" :slim="variant.slim"
+                                        :underline="state.flags.underline" :icon="state.flags.icon"
+                                        :loading="state.flags.loading" :disabled="state.flags.disabled"
+                                        :aria-label="state.flags.icon ? `${exampleColor} icon button` : undefined">
+                                        <Icon v-if="state.flags.icon" name="tabler:star" :class="variant.slim ? 'text-base' : 'text-xl'"/>
+                                        <template v-else>Button</template>
+                                    </ButtonsButton>
+                                </div>
+                            </template>
+                        </div>
+                    </DocsPanel>
+
+                    <!-- links -->
+                    <DocsPanel icon="tabler:link" eyebrow="Combination" title="Links" body-class="p-4 flex flex-col gap-2">
+                        <div class="flex flex-wrap gap-2">
+                            <ButtonsButton to="/components/guidelines/ui"> Link (to) </ButtonsButton>
+                            <ButtonsButton to="/components/guidelines/ui" outline> Outline link </ButtonsButton>
+                            <ButtonsButton to="/components/guidelines/ui" slim outline color="neutral"> Slim link </ButtonsButton>
+                            <ButtonsButton href="https://nuxt.com" target="_blank" outline color="secondary"> External (href) </ButtonsButton>
+                            <ButtonsButton to="/components/guidelines/ui" disabled outline color="neutral"> Disabled link </ButtonsButton>
+                        </div>
+                    </DocsPanel>
                 </div>
             </DocsArticleSection>
 
@@ -161,33 +242,41 @@
                     immediately see the resulting component style.
                 </template>
 
-                <div class="grid gap-4 grid-cols-3">
+                <div class="grid gap-4 grid-cols-2">
                     
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid gap-3 grid-cols-2">
+                            <InputsDropdown v-model="color" slim name="buttonBackground" label="Color" class="col-span-2"
+                                :list="['primary', 'secondary', 'error', 'warning', 'confirm', 'neutral']" :showItemsAmount="6" :close-on-select="false"/>
                             <InputsCheckBox slim v-model="slim" label="Slim" name="buttonSlim"/>
                             <InputsCheckBox slim v-model="outline" label="Outline" name="buttonOutline"/>
-                            <InputsCheckBox slim v-model="underline" label="Text hover underline" class="col-span-2" name="buttonUnderline"/>
-                            <InputsDropdown v-model="color" slim name="buttonBackground" label="Color" class="col-span-2"
-                                :list="['primary', 'error', 'warning', 'confirm', 'neutral']" :showItemsAmount="5" :close-on-select="false"/>
+                            <InputsCheckBox slim v-model="underline" label="Text hover underline" name="buttonUnderline"/>
+                            <InputsCheckBox slim v-model="icon" label="Icon" name="buttonIcon"/>
+                            <InputsCheckBox slim v-model="disabled" label="Disabled" name="buttonDisabled"/>
+                            <InputsCheckBox slim v-model="loading" label="Loading" name="buttonLoading"/>
                             <InputsNumber v-model="buttonDisableTime" slim name="buttonDisableTime" label="Disable time" description="(in seconds)"
                                 :min="0.1" :max="5" :increment="0.1"/>
-                            <InputsButton slim outline color="neutral" class="whitespace-nowrap self-end text-2xs pt-0.5"
-                                @click="() => { $refs.buttonRef.toggleButtonDisable(buttonDisableTime); } ">
+                            <ButtonsButton slim outline color="neutral" class="whitespace-nowrap self-end text-2xs pt-0.5"
+                                @click="buttonRef?.toggleButtonDisable(buttonDisableTime)">
                                 Toggle Disable
-                            </InputsButton>
+                            </ButtonsButton>
                         </div>
                     </DocsPanel>
                     
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4" class="col-span-2">
-                        <InputsButton
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4">
+                        <ButtonsButton
                             ref="buttonRef"
                             :slim="slim"
                             :outline="outline"
                             :underline="underline"
+                            :icon="icon"
+                            :disabled="disabled"
+                            :loading="loading"
+                            :aria-label="icon ? 'Save Changes' : undefined"
                             :color="color">
-                            Save Changes
-                        </InputsButton>             
+                            <Icon v-if="icon" name="tabler:device-floppy" class="text-xl"/>
+                            <template v-else>Save Changes</template>
+                        </ButtonsButton>             
                     </DocsPanel>
                 </div>
 

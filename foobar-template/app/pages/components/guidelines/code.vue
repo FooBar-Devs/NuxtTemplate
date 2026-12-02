@@ -35,10 +35,11 @@ app/
 ├─ components/
 │  ├─ app/                  app shell pieces (Settings, Tooltip, Popups, Fun…)
 │  │  └─ settings/          settings panels and editors
-│  ├─ inputs/               form controls and buttons (Text, Number, Dropdown, Button…)
-│  │  └─ helpers/           building blocks for inputs (Label, ErrorMessage, InputWrapper)
+│  ├─ buttons/              buttons (Button, ToggleButton, CollapseButton)
+│  ├─ inputs/               form controls (Text, Number, Dropdown, CheckBox, Color…)
+│  │  └─ helpers/           building blocks for inputs (Label, Hint, ErrorMessage, Messages, InputWrapper)
 │  ├─ text/                 inline text elements (Mark, Line)
-│  ├─ containers/           layout containers (Block, ResizableDiv, BGEffect)
+│  ├─ containers/           layout containers (Block, ResizableDiv, BGEffect, ImagePreview)
 │  └─ docs/                 documentation site (shell, article, components)
 ├─ composables/             shared reactive helpers (useTooltip, usePopups)
 ├─ pages/                   routes; docs pages live in pages/components/…

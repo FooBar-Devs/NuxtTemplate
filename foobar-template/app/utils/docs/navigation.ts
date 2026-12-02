@@ -140,18 +140,6 @@ export const docsSections: DocsNavSection[] = [
         ]
     }, 
     {
-        title: 'Images',
-        items: [
-
-            {
-                title: 'Image Preview',
-                description: 'Square image preview with pixel-art detection.',
-                path: '/components/images/preview',
-                icon: 'tabler:photo',
-            },
-        ]
-    },
-    {
         title: 'Text',
         items: [
             {
@@ -188,6 +176,18 @@ export const docsSections: DocsNavSection[] = [
                 description: 'Themed content container with optional horizontal or vertical collapsing.',
                 path: '/components/containers/block',
                 icon: 'tabler:square-rounded',
+            },
+            {
+                title: 'Image Preview',
+                description: 'Image box with fit, zoom, lens, comparison slider and fullscreen.',
+                path: '/components/containers/imagepreview',
+                icon: 'tabler:photo',
+            },
+            {
+                title: 'Image Lightbox',
+                description: 'Fullscreen image viewer with zoom, gallery and tools.',
+                path: '/components/containers/imagelightbox',
+                icon: 'tabler:arrows-maximize',
             },
         ]
     }

@@ -57,6 +57,7 @@
 
     --radius-xs: calc(0.0625rem * var(--color-TBD-radius-TBD-scale));
     --radius-sm: calc(0.125rem * var(--color-TBD-radius-TBD-scale));
+    --radius-2sm: calc(0.25rem * var(--color-TBD-radius-TBD-scale));
     --radius: calc(0.375rem * var(--color-TBD-radius-TBD-scale));
     --radius-md: calc(0.375rem * var(--color-TBD-radius-TBD-scale));
     --radius-lg: calc(0.5rem * var(--color-TBD-radius-TBD-scale));

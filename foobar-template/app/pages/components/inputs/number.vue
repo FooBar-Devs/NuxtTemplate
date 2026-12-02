@@ -257,9 +257,9 @@
             :max="100"
         />
 
-        <InputsButton class="mt-3" slim type="submit">
+        <ButtonsButton class="mt-3" slim type="submit">
             Submit
-        </InputsButton>
+        </ButtonsButton>
     </Form>
 </template>
 `;
@@ -385,7 +385,7 @@
                                 :readonly="readonly"
                                 :preventNull="preventNull"
                             />
-                            <InputsButton slim class="mt-2" type="submit">Submit</InputsButton>
+                            <ButtonsButton slim class="mt-2" type="submit">Submit</ButtonsButton>
                         </Form>
                     </DocsPanel>
                 </div>
@@ -407,7 +407,7 @@
 
                 <Form :validation-schema="validationExampleSchema" @submit="validationExampleOnSubmit" @invalid-submit="validationExampleOnInvalidSubmit">
                     <InputsNumber v-model="validationExampleValue" name="number" label="Number" :min="1" :max="100"/>
-                    <InputsButton class="mt-3" slim type="submit">Submit</InputsButton>
+                    <ButtonsButton class="mt-3" slim type="submit">Submit</ButtonsButton>
                 </Form>
             </DocsArticleSection>
 

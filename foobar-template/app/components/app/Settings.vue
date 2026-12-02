@@ -44,7 +44,7 @@
 </script>
 
 <template>
-    <div data-theme-editor-hide class="fixed z-100 top-8 right-10 flex flex-col transition-300 ease-in px-6 pt-6 pb-6 pointer-events-none"
+    <div data-theme-editor-hide class="fixed z-2000 top-8 right-10 flex flex-col transition-300 ease-in px-6 pt-6 pb-6 pointer-events-none"
         :class="!themeStore.settingsOpen ? 'opacity-0 pointer-events-none blur-sm z-2000' : 'opacity-100'">
         <ContainersResizableDiv resize-bottom resize-left hide-edges
             :min-width="408" :min-height="328" :initial-height="816"
@@ -64,11 +64,11 @@
                 </div>
 
                 <div class="w-full px-4 py-2 flex gap-2">
-                    <InputsButton class="grow" type="button" outline slim
+                    <ButtonsButton class="grow" type="button" outline slim
                         :disabled="STRINGIFY(themeStore.uiSettings) == STRINGIFY(defaultUISettings) && themeStore.selectedTheme.name == themeStore.uiSettings.selectedTheme && STRINGIFY(themeStore.selectedTheme) == STRINGIFY(themeStore.defaultTheme)"
                         color-outline="error" @click="themeStore.resetUISettings()">
                         Resetiraj na zadane postavke
-                    </InputsButton>
+                    </ButtonsButton>
                 </div>
 
                 <TextLine />

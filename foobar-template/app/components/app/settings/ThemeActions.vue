@@ -24,7 +24,7 @@
 
 <template>
     <div class="flex gap-2 mt-0 pt-2 sticky -top-2 backdrop-blur-sm z-2 pb-1 -my-1 -mx-4 px-4">
-        <InputsButton v-if="!defaultColorThemes.map(t=>t.name).includes(selectedTheme.name)" 
+        <ButtonsButton v-if="!defaultColorThemes.map(t=>t.name).includes(selectedTheme.name)" 
             class="w-full transition-300" type="button" color-outline="error" 
             :disabled="defaultColorThemes.map(t=>t.name).includes(selectedTheme.name) || 
                 !themeStore.uiSettings.colorThemes.map(t=>t.name).includes(selectedTheme.name)"
@@ -32,17 +32,17 @@
             <div class="flex-center-full gap-1 whitespace-nowrap">
                 Izbriši temu
             </div>
-        </InputsButton>
+        </ButtonsButton>
         
-        <InputsButton class="w-full transition-300" type="button" color-background="warning"
+        <ButtonsButton class="w-full transition-300" type="button" color-background="warning"
             :disabled="STRINGIFY(selectedTheme) == STRINGIFY(themeStore.defaultTheme)"
             outline slim @click="handleResetTheme">
             <div class="flex-center-full gap-1 whitespace-nowrap">
                 Resetiraj temu
             </div>
-        </InputsButton>
+        </ButtonsButton>
         
-        <InputsButton v-if="!defaultColorThemes.map(t=>t.name).includes(selectedTheme.name)" 
+        <ButtonsButton v-if="!defaultColorThemes.map(t=>t.name).includes(selectedTheme.name)" 
             class="w-full transition-300" type="button" slim 
             :disabled="STRINGIFY(selectedTheme) == STRINGIFY(themeStore.defaultTheme) && 
                 (defaultColorThemes.map(t=>t.name).includes(selectedThemeNewName) ||
@@ -51,6 +51,6 @@
             <div class="flex-center-full gap-1 whitespace-nowrap">
                 Ažuriraj temu
             </div>
-        </InputsButton>
+        </ButtonsButton>
     </div>
 </template>

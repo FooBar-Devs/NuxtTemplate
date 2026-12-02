@@ -179,7 +179,7 @@
         },
         {
             property: 'inlineAlign',
-            description: 'Adds bottom margin (mb-3, or mb-1.5 with slim) so the checkbox lines up with the input fields next to it in the same row.',
+            description: 'Lines the checkbox up with labelled inputs in the same row: an invisible label line plus an input-height box (48px, 28px slim) with the checkbox centered, aligned from the top, so hints or errors under the neighbouring inputs do not shift it. Use the same slim value as the neighbours.',
             type: 'boolean',
             default: false,
             required: false,
@@ -257,9 +257,9 @@
             label="Accept terms"
         />
 
-        <InputsButton class="mt-3" slim type="submit">
+        <ButtonsButton class="mt-3" slim type="submit">
             Submit
-        </InputsButton>
+        </ButtonsButton>
     </Form>
 </template>`;
 
@@ -369,6 +369,16 @@
                                     :inline-align="inlineAlign">
                                 </InputsCheckBox>
                             </div>
+                            <div class="relative grid grid-cols-2 gap-2 mb-4">                                
+                                <InputsText name="checkboxInlineTestText" label="Inline Align Test" 
+                                    hint="Inline align hint" :slim="slim"/>
+                                <InputsCheckBox
+                                    name="checkboxInlineTest"
+                                    label="Inline Align test"
+                                    :slim="slim"
+                                    :inline-align="inlineAlign">
+                                </InputsCheckBox>
+                            </div>
                             <InputsCheckBox
                                 v-model="checkedExample"
                                 name="checkboxPreview"
@@ -411,9 +421,9 @@
                                 </template>
                             </InputsCheckBox>
 
-                            <InputsButton class="mt-4" slim type="submit">
+                            <ButtonsButton class="mt-4" slim type="submit">
                                 Submit
-                            </InputsButton>
+                            </ButtonsButton>
                         </Form>
                     </DocsPanel>
                 </div>
@@ -543,9 +553,9 @@
                         title="Terms and Conditions"
                         label="Accept terms"/>
 
-                    <InputsButton class="mt-3" slim type="submit">
+                    <ButtonsButton class="mt-3" slim type="submit">
                         Submit
-                    </InputsButton>
+                    </ButtonsButton>
                 </Form>
             </DocsArticleSection>
 

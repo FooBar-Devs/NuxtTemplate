@@ -39,21 +39,21 @@
 
 <template>
     <div class="flex items-end gap-2 mt-2">
-        <InputsButton slim outline class="min-w-7! max-w-7! h-7 p-0!" type="button"
+        <ButtonsButton slim outline icon aria-label="Učitaj temu"
             @mouseenter="setTooltip('Učitaj temu')" @mouseleave="setTooltip()" @click="themeStore.importTheme()">
             <Icon class="text-lg" name="ic:round-upload"/>
-        </InputsButton>
+        </ButtonsButton>
         
         <InputsText v-model="selectedThemeNewNameModel" slim label="Naziv nove teme" 
             name="themeName" placeholder="Naziv nove teme..." class="grow"/>
         
-        <InputsButton slim outline class="min-w-7! max-w-7! h-7 p-0!" type="button"
+        <ButtonsButton slim outline icon aria-label="Izradi novu temu"
             @mouseenter="setTooltip(themeStore.uiSettings.colorThemes.length < 3 ? (themeStore.uiSettings.colorThemes.concat(JSONIFY(defaultColorThemes)).map(t=>t.name).includes(selectedThemeNewName) ? makeNewThemeTooltip : 'Izradi novu temu iz trenutne') : 'Dosegnut je maksimalan broj korisničkih tema (3)')" 
             
             @mouseleave="setTooltip()" @click="themeStore.addNewTheme(selectedThemeNewName)"
             :disabled="(!newTheme || selectedThemeNewName == '' || themeStore.uiSettings.colorThemes.concat(JSONIFY(defaultColorThemes)).map(t=>t.name).includes(selectedThemeNewName)) || themeStore.uiSettings.colorThemes.length >= 3">
             <Icon class="text-lg" name="mdi:paint-outline"/>
-        </InputsButton>
+        </ButtonsButton>
         <InputsDropdown slim label="Trenutna tema" name="colorTheme" class="w-auto! grow" :showSelectedHighlight="false"
             v-model="themeStore.selectedTheme" :show-items-amount="5" @item-selected="(v : any) => emit('select', v as ColorTheme)" :item-height="48" :item-height-offset="32 + (themeStore.uiSettings.colorThemes.length > 0 ? 32 : 0)" ref="colorThemesDropdown" :list="JSONIFY(themes)" labelName="name"
             itemClass="h-fit! p-0!" hideDefaultItemLabel>
@@ -90,9 +90,9 @@
             </template>
         </InputsDropdown> 
         
-        <InputsButton slim outline class="min-w-7! max-w-7! h-7 p-0!" type="button"
+        <ButtonsButton slim outline icon aria-label="Preuzmi trenutnu temu"
             @mouseenter="setTooltip('Preuzmi trenutnu temu')" @mouseleave="setTooltip()" @click="themeStore.exportTheme()">
             <Icon class="text-lg" name="ic:round-download"/>
-        </InputsButton>
+        </ButtonsButton>
     </div>
 </template>

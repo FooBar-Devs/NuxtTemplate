@@ -34,10 +34,12 @@
         <slot name="input"/>
 
         <!-- HINT + ERROR MESSAGE (one line, opposite sides); #below slot = hint content -->
-        <InputsHelpersMessages :input-id="inputId" :slim="slim" :hint="hint"
-            :error-message="errorMessage" :error-absolute="errorAbsolute" :error-position="errorPosition" :error-style="errorStyle">
-            <template v-if="$slots.below" #hint> <slot name="below"/> </template>
-        </InputsHelpersMessages>
+        <Transition name="fade" mode="out-in" appear>
+            <InputsHelpersMessages v-if="hint || errorMessage" :input-id="inputId" :slim="slim" :hint="hint"
+                :error-message="errorMessage" :error-absolute="errorAbsolute" :error-position="errorPosition" :error-style="errorStyle">
+                <template v-if="$slots.below" #hint> <slot name="below"/> </template>
+            </InputsHelpersMessages>
+        </Transition>
 
     </div>
 </template>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-    import type { Directive } from 'vue';
 
     type Variant = 'light' | 'dark';
     type DragMode = 'move' | 'resize' | 'rotate';
@@ -17,23 +16,7 @@
 
     const themeStore = useThemeStore();
 
-    // v-tip="'text'": shows the app tooltip (useTooltip) while hovering the element
-    const vTip: Directive<HTMLElement, string | undefined> = {
-        mounted(el, binding) {
-            el.dataset.tip = binding.value ?? '';
-            el.addEventListener('mouseenter', () => { if (el.dataset.tip) setTooltip(el.dataset.tip); });
-            el.addEventListener('mouseleave', () => setTooltip());
-            el.addEventListener('pointerdown', () => setTooltip());
-        },
-        updated(el, binding) {
-            if (el.dataset.tip === (binding.value ?? '')) return;
-            el.dataset.tip = binding.value ?? '';
-            if (el.matches(':hover')) setTooltip(el.dataset.tip || undefined);
-        },
-        beforeUnmount(el) {
-            if (el.matches(':hover')) setTooltip();
-        },
-    };
+    // v-tip directive: global (plugins/tooltip.ts)
 
     // max images per theme variant
     const MAX_IMAGES = 10;
@@ -1354,7 +1337,7 @@
 
             <!-- BACKDROP -->
             <!-- z-5: above the app root, below teleported dropdown lists (z-10) -->
-            <div v-if="open" class="fixed wh-full z-200 flex-center p-4 bg-black/50 backdrop-blur-sm"
+            <div v-if="open" class="fixed wh-full z-1000 flex-center p-4 bg-black/50 backdrop-blur-sm"
                 @pointerdown.self="open = false">
 
                 <!-- EDITOR WINDOW: the canvas fills it, header and sidebars float above as glass panels -->
@@ -1531,18 +1514,18 @@
                             </div>
 
                             <div class="flex gap-1.5 shrink-0">
-                                <InputsButton slim outline class="h-7! px-3! text-xs!" :disabled="!canUndo" v-tip="'Poništi (Ctrl+Z)'" @click="undo">
+                                <ButtonsButton slim outline class="h-7! px-3! text-xs!" :disabled="!canUndo" v-tip="'Poništi (Ctrl+Z)'" @click="undo">
                                     <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:arrow-back-up"/> Poništi</span>
-                                </InputsButton>
-                                <InputsButton slim outline class="h-7! px-3! text-xs!" :disabled="!canRedo" v-tip="'Ponovi (Ctrl+Shift+Z / Ctrl+Y)'" @click="redo">
+                                </ButtonsButton>
+                                <ButtonsButton slim outline class="h-7! px-3! text-xs!" :disabled="!canRedo" v-tip="'Ponovi (Ctrl+Shift+Z / Ctrl+Y)'" @click="redo">
                                     <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:arrow-forward-up"/> Ponovi</span>
-                                </InputsButton>
-                                <InputsButton slim outline color="error" class="h-7! px-4! text-xs!" v-tip="'Odbaci sve promjene i zatvori'" @click="cancel">
+                                </ButtonsButton>
+                                <ButtonsButton slim outline color="error" class="h-7! px-4! text-xs!" v-tip="'Odbaci sve promjene i zatvori'" @click="cancel">
                                     <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:x"/> Odustani</span>
-                                </InputsButton>
-                                <InputsButton slim class="h-7! px-4! text-xs!" v-tip="'Spremi promjene i zatvori'" @click="open = false">
+                                </ButtonsButton>
+                                <ButtonsButton slim class="h-7! px-4! text-xs!" v-tip="'Spremi promjene i zatvori'" @click="open = false">
                                     <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:check"/> Gotovo</span>
-                                </InputsButton>
+                                </ButtonsButton>
                             </div>
                         </ContainersBlock>
 
@@ -1698,9 +1681,9 @@
                                 <div class="min-h-4 grow"/>
                             </div>
 
-                            <InputsButton slim class="mt-2 h-9! px-4! text-sm! shrink-0" :disabled="images.length >= MAX_IMAGES" @click="addImage">
+                            <ButtonsButton slim class="mt-2 h-9! px-4! text-sm! shrink-0" :disabled="images.length >= MAX_IMAGES" @click="addImage">
                                 <span class="flex-center gap-1.5 whitespace-nowrap"><Icon class="text-xl" name="tabler:plus"/> Dodaj sliku</span>
-                            </InputsButton>
+                            </ButtonsButton>
                             </template>
 
                             <!-- THEME TAB: name, save/reset, colors and color preview -->
@@ -1712,16 +1695,16 @@
                                         :description="isUserTheme ? 'Korisnička tema' : 'Zadana tema – promjene spremi kao novu temu'"
                                         placeholder="Naziv teme…" :maxlength="40"/>
                                     <div class="grid grid-cols-3 gap-1">
-                                        <InputsButton slim class="h-8! px-2!" :disabled="!canSaveTheme" v-tip="saveThemeTip" @click="saveTheme">
+                                        <ButtonsButton slim class="h-8! px-2!" :disabled="!canSaveTheme" v-tip="saveThemeTip" @click="saveTheme">
                                             <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:device-floppy"/> Spremi</span>
-                                        </InputsButton>
-                                        <InputsButton slim outline class="h-8! px-2!" :disabled="!canCreateTheme" v-tip="createThemeTip" @click="createTheme">
+                                        </ButtonsButton>
+                                        <ButtonsButton slim outline class="h-8! px-2!" :disabled="!canCreateTheme" v-tip="createThemeTip" @click="createTheme">
                                             <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:copy-plus"/> Nova tema</span>
-                                        </InputsButton>
-                                        <InputsButton slim outline color="warning" class="h-8! px-2!" :disabled="!themeChanged"
+                                        </ButtonsButton>
+                                        <ButtonsButton slim outline color="warning" class="h-8! px-2!" :disabled="!themeChanged"
                                             v-tip="'Vrati boje, slike i naziv na zadnju spremljenu verziju teme'" @click="resetTheme">
                                             <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:restore"/> Resetiraj</span>
-                                        </InputsButton>
+                                        </ButtonsButton>
                                     </div>
                                 </div>
 
@@ -1792,26 +1775,26 @@
 
                                         <!-- quick layout actions -->
                                         <div class="grid grid-cols-3 gap-1">
-                                            <InputsButton slim outline class="h-8! px-2!" @click="centerImage" v-tip="'Centriraj'">
+                                            <ButtonsButton slim outline class="h-8! px-2!" @click="centerImage" v-tip="'Centriraj'">
                                                 <span class="flex-center gap-1"><Icon class="text-lg" name="tabler:focus-centered"/> Sredina</span>
-                                            </InputsButton>
-                                            <InputsButton slim outline class="h-8! px-2!" @click="fillScreen" v-tip="'Preko cijelog zaslona'">
+                                            </ButtonsButton>
+                                            <ButtonsButton slim outline class="h-8! px-2!" @click="fillScreen" v-tip="'Preko cijelog zaslona'">
                                                 <span class="flex-center gap-1"><Icon class="text-lg" name="tabler:maximize"/> Ispuni</span>
-                                            </InputsButton>
-                                            <InputsButton slim outline class="h-8! px-2!" @click="naturalSize" v-tip="'Izvorna veličina'">
+                                            </ButtonsButton>
+                                            <ButtonsButton slim outline class="h-8! px-2!" @click="naturalSize" v-tip="'Izvorna veličina'">
                                                 <span class="flex-center gap-1"><Icon class="text-lg" name="tabler:aspect-ratio"/> Izvorno</span>
-                                            </InputsButton>
-                                            <InputsButton slim :outline="!hasTransform('scaleX(-1)')" class="h-8! px-2!"
+                                            </ButtonsButton>
+                                            <ButtonsButton slim :outline="!hasTransform('scaleX(-1)')" class="h-8! px-2!"
                                                 @click="toggleTransform('scaleX(-1)')" v-tip="'Zrcali vodoravno'">
                                                 <span class="flex-center gap-1"><Icon class="text-lg" name="tabler:flip-vertical"/> Zrcali X</span>
-                                            </InputsButton>
-                                            <InputsButton slim :outline="!hasTransform('scaleY(-1)')" class="h-8! px-2!"
+                                            </ButtonsButton>
+                                            <ButtonsButton slim :outline="!hasTransform('scaleY(-1)')" class="h-8! px-2!"
                                                 @click="toggleTransform('scaleY(-1)')" v-tip="'Zrcali okomito'">
                                                 <span class="flex-center gap-1"><Icon class="text-lg" name="tabler:flip-horizontal"/> Zrcali Y</span>
-                                            </InputsButton>
-                                            <InputsButton slim outline color="error" class="h-8! px-2!" @click="removeImage" v-tip="'Ukloni sliku'">
+                                            </ButtonsButton>
+                                            <ButtonsButton slim outline color="error" class="h-8! px-2!" @click="removeImage" v-tip="'Ukloni sliku'">
                                                 <span class="flex-center gap-1"><Icon class="text-lg" name="tabler:trash"/> Ukloni</span>
-                                            </InputsButton>
+                                            </ButtonsButton>
                                         </div>
 
                                         <!-- opacity -->

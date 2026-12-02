@@ -748,9 +748,9 @@ def build_page(comp: Component, opts: PageOptions) -> str:
                 else:
                     body.append(f"                            <InputsText slim v-model=\"{v}\" label=\"{label}\" name=\"{name}\" class=\"col-span-2\"/>")
             for m in callable_methods:
-                body.append(f"                            <InputsButton slim class=\"col-span-2\" @click=\"preview?.{m.name}()\">")
+                body.append(f"                            <ButtonsButton slim class=\"col-span-2\" @click=\"preview?.{m.name}()\">")
                 body.append(f"                                {m.name}()")
-                body.append("                            </InputsButton>")
+                body.append("                            </ButtonsButton>")
             body += ["                        </div>",
                      "                    </DocsPanel>", ""]
 

@@ -63,30 +63,30 @@
     <DocsPanel eyebrow="Page" title="On This Page" tone="primary" bodyClass="p-2" class="min-w-48 w-48 top-23! max-h-[calc(100dvh-108px)] overflow-y-auto scrollbar-size-1.5" sticky>
         <div class="flex flex-col gap-1">
             <NuxtLink to="/components">
-                <InputsButton slim class="w-full" color="neutral">
+                <ButtonsButton slim class="w-full" color="neutral">
                     <div class="flex-full justify-between items-center">
                         <span>Back to Docs Home</span>
                         <Icon name="tabler:arrow-left" class="text-base"/>
                     </div>
-                </InputsButton>
+                </ButtonsButton>
             </NuxtLink>
 
             <TextLine slim/>
 
             <a v-for="section in sections" :key="section.id" :href="`#${section.id}`">
-                <InputsButton slim class="w-full h-fit"
+                <ButtonsButton slim class="w-full h-fit"
                     :outline="!activeSectionIds.has(section.id)"
                     :color="activeSectionIds.has(section.id) ? 'primary' : 'neutral'">
                     <div class="w-full flex items-center gap-2 py-1.5 justify-start">
                         <span class="size-1.5 rounded-full transition-300"
                             :class="activeSectionIds.has(section.id)
                                 ? 'bg-TBD-text-light dark:bg-TBD-text-dark'
-                                : 'bg-TBD-text-dark/50 group-hover:bg-TBD-text-dark/75 dark:bg-TBD-text-light/50 dark:group-hover:bg-TBD-text-light/75'"/>
+                                : 'bg-TBD-text-dark/50 group-hover/button:bg-TBD-text-dark/75 dark:bg-TBD-text-light/50 dark:group-hover/button:bg-TBD-text-light/75'"/>
                         <span class="text-left">
                             {{ section.title }}
                         </span>
                     </div>
-                </InputsButton>
+                </ButtonsButton>
             </a>
         </div>
     </DocsPanel>

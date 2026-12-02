@@ -2,88 +2,115 @@
     const toggled = ref(false);
     const toggledBasic = ref(false);
     const altAnimation = ref(false);
+    const slim = ref(false);
+    const disabled = ref(false);
+    const manualUpdate = ref(false);
+    const toggleCount = ref(0);
 
     const documentedProps = [
-        { property: 'modelValue', description: 'Current toggle state used by v-model.', type: 'boolean', default: false, required: true },
-        { property: 'manualUpdate', description: 'If true, the toggle will not automatically update the v-model value when clicked. The parent must handle the update manually.', type: 'boolean', default: false, required: false },
-        { property: 'toggledIcon', description: 'Icon displayed for toggled state.', type: 'string', default: 'line-md:sunny-loop', required: false },
-        { property: 'unToggledIcon', description: 'Icon displayed for untoggled state.', type: 'string', default: 'line-md:moon-loop', required: false },
-        { property: 'altAnimation', description: 'Uses cross-fade animation.', type: 'boolean', default: false, required: false },
+        { property: 'v-model / modelValue', description: 'Current on/off state.', type: 'boolean', default: false, required: false },
+        { property: 'manualUpdate', description: 'Clicking only emits toggle and does not update v-model; the parent changes the value itself (e.g. after an action).', type: 'boolean', default: false, required: false },
+        { property: 'onIcon', description: 'Iconify icon shown while the toggle is on.', type: 'string', default: 'line-md:moon-loop', required: false },
+        { property: 'offIcon', description: 'Iconify icon shown while the toggle is off.', type: 'string', default: 'line-md:sunny-loop', required: false },
+        { property: 'altAnimation', description: 'Cross-fades the icons instead of sliding them.', type: 'boolean', default: false, required: false },
+        { property: 'slim', description: 'Smaller size (24px instead of 32px).', type: 'boolean', default: false, required: false },
+        { property: 'disabled', description: 'Disables the toggle.', type: 'boolean', default: false, required: false },
+        { property: 'label', description: 'Accessible name (aria-label) of the icon-only button. The state is exposed through aria-pressed.', type: 'string', default: "''", required: false },
     ];
 
     const documentedEvents = [
-        { method: 'onToggle', description: 'Emitted when the toggle is clicked.', parameters: [], returns: 'void' },
+        { method: 'toggle', description: 'Emitted on click with the new value, also when manualUpdate is set.', parameters: [{ name: 'value', type: 'boolean', description: 'The new state.', required: true, default: '' }], returns: 'void' },
     ];
 
     const pageSections = [
         { id: 'overview', title: 'Overview' },
         { id: 'basic-usage', title: 'Basic Usage' },
+        { id: 'manual-update', title: 'Manual Update' },
         { id: 'live-example', title: 'Live Example' },
         { id: 'events', title: 'Events' },
         { id: 'props', title: 'Props' },
     ];
 
     const basicExample =
-`<InputsToggle
-    v-model="isDark"
-    @on-toggle="isDark = !isDark"
-/>`;
+`<ButtonsToggleButton v-model="settingsOpen" label="Settings"
+    on-icon="line-md:cog-off" off-icon="line-md:cog"/>`;
+
+    const manualExample =
+`<!-- the store switches the value itself (with its own side effects) -->
+<ButtonsToggleButton v-model="themeStore.isDarkMode" manual-update label="Dark mode"
+    @toggle="themeStore.toggleTheme()"/>`;
 </script>
 
 <template>
     <div class="flex gap-4">
-        <DocsArticle title="InputsToggle">
+        <DocsArticle title="ButtonsToggleButton">
 
             <template #header>
-                <b>InputsToggle</b> is a compact icon-based toggle for binary
-                actions. The parent owns the <b>toggled</b> state, while the
-                component emits <b>onToggle</b> when clicked. Custom icons and
-                an alternative cross-fade animation are supported.
+                <b>ButtonsToggleButton</b> is a compact round icon button for on/off actions. It works with
+                <b>v-model</b>, shows <b>onIcon</b> while on and <b>offIcon</b> while off (sliding or cross-fading
+                between them) and emits <b>toggle</b> with the new value. It exposes its state through
+                <b>aria-pressed</b>; give it a <b>label</b>, since it has no visible text.
             </template>
 
             <DocsArticleSection id="basic-usage" title="Basic Usage">
                 <template #description>
-                    Pass the current state through <b>toggled</b> and update it
-                    in response to <b>onToggle</b>. Custom icons and animation
-                    behavior can be configured through the optional props.
+                    Bind the state with <b>v-model</b> and pick the icons for both states.
                 </template>
 
                 <DocsCodeExample
                     eyebrow="Example"
                     title="Basic Template"
-                    description="Keep toggle state in the parent and update it when the event is emitted.">
+                    description="A settings toggle that shows the action it will do next.">
                     {{ basicExample }}
                 </DocsCodeExample>
 
                 <div class="mt-4 flex items-center gap-3">
-                    <InputsToggle v-model="toggledBasic"/>
+                    <ButtonsToggleButton v-model="toggledBasic" label="Settings" on-icon="line-md:cog-off" off-icon="line-md:cog"/>
                     <span class="text-xs opacity-75">
                         State: {{ toggledBasic ? 'On' : 'Off' }}
                     </span>
                 </div>
             </DocsArticleSection>
 
+            <DocsArticleSection id="manual-update" title="Manual Update">
+                <template #description>
+                    With <b>manualUpdate</b> the click only emits <b>toggle</b>; v-model is not changed. Use it when
+                    the parent (or a store) switches the value itself, for example after running side effects.
+                </template>
+
+                <DocsCodeExample eyebrow="Example" title="Manual Update" description="The dark mode toggle in the app works like this.">
+                    {{ manualExample }}
+                </DocsCodeExample>
+            </DocsArticleSection>
+
             <DocsArticleSection id="live-example" title="Live Example">
                 <template #description>
-                    Change the toggle state and animation mode to preview the component.
+                    Change the options to preview the component.
                 </template>
 
                 <div class="grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="flex flex-col gap-2">
-                            <InputsCheckBox slim name="altAnimation" v-model="altAnimation" label="Alt Animation" />
+                            <InputsCheckBox slim name="toggleAltAnimation" v-model="altAnimation" label="Alt Animation"/>
+                            <InputsCheckBox slim name="toggleSlim" v-model="slim" label="Slim"/>
+                            <InputsCheckBox slim name="toggleDisabled" v-model="disabled" label="Disabled"/>
+                            <InputsCheckBox slim name="toggleManualUpdate" v-model="manualUpdate" label="Manual Update"/>
                         </div>
                     </DocsPanel>
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Toggle" body-class="p-5">
-
                         <div class="flex items-center gap-3">
-                            <InputsToggle
+                            <ButtonsToggleButton
                                 v-model="toggled"
+                                label="Preview toggle"
                                 :alt-animation="altAnimation"
+                                :slim="slim"
+                                :disabled="disabled"
+                                :manual-update="manualUpdate"
+                                @toggle="toggleCount++"
                             />
                             <span class="text-xs opacity-75">
-                                State: {{ toggled ? 'On' : 'Off' }}
+                                State: {{ toggled ? 'On' : 'Off' }} · toggle events: {{ toggleCount }}
                             </span>
                         </div>
                     </DocsPanel>
@@ -92,8 +119,7 @@
 
             <DocsArticleSection id="events" title="Events">
                 <template #description>
-                    The component emits an event when clicked. The parent is
-                    responsible for updating <b>toggled</b>.
+                    The component emits <b>toggle</b> on every click, with the new value.
                 </template>
 
                 <DocsMethodsTable :rows="documentedEvents"/>
@@ -101,7 +127,7 @@
 
             <DocsArticleSection id="props" title="Props">
                 <template #description>
-                    Configure the toggle state, icons, and animation behavior.
+                    Configure the state, icons, size and animation.
                 </template>
 
                 <DocsPropsTable :rows="documentedProps"/>

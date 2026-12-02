@@ -122,16 +122,16 @@
             <div class="flex flex-col gap-2 p-3 rounded-lg bg-TBD-bg-light dark:bg-TBD-bg-dark text-TBD-text-dark dark:text-TBD-text-light ring-1 ring-black/10">
                 <!-- filled buttons -->
                 <div class="grid grid-cols-3 gap-1">
-                    <InputsButton v-for="color in BUTTON_COLORS" :key="color" slim :color="color" class="px-1!">
+                    <ButtonsButton v-for="color in BUTTON_COLORS" :key="color" slim :color="color" class="px-1!">
                         {{ color }}
-                    </InputsButton>
+                    </ButtonsButton>
                 </div>
 
                 <!-- outline buttons -->
                 <div class="grid grid-cols-3 gap-1">
-                    <InputsButton v-for="color in BUTTON_COLORS" :key="color" slim outline :color="color" class="px-1!">
+                    <ButtonsButton v-for="color in BUTTON_COLORS" :key="color" slim outline :color="color" class="px-1!">
                         {{ color }}
-                    </InputsButton>
+                    </ButtonsButton>
                 </div>
 
                 <!-- marks -->
@@ -145,7 +145,7 @@
                     description="Opis polja" icon="tabler:search"/>
                 <div class="flex items-center gap-3">
                     <InputsCheckBox slim v-model="sampleChecked" :name="`themePreviewCheck_${variant}`" label="Potvrdni okvir"/>
-                    <InputsButton slim disabled class="ml-auto">Onemogućeno</InputsButton>
+                    <ButtonsButton slim disabled class="ml-auto">Onemogućeno</ButtonsButton>
                 </div>
                 <InputsHelpersErrorMessage slim error-message="Poruka o grešci"/>
 

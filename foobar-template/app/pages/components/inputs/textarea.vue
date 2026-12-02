@@ -262,9 +262,9 @@
     <Form :validation-schema="schema" @submit="onSubmit" @invalid-submit="onInvalidSubmit">
         <InputsTextArea v-model="textAreaValue" name="description" label="Description"/>
 
-        <InputsButton class="mt-3" slim>
+        <ButtonsButton class="mt-3" slim>
             Submit
-        </InputsButton>
+        </ButtonsButton>
     </Form>
 </template>
 `;
@@ -392,9 +392,9 @@ const allowedExample =
                                 :readonly="readonly"
                             />
 
-                            <InputsButton class="mt-2" slim type="submit">
+                            <ButtonsButton class="mt-2" slim type="submit">
                                 Submit
-                            </InputsButton>
+                            </ButtonsButton>
                         </Form>
                     </DocsPanel>
                 </div>
@@ -442,9 +442,9 @@ const allowedExample =
                 <Form :validation-schema="schema" @submit="onSubmit" @invalid-submit="onInvalidSubmit">
                     <InputsTextArea v-model="textAreaValue" name="description" label="Description"/>
 
-                    <InputsButton class="mt-3" slim type="submit">
+                    <ButtonsButton class="mt-3" slim type="submit">
                         Submit
-                    </InputsButton>
+                    </ButtonsButton>
                 </Form>
             </DocsArticleSection>
             <DocsArticleSection id="slots" title="Slots">

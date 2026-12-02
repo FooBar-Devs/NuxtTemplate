@@ -87,9 +87,9 @@
         { need: 'Text, number, multi-line or color input', use: 'InputsText · InputsNumber · InputsTextArea · InputsColor' },
         { need: 'Pick one or many from a list', use: 'InputsDropdown (multiselect for many)' },
         { need: 'Yes/no option inside a form', use: 'InputsCheckBox' },
-        { need: 'Binary mode switch with an icon (e.g. theme)', use: 'InputsToggle' },
-        { need: 'Expand/collapse a panel edge', use: 'InputsCollapseButton (or a collapsable ContainersBlock)' },
-        { need: 'An action', use: 'InputsButton — color by meaning, outline for secondary actions' },
+        { need: 'Binary mode switch with an icon (e.g. theme)', use: 'ButtonsToggleButton' },
+        { need: 'Expand/collapse a panel edge', use: 'ButtonsCollapseButton (or a collapsable ContainersBlock)' },
+        { need: 'An action', use: 'ButtonsButton — color by meaning, outline for secondary actions' },
         { need: 'A status, tag or category', use: 'TextMark' },
         { need: 'Separate groups of content', use: 'TextLine (slim for subtle)' },
         { need: 'A themed content group or collapsible sidebar', use: 'ContainersBlock' },
@@ -141,11 +141,11 @@
     ];
 
     const tooltipExample = `
-<InputsButton slim
+<ButtonsButton slim
     @mouseenter="setTooltip('Spremi promjene')"
     @mouseleave="setTooltip()">
     Spremi
-</InputsButton>`;
+</ButtonsButton>`;
 
     const popupExample = `
 // app/utils/messages/theme_msgs.ts
@@ -415,7 +415,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                 <DocsPanel icon="tabler:click" eyebrow="buttons" title="Button colors carry meaning">
                     <div class="grid grid-cols-3 gap-2">
                         <div v-for="b in buttonMeaning" :key="b.color" class="flex flex-col gap-1">
-                            <InputsButton slim :color="b.color">{{ b.color }}</InputsButton>
+                            <ButtonsButton slim :color="b.color">{{ b.color }}</ButtonsButton>
                             <span class="text-2xs opacity-70">{{ b.meaning }}</span>
                         </div>
                     </div>
@@ -470,17 +470,17 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <InputsButton slim outline @mouseenter="setTooltip('Ovo je tooltip aplikacije')" @mouseleave="setTooltip()">
+                    <ButtonsButton slim outline @mouseenter="setTooltip('Ovo je tooltip aplikacije')" @mouseleave="setTooltip()">
                         Hover me
-                    </InputsButton>
-                    <InputsButton slim outline color="confirm"
+                    </ButtonsButton>
+                    <ButtonsButton slim outline color="confirm"
                         @click="pushPopup({ type: 'success', message: 'Primjer [uspješne] poruke' })">
                         Success popup
-                    </InputsButton>
-                    <InputsButton slim outline color="error"
+                    </ButtonsButton>
+                    <ButtonsButton slim outline color="error"
                         @click="pushPopup({ type: 'error', message: 'Primjer poruke o [grešci]' })">
                         Error popup
-                    </InputsButton>
+                    </ButtonsButton>
                 </div>
             </DocsArticleSection>
 

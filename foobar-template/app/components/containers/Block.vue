@@ -124,11 +124,11 @@
         <ContainersBGEffect/>
 
         <!-- COLLAPSE BUTTON -->
-        <InputsCollapseButton v-if="collapsable"
+        <ButtonsCollapseButton v-if="collapsable"
             :model-value="collapse"
             @update:model-value="setCollapsed"
-            :rotate="vertical"
-            :flip="vertical ? !flip : flip"
+            :vertical="vertical"
+            :flip="flip"
             class="absolute! z-10 transition-300"
             :class="vertical
                 // vertical: top or bottom edge

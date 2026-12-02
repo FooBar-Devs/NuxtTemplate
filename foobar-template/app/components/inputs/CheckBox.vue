@@ -115,15 +115,19 @@
 </script>
 
 <template>
-    <div v-bind="rootAttrs" class="relative flex flex-col justify-center"
-        :class="[{ 'self-end' : inlineAlign }]">
+    <div v-bind="rootAttrs" class="relative flex flex-col"
+        :class="[inlineAlign ? 'self-start gap-1' : 'justify-center ']">
+
+        <!-- INLINE ALIGN: same layout as InputWrapper (label line + input-height box), aligned from the top,
+             so hints/errors under the neighbouring inputs do not move the checkbox -->
+        <div v-if="inlineAlign" aria-hidden="true" class="invisible select-none font-bold"
+            :class="slim ? 'text-xs' : 'text-sm'">&nbsp;</div>
+
+        <div :class="inlineAlign ? ['flex items-center', slim ? 'h-7' : 'h-12'] : 'contents'">
         <label class="relative flex items-center" :for="inputId"
             :class="[
                 // vertical sizing depending on input size variant
                 slim ? 'h-4 gap-1' : 'h-6 gap-2',
-
-                // bottom spacing to line up with inputs in the same row
-                inlineAlign ? (slim ? 'mb-1.5' : 'mb-3' ) : '',
 
                 // cursor per state
                 disabled ? 'cursor-not-allowed *:cursor-not-allowed'
@@ -177,7 +181,7 @@
                 <!-- SWITCH KNOB (indeterminate: centered, wins over checked) -->
                 <template v-if="toggle">
                     <span aria-hidden="true"
-                        class="absolute left-0.5 rounded-[4px] pointer-events-none transition-300 shadow 
+                        class="absolute left-0.5 rounded-2sm pointer-events-none transition-300 shadow 
                             bg-TBD-text-dark dark:bg-TBD-text-light                            
                             peer-checked:bg-TBD-text-light dark:peer-checked:bg-TBD-text-dark
                             peer-indeterminate:outline-2
@@ -246,13 +250,15 @@
             </div>
 
         </label>
+        </div>
 
-        <!-- ERROR MESSAGE -->
         <!-- HINT + ERROR MESSAGE (one line, opposite sides); #below slot = hint content -->
-        <InputsHelpersMessages :input-id="inputId" :slim="slim" :hint="hint" class="mt-1"
-            :error-message="errorMessage" :error-absolute="errorAbsolute" :error-position="errorPosition" :error-style="errorStyle">
-            <template v-if="$slots.below" #hint> <slot name="below"/> </template>
-        </InputsHelpersMessages>
+        <Transition name="fade" mode="out-in" appear>
+            <InputsHelpersMessages v-if="hint || errorMessage" :input-id="inputId" :slim="slim" :hint="hint" :class="{ 'mt-1' : !inlineAlign }"
+                :error-message="errorMessage" :error-absolute="errorAbsolute" :error-position="errorPosition" :error-style="errorStyle">
+                <template v-if="$slots.below" #hint> <slot name="below"/> </template>
+            </InputsHelpersMessages>
+        </Transition>
 
     </div>
 </template>

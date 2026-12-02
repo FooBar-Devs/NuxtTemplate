@@ -25,11 +25,11 @@
         <p class="font-bold text-lg mt-4 -mb-2"> SLIKE: </p>
 
         <!-- VISUAL EDITOR -->
-        <InputsButton slim class="h-9! px-4! text-sm!" type="button" @click="openEditor(themeStore.isDarkMode ? 'dark' : 'light')">
+        <ButtonsButton slim class="h-9! px-4! text-sm!" type="button" @click="openEditor(themeStore.isDarkMode ? 'dark' : 'light')">
             <span class="flex-center gap-1.5">
                 <Icon name="tabler:photo-edit" class="text-xl"/> Uredi vizualno
             </span>
-        </InputsButton>
+        </ButtonsButton>
 
         <div class="flex w-full justify-around gap-2">
             <div v-for="variant, j in (['light', 'dark'] as const)" :key="variant"
@@ -47,37 +47,37 @@
                             :name="themeStore.defaultTheme.name+'_'+variant+'_imageURL_'+i"
                             placeholder="URL slike..." :maxlength="300"/>
 
-                        <InputsButton @mouseenter="setTooltip('Uredi vizualno')" @mouseleave="setTooltip()"
+                        <ButtonsButton @mouseenter="setTooltip('Uredi vizualno')" @mouseleave="setTooltip()"
                             @click="openEditor(variant, i); setTooltip();"
                             slim class="px-0! min-w-7 aspect-square" outline type="button">
                             <div class="flex-center">
                                 <Icon class="text-xl" name="tabler:photo-edit"/>
                             </div>
-                        </InputsButton>
+                        </ButtonsButton>
 
-                        <InputsButton @mouseenter="setTooltip('Ukloni sliku')" @mouseleave="setTooltip()"
+                        <ButtonsButton @mouseenter="setTooltip('Ukloni sliku')" @mouseleave="setTooltip()"
                             @click="themeStore.deleteImage(variant, i); setTooltip();"
                             slim class="px-0! min-w-7 aspect-square" outline color-outline="error" type="button">
                             <div class="flex-center">
                                 <Icon class="text-xl" name="material-symbols:delete-outline-rounded"/>
                             </div>
-                        </InputsButton>
+                        </ButtonsButton>
                     </div>
 
                     <div class="flex w-full gap-1 -mb-4">
-                        <InputsImagePreview class="aspect-square max-h-24 min-w-24 mb-2 cursor-pointer" :image="themeStore.getImagePreview(image)"
+                        <ContainersImagePreview class="aspect-square max-h-24 min-w-24 mb-2 cursor-pointer" :image="themeStore.getImagePreview(image)"
                             @click="openEditor(variant, i)"/>
                         <InputsTextArea class="grow w-0!" :height="96" v-model="image.style"
                             slim name="imageStyle" placeholder="Stil slike..."/>
                     </div>
                 </div>
 
-                <InputsButton slim class="min-h-fit py-1 mt-2" type="button"
+                <ButtonsButton slim class="min-h-fit py-1 mt-2" type="button"
                     :disabled="selectedTheme.images[variant].length >= 10"
                     @click="themeStore.addImage(variant)">
                     <span v-if="selectedTheme.images[variant].length < 10">Dodaj sliku </span>
                     <span v-else>Najviše 10 slika po temi</span>
-                </InputsButton>
+                </ButtonsButton>
             </div>
         </div>
 

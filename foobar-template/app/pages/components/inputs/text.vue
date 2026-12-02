@@ -226,9 +226,9 @@ const validationExample = `<script setup lang="ts">
     <Form :validation-schema="schema" @submit="onSubmit" @invalid-submit="onInvalidSubmit">
         <InputsText v-model="textValue" name="name" label="Name"/>
 
-        <InputsButton class="mt-3" slim>
+        <ButtonsButton class="mt-3" slim>
             Submit
-        </InputsButton>
+        </ButtonsButton>
     </Form>
 </template>
 `;
@@ -341,9 +341,9 @@ const allowedExample =
                                 :clearable="clearable"
                                 :type="inputType"
                             />
-                            <InputsButton class="mt-2" slim type="submit">
+                            <ButtonsButton class="mt-2" slim type="submit">
                                 Submit
-                            </InputsButton>
+                            </ButtonsButton>
                         </Form>
                     </DocsPanel>
                 </div>
@@ -391,9 +391,9 @@ const allowedExample =
                 <Form :validation-schema="validationExampleShema" @submit="validationExampleOnSubmit" @invalid-submit="validationExampleOnInvalidSubmit">
                     <InputsText v-model="validationExampleTextValue" name="name" label="Name"/>
 
-                    <InputsButton class="mt-3" slim type="submit">
+                    <ButtonsButton class="mt-3" slim type="submit">
                         Submit
-                    </InputsButton>
+                    </ButtonsButton>
                 </Form>
 
             </DocsArticleSection>

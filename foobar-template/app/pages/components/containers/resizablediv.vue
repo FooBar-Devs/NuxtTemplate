@@ -133,13 +133,13 @@
                             <InputsCheckBox v-model="constraintHeightToParent" slim label="Constrain height to parent" name="constraintHeightToParent" class="col-span-6"/>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
-                            <InputsButton slim type="button" @click="preview?.collapse()">Collapse</InputsButton>
-                            <InputsButton slim type="button" @click="preview?.expand()">Expand</InputsButton>
-                            <InputsButton slim type="button" @click="preview?.collapseWidth()">Collapse width</InputsButton>
-                            <InputsButton slim type="button" @click="preview?.expandWidth()">Expand width</InputsButton>
-                            <InputsButton slim type="button" @click="preview?.collapseHeight()">Collapse height</InputsButton>
-                            <InputsButton slim type="button" @click="preview?.expandHeight()">Expand height</InputsButton>
-                            <InputsButton slim type="button" @click="preview?.resetSize()" class="col-span-2">Reset size</InputsButton>
+                            <ButtonsButton slim type="button" @click="preview?.collapse()">Collapse</ButtonsButton>
+                            <ButtonsButton slim type="button" @click="preview?.expand()">Expand</ButtonsButton>
+                            <ButtonsButton slim type="button" @click="preview?.collapseWidth()">Collapse width</ButtonsButton>
+                            <ButtonsButton slim type="button" @click="preview?.expandWidth()">Expand width</ButtonsButton>
+                            <ButtonsButton slim type="button" @click="preview?.collapseHeight()">Collapse height</ButtonsButton>
+                            <ButtonsButton slim type="button" @click="preview?.expandHeight()">Expand height</ButtonsButton>
+                            <ButtonsButton slim type="button" @click="preview?.resetSize()" class="col-span-2">Reset size</ButtonsButton>
                         </div>
                     </DocsPanel>
 
