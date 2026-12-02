@@ -35,7 +35,8 @@ app/
 ├─ components/
 │  ├─ app/                  app shell pieces (Settings, Tooltip, Popups, Fun…)
 │  │  └─ settings/          settings panels and editors
-│  ├─ buttons/              buttons (Button, ToggleButton, CollapseButton)
+│  │     └─ visual-image-editor/  visual image editor split into parts (index, Stage, Header, panels)
+│  ├─ buttons/              buttons (Button, ToggleButton, CollapseButton, Tabs)
 │  ├─ inputs/               form controls (Text, Number, Dropdown, CheckBox, Color…)
 │  │  └─ helpers/           building blocks for inputs (Label, Hint, ErrorMessage, Messages, InputWrapper)
 │  ├─ text/                 inline text elements (Mark, Line)
@@ -176,7 +177,7 @@ export const useThemeStore = defineStore('themeStore', () => {
     const selectedTheme = ref(JSONIFY(defaultColorTheme) as ColorTheme);
 
     // getters
-    const getBg = computed(() => \`...\`);
+    const themeName = computed(() => selectedTheme.value.name);
 
     // actions
     const toggleTheme = async (): Promise<void> => {
@@ -184,7 +185,7 @@ export const useThemeStore = defineStore('themeStore', () => {
         setRootStyle();
     };
 
-    return { isDarkMode, selectedTheme, getBg, toggleTheme };
+    return { isDarkMode, selectedTheme, themeName, toggleTheme };
 }, {
     persist: { storage: localStorage },
 });`;

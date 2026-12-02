@@ -301,7 +301,7 @@
                 decimal rounding (or none), a decimal limit, hold-to-increment arrow buttons (mouse and touch),
                 finer steps with <b>Shift</b> and bigger steps with <b>Alt</b>, optional icons, compact sizing, and disabled
                 or read-only states. The mouse wheel only changes the value while the field is focused, so scrolling the
-                page past it is safe. Keys: <b>↑/↓</b> step, <b>PageUp/PageDown</b> big step, <b>Home/End</b> jump to
+                page past it is safe. Keys: <b>⇑/⇓</b> step, <b>PageUp/PageDown</b> big step, <b>Home/End</b> jump to
                 min/max. Decimals can be typed with a dot or a comma (<b>1,5</b> becomes <b>1.5</b>); the typed
                 text is kept while writing and tidied up when the field loses focus or on <b>Enter</b>.
             </template>

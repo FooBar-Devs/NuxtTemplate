@@ -332,11 +332,11 @@ class ThemeMaker:
             except Exception as e:
                 messagebox.showerror("Conversion Error", f"Could not convert color: {str(e)}")
         
-        tk.Button(format_frame, text="→ HEX", command=lambda: convert_format("hex"), 
+        tk.Button(format_frame, text="⇒ HEX", command=lambda: convert_format("hex"), 
                  bg="#E0E0E0", fg="#333", font=("Arial", 7), padx=5, pady=1).pack(side=tk.LEFT, padx=2)
-        tk.Button(format_frame, text="→ RGB", command=lambda: convert_format("rgb"), 
+        tk.Button(format_frame, text="⇒ RGB", command=lambda: convert_format("rgb"), 
                  bg="#E0E0E0", fg="#333", font=("Arial", 7), padx=5, pady=1).pack(side=tk.LEFT, padx=2)
-        tk.Button(format_frame, text="→ HSL", command=lambda: convert_format("hsl"), 
+        tk.Button(format_frame, text="⇒ HSL", command=lambda: convert_format("hsl"), 
                  bg="#E0E0E0", fg="#333", font=("Arial", 7), padx=5, pady=1).pack(side=tk.LEFT, padx=2)
         
         # Reset button
@@ -652,19 +652,19 @@ class ThemeMaker:
             
             if old_var_name != full_new_name:
                 name_mapping[old_var_name] = full_new_name
-                log_info(f"  {old_var_name} → {full_new_name}", "🔄")
+                log_info(f"  {old_var_name} ⇒ {full_new_name}", "🔄")
                 mapping_count += 1
                 
                 # Also create mapping for -rgb variant
                 rgb_old_name = old_var_name + "-rgb"
                 rgb_new_name = full_new_name + "-rgb"
                 name_mapping[rgb_old_name] = rgb_new_name
-                log_info(f"  {rgb_old_name} → {rgb_new_name}", "🔄")
+                log_info(f"  {rgb_old_name} ⇒ {rgb_new_name}", "🔄")
                 mapping_count += 1
             
             if old_value != new_value:
                 value_mapping[old_var_name] = (full_new_name, new_value)
-                log_info(f"  {old_var_name}: {old_value[:40]}... → {new_value[:40]}...", "🎨")
+                log_info(f"  {old_var_name}: {old_value[:40]}... ⇒ {new_value[:40]}...", "🎨")
                 mapping_count += 1
                 # Also add mapping for -rgb variant value
                 value_mapping[old_var_name + "-rgb"] = (full_new_name + "-rgb", new_value)
@@ -717,7 +717,7 @@ class ThemeMaker:
                     if re.search(pattern, content):
                         replacement = f"{new_name}:"
                         content = re.sub(pattern, replacement, content)
-                        log_info(f"  ✎ Name updated: {old_name} → {new_name}", "📄")
+                        log_info(f"  ✎ Name updated: {old_name} ⇒ {new_name}", "📄")
                         replacements_made += 1
             
             if content != original_content:
@@ -786,7 +786,7 @@ class ThemeMaker:
                     # This ensures we don't match partial variable names
                     pattern = r'(?<![a-zA-Z0-9\-])' + re.escape(old_name) + r'(?![a-zA-Z0-9\-])'
                     if re.search(pattern, content):
-                        log_info(f"    Replacing CSS var: {old_name} → {new_name}", "🔄")
+                        log_info(f"    Replacing CSS var: {old_name} ⇒ {new_name}", "🔄")
                         content = re.sub(pattern, new_name, content)
                         replacements_made += 1
                     
@@ -802,7 +802,7 @@ class ThemeMaker:
                         tailwind_pattern = r'\b' + re.escape(tailwind_old) + r'(?![a-zA-Z0-9])'
                         
                         if re.search(tailwind_pattern, content):
-                            log_info(f"    Replacing Tailwind: {tailwind_old} → {tailwind_new}", "🎨")
+                            log_info(f"    Replacing Tailwind: {tailwind_old} ⇒ {tailwind_new}", "🎨")
                             content = re.sub(tailwind_pattern, tailwind_new, content)
                             replacements_made += 1
             

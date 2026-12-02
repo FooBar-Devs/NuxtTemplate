@@ -55,6 +55,9 @@
 
     --breakpoint-3xl: 2240px;
 
+    --card-opacity: 25%;
+    --card-blur: 0px;
+
     --radius-xs: calc(0.0625rem * var(--color-TBD-radius-TBD-scale));
     --radius-sm: calc(0.125rem * var(--color-TBD-radius-TBD-scale));
     --radius-2sm: calc(0.25rem * var(--color-TBD-radius-TBD-scale));

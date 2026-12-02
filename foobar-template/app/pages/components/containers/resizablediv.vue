@@ -14,6 +14,10 @@
     const fullEdge = ref(true);
     const constraintWidthToParent = ref(false);
     const constraintHeightToParent = ref(false);
+    const aspectRatio = ref(-1);
+    const sizeW = ref<number | null>(null); // v-model:width
+    const sizeH = ref<number | null>(null); // v-model:height
+    const lastEvent = ref('');
 
     const previewKey = computed(() => `${initialWidth.value}-${initialHeight.value}`);
     const preview = ref<{
@@ -29,29 +33,37 @@
     const documentedProps = [
         { property: 'minWidth', description: 'Minimum width in pixels.', type: 'number', default: 0, required: false },
         { property: 'minHeight', description: 'Minimum height in pixels.', type: 'number', default: 0, required: false },
-        { property: 'maxWidth', description: 'Maximum width in pixels.', type: 'number', default: 'Infinity', required: false },
-        { property: 'maxHeight', description: 'Maximum height in pixels.', type: 'number', default: 'Infinity', required: false },
-        { property: 'initialWidth', description: 'Initial width in pixels.', type: 'number | null', default: null, required: false },
-        { property: 'initialHeight', description: 'Initial height in pixels.', type: 'number | null', default: null, required: false },
+        { property: 'v-model:width / v-model:height', description: 'Current size in px (null = automatic until resized). Updated while resizing; setting it resizes the box (within the limits).', type: 'number | null', default: 'undefined', required: false },
+        { property: 'maxWidth', description: 'Maximum width in pixels. -1 (or Infinity) = no maximum.', type: 'number', default: -1, required: false },
+        { property: 'maxHeight', description: 'Maximum height in pixels. -1 (or Infinity) = no maximum.', type: 'number', default: -1, required: false },
+        { property: 'aspectRatio', description: 'Keeps width / height while resizing (e.g. 16/9). The dragged axis leads; -1 = free.', type: 'number', default: -1, required: false },
+        { property: 'initialWidth', description: 'Initial width in pixels (within the limits). Also the size restored by resetSize and double-clicking a handle.', type: 'number | null', default: null, required: false },
+        { property: 'initialHeight', description: 'Initial height in pixels (within the limits). Also the size restored by resetSize and double-clicking a handle.', type: 'number | null', default: null, required: false },
         { property: 'resizeTop', description: 'Enables the top resize handle.', type: 'boolean', default: false, required: false },
         { property: 'resizeBottom', description: 'Enables the bottom resize handle.', type: 'boolean', default: false, required: false },
         { property: 'resizeLeft', description: 'Enables the left resize handle.', type: 'boolean', default: false, required: false },
         { property: 'resizeRight', description: 'Enables the right resize handle.', type: 'boolean', default: false, required: false },
         { property: 'hideEdges', description: 'Hides edge handle indicators.', type: 'boolean', default: false, required: false },
-        { property: 'hideCorners', description: 'Hides corner resize handles.', type: 'boolean', default: false, required: false },
+        { property: 'hideCorners', description: 'Hides corner resize handles (they also hide automatically below 48px).', type: 'boolean', default: false, required: false },
         { property: 'fullEdge', description: 'Makes each complete edge draggable.', type: 'boolean', default: true, required: false },
         { property: 'constraintWidthToParent', description: 'Constrains the maximum width to the parent element.', type: 'boolean', default: false, required: false },
         { property: 'constraintHeightToParent', description: 'Constrains the maximum height to the parent element.', type: 'boolean', default: false, required: false },
     ];
 
     const documentedMethods = [
-        { method: 'collapse()', description: 'Collapses both dimensions to zero.', parameters: [], returns: 'void' },
+        { method: 'collapse()', description: 'Collapses both dimensions to zero (an automatic size is measured first, so it animates).', parameters: [], returns: 'void' },
         { method: 'collapseWidth()', description: 'Collapses the width to zero.', parameters: [], returns: 'void' },
         { method: 'collapseHeight()', description: 'Collapses the height to zero.', parameters: [], returns: 'void' },
         { method: 'expand()', description: 'Restores both dimensions with an animation.', parameters: [], returns: 'Promise<void>' },
-        { method: 'expandWidth()', description: 'Restores the initial width with an animation.', parameters: [], returns: 'Promise<void>' },
-        { method: 'expandHeight()', description: 'Restores the initial height with an animation.', parameters: [], returns: 'Promise<void>' },
-        { method: 'resetSize()', description: 'Restores the configured initial dimensions.', parameters: [], returns: 'void' },
+        { method: 'expandWidth()', description: 'Restores the width from before collapsing, with an animation.', parameters: [], returns: 'Promise<void>' },
+        { method: 'expandHeight()', description: 'Restores the height from before collapsing, with an animation.', parameters: [], returns: 'Promise<void>' },
+        { method: 'resetSize()', description: 'Restores the initial dimensions (within the limits). Double-clicking a handle does the same.', parameters: [], returns: 'void' },
+    ];
+
+    const documentedEvents = [
+        { method: 'resize', description: 'Every size change (drag, keys, collapse, reset, v-model).', parameters: [{ name: 'size', type: '{ width, height }', description: 'Rendered size in px.', required: true, default: '' }], returns: 'void' },
+        { method: 'resize-start', description: 'A drag began.', parameters: [{ name: 'size', type: '{ width, height }', description: 'Size at the start.', required: true, default: '' }], returns: 'void' },
+        { method: 'resize-end', description: 'A drag ended.', parameters: [{ name: 'size', type: '{ width, height }', description: 'Final size.', required: true, default: '' }], returns: 'void' },
     ];
 
     const documentedSlots = [
@@ -61,6 +73,8 @@
     const pageSections = [
         { id: 'basic-usage', title: 'Basic Usage' },
         { id: 'live-example', title: 'Live Example' },
+        { id: 'keyboard', title: 'Keyboard & Accessibility' },
+        { id: 'events', title: 'Events' },
         { id: 'methods', title: 'Methods' },
         { id: 'slots', title: 'Slots' },
         { id: 'props', title: 'Props' },
@@ -120,6 +134,7 @@
                             <InputsNumber :increment="10" v-model="maxHeight" slim label="Max Height" name="resizableMaxHeight" :min="-1" />
                             <InputsNumber :increment="10" v-model="initialWidth" slim label="Initial Width" name="resizableInitialWidth" :min="0" />
                             <InputsNumber :increment="10" v-model="initialHeight" slim label="Initial Height" name="resizableInitialHeight" :min="0" />
+                            <InputsNumber :increment="0.25" v-model="aspectRatio" slim label="Aspect Ratio" name="resizableAspectRatio" :min="-1" :round="2" class="col-span-3"/>
                         </div>
                         <div class="grid grid-cols-12 gap-2">
                             <InputsCheckBox v-model="resizeTop" slim label="Top" name="resizeTop"  class="col-span-3"/>                            
@@ -161,13 +176,33 @@
                             :hide-corners="hideCorners"
                             :full-edge="fullEdge"
                             :constraint-width-to-parent="constraintWidthToParent"
-                            :constraint-height-to-parent="constraintHeightToParent">
+                            :constraint-height-to-parent="constraintHeightToParent"
+                            :aspect-ratio="aspectRatio"
+                            v-model:width="sizeW" v-model:height="sizeH"
+                            @resize-start="lastEvent = 'resize-start'" @resize-end="(size) => lastEvent = `resize-end ${size.width}×${size.height}`">
                             <div class="flex-center text-center h-full rounded-md bg-TBD-primary-light/15 p-4 dark:bg-TBD-primary-dark/15">
-                                Drag an enabled edge
+                                Drag an edge, or focus it (Tab) and use the arrow keys
                             </div>
                         </ContainersResizableDiv>
                     </DocsPanel>
+                    <p class="text-xs opacity-60 font-mono mt-3 col-span-2">
+                        v-model: {{ sizeW ?? 'auto' }} × {{ sizeH ?? 'auto' }} · last: {{ lastEvent || '-' }}
+                    </p>
                 </div>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="keyboard" title="Keyboard & Accessibility">
+                <template #description>
+                    Every handle is a focusable <b>role="separator"</b> with <b>aria-valuenow / min / max</b> and a label. Focus it with
+                    <b>Tab</b>, then <b>←/→</b> (side handles) or <b>↑/↓</b> (top / bottom) resize by 10px, with <b>Shift</b> by 1px; corner
+                    handles take all four arrows. <b>Home / End</b> jump to the minimum / maximum, and <b>double-clicking</b> a handle
+                    resets the size. Handles sit inside the edges, so a container with overflow-hidden does not clip them.
+                </template>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="events" title="Events">
+                <template #description>Emitted events (besides update:width / update:height).</template>
+                <DocsMethodsTable :rows="documentedEvents"/>
             </DocsArticleSection>
 
             <DocsArticleSection id="methods" title="Methods">

@@ -71,7 +71,7 @@
                     </ButtonsButton>
                 </div>
 
-                <TextLine />
+                <TextLine class="my-2"/>
 
                 <div class="w-full min-w-102 h-fit py-2 overflow-x-hidden overflow-y-auto">
 

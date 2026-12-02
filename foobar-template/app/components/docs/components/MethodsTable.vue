@@ -66,7 +66,7 @@
                             <span v-if="param.default" class="opacity-50">
                                 Default: {{ param.default }}
                             </span>
-                            <TextLine slim/>
+                            <TextLine slim class="my-1"/>
                             <span class="opacity-75">{{ param.description }}</span>
                         </div>
                     </div>

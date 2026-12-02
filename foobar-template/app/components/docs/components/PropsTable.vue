@@ -49,10 +49,10 @@
                 <div class="min-w-1/5 max-w-1/5 flex items-center h-full pb-0.5 text-TBD-secondary-light dark:text-TBD-secondary-dark 
                     overflow-x-auto overflow-y-hidden scrollbar-size-1.25 transition-300">
                     
-                    <TextMark v-if="typeof row.type === 'string'" color="neutral" class="ml-1 normal-case!">
+                    <TextMark v-if="typeof row.type === 'string'" color="neutral" :uppercase="false" class="ml-1">
                         {{ row.type }}
                     </TextMark>
-                    <TextMark v-else v-for="type in row.type" :key="type" color="neutral" class="ml-1 normal-case!">
+                    <TextMark v-else v-for="type in row.type" :key="type" color="neutral" :uppercase="false" class="ml-1">
                         {{ type }}
                     </TextMark>
 

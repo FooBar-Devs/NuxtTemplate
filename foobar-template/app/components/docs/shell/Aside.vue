@@ -7,7 +7,7 @@
         title="UI Components" tone="primary" body-class="p-0"
         class="min-w-64 w-64 top-23! max-h-[calc(100dvh-108px)]">
 
-        <TextLine slim class="my-0!"/>
+        <TextLine slim/>
 
         <div class="grow p-2 max-h-[calc(100dvh-164px)] overflow-y-auto scrollbar-size-1.5">
             

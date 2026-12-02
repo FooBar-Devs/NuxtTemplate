@@ -18,11 +18,7 @@
 </script>
 
 <template>
-    <div class="relative flex flex-col gap-1 transition-300" 
-        :class="[
-            // spacing adjustment when no label or description exists
-            { 'mb-1' : !isNonEmptyString(label) && !isNonEmptyString(description) },
-        ]">
+    <div class="relative flex flex-col gap-1 transition-300">
 
         <!-- LABEL -->
         <InputsHelpersLabel :input-id="inputId" :label="label" :description="description" :required="required" :slim="slim">

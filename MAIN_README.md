@@ -102,9 +102,9 @@ A GUI window titled "Theme Maker - SCSS Color Extractor & Editor" will open.
 2. Modify the **"New Value"** field to change the color value
 3. Use the **color picker (🎨)** button to select a color visually
 4. Use format conversion buttons to convert between formats:
-   - `→ HEX`: Convert to hexadecimal (e.g., #FF0000)
-   - `→ RGB`: Convert to RGB format (e.g., rgb(255, 0, 0))
-   - `→ HSL`: Convert to HSL format (e.g., hsl(0, 100%, 50%))
+   - `⇒ HEX`: Convert to hexadecimal (e.g., #FF0000)
+   - `⇒ RGB`: Convert to RGB format (e.g., rgb(255, 0, 0))
+   - `⇒ HSL`: Convert to HSL format (e.g., hsl(0, 100%, 50%))
 5. Use **"Reset"** button to revert to original values
 6. Changes update in real-time in the "New Preview" section
 
@@ -172,7 +172,7 @@ my-nuxt-project/
 ├── app/
 │   ├── assets/
 │   │   └── css/
-│   │       └── root.scss          ← Theme Maker finds this
+│   │       └── root.scss          ⇐ Theme Maker finds this
 │   ├── components/
 │   ├── pages/
 │   └── stores/
@@ -206,8 +206,8 @@ my-nuxt-project/
 ```
 
 All references to these colors throughout your project are automatically updated:
-- CSS: `color: var(--color-default-red)` → `color: var(--color-primary-red)`
-- Tailwind: `text-default-red` → `text-primary-red`
+- CSS: `color: var(--color-default-red)` ⇒ `color: var(--color-primary-red)`
+- Tailwind: `text-default-red` ⇒ `text-primary-red`
 
 ---
 

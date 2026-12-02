@@ -13,7 +13,7 @@
 
     const documentedProps = [
         { property: 'v-model:open', description: 'Visibility.', type: 'boolean', default: false, required: false },
-        { property: 'images', description: 'Images to show; ←/→ and thumbnails when there are several.', type: 'string[]', default: '[]', required: false },
+        { property: 'images', description: 'Images to show; ⇐/⇒ and thumbnails when there are several.', type: 'string[]', default: '[]', required: false },
         { property: 'v-model:index', description: 'Index of the shown image.', type: 'number', default: 0, required: false },
         { property: 'alt', description: 'Text alternative of the images (also the dialog label).', type: 'string', default: "''", required: false },
         { property: 'pixelated', description: 'Forces pixel-art rendering on or off. null = automatic.', type: 'boolean | null', default: 'null', required: false },
@@ -66,7 +66,7 @@
 
             <DocsArticleSection id="keys" title="Keyboard">
                 <template #description>
-                    <b>Esc</b> closes, <b>←/→</b> switch images (pan while zoomed), <b>+ / - / 0</b> zoom, <b>Tab</b> stays inside the
+                    <b>Esc</b> closes, <b>⇐/⇒</b> switch images (pan while zoomed), <b>+ / - / 0</b> zoom, <b>Tab</b> stays inside the
                     dialog, and focus returns to the opener on close. The page does not scroll while it is open.
                 </template>
             </DocsArticleSection>

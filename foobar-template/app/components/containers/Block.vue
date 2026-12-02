@@ -91,7 +91,7 @@
 
 <template>
     <!-- BLOCK WRAPPER -->
-    <div ref="block" class="relative flex p-8 overflow-hidden transition-500
+    <div ref="block" class="relative isolate flex p-8 overflow-hidden transition-500
         text-TBD-text-dark dark:text-TBD-text-light"
         :class="[
             // visual style modifiers

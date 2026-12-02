@@ -337,10 +337,10 @@
 
             <!-- labels (theme marks on a frosted backing so they read on any image) -->
             <span v-if="compareLabels[0]" class="absolute top-1 left-1.5">
-                <TextMark class="rounded-2sm!" color="neutral" has-outline>{{ compareLabels[0] }}</TextMark>
+                <TextMark class="rounded-2sm!" color="neutral" outline>{{ compareLabels[0] }}</TextMark>
             </span>
             <span v-if="compareLabels[1]" class="absolute top-1 right-1.5">
-                <TextMark class="rounded-2sm!" color="neutral" has-outline>{{ compareLabels[1] }}</TextMark>
+                <TextMark class="rounded-2sm!" color="neutral" outline>{{ compareLabels[1] }}</TextMark>
             </span>
 
             <!-- slider handle -->

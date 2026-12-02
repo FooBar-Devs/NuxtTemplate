@@ -73,10 +73,10 @@
     const BUTTON_COLORS = ['primary', 'secondary', 'confirm', 'warning', 'error', 'neutral'] as const;
     const MARK_COLORS = ['primary', 'secondary', 'confirm', 'warning', 'error', 'neutral'] as const;
 
-    // card background like ContainersBGEffect (uses the app's card opacity setting)
+    // card background like ContainersBGEffect (same --card-opacity / --card-blur variables), in the previewed variant
     const cardStyle = computed(() => ({
-        backgroundColor: `color-mix(in srgb, var(--color-TBD-bg-${props.variant}) ${Math.round(themeStore.uiSettings.cardOpacity * 100)}%, transparent)`,
-        backdropFilter: themeStore.uiSettings.glassEffect ? `blur(${themeStore.uiSettings.blurStrength}px)` : undefined,
+        backgroundColor: `color-mix(in srgb, var(--color-TBD-bg-${props.variant}) var(--card-opacity), transparent)`,
+        backdropFilter: 'blur(var(--card-blur))',
     }));
 </script>
 
@@ -96,7 +96,7 @@
                     <p class="font-bold text-sm">Kartica na pozadini</p>
                     <p>Običan tekst na prozirnoj kartici.</p>
                     <p class="opacity-60">Prigušen tekst (60 %)</p>
-                    <TextLine slim/>
+                    <TextLine slim class="my-1"/>
                     <p class="text-TBD-primary-light dark:text-TBD-primary-dark font-semibold">Primarna boja kao tekst</p>
                     <p class="text-TBD-secondary-light dark:text-TBD-secondary-dark font-semibold">Sekundarna boja kao tekst</p>
                 </div>
@@ -137,7 +137,7 @@
                 <!-- marks -->
                 <div class="flex flex-wrap gap-1">
                     <TextMark v-for="color in MARK_COLORS" :key="color" :color="color">{{ color }}</TextMark>
-                    <TextMark v-for="color in MARK_COLORS" :key="'o' + color" :color="color" has-outline>{{ color }}</TextMark>
+                    <TextMark v-for="color in MARK_COLORS" :key="'o' + color" :color="color" outline>{{ color }}</TextMark>
                 </div>
 
                 <!-- inputs -->

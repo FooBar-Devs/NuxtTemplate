@@ -192,7 +192,7 @@
             <DocsArticleSection id="fullscreen" title="Fullscreen & Gallery">
                 <template #description>
                     <b>fullscreen</b> opens the lightbox: zoom and pan, rotate and flip, a background toggle, a pixel grid at high
-                    zoom on pixel art, copy, download, browser fullscreen, and ←/→ with thumbnails when <b>gallery</b> has
+                    zoom on pixel art, copy, download, browser fullscreen, and ⇐/⇒ with thumbnails when <b>gallery</b> has
                     several images. Esc closes it and focus stays inside while open.
                 </template>
                 <DocsCodeExample eyebrow="Example" title="Gallery" description="Click a preview to open the lightbox.">{{ fullscreenExample }}</DocsCodeExample>

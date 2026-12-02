@@ -220,16 +220,15 @@ export const useThemeStore = defineStore('themeStore', () => {
         return image.url != '' ? image.url : 'https://picsum.photos/200';
     }
 
-    const getBg = computed(() => {
-        return `background-color: ${(isDarkMode.value ? 
-        `rgba(var(--color-TBD-bg-dark-rgb), ${uiSettings.value.cardOpacity})` : 
-        `rgba(var(--color-TBD-bg-light-rgb), ${uiSettings.value.cardOpacity})`)}; ${
-        uiSettings.value.glassEffect ?  `backdrop-filter: blur(${uiSettings.value.blurStrength}px)` : ''}`;
-    });
-
-    const getBlur = computed(() => {
-        return uiSettings.value.glassEffect ?  `backdrop-filter: blur(${uiSettings.value.blurStrength}px)` : '';
-    });
+    // glass surfaces (ContainersBGEffect, ThemeColorPreview) read these CSS variables, set once on :root:
+    // --card-opacity (a percentage, for the /(--card-opacity) colour modifier) and --card-blur (0px without glass)
+    const applyCardVars = () => {
+        if (typeof document === 'undefined') return;
+        const root = document.documentElement.style;
+        root.setProperty('--card-opacity', `${Math.round(uiSettings.value.cardOpacity * 100)}%`);
+        root.setProperty('--card-blur', uiSettings.value.glassEffect ? `${uiSettings.value.blurStrength}px` : '0px');
+    };
+    watch(() => [uiSettings.value.cardOpacity, uiSettings.value.glassEffect, uiSettings.value.blurStrength], applyCardVars, { immediate: true });
 
     function resetUISettings() {
         selectedTheme.value = JSONIFY(defaultColorTheme) as ColorTheme;
@@ -265,8 +264,6 @@ export const useThemeStore = defineStore('themeStore', () => {
         defaultTheme,
         layoutWidth,
         fun,
-        getBg,
-        getBlur,
         resetTheme,
         resetColor,
         getDefaultColorValue,

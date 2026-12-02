@@ -169,8 +169,8 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
     hover:bg-TBD-bg-dark/5 dark:hover:bg-TBD-bg-light/5">…</div>`;
 
     const glassExample = `
-<!-- any surface: relative + overflow-hidden + BGEffect -->
-<section class="relative overflow-hidden rounded-lg shadow-dark dark:shadow-light
+<!-- any surface: relative + isolate + overflow-hidden + BGEffect -->
+<section class="relative isolate overflow-hidden rounded-lg shadow-dark dark:shadow-light
     border border-TBD-bg-dark/10 dark:border-TBD-bg-light/10">
     <ContainersBGEffect/>
     …
@@ -274,7 +274,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                 </template>
 
                 <div class="grid grid-cols-3 gap-3">
-                    <div class="relative overflow-hidden flex flex-col gap-1 p-4 rounded-lg shadow-dark dark:shadow-light border border-TBD-bg-dark/10 dark:border-TBD-bg-light/10">
+                    <div class="relative isolate overflow-hidden flex flex-col gap-1 p-4 rounded-lg shadow-dark dark:shadow-light border border-TBD-bg-dark/10 dark:border-TBD-bg-light/10">
                         <ContainersBGEffect/>
                         <p class="font-bold">Glass</p>
                         <p class="text-xs opacity-80">ContainersBGEffect + border + shadow. Default for panels.</p>

@@ -353,7 +353,7 @@ const allowedExample =
                                 <InputsCheckBox slim v-model="showCounter" label="Show Counter" name="textAreaShowCounter"/>
                                 <InputsCheckBox slim v-model="outsideCounter" label="Outside Counter" name="textAreaOutsideCounter"/>
                                 <InputsCheckBox slim v-model="autoGrow" label="Auto Grow" name="textAreaAutoGrow"/>
-                                <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="textAreaErrorAbsolute" inlineAlign/>
+                                <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="textAreaErrorAbsolute"/>
 
                                 <InputsNumber slim label="Min lines" v-model="minLines" name="textAreaMinLines" :min="0"/>
                                 <InputsNumber slim label="Max lines" v-model="maxLines" name="textAreaMaxLines" :min="-1"/>

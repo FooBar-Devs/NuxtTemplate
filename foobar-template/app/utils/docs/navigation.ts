@@ -132,6 +132,12 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:toggle-right',
             },
             {
+                title: 'Tabs',
+                description: 'Tab bar with sliding highlight, optional panels and keyboard navigation.',
+                path: '/components/buttons/tabs',
+                icon: 'tabler:layout-navbar',
+            },
+            {
                 title: 'Collapse Button',
                 description: 'Directional compact trigger for collapsible UI panels.',
                 path: '/components/buttons/collapse',

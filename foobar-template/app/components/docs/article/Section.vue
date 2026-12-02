@@ -6,7 +6,7 @@
 
 <template>
     <div class="flex flex-col gap-4">
-        <TextLine slim/>
+        <TextLine slim class="my-1"/>
 
         <section id="basic-usage" class="scroll-mt-8 space-y-4">
             <div class="space-y-2">

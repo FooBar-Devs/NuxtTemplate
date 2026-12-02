@@ -16,9 +16,9 @@
     <article class="flex flex-col gap-4 text-sm">
 
         <header id="overview" class="flex flex-col gap-2">
-            <TextMark color="primary" hasOutline>
+            <TextMark color="primary" outline :uppercase="false">
                 <Icon v-if="icon" :name="icon" class="text-base"/>
-                <span class="normal-case text-xs">
+                <span class="text-xs">
                     <template v-if="tag">&lt;{{ title }}&gt;</template>
                     <template v-else>{{ title }}</template>
                 </span>

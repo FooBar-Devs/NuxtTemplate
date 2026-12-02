@@ -1,0 +1,576 @@
+<script lang="ts">
+    import type { VNode } from 'vue';
+    import { reactive } from 'vue';
+
+    // Colours of the indicator and the active tab (module-level: built once for all instances)
+    const TabColors = {
+        primary:   { bg: 'bg-TBD-primary-light dark:bg-TBD-primary-dark',     text: 'text-TBD-primary-light dark:text-TBD-primary-dark' },
+        secondary: { bg: 'bg-TBD-secondary-light dark:bg-TBD-secondary-dark', text: 'text-TBD-secondary-light dark:text-TBD-secondary-dark' },
+        error:     { bg: 'bg-TBD-error-light dark:bg-TBD-error-dark',         text: 'text-TBD-error-light dark:text-TBD-error-dark' },
+        warning:   { bg: 'bg-TBD-warning-light dark:bg-TBD-warning-dark',     text: 'text-TBD-warning-light dark:text-TBD-warning-dark' },
+        confirm:   { bg: 'bg-TBD-confirm-light dark:bg-TBD-confirm-dark',     text: 'text-TBD-confirm-light dark:text-TBD-confirm-dark' },
+        neutral:   { bg: 'bg-TBD-text-dark/15 dark:bg-TBD-text-light/15',     text: 'text-TBD-text-dark dark:text-TBD-text-light' },
+    };
+
+    export type TabColor = keyof typeof TabColors;
+
+    // Drag & drop between tab bars: the dragged tab, where it comes from, how to remove it there, and its panel
+    interface TabDrag {
+        sourceId: string;                         // instance that started the drag
+        group: string;                            // only bars with the same group accept it
+        entry: TabItem | string;                  // the original entry from the source's tabs
+        value: string | number;
+        remove: () => void;                       // removes the tab from the source (emits its update:tabs)
+    }
+    let currentDrag: TabDrag | null = null;
+
+    // Panel ownership for grouped bars. The bar where a tab first appears owns its panel content and always
+    // teleports it into the bar that currently holds the tab, so moving a tab only changes the teleport target:
+    // the panel's components (and their state: typed text, scroll, ...) are moved, not re-created.
+    const panelRegistry = reactive({
+        owner: new Map<string, string>(),    // group + value -> bar that renders the content
+        location: new Map<string, string>(), // group + value -> bar that holds the tab (and its host element)
+    });
+    // tabs being dropped into another bar: the source must not treat them as closed before the target takes over
+    const panelsInTransit = new Set<string>();
+    const registryKey = (group: string, value: string | number) => `${group}\u0000${value}`;
+
+    // A tab item; plain strings are shorthand for { value: string, label: string }
+    export interface TabItem {
+        value: string | number;   // emitted with v-model
+        label?: string;           // visible text (defaults to the value; '' with an icon = icon-only)
+        icon?: string;            // Iconify icon before the label
+        tip?: string;             // tooltip (v-tip); also the accessible name of icon-only tabs
+        disabled?: boolean;
+        closable?: boolean;       // overrides the closable prop for this tab
+        color?: TabColor;         // overrides the color prop while this tab is selected
+    }
+</script>
+
+<script setup lang="ts">
+    const props = defineProps({
+        // v-model value: the selected tab's value
+        modelValue: { type: [String, Number] as PropType<string | number>, default: undefined, required: false },
+
+        // tabs: TabItem objects or plain strings
+        tabs:       { type: Array as PropType<Array<TabItem | string>>, default: () => [], required: false },
+
+        // look & layout
+        variant:    { type: String as PropType<'segmented' | 'underline'>, default: 'segmented', required: false }, // pill group or underlined tabs
+        color:      { type: String as PropType<TabColor>, default: 'primary', required: false }, // indicator / active tab colour
+        slim:       { type: Boolean, default: false, required: false }, // compact size (28px like slim inputs/buttons, otherwise 48px)
+        stretch:    { type: Boolean, default: false, required: false }, // tabs share the full width (or height when vertical)
+        vertical:   { type: Boolean, default: false, required: false }, // tabs stacked vertically
+
+        // behaviour
+        activation: { type: String as PropType<'auto' | 'manual'>, default: 'auto', required: false }, // arrows select (auto) or only move focus (manual: Enter/Space selects)
+        keepMounted:{ type: Boolean, default: false, required: false }, // visited panels stay mounted (hidden), keeping their state
+        closable:   { type: Boolean, default: false, required: false }, // close (x) button on each tab (Delete key too); emits close
+        disabled:   { type: Boolean, default: false, required: false }, // disables every tab
+        draggable:  { type: Boolean, default: false, required: false }, // tabs can be reordered by dragging (v-model:tabs)
+        group:      { type: String,  default: '',    required: false }, // draggable bars with the same group exchange tabs (panels move along)
+
+        // accessibility
+        name:       { type: String,  default: '',    required: false }, // id prefix for tabs and panels (generated when empty)
+        label:      { type: String,  default: '',    required: false }, // aria-label of the tab list
+    });
+
+    const emit = defineEmits<{
+        (e: 'update:modelValue', value: string | number): void;
+        (e: 'change', value: string | number, previous: string | number | undefined): void;
+        (e: 'close', value: string | number): void;
+        (e: 'update:tabs', tabs: Array<TabItem | string>): void; // after a drag (reorder, tab moved in or out)
+    }>();
+
+    const slots = useSlots();
+    const fallbackId = useId();
+    const prefix = computed(() => props.name || `tabs-${fallbackId}`);
+
+    // ------------------------------------------------------------------ tabs & selection
+
+    const items = computed<TabItem[]>(() => props.tabs.map((tab) =>
+        typeof tab === 'string' ? { value: tab, label: tab } : tab));
+
+    // identity of the tab list; inline :tabs arrays are new on every parent render, this only changes with the values
+    const signature = computed(() => items.value.map((tab) => String(tab.value)).join('\u0000'));
+
+    if (import.meta.dev) watch(signature, () => {
+        const values = items.value.map((tab) => tab.value);
+        const duplicates = values.filter((value, i) => values.indexOf(value) !== i);
+        if (duplicates.length) console.warn(`[ButtonsTabs:${prefix.value}] duplicate tab values: ${[...new Set(duplicates)].join(', ')}`);
+    }, { immediate: true });
+
+    const isDisabled = (tab: TabItem) => props.disabled || !!tab.disabled;
+    const isClosable = (tab: TabItem) => !isDisabled(tab) && (tab.closable ?? props.closable);
+
+    const indexOf = (value: string | number | undefined) => items.value.findIndex((tab) => tab.value === value);
+    const firstEnabled = computed(() => items.value.findIndex((tab) => !isDisabled(tab)));
+
+    // selected index: v-model when it matches a tab, otherwise the first enabled tab (never "nothing selected")
+    const activeIndex = computed(() => {
+        const index = indexOf(props.modelValue);
+        return index !== -1 ? index : firstEnabled.value;
+    });
+    const activeValue = computed(() => items.value[activeIndex.value]?.value);
+
+    // ids are index-based: values may contain spaces or characters that are invalid in ids
+    const tabId = (index: number) => `${prefix.value}-tab-${index}`;
+    const panelId = (index: number) => `${prefix.value}-panel-${index}`;
+
+    function select(index: number) {
+        const tab = items.value[index];
+        if (!tab || isDisabled(tab) || index === activeIndex.value) return;
+        const previous = activeValue.value;
+        emit('update:modelValue', tab.value);
+        emit('change', tab.value, previous);
+    }
+
+    function close(index: number) {
+        const tab = items.value[index];
+        if (tab && isClosable(tab)) emit('close', tab.value);
+    }
+
+    // text shown in the tab ('' = icon-only) and the accessible name for icon-only tabs
+    const displayLabel = (tab: TabItem) => tab.label ?? (tab.icon ? '' : String(tab.value));
+    const ariaLabel = (tab: TabItem) => displayLabel(tab) === '' ? (tab.tip || String(tab.value)) : undefined;
+
+    // ------------------------------------------------------------------ keyboard (roving focus)
+
+    const tabEls: (HTMLButtonElement | null)[] = []; // by tab index (function refs keep the order)
+    const wrapperEls: (HTMLElement | null)[] = [];   // tab + close button (measured for the indicator)
+
+    // tab in the tab order: the focused one in manual mode, otherwise the selected one
+    const focusIndex = ref(-1);
+    const rovingIndex = computed(() =>
+        props.activation === 'manual' && focusIndex.value !== -1 && items.value[focusIndex.value] ? focusIndex.value : activeIndex.value);
+
+    function onKeydown(event: KeyboardEvent) {
+        const current = Math.max(0, tabEls.findIndex((el) => el === document.activeElement));
+
+        if ((event.key === 'Delete' || event.key === 'Backspace') && items.value[current] && isClosable(items.value[current]!)) {
+            event.preventDefault();
+            close(current);
+            return;
+        }
+
+        const next = props.vertical ? 'ArrowDown' : 'ArrowRight';
+        const prev = props.vertical ? 'ArrowUp' : 'ArrowLeft';
+        if (![next, prev, 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+
+        const enabled = items.value.map((tab, i) => ({ tab, i })).filter(({ tab }) => !isDisabled(tab)).map(({ i }) => i);
+        if (!enabled.length) return;
+        const position = Math.max(0, enabled.indexOf(current));
+
+        let target = position;
+        if (event.key === 'Home') target = 0;
+        else if (event.key === 'End') target = enabled.length - 1;
+        else if (event.key === next) target = (position + 1) % enabled.length;
+        else target = (position - 1 + enabled.length) % enabled.length;
+
+        const index = enabled[target]!;
+        focusIndex.value = index;
+        tabEls[index]?.focus();
+        if (props.activation === 'auto') select(index);
+    }
+
+    // ------------------------------------------------------------------ sliding indicator
+
+    const listRef = ref<HTMLElement | null>(null);
+    const indicator = ref({ x: 0, y: 0, width: 0, height: 0, ready: false });
+    const animate = ref(false); // off for the first placement, so it does not grow in from the corner
+
+    let frame: number | null = null;
+
+    function measure() {
+        const el = wrapperEls[activeIndex.value];
+        if (!el) { indicator.value.ready = false; return; }
+        const next = { x: el.offsetLeft, y: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight, ready: true };
+        const cur = indicator.value;
+        if (cur.ready && cur.x === next.x && cur.y === next.y && cur.width === next.width && cur.height === next.height) return;
+        const first = !cur.ready;
+        indicator.value = next;
+        if (first) requestAnimationFrame(() => requestAnimationFrame(() => { animate.value = true; }));
+    }
+
+    // at most one measurement per frame (resize callbacks fire continuously while tabs animate)
+    function scheduleMeasure() {
+        if (frame !== null) return;
+        frame = requestAnimationFrame(() => { frame = null; measure(); });
+    }
+
+    // observe the list and every tab: tab sizes animate (e.g. toggling stretch), so the indicator follows each change
+    let resizeObserver: ResizeObserver | null = null;
+
+    function observeTabs() {
+        resizeObserver?.disconnect();
+        resizeObserver = new ResizeObserver(scheduleMeasure);
+        if (listRef.value) resizeObserver.observe(listRef.value);
+        for (const el of wrapperEls) if (el) resizeObserver.observe(el);
+        scheduleMeasure();
+    }
+
+    // keep the selected tab visible when the list scrolls (many tabs)
+    function revealActive() {
+        wrapperEls[activeIndex.value]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: animate.value ? 'smooth' : 'auto' });
+    }
+
+    watch(activeIndex, () => nextTick(() => { scheduleMeasure(); revealActive(); }));
+    watch([() => props.vertical, () => props.slim, () => props.stretch, () => props.variant], () => nextTick(scheduleMeasure));
+    watch(signature, () => nextTick(observeTabs));
+    onMounted(() => nextTick(() => { observeTabs(); revealActive(); }));
+    onBeforeUnmount(() => {
+        resizeObserver?.disconnect();
+        if (frame !== null) cancelAnimationFrame(frame);
+    });
+
+    // transitionend bubbles from every element; only tab/wrapper size transitions matter
+    function onTransitionEnd(event: TransitionEvent) {
+        if (event.target !== event.currentTarget && (event.target as HTMLElement).dataset.tabWrapper !== undefined) scheduleMeasure();
+    }
+
+    const indicatorStyle = computed(() => {
+        const { x, y, width, height } = indicator.value;
+        if (props.variant === 'underline')
+            return props.vertical
+                ? { transform: `translateY(${y}px)`, height: `${height}px` }
+                : { transform: `translateX(${x}px)`, width: `${width}px` };
+        return { transform: `translate(${x}px, ${y}px)`, width: `${width}px`, height: `${height}px` };
+    });
+
+    // colour of the selected tab (its own color, else the color prop); the indicator slides into it
+    const activeColor = computed<TabColor>(() => items.value[activeIndex.value]?.color ?? props.color);
+    const colors = computed(() => TabColors[activeColor.value] ?? TabColors.primary);
+    // text on the segmented pill: light on colours, normal text on the neutral pill
+    const onPillText = computed(() => activeColor.value === 'neutral' ? colors.value.text : 'text-TBD-text-light dark:text-TBD-text-dark');
+
+    // ------------------------------------------------------------------ panels
+
+    // ------------------------------------------------------------------ drag & drop (reorder, move between groups)
+
+    type PanelRender = (props: Record<string, unknown>) => VNode[];
+
+    // this bar's panel slot for a tab: its named slot or the default slot
+    const panelSlotOf = (tab: TabItem) => (slots[String(tab.value)] ?? slots.default) as PanelRender | undefined;
+
+    const isDraggable = (tab: TabItem) => props.draggable && !isDisabled(tab);
+    const dropIndex = ref<number | null>(null);          // insertion position while something is dragged over
+    const draggingIndex = ref<number | null>(null);       // tab of this bar being dragged
+
+    function removeAt(index: number) {
+        const next = props.tabs.filter((_, i) => i !== index);
+        const removed = items.value[index];
+        emit('update:tabs', next);
+        // the selected tab left: select its neighbour
+        if (removed && removed.value === activeValue.value) {
+            const neighbour = next[Math.min(index, next.length - 1)];
+            if (neighbour !== undefined) emit('update:modelValue', typeof neighbour === 'string' ? neighbour : neighbour.value);
+        }
+    }
+
+    function onDragStart(event: DragEvent, index: number) {
+        const tab = items.value[index];
+        if (!tab || !isDraggable(tab)) return;
+        draggingIndex.value = index;
+        currentDrag = {
+            sourceId: prefix.value,
+            group: props.group,
+            entry: props.tabs[index]!,
+            value: tab.value,
+            remove: () => removeAt(items.value.findIndex((item) => item.value === tab.value)),
+        };
+        if (event.dataTransfer) {
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', String(tab.value));
+        }
+    }
+
+    // whether the current drag may be dropped here
+    function accepts(): boolean {
+        if (!props.draggable || !currentDrag) return false;
+        if (currentDrag.sourceId === prefix.value) return true;              // reorder
+        if (!props.group || currentDrag.group !== props.group) return false; // other bar: same group only
+        return !items.value.some((tab) => tab.value === currentDrag!.value); // no duplicate values
+    }
+
+    // insertion index from the pointer position (before / after the middle of each tab)
+    function insertionIndex(event: DragEvent): number {
+        for (let i = 0; i < wrapperEls.length; i++) {
+            const el = wrapperEls[i];
+            if (!el) continue;
+            const rect = el.getBoundingClientRect();
+            const middle = props.vertical ? rect.top + rect.height / 2 : rect.left + rect.width / 2;
+            if ((props.vertical ? event.clientY : event.clientX) < middle) return i;
+        }
+        return items.value.length;
+    }
+
+    function onDragOver(event: DragEvent) {
+        if (!accepts()) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+        dropIndex.value = insertionIndex(event);
+    }
+
+    function onDragLeave(event: DragEvent) {
+        if (!listRef.value?.contains(event.relatedTarget as Node | null)) dropIndex.value = null;
+    }
+
+    function onDrop(event: DragEvent) {
+        const drag = currentDrag;
+        const target = dropIndex.value ?? insertionIndex(event);
+        dropIndex.value = null;
+        if (!drag || !accepts()) return;
+        event.preventDefault();
+
+        if (drag.sourceId === prefix.value) {
+            // reorder within this bar
+            const from = items.value.findIndex((tab) => tab.value === drag.value);
+            if (from === -1 || target === from || target === from + 1) return;
+            const next = [...props.tabs];
+            const [moved] = next.splice(from, 1);
+            next.splice(target > from ? target - 1 : target, 0, moved!);
+            emit('update:tabs', next);
+        } else {
+            // moved in from another bar: insert, select, remove it there; then point its panel content here
+            const key = registryKey(props.group, drag.value);
+            panelsInTransit.add(key);
+            const next = [...props.tabs];
+            next.splice(target, 0, drag.entry);
+            emit('update:tabs', next);
+            emit('update:modelValue', drag.value);
+            drag.remove();
+            // after the DOM update, so this bar's host element for the tab exists when the owner teleports into it
+            nextTick(() => {
+                panelRegistry.location.set(key, prefix.value);
+                panelsInTransit.delete(key);
+            });
+        }
+        currentDrag = null;
+    }
+
+    function onDragEnd() {
+        draggingIndex.value = null;
+        dropIndex.value = null;
+        currentDrag = null;
+    }
+
+    // drop line position (between tabs)
+    const dropLineStyle = computed(() => {
+        const index = dropIndex.value;
+        if (index === null) return null;
+        const el = wrapperEls[Math.min(index, items.value.length - 1)];
+        if (!el) return props.vertical ? { top: '2px' } : { left: '2px' };
+        const after = index >= items.value.length;
+        return props.vertical
+            ? { top: `${(after ? el.offsetTop + el.offsetHeight : el.offsetTop) - 1}px` }
+            : { left: `${(after ? el.offsetLeft + el.offsetWidth : el.offsetLeft) - 1}px` };
+    });
+
+    // ------------------------------------------------------------------ grouped panels (content keeps its state across bars)
+
+    const grouped = computed(() => !!props.group);
+    const keyOf = (value: string | number) => registryKey(props.group, value);
+
+    // host element id inside the holder's panel, where the owner teleports the content
+    const hostId = (barId: string, value: string | number) => `${barId}-host-${String(value).replace(/[^\w-]/g, '_')}`;
+
+    // last known tab objects of panels this bar owns (slot props after the tab moved elsewhere)
+    const ownedTabs = shallowRef(new Map<string | number, TabItem>());
+    let held = new Set<string | number>();
+
+    watch([signature, grouped], () => {
+        if (!grouped.value) return;
+        const values = new Set(items.value.map((tab) => tab.value));
+        const tabs = new Map(ownedTabs.value);
+
+        for (const tab of items.value) {
+            const key = keyOf(tab.value);
+            // first bar to show a tab (with a panel) owns its content
+            if (!panelRegistry.owner.has(key) && panelSlotOf(tab)) panelRegistry.owner.set(key, prefix.value);
+            if (!panelRegistry.location.has(key)) panelRegistry.location.set(key, prefix.value);
+            if (panelRegistry.owner.get(key) === prefix.value) tabs.set(tab.value, tab);
+        }
+
+        // tabs that left this bar without being dropped elsewhere (closed): forget them
+        for (const value of held) {
+            if (values.has(value)) continue;
+            const key = keyOf(value);
+            if (panelsInTransit.has(key)) continue;
+            if (panelRegistry.location.get(key) === prefix.value) {
+                panelRegistry.location.delete(key);
+                panelRegistry.owner.delete(key);
+            }
+        }
+        held = values;
+
+        for (const value of [...tabs.keys()]) {
+            const key = keyOf(value);
+            if (panelsInTransit.has(key)) continue;
+            if (panelRegistry.owner.get(key) !== prefix.value || !panelRegistry.location.has(key)) tabs.delete(value);
+        }
+        ownedTabs.value = tabs;
+    }, { immediate: true });
+
+    // content this bar renders (and teleports to wherever each tab lives)
+    const ownedPanels = computed(() => {
+        if (!grouped.value) return [];
+        return [...ownedTabs.value.values()]
+            .filter((tab) => panelRegistry.owner.get(keyOf(tab.value)) === prefix.value && panelRegistry.location.has(keyOf(tab.value)))
+            .map((tab) => ({ tab, to: `#${hostId(panelRegistry.location.get(keyOf(tab.value))!, tab.value)}` }));
+    });
+
+    onBeforeUnmount(() => {
+        if (!grouped.value) return;
+        for (const [key, owner] of [...panelRegistry.owner]) if (owner === prefix.value) panelRegistry.owner.delete(key);
+        for (const [key, location] of [...panelRegistry.location]) if (location === prefix.value) panelRegistry.location.delete(key);
+    });
+
+    // ------------------------------------------------------------------ panels
+
+    // a named slot per tab value (#images, #theme, ...), the default slot, or (grouped) panels owned by another bar
+    const hasPanels = computed(() => !!slots.default || items.value.some((tab) => !!slots[String(tab.value)])
+        || (grouped.value && items.value.some((tab) => panelRegistry.owner.has(keyOf(tab.value)))));
+
+    // keepMounted: panels that were shown once stay mounted
+    const visited = ref(new Set<string | number>());
+    watch(activeValue, (value) => { if (value !== undefined) visited.value.add(value); }, { immediate: true });
+    watch(signature, () => {
+        const values = new Set(items.value.map((tab) => tab.value));
+        for (const value of visited.value) if (!values.has(value)) visited.value.delete(value);
+    });
+
+    const isPanelRendered = (tab: TabItem, index: number) =>
+        index === activeIndex.value || (props.keepMounted && visited.value.has(tab.value));
+</script>
+
+<template>
+    <div class="flex min-w-0" :class="vertical ? 'flex-row gap-3' : 'flex-col gap-2'">
+
+        <!-- TAB BAR: #before, the tab list, #after -->
+        <div class="flex shrink-0 min-w-0 min-h-0 gap-2" :class="vertical ? 'flex-col' : 'flex-row items-center'">
+        <slot name="before"/>
+
+        <!-- TAB LIST (scrolls when the tabs do not fit) -->
+        <div ref="listRef" role="tablist" :aria-label="label || undefined" :aria-orientation="vertical ? 'vertical' : 'horizontal'"
+            class="relative flex shrink-0 scrollbar-none"
+            :class="[
+                vertical ? 'flex-col overflow-y-auto' : 'flex-row overflow-x-auto',
+                variant === 'segmented'
+                    ? 'gap-0.5 p-0.5 rounded-lg bg-TBD-bg-dark/5 dark:bg-TBD-bg-light/5'
+                    : [vertical ? 'border-l-2' : 'border-b-2', 'border-TBD-text-dark/10 dark:border-TBD-text-light/10'],
+                stretch ? (vertical ? 'h-full grow' : 'w-full grow') : (vertical ? 'h-fit max-h-full' : 'w-fit max-w-full'),
+
+                // no tabs: keep the size of one tab (28px / 48px tall) and some width, so the bar stays visible
+                // and can still receive dragged tabs (vertical: one tab tall, a tab column wide)
+                items.length === 0
+                    ? (slim ? 'min-h-7' : 'min-h-12') + ' ' + (vertical ? (slim ? 'min-w-24' : 'min-w-32') : (slim ? 'min-w-24' : 'min-w-36'))
+                    : '',
+            ]"
+            @keydown="onKeydown" @transitionend="onTransitionEnd"
+            @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
+
+            <!-- drop line while dragging a tab over this bar -->
+            <span v-if="dropLineStyle" aria-hidden="true" class="absolute z-2 pointer-events-none rounded-full bg-TBD-primary-light dark:bg-TBD-primary-dark"
+                :class="vertical ? 'left-0 right-0 h-0.5' : 'top-0 bottom-0 w-0.5'" :style="dropLineStyle"/>
+
+            <!-- sliding indicator (pill or underline) -->
+            <span v-if="indicator.ready" aria-hidden="true"
+                class="absolute pointer-events-none ease-out"
+                :class="[
+                    animate ? 'motion-safe:transition-all motion-safe:duration-300' : '',
+                    colors.bg,
+                    variant === 'segmented'
+                        ? 'top-0 left-0 rounded-md'
+                        // inside the edge: the scrolling list would clip anything outside its padding box
+                        : (vertical ? 'left-0 top-0 w-0.5' : 'bottom-0 left-0 h-0.5'),
+                ]"
+                :style="indicatorStyle"/>
+
+            <!-- TAB (+ close button) -->
+            <div v-for="(tab, i) in items" :key="tab.value" :ref="(el) => { wrapperEls[i] = el as HTMLElement | null; }"
+                data-tab-wrapper class="relative z-1 flex items-center shrink-0 rounded-md transition-300"
+                :draggable="isDraggable(tab) ? 'true' : undefined"
+                @dragstart="onDragStart($event, i)" @dragend="onDragEnd"
+                :class="[
+                    { 'opacity-40' : draggingIndex === i },
+                    { 'cursor-grab active:cursor-grabbing' : isDraggable(tab) },
+                    { 'grow' : stretch },
+                    // hover background for inactive segmented tabs
+                    variant === 'segmented' && i !== activeIndex && !isDisabled(tab) ? 'hover:bg-TBD-bg-dark/5 dark:hover:bg-TBD-bg-light/5' : '',
+                ]">
+
+                <button :ref="(el) => { tabEls[i] = el as HTMLButtonElement | null; }" type="button" role="tab"
+                    :id="tabId(i)"
+                    :aria-selected="i === activeIndex"
+                    :aria-controls="hasPanels ? panelId(i) : undefined"
+                    :aria-label="ariaLabel(tab)"
+                    :tabindex="i === rovingIndex ? 0 : -1"
+                    :disabled="isDisabled(tab)"
+                    v-tip="tab.tip"
+                    class="relative flex gap-1 grow whitespace-nowrap font-semibold transition-300 outline-none rounded-md
+                        focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark
+                        disabled:opacity-30 disabled:cursor-not-allowed not-disabled:cursor-pointer"
+                    :class="[
+                        // same total height as inputs and buttons: 48px / 28px slim (segmented subtracts its 2px padding)
+                        variant === 'segmented'
+                            ? (slim ? 'h-6 px-2.5 text-xs' : 'h-11 px-4 text-sm')
+                            : (slim ? 'h-7 px-2.5 text-xs' : 'h-12 px-4 text-sm'),
+                        { 'pr-1!' : isClosable(tab) },
+                        vertical ? 'items-center justify-start' : 'flex-center', // vertical tabs are left-aligned (also with stretch)
+                        i === activeIndex
+                            ? (variant === 'segmented' ? onPillText : colors.text)
+                            : 'opacity-70 not-disabled:hover:opacity-100',
+                    ]"
+                    @click="select(i)" @focus="focusIndex = i">
+
+                    <!-- custom tab content -->
+                    <slot name="tab" :tab="tab" :active="i === activeIndex">
+                        <Icon v-if="tab.icon" :name="tab.icon" :class="slim ? 'text-base' : 'text-lg'"/>
+                        {{ displayLabel(tab) }}
+                    </slot>
+                </button>
+
+                <!-- close (Delete on the focused tab does the same; not in the tab order) -->
+                <button v-if="isClosable(tab)" type="button" tabindex="-1"
+                    :aria-label="`Zatvori ${displayLabel(tab) || tab.tip || tab.value}`" v-tip="'Zatvori (Delete)'"
+                    class="relative flex-center shrink-0 rounded cursor-pointer transition-300 opacity-60 hover:opacity-100"
+                    :class="[
+                        slim ? 'size-4 mr-1 text-xs' : 'size-5 mr-2 text-sm',
+                        i === activeIndex ? (variant === 'segmented' ? onPillText : colors.text) : '',
+                    ]"
+                    @click.stop="close(i)">
+                    <Icon name="tabler:x"/>
+                </button>
+            </div>
+        </div>
+
+        <slot name="after"/>
+        </div>
+
+        <!-- PANELS (only when panel slots are given); keepMounted keeps visited panels, hidden -->
+        <template v-if="hasPanels && !grouped">
+            <template v-for="(tab, i) in items" :key="tab.value">
+                <div v-if="isPanelRendered(tab, i)" v-show="i === activeIndex"
+                    role="tabpanel" :id="panelId(i)" :aria-labelledby="tabId(i)"
+                    :tabindex="0" class="flex flex-col outline-none min-w-0 min-h-0 grow">
+                    <slot v-if="$slots[String(tab.value)]" :name="String(tab.value)" :tab="tab"/>
+                    <slot v-else :active="activeValue" :tab="tab"/>
+                </div>
+            </template>
+        </template>
+
+        <!-- GROUPED PANELS: an (always mounted) host per held tab; the owning bar teleports the content into it -->
+        <template v-if="hasPanels && grouped">
+            <div v-for="(tab, i) in items" :key="tab.value" v-show="i === activeIndex"
+                role="tabpanel" :id="panelId(i)" :aria-labelledby="tabId(i)"
+                :tabindex="0" class="flex flex-col outline-none min-w-0 min-h-0 grow">
+                <div :id="hostId(prefix, tab.value)" class="flex flex-col grow min-h-0"/>
+            </div>
+        </template>
+        <Teleport v-for="panel in ownedPanels" :key="panel.tab.value" :to="panel.to" defer>
+            <slot v-if="$slots[String(panel.tab.value)]" :name="String(panel.tab.value)" :tab="panel.tab"/>
+            <slot v-else :active="activeValue" :tab="panel.tab"/>
+        </Teleport>
+    </div>
+</template>

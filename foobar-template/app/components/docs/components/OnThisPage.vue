@@ -71,7 +71,7 @@
                 </ButtonsButton>
             </NuxtLink>
 
-            <TextLine slim/>
+            <TextLine slim class="my-1"/>
 
             <a v-for="section in sections" :key="section.id" :href="`#${section.id}`">
                 <ButtonsButton slim class="w-full h-fit"
