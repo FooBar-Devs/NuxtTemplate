@@ -14,6 +14,8 @@
         errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false },
         // optional style override for error message container
         errorStyle:    { type: String, default: '', required: false },
+        // style for the hint + error row, e.g. padding to keep it clear of something beside it (TextArea's outside counter)
+        messagesStyle: { type: String, default: '', required: false },
     });
 </script>
 
@@ -31,7 +33,7 @@
 
         <!-- HINT + ERROR MESSAGE (one line, opposite sides); #below slot = hint content -->
         <Transition name="fade" mode="out-in" appear>
-            <InputsHelpersMessages v-if="hint || errorMessage" :input-id="inputId" :slim="slim" :hint="hint"
+            <InputsHelpersMessages v-if="hint || errorMessage" :input-id="inputId" :slim="slim" :hint="hint" :style="messagesStyle"
                 :error-message="errorMessage" :error-absolute="errorAbsolute" :error-position="errorPosition" :error-style="errorStyle">
                 <template v-if="$slots.below" #hint> <slot name="below"/> </template>
             </InputsHelpersMessages>

@@ -35,7 +35,10 @@
 
         <!-- ERROR MESSAGE -->
         <InputsHelpersErrorMessage :id="inputId ? `${inputId}-error` : undefined" class="flex-1 min-w-0"
-            :class="[{ '-mt-1' : errorAbsolute }]"
+            :class="[
+                // absolute error: pulled up 4px, except below a hint (sits 4px lower there, clear of the hint)
+                { '-mt-1' : errorAbsolute && !hasHint },
+            ]"
             :error-message="errorMessage" :error-absolute="errorAbsolute"
             :error-position="errorPosition" :error-style="errorStyle" :slim="slim"/>
 

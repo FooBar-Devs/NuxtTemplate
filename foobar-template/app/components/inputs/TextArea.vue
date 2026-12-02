@@ -103,10 +103,11 @@
     // Reactive rendered width of the outside counter (border-box, so padding is included); 0 while it is not rendered
     const { width: counterWidth } = useElementSize(counterRef, undefined, { box: 'border-box' });
 
-    // error message style; the outside counter reserves its width (';' keeps a style without a trailing semicolon valid)
-    const errorStyleCombined = computed(() =>
-        `${props.errorStyle};max-width: ${props.outsideCounter && hasCounter.value ? `calc(100% - ${counterWidth.value + 6}px)` : '100%'};`
-    );
+    // the outside counter sits under the field's right edge: keep the hint + error row clear of it.
+    // The whole row is padded (a max-width on the error alone does nothing once a hint takes part of the row).
+    // An absolute error needs no offset: it is placed below the counter anyway.
+    const counterSpace = computed(() => props.outsideCounter && hasCounter.value ? counterWidth.value + 6 : 0);
+    const messagesStyle = computed(() => counterSpace.value ? `padding-right: ${counterSpace.value}px;` : '');
 
     // line metrics of the textarea (line height + vertical padding), measured from its computed style
     const lineMetrics = ref({ lineHeight: 20, padding: 24 });
@@ -198,7 +199,7 @@
 <template>
     <InputsHelpersInputWrapper :hint="hint" v-bind="rootAttrs" :input-id="name" :label="label" :description="description" :required="required"
         :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :slim="slim"
-        :errorStyle="errorStyleCombined">
+        :errorStyle="errorStyle" :messages-style="messagesStyle">
 
         <!-- LABEL SLOT -->
         <template v-if="$slots.label" #label> <slot name="label"/> </template>
