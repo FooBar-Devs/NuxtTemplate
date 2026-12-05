@@ -119,7 +119,7 @@ export const rainyTheme: ColorTheme = {
     "images": {
         "light": [
             {
-                "url": "https://www.godubrovnik.com/wp-content/uploads/rainy-day.jpg",
+                "url": "https://w.wallhaven.cc/full/45/wallhaven-457xg5.jpg",
                 "style": "width: 100%;\nheight: 100%;\ntop: 50%;\nleft: 50%;\ntransform: translate(-50%, -50%);\nobject-fit: cover;\nfilter: blur(4px);\nz-index: -20;\nopacity: 50%;\nmix-blend-mode: color-burn;\n\n"
             },
             {
@@ -135,13 +135,13 @@ export const rainyTheme: ColorTheme = {
                 "style": "width: 100%;\nheight: 100%;\ntop: 40%;\nleft: 60%;\nopacity: 30%;\nfilter: blur(8px);\nz-index: -10;\n"
             },
             {
-                "url": "https://www.godubrovnik.com/wp-content/uploads/rainy-day.jpg",
+                "url": "https://w.wallhaven.cc/full/45/wallhaven-457xg5.jpg",
                 "style": "z-index: -15;\nwidth: 100%;\nheight: 100%;\ntop: 50%;\nleft: 50%;\ntransform: translate(-50%, -50%);\nopacity: 25%;\nobject-fit: cover;"
             }
         ],
         "dark": [
             {
-                "url": "https://wallpapercave.com/wp/wp10009037.jpg",
+                "url": "https://w.wallhaven.cc/full/4l/wallhaven-4l3pmr.jpg",
                 "style": "z-index: -15;\nwidth: 100%;\nheight: 100%;\ntop: 50%;\nleft: 50%;\ntransform: translate(-50%, -50%);\nopacity: 25%;\nobject-fit: cover;\n"
             },
             {
