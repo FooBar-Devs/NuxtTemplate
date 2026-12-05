@@ -2,6 +2,16 @@
     import { docsItems } from '~/utils/docs/navigation';
 
     const featuredItems = docsItems.filter((item) => item.path !== '/components');
+
+    // the sections a component page is made of
+    const pageParts = [
+        { title: 'Overview', text: 'A brief description of the component and its purpose.' },
+        { title: 'Basic Usage', text: 'How to use the component in a basic scenario.' },
+        { title: 'Live Example', text: 'A live example of the component in action.' },
+        { title: 'On Key Press', text: 'How the component behaves when a key is pressed.' },
+        { title: 'Validation', text: 'How the component validates its input.' },
+        { title: 'Props', text: 'The props that the component accepts.' },
+    ];
 </script>
 
 <template>
@@ -18,30 +28,7 @@
             </div>
 
             <div class="grid gap-4 grid-cols-3 text-sm">
-                <div class="rounded-md input-bg input-ring p-4">
-                    <p class="text-xs tracking-ultrawide uppercase font-bold">Overview</p>
-                    <p class="mt-2">A brief description of the component and its purpose.</p>
-                </div>
-                <div class="rounded-md input-bg input-ring p-4">
-                    <p class="text-xs tracking-ultrawide uppercase font-bold">Basic Usage</p>
-                    <p class="mt-2">How to use the component in a basic scenario.</p>
-                </div>
-                <div class="rounded-md input-bg input-ring p-4">
-                    <p class="text-xs tracking-ultrawide uppercase font-bold">Live Example</p>
-                    <p class="mt-2">A live example of the component in action.</p>
-                </div>
-                <div class="rounded-md input-bg input-ring p-4">
-                    <p class="text-xs tracking-ultrawide uppercase font-bold">On Key Press</p>
-                    <p class="mt-2">How the component behaves when a key is pressed.</p>
-                </div>
-                <div class="rounded-md input-bg input-ring p-4">
-                    <p class="text-xs tracking-ultrawide uppercase font-bold">Validation</p>
-                    <p class="mt-2">How the component validates its input.</p>
-                </div>
-                <div class="rounded-md input-bg input-ring p-4">
-                    <p class="text-xs tracking-ultrawide uppercase font-bold">Props</p>
-                    <p class="mt-2">The props that the component accepts.</p>
-                </div>
+                <ContainersCard v-for="section in pageParts" :key="section.title" rounded="md" :eyebrow="section.title" :text="section.text"/>
             </div>
 
             <DocsPanel icon="tabler:components" eyebrow="Available Pages" title="Current Docs Pages">

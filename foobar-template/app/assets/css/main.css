@@ -46,6 +46,18 @@
     --shadow-inner-strong-dark: inset 0px 0px 2px color-mix(in srgb, var(--color-TBD-bg-dark) 50%, transparent);
     --shadow-inner-strong-light: inset 0px 0px 2px color-mix(in srgb, var(--color-TBD-bg-light) 50%, transparent);
 
+    /* stronger soft shadow and a hard offset (pixel) shadow for raised surfaces (ContainersCard shadow="strong" / "pixelated") */
+    --shadow-strong-dark: 0px 1px 2px 0px color-mix(in srgb, var(--color-TBD-bg-dark) 20%, transparent), 0px 6px 20px 2px color-mix(in srgb, var(--color-TBD-bg-dark) 15%, transparent);
+    --shadow-strong-light: 0px 1px 2px 0px color-mix(in srgb, var(--color-TBD-bg-light) 30%, transparent), 0px 6px 20px 2px color-mix(in srgb, var(--color-TBD-bg-light) 8%, transparent);
+    --shadow-pixel-dark: 4px 4px 0px 0px color-mix(in srgb, var(--color-TBD-bg-dark) 20%, transparent);
+    --shadow-pixel-light: 4px 4px 0px 0px color-mix(in srgb, var(--color-TBD-bg-light) 15%, transparent);
+
+    /* inner shadows as inset-shadow-*: they combine with an outer shadow-* instead of replacing it */
+    --inset-shadow-dark: inset 0px 0px 2px color-mix(in srgb, var(--color-TBD-bg-dark) 25%, transparent);
+    --inset-shadow-light: inset 0px 0px 1px color-mix(in srgb, var(--color-TBD-bg-light) 25%, transparent);
+    --inset-shadow-strong-dark: inset 0px 0px 6px color-mix(in srgb, var(--color-TBD-bg-dark) 40%, transparent);
+    --inset-shadow-strong-light: inset 0px 0px 6px color-mix(in srgb, var(--color-TBD-bg-light) 30%, transparent);
+
     --text-2xs: 0.675rem;
 
     --text-1_5xl: 1.375rem;
@@ -74,9 +86,13 @@
 @utility direction-rtl { direction: rtl; }
 @utility direction-ltr { direction: ltr; }
 
-/* Firefox (no ::-webkit-scrollbar): standard scrollbar properties; WebKit browsers use the ::-webkit-scrollbar rules in root.css */
-@supports not selector(::-webkit-scrollbar) {
-    * { scrollbar-color: var(--color-TBD-thumb) transparent; scrollbar-width: thin; }
+/* Firefox (no ::-webkit-scrollbar): standard scrollbar properties; WebKit browsers use the ::-webkit-scrollbar rules in root.css.
+   In the components layer: after the tailwind-scrollbar plugin's base reset (* { scrollbar-width: initial }), but
+   before utilities, so scrollbar-none and the other scrollbar utilities still win (unlayered it would beat them all) */
+@layer components {
+    @supports not selector(::-webkit-scrollbar) {
+        * { scrollbar-color: var(--color-TBD-thumb) transparent; scrollbar-width: thin; }
+    }
 }
 
 body {

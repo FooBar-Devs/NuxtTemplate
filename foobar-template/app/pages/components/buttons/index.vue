@@ -3,6 +3,10 @@
     const outline = ref(false);
     const underline = ref(false);
     const color = ref<'primary' | 'secondary' | 'error' | 'warning' | 'confirm' | 'neutral'>('primary');
+    // each tab in the colour it selects
+    const colors = ['primary', 'secondary', 'error', 'warning', 'confirm', 'neutral'] as const;
+    // playground: each colour as a dot in the colour it selects (the name is the tooltip and accessible name)
+    const colorTabs = colors.map((value) => ({ value, color: value, label: '', icon: 'tabler:circle-filled', tip: value }));
     const buttonDisableTime = ref(1);
     const icon = ref(false);
     const disabled = ref(false);
@@ -246,8 +250,9 @@
                     
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid gap-3 grid-cols-2">
-                            <InputsDropdown v-model="color" slim name="buttonBackground" label="Color" class="col-span-2"
-                                :list="['primary', 'secondary', 'error', 'warning', 'confirm', 'neutral']" :showItemsAmount="6" :close-on-select="false"/>
+                            <InputsHelpersInputWrapper slim label="Color" class="col-span-2">
+                                <template #input><ButtonsTabs v-model="color" :tabs="colorTabs" slim/></template>
+                            </InputsHelpersInputWrapper>
                             <InputsCheckBox slim v-model="slim" label="Slim" name="buttonSlim"/>
                             <InputsCheckBox slim v-model="outline" label="Outline" name="buttonOutline"/>
                             <InputsCheckBox slim v-model="underline" label="Text hover underline" name="buttonUnderline"/>

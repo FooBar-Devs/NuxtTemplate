@@ -89,9 +89,9 @@
                     Change the options to preview the component.
                 </template>
 
-                <div class="grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
+                <div class="grid gap-4 grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
-                        <div class="flex flex-col gap-2">
+                        <div class="grid grid-cols-2 gap-2">
                             <InputsCheckBox slim name="toggleAltAnimation" v-model="altAnimation" label="Alt Animation"/>
                             <InputsCheckBox slim name="toggleSlim" v-model="slim" label="Slim"/>
                             <InputsCheckBox slim name="toggleDisabled" v-model="disabled" label="Disabled"/>

@@ -60,17 +60,8 @@
 
             <!-- HIGHLIGHTS -->
             <section class="grid gap-4 sm:grid-cols-3" aria-label="Highlights">
-                <div v-for="item in highlights" :key="item.title"
-                    class="relative isolate overflow-hidden flex gap-3 p-4 rounded-xl border border-TBD-bg-dark/10 dark:border-TBD-bg-light/10">
-                    <ContainersBGEffect/>
-                    <span class="flex-center shrink-0 size-9 rounded-lg bg-TBD-primary-light/15 text-TBD-primary-light dark:bg-TBD-primary-dark/15 dark:text-TBD-primary-dark">
-                        <Icon :name="item.icon" class="text-xl"/>
-                    </span>
-                    <div class="flex flex-col gap-0.5">
-                        <p class="font-bold text-sm">{{ item.title }}</p>
-                        <p class="text-xs leading-5 opacity-75">{{ item.text }}</p>
-                    </div>
-                </div>
+                <ContainersCard v-for="item in highlights" :key="item.title" variant="glass" rounded="xl" badge
+                    :icon="item.icon" :title="item.title" :text="item.text"/>
             </section>
 
             <!-- CATEGORIES -->
@@ -81,9 +72,7 @@
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <div v-for="section in categories" :key="section.title"
-                        class="relative isolate overflow-hidden flex flex-col gap-2 p-4 rounded-xl border border-TBD-bg-dark/10 shadow-dark dark:border-TBD-bg-light/10 dark:shadow-light">
-                        <ContainersBGEffect/>
+                    <ContainersCard v-for="section in categories" :key="section.title" variant="glass" rounded="xl" shadow>
 
                         <div class="flex items-center justify-between gap-2">
                             <h3 class="font-bold">{{ section.title }}</h3>
@@ -101,7 +90,7 @@
                                 </NuxtLink>
                             </li>
                         </ul>
-                    </div>
+                    </ContainersCard>
                 </div>
             </section>
         </div>

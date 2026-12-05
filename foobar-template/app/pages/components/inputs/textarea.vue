@@ -376,8 +376,11 @@ const allowedExample =
                                 <InputsNumber slim label="Min lines" v-model="minLines" name="textAreaMinLines" :min="0"/>
                                 <InputsNumber slim label="Max lines" v-model="maxLines" name="textAreaMaxLines" :min="-1"/>
                                 <InputsNumber slim label="Warn at" v-model="warnAt" name="textAreaWarnAt" :min="-1" :max="1" :increment="0.1" :round="2"/>
-                                <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
-                                    :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]"/>
+                                <InputsHelpersInputWrapper slim label="Error Position">
+                                    <template #input>
+                                        <ButtonsTabs v-model="errorPosition" :tabs="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]" slim/>
+                                    </template>
+                                </InputsHelpersInputWrapper>
                             </div>
                         </div>
                     </DocsPanel>

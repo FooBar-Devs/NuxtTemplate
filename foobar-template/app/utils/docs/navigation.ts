@@ -272,6 +272,12 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:square-rounded',
             },
             {
+                title: 'Card',
+                description: 'Small info card: eyebrow, icon, title and text on a field, glass or solid surface.',
+                path: '/components/containers/card',
+                icon: 'tabler:id',
+            },
+            {
                 title: 'Image Preview',
                 description: 'Image box with fit, zoom, lens, comparison slider and fullscreen.',
                 path: '/components/containers/imagepreview',

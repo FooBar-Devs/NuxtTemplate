@@ -238,18 +238,26 @@
                             <InputsText slim v-model="fallback" name="previewFallback" label="Fallback" :maxlength="-1" placeholder="shown on error"/>
                             <InputsText slim v-model="imageClass" name="previewImageClass" label="Image Class" :maxlength="-1" placeholder="grayscale"/>
 
-                            <!-- fit -->
-                            <InputsDropdown slim v-model="fit" name="previewFit" label="Fit" :list="fitOptions" :show-items-amount="-1"/>
+                            <!-- fit (tabs: options at a glance) -->
+                            <InputsHelpersInputWrapper slim label="Fit" class="col-span-2">
+                                <template #input><ButtonsTabs v-model="fit" :tabs="fitOptions" slim/></template>
+                            </InputsHelpersInputWrapper>
+                            <InputsHelpersInputWrapper slim label="Pixelated" class="col-span-1">
+                                <template #input><ButtonsTabs v-model="pixelatedMode" :tabs="pixelatedOptions" slim/></template>
+                            </InputsHelpersInputWrapper>
+                            <InputsHelpersInputWrapper slim label="Placeholder" class="col-span-2">
+                                <template #input><ButtonsTabs v-model="placeholder" :tabs="placeholderOptions" slim/></template>
+                            </InputsHelpersInputWrapper>
+                            <InputsHelpersInputWrapper slim label="Repeat (bg)" class="col-span-5">
+                                <template #input><ButtonsTabs v-model="repeat" :tabs="repeatOptions" slim/></template>
+                            </InputsHelpersInputWrapper>
                             <InputsText slim v-model="position" name="previewPosition" label="Position"/>
                             <InputsText slim v-model="size" name="previewSize" label="Size (bg)" placeholder="auto"/>
-                            <InputsDropdown slim v-model="repeat" name="previewRepeat" label="Repeat (bg)" :list="repeatOptions" :show-items-amount="-1"/>
                             <InputsText slim v-model="aspect" name="previewAspect" label="Aspect" placeholder="16/9, auto"/>
-                            <InputsDropdown slim v-model="pixelatedMode" name="previewPixelated" label="Pixelated" :list="pixelatedOptions" :show-items-amount="-1"/>
                             <InputsNumber slim v-model="pixelThreshold" name="previewPixelThreshold" label="Pixel Threshold" :min="0"/>
 
                             <!-- loading -->
-                            <InputsDropdown slim v-model="placeholder" name="previewPlaceholder" label="Placeholder" :list="placeholderOptions" :show-items-amount="-1"/>
-                            <InputsText slim v-model="placeholderImage" name="previewPlaceholderImage" label="Placeholder Image" :maxlength="-1" class="col-span-2"/>
+                            <InputsText slim v-model="placeholderImage" name="previewPlaceholderImage" label="Placeholder Image" :maxlength="-1"/>
 
                             <InputsCheckBox slim v-model="background" name="previewBackground" label="Background"/>
                             <InputsCheckBox slim v-model="checkerboard" name="previewCheckerboard" label="Checkerboard"/>
@@ -258,13 +266,14 @@
                             <InputsCheckBox slim v-model="zoomable" name="previewZoomable" label="Zoomable"/>
                             <InputsCheckBox slim v-model="zoomControls" name="previewZoomControls" label="Zoom Controls"/>
                             <InputsCheckBox slim v-model="lens" name="previewLens" label="Lens"/>
-                            <InputsCheckBox slim v-model="fullscreen" name="previewFullscreen" label="Fullscreen"/>
-                            <InputsCheckBox slim v-model="useGallery" name="previewGallery" label="Gallery (5 images)"/>
-                            <InputsCheckBox slim v-model="compareOn" name="previewCompare" label="Compare" class="col-span-3"/>
 
-                            <!-- zoom & lens -->
                             <InputsNumber slim v-model="minZoom" name="previewMinZoom" label="Min Zoom" :min="1" :increment="0.5"/>
                             <InputsNumber slim v-model="maxZoom" name="previewMaxZoom" label="Max Zoom" :min="1" :increment="1"/>
+                            <InputsCheckBox slim v-model="compareOn" name="previewCompare" label="Compare" inline-align/>
+                            <InputsCheckBox slim v-model="fullscreen" name="previewFullscreen" label="Fullscreen" inline-align/>
+                            <InputsCheckBox slim v-model="useGallery" name="previewGallery" label="Gallery (5 images)" inline-align/>
+
+                            <!-- zoom & lens -->
                             <InputsNumber slim v-model="lensZoom" name="previewLensZoom" label="Lens Zoom" :min="1" :increment="0.5"/>
                             <InputsNumber slim v-model="lensSize" name="previewLensSize" label="Lens Size" :min="40" :increment="10"/>
 

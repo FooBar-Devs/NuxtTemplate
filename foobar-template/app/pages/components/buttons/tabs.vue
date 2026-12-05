@@ -17,7 +17,9 @@
     const manyTabs = ref(false);
 
     const variants = ['segmented', 'underline'];
-    const colorOptions = ['primary', 'secondary', 'error', 'warning', 'confirm', 'neutral'];
+    // each colour as a dot in the colour it selects (icon-only: the name is the tooltip and accessible name)
+    const colorOptions = (['primary', 'secondary', 'error', 'warning', 'confirm', 'neutral'] as const)
+        .map((value) => ({ value, color: value, label: '', icon: 'tabler:circle-filled', tip: value }));
     const activationOptions = ['auto', 'manual'];
 
     const draggable = ref(false);
@@ -202,7 +204,7 @@
         { property: 'name', description: 'Id prefix for tabs and panels (aria-controls / aria-labelledby). Generated when empty.', type: 'string', default: "''", required: false },
         { property: 'label', description: 'aria-label of the tab list.', type: 'string', default: "''", required: false },
         { property: 'disabled', description: 'Disables every tab.', type: 'boolean', default: false, required: false },
-        { property: 'color', description: 'Colour of the indicator and the active tab. A tab can override it with its own color.', type: "'primary' | 'secondary' | 'error' | 'warning' | 'confirm' | 'neutral'", default: "'primary'", required: false },
+        { property: 'color', description: 'Colour of the indicator and the active tab. A tab can set its own color: its text while not selected, the indicator while selected.', type: "'primary' | 'secondary' | 'error' | 'warning' | 'confirm' | 'neutral'", default: "'primary'", required: false },
         { property: 'activation', description: "auto: arrow keys select tabs. manual: arrows only move focus, Enter / Space selects (for panels that are expensive to render).", type: "'auto' | 'manual'", default: "'auto'", required: false },
         { property: 'keepMounted', description: 'Panels stay mounted (hidden) once visited, so form input, scroll position etc. survive switching tabs.', type: 'boolean', default: false, required: false },
         { property: 'closable', description: 'Close (x) button on each tab (Delete / Backspace on a focused tab too). Emits close; remove the tab from tabs yourself. Per tab: TabItem.closable.', type: 'boolean', default: false, required: false },
@@ -476,15 +478,21 @@
                 <div class="grid grid-cols-5 gap-4">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4" class="col-span-2">
                         <div class="grid grid-cols-2 gap-2">
-                            <InputsDropdown slim v-model="variant" name="tabsVariant" label="Variant" :list="variants" :show-items-amount="-1" class="col-span-2"/>
+                            <InputsHelpersInputWrapper slim label="Variant" class="col-span-2">
+                                <template #input><ButtonsTabs v-model="variant" :tabs="variants" slim/></template>
+                            </InputsHelpersInputWrapper>
                             <InputsCheckBox slim v-model="slim" name="tabsSlim" label="Slim"/>
                             <InputsCheckBox slim v-model="stretch" name="tabsStretch" label="Stretch"/>
                             <InputsCheckBox slim v-model="vertical" name="tabsVertical" label="Vertical"/>
                             <InputsCheckBox slim v-model="disabled" name="tabsDisabled" label="Disabled"/>
                             <InputsCheckBox slim v-model="disableSecond" name="tabsDisableSecond" label="Disable 'Albums'"/>
                             <InputsCheckBox slim v-model="withPanels" name="tabsPanels" label="Panels"/>
-                            <InputsDropdown slim v-model="color" name="tabsColor" label="Color" :list="colorOptions" :show-items-amount="-1"/>
-                            <InputsDropdown slim v-model="activation" name="tabsActivation" label="Activation" :list="activationOptions" :show-items-amount="-1"/>
+                            <InputsHelpersInputWrapper slim label="Color" class="col-span-2">
+                                <template #input><ButtonsTabs v-model="color" :tabs="colorOptions" slim/></template>
+                            </InputsHelpersInputWrapper>
+                            <InputsHelpersInputWrapper slim label="Activation" class="col-span-2">
+                                <template #input><ButtonsTabs v-model="activation" :tabs="activationOptions" slim/></template>
+                            </InputsHelpersInputWrapper>
                             <InputsCheckBox slim v-model="keepMounted" name="tabsKeepMounted" label="Keep Mounted"/>
                             <InputsCheckBox slim v-model="closable" name="tabsClosable" label="Closable"/>
                             <InputsCheckBox slim v-model="manyTabs" name="tabsMany" label="Many Tabs"/>

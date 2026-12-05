@@ -3,6 +3,9 @@
 
         const types = ['success', 'error', 'warning', 'info'] as const;
         const typeColor = { success: 'confirm', error: 'error', warning: 'warning', info: 'primary' } as const;
+        // playground: each type as an icon-only tab with the popup's icon, in its colour (the name is the tooltip and accessible name)
+        const typeIcon = { success: 'tabler:circle-check', error: 'tabler:alert-circle', warning: 'tabler:alert-triangle', info: 'tabler:info-circle' } as const;
+        const typeTabs = types.map((value) => ({ value, label: '', icon: typeIcon[value], tip: value, color: typeColor[value] }));
         const typeExample: Record<T_PopupTypes, string> = {
             success: 'Tema [Ocean] je spremljena!',
             error: 'Greška pri učitavanju teme!',
@@ -256,16 +259,18 @@ popupHistory[0];        // the newest popup (also the closed ones)`,
 
             <DocsArticleSection id="live-example" title="Live Example">
                 <template #description>Compose a popup and push it.</template>
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-2 gap-4">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid grid-cols-2 gap-2">
                             <InputsTextArea v-model="playMessage" slim name="popupMessage" label="Message" :height="64" :maxlength="200" class="col-span-2"/>
-                            <InputsDropdown v-model="playType" slim name="popupType" label="Type" :list="[...types]" :show-items-amount="-1"/>
+                            <InputsHelpersInputWrapper slim label="Type">
+                                <template #input><ButtonsTabs v-model="playType" :tabs="typeTabs" slim/></template>
+                            </InputsHelpersInputWrapper>
                             <InputsNumber v-model="playDuration" slim name="popupDuration" label="Duration (ms)" :min="-1" :max="60000" :increment="500"/>
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="flex-center flex-col gap-3 grow" class="col-span-2">
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="flex-center flex-col gap-3 grow">
                         <AppPopup :popup="{ type: playType, message: playMessage || ' ' }"/>
                         <ButtonsButton slim @click="playPush">Push popup</ButtonsButton>
                     </DocsPanel>

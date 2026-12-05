@@ -235,12 +235,26 @@
                     props and preview the resulting color.
                 </template>
 
-                <div class="grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
+                <div class="grid gap-4 grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid grid-cols-2 gap-3">
-                            <InputsDropdown slim name="colorType" label="Value Type" :list="['HEX8', 'RGBA', 'RGB', 'HEX']" v-model="type" :show-items-amount="4"/>
-                            <InputsDropdown slim name="colorInputType" label="Input Type" :list="['RGB', 'HSL','HEX', 'HSV', 'CMYK']" v-model="inputType" :show-items-amount="4"/>
-                            <InputsDropdown slim name="colorMode" label="Mode" :list="['solid', 'gradient']" v-model="mode"/>
+
+                            <InputsHelpersInputWrapper slim label="Color Format" class="col-span-2">
+                                <template #input>
+                                    <ButtonsTabs v-model="type" :tabs="['HEX8', 'RGBA', 'RGB', 'HEX']" slim/>
+                                </template>
+                            </InputsHelpersInputWrapper>
+                            <InputsHelpersInputWrapper slim label="Input Type" class="col-span-2">
+                                <template #input>
+                                    <ButtonsTabs v-model="inputType" :tabs="['RGB', 'HSL','HEX', 'HSV', 'CMYK']" slim/>
+                                </template>
+                            </InputsHelpersInputWrapper>
+                            <InputsHelpersInputWrapper slim label="Picker Mode">
+                                <template #input>
+                                    <ButtonsTabs v-model="mode" :tabs="['solid', 'gradient']" slim/>
+                                </template>
+                            </InputsHelpersInputWrapper>
+                            
                             <InputsText slim :maxlength="100" name="colorLabel" label="Label" v-model="label"/>
                             <InputsCheckBox slim name="showAlpha" label="Alpha" v-model="showAlpha"/>
                             <InputsCheckBox slim name="showColorList" label="Color List" v-model="showColorList"/>

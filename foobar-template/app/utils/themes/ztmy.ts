@@ -119,7 +119,7 @@ export const ztmyTheme: ColorTheme = {
     "images": {
         "light": [
             {
-                "url": "https://ggn.moe/img/ztmy.png",
+                "url": "/images/fun/ztmy.png",
                 "style": "z-index: -10;\nwidth: 100%;\nheight: 100%;\nobject-fit: cover;\nopacity: 5%;\nfilter: invert(1);\n"
             },
             {
@@ -129,7 +129,7 @@ export const ztmyTheme: ColorTheme = {
         ],
         "dark": [
             {
-                "url": "https://ggn.moe/img/ztmy.png",
+                "url": "/images/fun/ztmy.png",
                 "style": "z-index: -10;\nwidth: 100%;\nheight: 100%;\nobject-fit: cover;\nopacity: 5%;\n"
             },
             {

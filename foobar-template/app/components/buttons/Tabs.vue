@@ -43,7 +43,7 @@
         tip?: string;             // tooltip (v-tip); also the accessible name of icon-only tabs
         disabled?: boolean;
         closable?: boolean;       // overrides the closable prop for this tab
-        color?: TabColor;         // overrides the color prop while this tab is selected
+        color?: TabColor;         // the tab's own colour: its text while not selected, the indicator while selected
     }
 </script>
 
@@ -520,7 +520,7 @@
                         vertical ? 'items-center justify-start' : 'flex-center', // vertical tabs are left-aligned (also with stretch)
                         i === activeIndex
                             ? (variant === 'segmented' ? onPillText : colors.text)
-                            : 'opacity-70 not-disabled:hover:opacity-100',
+                            : ['opacity-70 not-disabled:hover:opacity-100', tab.color ? TabColors[tab.color]?.text : ''],
                     ]"
                     @click="select(i)" @focus="focusIndex = i">
 

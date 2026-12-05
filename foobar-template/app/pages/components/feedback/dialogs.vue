@@ -205,12 +205,14 @@ const [saved, note] = await Promise.all([
                 <div class="grid grid-cols-3 gap-4">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid grid-cols-2 gap-2">
-                            <InputsDropdown v-model="playKind" slim name="dialogKind" label="Kind" :list="['confirm', 'prompt']" :show-items-amount="-1"/>
-                            <InputsCheckBox v-model="playDanger" slim name="dialogDanger" label="Danger" inline-align/>
+                            <InputsHelpersInputWrapper slim label="Kind" class="col-span-2">
+                                <template #input><ButtonsTabs v-model="playKind" :tabs="['confirm', 'prompt']" slim/></template>
+                            </InputsHelpersInputWrapper>
                             <InputsText v-model="playTitle" slim name="dialogTitle" label="Title" class="col-span-2"/>
                             <InputsTextArea v-model="playMessage" slim name="dialogMessage" label="Message" :height="64" :maxlength="200" class="col-span-2"/>
                             <InputsText v-model="playConfirm" slim name="dialogConfirm" label="Confirm text"/>
                             <InputsText v-model="playCancel" slim name="dialogCancel" label="Cancel text"/>
+                            <InputsCheckBox v-model="playDanger" slim name="dialogDanger" label="Danger"/>
                         </div>
                     </DocsPanel>
 

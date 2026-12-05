@@ -10,6 +10,27 @@
         const variant = computed<ThemeVariant>(() => themeStore.isDarkMode ? 'dark' : 'light');
         const currentColors = computed(() => themeStore.selectedTheme.colors[variant.value]);
 
+        // theme cards: the colours of one variant by role (text on background / on primary swap their names between modes)
+        const ACCENTS = ['primary', 'secondary', 'confirm', 'warning', 'error'] as const;
+        const swatchOf = (theme: ColorTheme, mode: ThemeVariant) => {
+            const value = (property: string) => theme.colors[mode].find((color) => color.property === property)?.value ?? 'transparent';
+            const other = mode === 'light' ? 'dark' : 'light';
+            return {
+                mode,
+                // the page gradient is translucent: drawn over white / black like bg-light-radial / bg-dark-radial
+                background: `${value(`--color-TBD-bg-gradient-${mode}`)}, ${mode === 'light' ? 'white' : 'black'}`,
+                text: value(`--color-TBD-text-${other}`),
+                primary: value(`--color-TBD-primary-${mode}`),
+                onPrimary: value(`--color-TBD-text-${mode}`),
+                accents: ACCENTS.map((name) => ({ name, value: value(`--color-TBD-${name}-${mode}`) })),
+            };
+        };
+        const themeCards = computed(() => themes.value.map((theme) => ({
+            theme,
+            selected: theme.name === themeStore.selectedTheme.name,
+            variants: [swatchOf(theme, 'light'), swatchOf(theme, 'dark')],
+        })));
+
     // #endregion
 
     // #region API TABLES
@@ -112,11 +133,37 @@ export const defaultColorThemes = [defaultColorTheme, ..., oceanTheme];`,
                 <DocsCodeExample eyebrow="Example" title="selectTheme" description="Pick a direction, then a theme." language="typescript">{{ code.switching }}</DocsCodeExample>
                 <div class="flex flex-col gap-3">
                     <ButtonsTabs v-model="direction" :tabs="directions" variant="underline" slim label="Wipe direction"/>
-                    <div class="flex flex-wrap gap-2">
-                        <ButtonsButton v-for="theme in themes" :key="theme.name" slim :outline="theme.name !== themeStore.selectedTheme.name"
-                            @click="themeStore.selectTheme(theme, direction)">
-                            {{ theme.name }}
-                        </ButtonsButton>
+                    <!-- theme cards: light | dark half with each variant's background, text, primary and accent colours -->
+                    <div class="grid grid-cols-4 gap-3">
+                        <button v-for="card in themeCards" :key="card.theme.name" type="button"
+                            :aria-pressed="card.selected" :aria-label="card.theme.name"
+                            class="group relative isolate flex flex-col rounded-lg overflow-hidden text-left cursor-pointer transition-300 outline-none
+                                shadow-dark dark:shadow-light hover:-translate-y-0.5
+                                focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+                            :class="card.selected
+                                ? 'ring-2 ring-TBD-primary-light dark:ring-TBD-primary-dark'
+                                : 'ring-1 ring-TBD-bg-dark/10 dark:ring-TBD-bg-light/10 hover:ring-TBD-text-dark/40 dark:hover:ring-TBD-text-light/40'"
+                            @click="themeStore.selectTheme(card.theme, direction)">
+
+                            <div class="grid grid-cols-2 h-20" aria-hidden="true">
+                                <div v-for="v in card.variants" :key="v.mode" class="flex flex-col justify-between p-2" :style="{ background: v.background }">
+                                    <div class="flex items-center justify-between gap-1">
+                                        <span class="text-sm font-bold leading-none" :style="{ color: v.text }">Aa</span>
+                                        <span class="px-1.5 rounded-sm text-2xs font-bold leading-4" :style="{ background: v.primary, color: v.onPrimary }">Aa</span>
+                                    </div>
+                                    <div class="flex gap-1">
+                                        <span v-for="a in v.accents" :key="a.name" class="size-2.5 rounded-full ring-1 ring-black/10"
+                                            :style="{ background: a.value }"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="relative flex items-center gap-1.5 px-2 py-1.5 text-xs font-semibold capitalize">
+                                <ContainersBGEffect/>
+                                <span class="truncate">{{ card.theme.name }}</span>
+                                <Icon v-if="card.selected" name="tabler:check" class="ml-auto shrink-0 text-TBD-primary-light dark:text-TBD-primary-dark"/>
+                            </div>
+                        </button>
                     </div>
                 </div>
             </DocsArticleSection>

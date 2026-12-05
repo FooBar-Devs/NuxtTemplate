@@ -14,6 +14,8 @@
     const lineRows = (['solid', 'dashed', 'dotted'] as const).flatMap((style) =>
         [false, true].map((isSlim) => ({ variant: style, slim: isSlim, label: `${style}${isSlim ? ' · slim' : ''}` })));
     const colors = ['neutral', 'primary', 'secondary', 'error', 'warning', 'confirm'] as const;
+    // playground: each colour as a dot in the colour it selects (the name is the tooltip and accessible name)
+    const colorTabs = colors.map((value) => ({ value, color: value, label: '', icon: 'tabler:circle-filled', tip: value }));
 
     const documentedProps = [
         { property: 'vertical', description: 'Vertical line; it stretches to the height of its flex row.', type: 'boolean', default: false, required: false },
@@ -136,11 +138,15 @@
                     Adjust every prop to preview the line.
                 </template>
 
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-2 gap-4">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid grid-cols-2 gap-2">
-                            <InputsDropdown v-model="variant" slim name="lineVariant" label="Variant" :list="variants" :show-items-amount="-1" :closeOnSelect="false"/>
-                            <InputsDropdown v-model="color" slim name="lineColor" label="Color" :list="[...colors]" :show-items-amount="-1" :closeOnSelect="false"/>
+                            <InputsHelpersInputWrapper slim label="Variant" class="col-span-2">
+                                <template #input><ButtonsTabs v-model="variant" :tabs="variants" slim/></template>
+                            </InputsHelpersInputWrapper>
+                            <InputsHelpersInputWrapper slim label="Color" class="col-span-2">
+                                <template #input><ButtonsTabs v-model="color" :tabs="colorTabs" slim/></template>
+                            </InputsHelpersInputWrapper>
                             <InputsNumber v-model="inset" slim name="lineInset" label="Inset (px)" :min="0" :max="120" :increment="4"/>
                             <InputsNumber v-model="thickness" slim name="lineThickness" label="Thickness" :min="-1" :max="24"/>
                             <InputsText v-model="label" slim name="lineLabel" label="Label (slot)" placeholder="or" :maxlength="30" class="col-span-2"/>
@@ -149,7 +155,7 @@
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" class="col-span-2"
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component"
                         body-class="p-4 flex gap-2 min-h-32">
                         <div class="flex grow items-center gap-2" :class="vertical ? 'flex-row' : 'flex-col justify-center'">
                             <span class="text-xs opacity-60">Before</span>

@@ -201,13 +201,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
             <!-- PRINCIPLES -->
             <DocsArticleSection id="principles" title="Principles">
                 <div class="grid grid-cols-2 xl:grid-cols-3 gap-3">
-                    <div v-for="p in principles" :key="p.title" class="flex flex-col gap-1.5 p-4 rounded-lg input-bg input-ring">
-                        <div class="flex items-center gap-2">
-                            <Icon :name="p.icon" class="text-xl text-TBD-primary-light dark:text-TBD-primary-dark"/>
-                            <p class="font-bold">{{ p.title }}</p>
-                        </div>
-                        <p class="text-xs opacity-80">{{ p.text }}</p>
-                    </div>
+                    <ContainersCard v-for="p in principles" :key="p.title" :icon="p.icon" :title="p.title" :text="p.text"/>
                 </div>
             </DocsArticleSection>
 
@@ -221,14 +215,14 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                 </template>
 
                 <div class="grid grid-cols-3 gap-2">
-                    <div v-for="c in colorTokens" :key="c.token" class="flex items-center gap-3 p-2 rounded-lg input-bg input-ring">
+                    <ContainersCard v-for="c in colorTokens" :key="c.token" row padding="sm">
                         <div class="size-10 shrink-0 rounded-md ring-1 ring-TBD-bg-dark/10 dark:ring-TBD-bg-light/10" :class="c.swatch"/>
                         <div class="flex flex-col min-w-0">
                             <span class="font-bold text-xs">{{ c.name }}</span>
                             <span class="text-2xs font-mono opacity-70 truncate">TBD-{{ c.token }}-light / -dark</span>
                             <span class="text-2xs opacity-70">{{ c.use }}</span>
                         </div>
-                    </div>
+                    </ContainersCard>
                 </div>
 
                 <DocsPanel icon="tabler:typography" eyebrow="tokens" title="Text colors" body-class="p-0">
@@ -275,23 +269,13 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                 <template #description>
                     The page sits on the theme gradient (<b>bg-light-radial</b> / <b>bg-dark-radial</b>). Content lives on
                     translucent glass surfaces made with <b>ContainersBGEffect</b>, which applies the user's card opacity
-                    and blur. Use <b>ContainersBlock</b> or <b>DocsPanel</b> instead of building surfaces by hand.
+                    and blur. Use <b>ContainersCard</b>, <b>ContainersBlock</b> or <b>DocsPanel</b> instead of building surfaces by hand.
                 </template>
 
                 <div class="grid grid-cols-3 gap-3">
-                    <div class="relative isolate overflow-hidden flex flex-col gap-1 p-4 rounded-lg shadow-dark dark:shadow-light border border-TBD-bg-dark/10 dark:border-TBD-bg-light/10">
-                        <ContainersBGEffect/>
-                        <p class="font-bold">Glass</p>
-                        <p class="text-xs opacity-80">ContainersBGEffect + border + shadow. Default for panels.</p>
-                    </div>
-                    <div class="flex flex-col gap-1 p-4 rounded-lg bg-TBD-bg-light dark:bg-TBD-bg-dark shadow-dark dark:shadow-light">
-                        <p class="font-bold">Solid</p>
-                        <p class="text-xs opacity-80">Second background. Popovers and lists that must stay readable.</p>
-                    </div>
-                    <div class="flex flex-col gap-1 p-4 rounded-lg input-bg input-ring">
-                        <p class="font-bold">Field</p>
-                        <p class="text-xs opacity-80">input-bg + input-ring. Inputs and small info cards.</p>
-                    </div>
+                    <ContainersCard variant="glass" shadow title="Glass" text='ContainersBGEffect + border + shadow. Default for panels (ContainersCard variant="glass").'/>
+                    <ContainersCard variant="solid" title="Solid" text='Second background. Popovers and lists that must stay readable (variant="solid").'/>
+                    <ContainersCard :blur="false" title="Field" text="input-bg + input-ring. Inputs and small info cards (the default variant)."/>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
@@ -340,18 +324,18 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                 </DocsPanel>
 
                 <div class="grid grid-cols-3 gap-3">
-                    <div class="flex flex-col gap-1 p-4 rounded-lg input-bg input-ring">
+                    <ContainersCard>
                         <p class="text-2xs uppercase tracking-ultrawide opacity-75">Eyebrow</p>
                         <p class="text-xs opacity-70 font-mono">text-2xs uppercase tracking-ultrawide opacity-75</p>
-                    </div>
-                    <div class="flex flex-col gap-1 p-4 rounded-lg input-bg input-ring">
+                    </ContainersCard>
+                    <ContainersCard>
                         <p class="text-xs font-bold uppercase tracking-ultrawide opacity-60">Section label</p>
                         <p class="text-xs opacity-70 font-mono">text-xs font-bold uppercase tracking-ultrawide opacity-60</p>
-                    </div>
-                    <div class="flex flex-col gap-1 p-4 rounded-lg input-bg input-ring">
+                    </ContainersCard>
+                    <ContainersCard>
                         <p class="text-xs opacity-60">Muted helper text</p>
                         <p class="text-xs opacity-70 font-mono">opacity-60 - opacity-70</p>
-                    </div>
+                    </ContainersCard>
                 </div>
             </DocsArticleSection>
 
@@ -522,11 +506,11 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                 </template>
 
                 <div class="grid grid-cols-4 gap-2">
-                    <div v-for="m in motion" :key="m.cls" class="group flex flex-col gap-2 p-3 rounded-lg input-bg input-ring">
+                    <ContainersCard v-for="m in motion" :key="m.cls" padding="md" class="group">
                         <div class="h-2 w-1/4 rounded-full bg-TBD-primary-light dark:bg-TBD-primary-dark group-hover:w-full ease-out" :class="m.cls"/>
                         <b class="font-mono text-xs">{{ m.cls }}</b>
                         <span class="text-2xs opacity-70">{{ m.use }}</span>
-                    </div>
+                    </ContainersCard>
                 </div>
                 <p class="text-xs opacity-70">Hover a card to preview its duration.</p>
             </DocsArticleSection>

@@ -168,7 +168,7 @@
                     Change the controls to preview the block configuration.
                 </template>
 
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-2 gap-4">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls"
                         body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">
@@ -185,8 +185,8 @@
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" class="col-span-2"
-                        :body-class="'p-6 h-56 flex ' + (vertical ? 'flex-col' : 'flex-row') + (flip ? ' justify-end' : '')">
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component"
+                        :body-class="'p-6 h-36 flex ' + (vertical ? 'flex-col' : 'flex-row') + (flip ? ' justify-end' : '')">
                         <ContainersBlock
                             ref="preview"
                             :key="previewKey"
@@ -195,8 +195,8 @@
                             :flip="flip"
                             :rounded="rounded"
                             :shadow="shadow"
-                            :class="fit ? (vertical ? 'h-fit' : 'w-fit') : ''"
-                            :expanded-class="fit ? '' : (vertical ? 'min-h-32' : 'min-w-64')">
+                            :class="fit ? (vertical ? 'h-fit' : 'w-fit') : 'grow'"
+                            :expanded-class="fit ? '' : (vertical ? '' : '')">
                             <p class="whitespace-nowrap">Block content</p>
                         </ContainersBlock>
                     </DocsPanel>

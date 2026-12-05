@@ -413,8 +413,11 @@
                             <InputsCheckBox slim v-model="closeOnSelect" label="Close On Select" name="dropdownCloseOnSelect"/>
                             <InputsCheckBox slim v-model="deselectable" label="Deselectable" name="dropdownDeselectable" class="col-span-2"/>
 
-                            <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
-                                :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]"/>
+                            <InputsHelpersInputWrapper slim label="Error Position">
+                                <template #input>
+                                    <ButtonsTabs v-model="errorPosition" :tabs="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]" slim/>
+                                </template>
+                            </InputsHelpersInputWrapper>
                             <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="dropdownErrorAbsolute" inline-align/>
                             <InputsCheckBox slim v-model="hintAbsolute" label="Hint Absolute" name="dropdownErrorAbsoluteHint" inline-align/>
                             <InputsCheckBox slim v-model="messagesAbsolute" label="Messages Absolute" name="dropdownErrorAbsoluteMessages" inline-align/>

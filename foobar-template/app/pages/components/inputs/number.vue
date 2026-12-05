@@ -375,8 +375,11 @@
                             <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="numberErrorAbsolute"/>
                             <InputsCheckBox slim v-model="hintAbsolute" label="Hint Absolute" name="numberErrorAbsoluteHint"/>
                             
-                            <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
-                                :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]"/>
+                            <InputsHelpersInputWrapper slim label="Error Position">
+                                <template #input>
+                                    <ButtonsTabs v-model="errorPosition" :tabs="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]" slim/>
+                                </template>
+                            </InputsHelpersInputWrapper>
                             <InputsCheckBox slim v-model="messagesAbsolute" label="Messages Absolute" name="numberErrorAbsoluteMessages" inlineAlign/>
                         </div>
                     </DocsPanel>

@@ -129,7 +129,7 @@
         :aria-disabled="isLink && isDisabled ? 'true' : undefined"
         :tabindex="isLink && isDisabled ? -1 : undefined"
         :aria-busy="loading || undefined"
-        class="inline-block active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed
+        class="inline-block active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed backdrop-blur-sm
             transition-300 group/button relative overflow-hidden rounded-md cursor-pointer outline-none
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-TBD-primary-light dark:focus-visible:outline-TBD-primary-dark"
         :class="[

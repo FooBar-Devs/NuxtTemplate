@@ -9,6 +9,8 @@
     const removed = ref(0);
 
     const colors = ['primary', 'secondary', 'error', 'warning', 'confirm', 'neutral'] as const;
+    // playground: each colour as a dot in the colour it selects (the name is the tooltip and accessible name)
+    const colorTabs = colors.map((value) => ({ value, color: value, label: '', icon: 'tabler:circle-filled', tip: value }));
 
     // removable tags example
     const tags = ref(['Vue', 'Nuxt', 'Tailwind', 'Pinia', 'TypeScript']);
@@ -100,11 +102,13 @@
                     Adjust every prop to preview the mark.
                 </template>
 
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-2 gap-4">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid grid-cols-2 gap-2">
                             <InputsText v-model="text" slim name="markText" label="Text" :maxlength="40" class="col-span-2"/>
-                            <InputsDropdown v-model="color" slim name="markColor" label="Color" :list="[...colors]" :show-items-amount="-1"/>
+                            <InputsHelpersInputWrapper slim label="Color" class="col-span-2">
+                                <template #input><ButtonsTabs v-model="color" :tabs="colorTabs" slim/></template>
+                            </InputsHelpersInputWrapper>
                             <InputsText v-model="icon" slim name="markIcon" label="Icon" placeholder="tabler:star" :maxlength="60"/>
                             <InputsCheckBox v-model="outline" slim label="Outline" name="markOutline"/>
                             <InputsCheckBox v-model="uppercase" slim label="Uppercase" name="markUppercase"/>
@@ -112,7 +116,7 @@
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="flex-center flex-col gap-2 grow" class="col-span-2">
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="flex-center flex-col gap-2 grow">
                         <TextMark :color="color" :outline="outline" :uppercase="uppercase"
                             :icon="icon" :removable="removable" @remove="removed++">
                             {{ text }}
