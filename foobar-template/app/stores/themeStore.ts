@@ -8,7 +8,8 @@ export const useThemeStore = defineStore('themeStore', () => {
     // #region STATE
         // mode & app flags
         const isDarkMode   = ref(false);
-        const fun          = ref(true);           // background animations
+        const fun          = ref(true);           // background images
+        const effects      = ref(true);           // animated theme effect (utils/effects)
         const settingsOpen = ref(false);
         const quickActionsCollapsed = ref(false); // the quick action buttons (top right) slid away
         const updating     = ref(false);          // popup lock (pushPopup)
@@ -60,6 +61,13 @@ export const useThemeStore = defineStore('themeStore', () => {
                 if (!FONT_SCALES.includes(uiSettings.value.fontScale as typeof FONT_SCALES[number])) uiSettings.value.fontScale = DEFAULT_FONT_SCALE;
                 applyFontVars(uiSettings.value);
             },
+            { immediate: true },
+        );
+
+        // the chosen effect; settings saved before effects existed (or with an unknown id) get 'auto'
+        watch(
+            () => uiSettings.value.effect,
+            (effect) => { if (effect !== AUTO_EFFECT && !isEffectId(effect)) uiSettings.value.effect = AUTO_EFFECT; },
             { immediate: true },
         );
 
@@ -199,6 +207,7 @@ export const useThemeStore = defineStore('themeStore', () => {
         function $reset() {
             isDarkMode.value  = window.matchMedia('(prefers-color-scheme: dark)').matches;
             fun.value         = true;
+            effects.value     = true;
             layoutWidth.value = 'max-w-5xl';
             resetUISettings();
             applyTheme(); // the mode may have changed too
@@ -208,7 +217,7 @@ export const useThemeStore = defineStore('themeStore', () => {
 
     return {
         // state
-        isDarkMode, fun, settingsOpen, quickActionsCollapsed, updating, layoutWidth,
+        isDarkMode, fun, effects, settingsOpen, quickActionsCollapsed, updating, layoutWidth,
         selectedTheme, defaultTheme, uiSettings,
 
         // mode
@@ -234,6 +243,6 @@ export const useThemeStore = defineStore('themeStore', () => {
     persist: {
         storage: localStorage,
         // only user choices; runtime state (updating: the popup lock, settingsOpen, quickActionsCollapsed) starts fresh on every load
-        pick: ['isDarkMode', 'fun', 'selectedTheme', 'defaultTheme', 'uiSettings', 'layoutWidth'],
+        pick: ['isDarkMode', 'fun', 'effects', 'selectedTheme', 'defaultTheme', 'uiSettings', 'layoutWidth'],
     },
 });

@@ -22,7 +22,16 @@
                 { name: 'variant', type: "'light' | 'dark'", description: 'Variant.', required: true, default: '' },
                 { name: 'index', type: 'number', description: 'Image index.', required: true, default: '' },
             ], returns: 'void' },
-            { method: 'initMatrixRain / stopMatrixRain', description: 'The animated canvas of the Matrix theme (AppFun starts and stops it with the theme).', parameters: [], returns: 'void' },
+            { method: 'themeStore.effects', description: 'Animated effect on / off (quick actions, persisted), independent of the images.', parameters: [], returns: 'boolean' },
+            { method: 'resolveEffectId', description: "The effect that runs: uiSettings.effect, or with 'auto' the theme's own (EFFECTS / THEME_EFFECTS in utils/effects/index.ts).", parameters: [
+                { name: 'choice', type: 'string', description: "'auto' or an effect id.", required: true, default: '' },
+                { name: 'themeName', type: 'string', description: 'Selected theme name.', required: true, default: '' },
+            ], returns: 'EffectId | undefined' },
+            { method: 'startEffect / stopEffect', description: 'Runs an effect on a canvas (AppFun does it while the theme is selected and the background animations are on) and stops it; the last frame stays so the canvas can fade out. With reduced motion it draws one still frame.', parameters: [
+                { name: 'canvas', type: 'HTMLCanvasElement', description: 'Canvas to draw on (startEffect).', required: true, default: '' },
+                { name: 'effect', type: 'ThemeEffect', description: 'Effect to run (startEffect).', required: true, default: '' },
+                { name: 'dark', type: 'boolean', description: 'Dark mode: every effect draws differently per mode (startEffect).', required: true, default: '' },
+            ], returns: 'void' },
         ];
 
     // #endregion
@@ -51,8 +60,8 @@
         <DocsArticle title="Background Images">
             <template #header>
                 <b>AppFun</b> draws the theme's decorative images behind the page: fixed, click-through pictures placed
-                around the content, a separate set for light and dark mode. The <b>Matrix</b> theme adds an animated rain
-                canvas. Users turn them off with one click.
+                around the content, a separate set for light and dark mode. Every built-in theme also has its own animated
+                effect on a canvas behind the page (Matrix rain, night train, rain, hyperspace…), drawn differently in light and dark mode; the settings can pick one effect for every theme instead. Images and the effect each have their own quick action button.
             </template>
 
             <DocsArticleSection id="toggle" title="Turning Them On / Off">

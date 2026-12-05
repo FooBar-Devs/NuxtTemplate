@@ -119,13 +119,13 @@ export const r906Theme: ColorTheme = {
     "images": {
         "light": [
             {
-                "url": "https://arukuremu.com/diaLOG/img/jacket.webp",
+                "url": "/images/fun/r906.png",
                 "style": "z-index: -10;\nwidth: 100%;\nheight: 100%;\nobject-fit: cover;\nopacity: 10%;\n"
             }
         ],
         "dark": [
             {
-                "url": "https://arukuremu.com/diaLOG/img/jacket.webp",
+                "url": "/images/fun/r906.png",
                 "style": "z-index: -10;\nwidth: 100%;\nheight: 100%;\nobject-fit: cover;\nopacity: 5%;\nfilter: invert(1);\n"
             }
         ]

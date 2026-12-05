@@ -118,16 +118,8 @@ export const foobarTheme: ColorTheme = {
   },
   "images": {
     "light": [
-      {
-        "url": "transparent",
-        "style": "z-index: -10;\nheight: 100%;\nwidth: 100%;\nbackground: 100% 100% repeat url('https://hbrbapp.hubeidaily.net/1ef3968b-7991-4c2d-8643-5e92b49bfc01'); image-rendering: pixelated;\nopacity: 20%;\nfilter: invert(1);"
-      }
     ],
     "dark": [
-      {
-        "url": "transparent",
-        "style": "z-index: -10;\nheight: 100%;\nwidth: 100%;\nbackground: 100% 100% repeat url('https://hbrbapp.hubeidaily.net/1ef3968b-7991-4c2d-8643-5e92b49bfc01'); image-rendering: pixelated;\nopacity: 10%;\n"
-      }
     ]
   }
 }

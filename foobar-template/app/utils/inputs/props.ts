@@ -5,6 +5,9 @@ import type { PropType } from "vue";
 //     const props = defineProps({ ...inputBaseProps, ...ownProps });
 // Import them explicitly (import { inputBaseProps } from '~/utils/inputs/props'), defineProps is hoisted.
 
+// side of the error message under a field (the hint takes the other side)
+export type ErrorPosition = 'left' | 'right';
+
 // interaction state
 export const inputStateProps = {
     disabled: { type: Boolean, default: false, required: false }, // disables input interaction
@@ -24,7 +27,7 @@ export const inputFieldProps = {
 export const inputErrorProps = {
     errorAbsolute: { type: Boolean, default: false, required: false },                       // error overlays below the input instead of pushing layout
     messagesAbsolute: { type: Boolean, default: false, required: false },                    // hint and error both overlay (= hintAbsolute + errorAbsolute)
-    errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, // side of the error message
+    errorPosition: { type: String as PropType<ErrorPosition>, default: "right", required: false }, // side of the error message
     errorStyle:    { type: String,  default: "",    required: false },                       // optional style override for the error container
 } as const;
 

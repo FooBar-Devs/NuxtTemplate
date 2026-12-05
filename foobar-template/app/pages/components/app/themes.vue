@@ -10,25 +10,11 @@
         const variant = computed<ThemeVariant>(() => themeStore.isDarkMode ? 'dark' : 'light');
         const currentColors = computed(() => themeStore.selectedTheme.colors[variant.value]);
 
-        // theme cards: the colours of one variant by role (text on background / on primary swap their names between modes)
-        const ACCENTS = ['primary', 'secondary', 'confirm', 'warning', 'error'] as const;
-        const swatchOf = (theme: ColorTheme, mode: ThemeVariant) => {
-            const value = (property: string) => theme.colors[mode].find((color) => color.property === property)?.value ?? 'transparent';
-            const other = mode === 'light' ? 'dark' : 'light';
-            return {
-                mode,
-                // the page gradient is translucent: drawn over white / black like bg-light-radial / bg-dark-radial
-                background: `${value(`--color-TBD-bg-gradient-${mode}`)}, ${mode === 'light' ? 'white' : 'black'}`,
-                text: value(`--color-TBD-text-${other}`),
-                primary: value(`--color-TBD-primary-${mode}`),
-                onPrimary: value(`--color-TBD-text-${mode}`),
-                accents: ACCENTS.map((name) => ({ name, value: value(`--color-TBD-${name}-${mode}`) })),
-            };
-        };
+        // theme cards: both variants (themeSwatch, utils/themes/theme.ts)
         const themeCards = computed(() => themes.value.map((theme) => ({
             theme,
             selected: theme.name === themeStore.selectedTheme.name,
-            variants: [swatchOf(theme, 'light'), swatchOf(theme, 'dark')],
+            variants: [themeSwatch(theme, 'light'), themeSwatch(theme, 'dark')],
         })));
 
     // #endregion

@@ -13,7 +13,7 @@
         errorAbsolute: { type: Boolean, default: false, required: false }, // error message positioning mode
         messagesAbsolute: { type: Boolean, default: false, required: false }, // hint and error both overlay (= hintAbsolute + errorAbsolute)
         // position of error message relative to input (left or right)
-        errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false },
+        errorPosition: { type: String as PropType<ErrorPosition>, default: "right", required: false },
         // optional style override for error message container
         errorStyle:    { type: String, default: '', required: false },
         // style for the hint + error row, e.g. padding to keep it clear of something beside it (TextArea's outside counter)

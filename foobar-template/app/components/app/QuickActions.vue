@@ -34,7 +34,7 @@
 
         if (showThemeButton) list.push({
             key: 'theme', label: t('actions.theme.next'), tip: t('actions.theme.nextWithCurrent', { name: themeStore.selectedTheme.name }),
-            class: showThemeButton ? 'col-start-2' : '',
+            class: showThemeButton ? 'col-start-1' : '',
             onIcon: 'tabler:paint', offIcon: 'tabler:paint', alt: true,
             run: () => themeStore.cycleThemes(),
         });
@@ -45,6 +45,12 @@
                 tip: themeStore.fun ? t('actions.fun.off') : t('actions.fun.on'),
                 onIcon: 'tabler:photo', offIcon: 'tabler:photo-off', alt: true,
                 run: () => { themeStore.fun = !themeStore.fun; },
+            },
+            {
+                key: 'effects', label: t('actions.effects.label'), pressed: themeStore.effects,
+                tip: themeStore.effects ? t('actions.effects.off') : t('actions.effects.on'),
+                onIcon: 'tabler:wand', offIcon: 'tabler:wand-off', alt: true,
+                run: () => { themeStore.effects = !themeStore.effects; },
             },
             {
                 key: 'dark', label: t('common.darkTheme'), pressed: themeStore.isDarkMode,

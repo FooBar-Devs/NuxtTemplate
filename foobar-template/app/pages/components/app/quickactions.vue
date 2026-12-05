@@ -6,6 +6,7 @@
         const documentedActions = [
             { property: 'theme', description: 'Next theme with a luma wipe (themeStore.cycleThemes). Hidden when "Prikaži gumb za sljedeću temu" is off.', type: 'tabler:paint', default: '#quick-action-theme', required: false },
             { property: 'fun', description: 'Background images on / off (themeStore.fun).', type: 'tabler:photo / photo-off', default: '#quick-action-fun', required: false },
+            { property: 'effects', description: 'Animated background effect on / off (themeStore.effects).', type: 'tabler:wand / wand-off', default: '#quick-action-effects', required: false },
             { property: 'dark', description: 'Light / dark mode; the reveal grows from the button (themeStore.toggleTheme(elementOrigin(button))).', type: 'tabler:sun / moon', default: '#quick-action-dark', required: false },
             { property: 'bug', description: 'Opens / closes the bug report (useReportBug().toggle).', type: 'tabler:bug / bug-off', default: '#quick-action-bug', required: false },
             { property: 'settings', description: 'Opens / closes the settings panel (themeStore.settingsOpen).', type: 'tabler:settings / settings-off', default: '#quick-action-settings', required: false },
@@ -14,8 +15,8 @@
 
         const documentedState = [
             { property: 'themeStore.quickActionsCollapsed', description: 'The actions are slid away (collapse arrow). Not persisted.', type: 'boolean', default: false, required: false },
-            { property: 'uiSettings.showQuickActionsOnHover', description: 'Actions appear only while the pointer or focus is on them (Settings).', type: 'boolean', default: false, required: false },
-            { property: 'uiSettings.showThemeButton', description: 'Shows the next-theme button (Settings).', type: 'boolean', default: true, required: false },
+            { property: 'uiSettings.showQuickActionsOnHover', description: 'Actions appear only while the pointer or focus is on them (not in the settings window: set it here or with the console).', type: 'boolean', default: false, required: false },
+            { property: 'uiSettings.showThemeButton', description: 'Shows the next-theme button (not in the settings window: set it here or with the console).', type: 'boolean', default: true, required: false },
         ];
 
     // #endregion

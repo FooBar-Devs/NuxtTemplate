@@ -1,7 +1,7 @@
 <script setup lang="ts">
     const errorMessage = ref('Field is required.');
     const errorAbsolute = ref(false);
-    const errorPosition = ref<errorPositions>('right');
+    const errorPosition = ref<ErrorPosition>('right');
     const slim = ref(false);
 
     const documentedProps = [

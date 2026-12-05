@@ -124,15 +124,15 @@ export const rainyTheme: ColorTheme = {
             },
             {
                 "url": "https://i.pinimg.com/originals/91/95/f4/9195f4dd1b69f90038f627c8af422429.gif",
-                "style": "width: 100%;\nheight: 100%;\ntop: 55%;\nleft: 45%;\ntransform: translate(-50%, -50%);\nopacity: 5%;\nfilter: blur(1px);\nz-index: -10;\n"
+                "style": "width: 100%;\nheight: 100%;\ntop: 55%;\nleft: 45%;\ntransform: translate(-50%, -50%) scaleX(-1);\nopacity: 5%;\nfilter: blur(1px);\nz-index: -10;"
             },
             {
                 "url": "https://i.pinimg.com/originals/91/95/f4/9195f4dd1b69f90038f627c8af422429.gif",
-                "style": "width: 100%;\nheight: 100%;\ntop: 60%;\nleft: 40%;\ntransform: translate(-50%, -50%);\nopacity: 15%;\nfilter: blur(4px);\nz-index: -10;"
+                "style": "width: 100%;\nheight: 100%;\ntop: 60%;\nleft: 40%;\ntransform: translate(-50%, -50%) scaleX(-1);\nopacity: 15%;\nfilter: blur(4px);\nz-index: -10;"
             },
             {
                 "url": "https://i.pinimg.com/originals/91/95/f4/9195f4dd1b69f90038f627c8af422429.gif",
-                "style": "width: 100%;\nheight: 100%;\ntop: 40%;\nleft: 60%;\nopacity: 30%;\nfilter: blur(8px);\nz-index: -10;\n"
+                "style": "width: 100%;\nheight: 100%;\ntop: 40%;\nleft: 60%;\ntransform: scaleX(-1);\nopacity: 30%;\nfilter: blur(8px);\nz-index: -10;"
             },
             {
                 "url": "https://w.wallhaven.cc/full/45/wallhaven-457xg5.jpg",
@@ -146,19 +146,19 @@ export const rainyTheme: ColorTheme = {
             },
             {
                 "url": "https://i.pinimg.com/originals/91/95/f4/9195f4dd1b69f90038f627c8af422429.gif",
-                "style": "width: 100%;\nheight: 100%;\ntop: 55%;\nleft: 45%;\ntransform: translate(-50%, -50%);\nopacity: 5%;\nfilter: blur(4px);\nz-index: -20;\n"
+                "style": "width: 100%;\nheight: 100%;\ntop: 55%;\nleft: 45%;\ntransform: translate(-50%, -50%) scaleX(-1);\nopacity: 5%;\nfilter: blur(4px);\nz-index: -20;"
             },
             {
                 "url": "https://i.pinimg.com/originals/91/95/f4/9195f4dd1b69f90038f627c8af422429.gif",
-                "style": "width: 100%;\nheight: 100%;\ntop: 60%;\nleft: 40%;\ntransform: translate(-50%, -50%);\nopacity: 10%;\nz-index: -20;\nfilter: blur(8px);"
+                "style": "width: 100%;\nheight: 100%;\ntop: 60%;\nleft: 40%;\ntransform: translate(-50%, -50%) scaleX(-1);\nopacity: 10%;\nz-index: -20;\nfilter: blur(8px);"
             },
             {
                 "url": "https://i.pinimg.com/originals/91/95/f4/9195f4dd1b69f90038f627c8af422429.gif",
-                "style": "width: 100%;\nheight: 100%;\ntop: 40%;\nleft: 60%;\nopacity: 20%;\nz-index: -20;\nfilter: blur(16px);\n"
+                "style": "width: 100%;\nheight: 100%;\ntop: 40%;\nleft: 60%;\ntransform: scaleX(-1);\nopacity: 20%;\nz-index: -20;\nfilter: blur(16px);"
             },
             {
                 "url": "https://i.pinimg.com/originals/91/95/f4/9195f4dd1b69f90038f627c8af422429.gif",
-                "style": "width: 100%;\nheight: 100%;\ntop: 50%;\nleft: 50%;\ntransform: translate(-50%, -50%);\nopacity: 10%;\nz-index: -20;\n\n"
+                "style": "width: 100%;\nheight: 100%;\ntop: 50%;\nleft: 50%;\ntransform: translate(-50%, -50%) scaleX(-1);\nopacity: 10%;\nz-index: -20;"
             }
         ]
     }

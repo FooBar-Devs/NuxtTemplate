@@ -13,36 +13,14 @@
 </script>
 
 <template>
-    <div class="px-4 flex">
+    <!-- effects on the left, the language on the right -->
+    <div class="px-4 grid grid-cols-2 gap-4 pr-1">
 
-        <div class="grow flex flex-col pr-1 gap-1">
+        <div class="grow min-w-0 flex flex-col gap-1">
 
-            <div class="grid grid-cols-2">
-                <div class="grow flex flex-col pr-1 gap-1">
-                    <p class="font-bold text-lg uppercase">
-                        {{ $t('language.title') }}:
-                    </p>
-
-                    <ButtonsTabs :model-value="locale" :tabs="languageTabs" slim :label="$t('language.title')" class="w-fit mb-1"
-                        @update:model-value="(code) => setLocale(code as typeof locale)"/>
-                </div>
-
-                <div class="grow flex flex-col pr-1 gap-1">
-                    <p class="font-bold text-lg uppercase">
-                        {{ $t('settings.sections.quickActions') }}:
-                    </p>
-
-                    <InputsCheckBox slim v-model="themeStore.uiSettings.showQuickActionsOnHover"
-                        :label="$t('settings.ui.showOnHover')" name="showQuickActionsOnHover"/>
-
-                    <InputsCheckBox slim v-model="themeStore.uiSettings.showThemeButton"
-                        :label="$t('settings.ui.showThemeButton')" name="showThemeButton"/>
-                </div>
-            </div>
-
-            <p class="font-bold text-lg mt-2 uppercase">
+            <p class="font-bold text-lg uppercase">
                 {{ $t('settings.sections.effects') }}:
-            </p>                        
+            </p>
             
             <InputsCheckBox slim v-model="themeStore.uiSettings.glassEffect"
                 :label="$t('settings.ui.glass')" name="glassEffect"/>
@@ -86,11 +64,15 @@
                         showTooltip="focus" :merge="1" :lazy="false" :step="-1"/>
                 </div>
             </div>
+        </div>
 
-            <p class="font-bold text-lg mt-2 uppercase">
-                {{ $t('settings.font.title') }}:
+        <div class="shrink-0 flex flex-col gap-1">
+            <p class="font-bold text-lg uppercase">
+                {{ $t('language.title') }}:
             </p>
-            <AppSettingsFontSettings/>
+
+            <ButtonsTabs :model-value="locale" :tabs="languageTabs" slim :label="$t('language.title')" class="w-fit"
+                @update:model-value="(code) => setLocale(code as typeof locale)"/>
         </div>
     </div>
 </template>

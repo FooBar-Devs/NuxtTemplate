@@ -1,10 +1,11 @@
 <script setup lang="ts">
+    // Settings → Themes: import / new name / create / export, then every theme as a card with a small preview of it
+    // in the current mode (background, text, primary, accents) and its animated effect. Custom themes come first.
     interface Props {
         themes: ColorTheme[];
         selectedTheme: ColorTheme;
         selectedThemeNewName: string;
         newTheme: ColorTheme;
-        settingsPanel?: HTMLElement;
     }
 
     const props = defineProps<Props>();
@@ -14,27 +15,13 @@
     }>();
 
     const themeStore = useThemeStore();
-    const colorThemesDropdown = ref();
+    const { t } = useI18n();
 
     const selectedThemeNewNameModel = computed({
         get: () => props.selectedThemeNewName,
         set: (value) => emit('update:selectedThemeNewName', value)
     });
 
-    onMounted(() => {
-        if (props.settingsPanel) {
-            const resizeObserver = new ResizeObserver(() => {
-                colorThemesDropdown.value?.calculateDropdownPosition();
-            });
-            resizeObserver.observe(props.settingsPanel);
-            
-            onBeforeUnmount(() => {
-                resizeObserver.disconnect();
-            });
-        }
-    });
-
-    const { t } = useI18n();
     const MAX_CUSTOM_THEMES = 3;
 
     // tooltip of the create button: why it is disabled, or what it does
@@ -43,64 +30,116 @@
         const taken = themeStore.uiSettings.colorThemes.concat(JSONIFY(defaultColorThemes)).map((theme) => theme.name).includes(props.selectedThemeNewName);
         return taken ? t('settings.theme.createNameTaken') : t('settings.theme.createTip');
     };
+
+    // cards in the current mode; the custom themes are the first ones in the list
+    const groups = computed(() => {
+        const mode: ThemeVariant = themeStore.isDarkMode ? 'dark' : 'light';
+        const customCount = themeStore.uiSettings.colorThemes.length;
+        const cards = props.themes.map((theme, index) => {
+            const effectId = THEME_EFFECTS[theme.name];
+            return {
+                theme,
+                custom: index < customCount,
+                selected: theme.name === themeStore.selectedTheme.name,
+                swatch: themeSwatch(theme, mode),
+                effect: effectId ? { icon: EFFECTS[effectId].icon, name: t(`settings.effect.names.${effectId}`) } : null,
+            };
+        });
+        return [
+            { key: 'custom', label: t('settings.theme.custom'), cards: cards.filter((card) => card.custom) },
+            { key: 'builtIn', label: t('settings.theme.builtIn'), cards: cards.filter((card) => !card.custom) },
+        ].filter((group) => group.cards.length);
+    });
+
+    // theme images in the preview: a "mini viewport" the size of the window, scaled down to fit the card width. Its
+    // transform makes it the containing block of the fixed images, so they sit where they do on the page.
+    // The preview has the window's aspect ratio, so the whole page fits exactly.
+    const previewEls = ref<HTMLElement[]>([]);
+    const { width: previewWidth } = useElementSize(() => previewEls.value[0], undefined, { box: 'border-box' });
+    const { width: windowWidth, height: windowHeight } = useWindowSize();
+    const previewAspect = computed(() => `${Math.max(1, windowWidth.value)} / ${Math.max(1, windowHeight.value)}`);
+    const miniViewport = computed(() => ({
+        width: `${windowWidth.value}px`,
+        height: `${windowHeight.value}px`,
+        transform: `scale(${previewWidth.value / Math.max(1, windowWidth.value)})`,
+    }));
+
+    // like AppFun: 'transparent' = an invisible pixel (the style draws a background), empty = a placeholder
+    const TRANSPARENT_PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+    const imageSrc = (image: ThemeImage) => image.url === 'transparent' ? TRANSPARENT_PIXEL : image.url || 'https://picsum.photos/200';
 </script>
 
 <template>
-    <div id="tutorial-theme-selector" class="flex items-end gap-2 mt-2">
-        <ButtonsButton slim outline icon :aria-label="$t('settings.theme.import')"
-            @mouseenter="setTooltip($t('settings.theme.import'))" @mouseleave="setTooltip()" @click="themeStore.importTheme()">
-            <Icon class="text-lg" name="tabler:upload"/>
-        </ButtonsButton>
-        
-        <InputsText v-model="selectedThemeNewNameModel" slim :label="$t('settings.theme.newName')" 
-            name="themeName" :placeholder="$t('settings.theme.newNamePlaceholder')" class="grow"/>
-        
-        <ButtonsButton slim outline icon :aria-label="$t('settings.theme.create')"
-            @mouseenter="setTooltip(createTip())" 
-            
-            @mouseleave="setTooltip()" @click="themeStore.addNewTheme(selectedThemeNewName)"
-            :disabled="(!newTheme || selectedThemeNewName == '' || themeStore.uiSettings.colorThemes.concat(JSONIFY(defaultColorThemes)).map(t=>t.name).includes(selectedThemeNewName)) || themeStore.uiSettings.colorThemes.length >= MAX_CUSTOM_THEMES">
-            <Icon class="text-lg" name="tabler:paint"/>
-        </ButtonsButton>
-        <InputsDropdown :close-on-select="false" slim :label="$t('settings.theme.current')" name="colorTheme" class="w-auto! grow" :showSelectedHighlight="false"
-            :model-value="themeStore.selectedTheme" :show-items-amount="5" @item-selected="(v : any) => emit('select', v as ColorTheme)" :item-height="48" :item-height-offset="32 + (themeStore.uiSettings.colorThemes.length > 0 ? 32 : 0)" ref="colorThemesDropdown" :list="JSONIFY(themes)" labelName="name"
-            itemClass="h-fit! p-0!" hideDefaultItemLabel>
-            <template #item="{ item, id, selected }">
-                <div class="flex flex-col w-full">
+    <div id="tutorial-theme-selector" class="flex flex-col gap-3 mt-2 pb-3">
+        <div class="flex items-end gap-2">
+            <ButtonsButton slim outline icon :aria-label="$t('settings.theme.import')"
+                @mouseenter="setTooltip($t('settings.theme.import'))" @mouseleave="setTooltip()" @click="themeStore.importTheme()">
+                <Icon class="text-lg" name="tabler:upload"/>
+            </ButtonsButton>
 
-                    <div v-if="id==0 && themeStore.uiSettings.colorThemes.length > 0" class="bg-TBD-bg-dark dark:bg-TBD-bg-light text-TBD-bg-light dark:text-TBD-bg-dark text-xs font-bold p-2">
-                        {{ $t('settings.theme.custom') }}
-                    </div>
-                    <div v-if="id==themeStore.uiSettings.colorThemes.length" class="bg-TBD-bg-dark dark:bg-TBD-bg-light text-TBD-bg-light dark:text-TBD-bg-dark text-xs font-bold p-2">
-                        {{ $t('settings.theme.builtIn') }}
-                    </div>
+            <InputsText v-model="selectedThemeNewNameModel" slim :label="$t('settings.theme.newName')"
+                name="themeName" :placeholder="$t('settings.theme.newNamePlaceholder')" class="grow"/>
 
-                    <div class="flex flex-col min-h-fit w-full p-2"
-                        :class="selected ? 'bg-TBD-primary-light/75 dark:bg-TBD-primary-dark/95 text-TBD-text-light dark:text-TBD-text-dark font-bold' : ''">
-                        
-                        <div class="w-full font-bold mb-1">
-                            {{ item.name }}
+            <ButtonsButton slim outline icon :aria-label="$t('settings.theme.create')"
+                @mouseenter="setTooltip(createTip())" @mouseleave="setTooltip()" @click="themeStore.addNewTheme(selectedThemeNewName)"
+                :disabled="(!newTheme || selectedThemeNewName == '' || themeStore.uiSettings.colorThemes.concat(JSONIFY(defaultColorThemes)).map(t=>t.name).includes(selectedThemeNewName)) || themeStore.uiSettings.colorThemes.length >= MAX_CUSTOM_THEMES">
+                <Icon class="text-lg" name="tabler:paint"/>
+            </ButtonsButton>
+
+            <ButtonsButton slim outline icon :aria-label="$t('settings.theme.export')"
+                @mouseenter="setTooltip($t('settings.theme.export'))" @mouseleave="setTooltip()" @click="themeStore.exportTheme()">
+                <Icon class="text-lg" name="tabler:download"/>
+            </ButtonsButton>
+        </div>
+
+        <div v-for="group in groups" :key="group.key" class="flex flex-col gap-1.5">
+            <InputsHelpersLabel :label="group.label" class="ml-1"/>
+
+            <div role="group" :aria-label="group.label" class="grid grid-cols-3 xl:grid-cols-4 gap-2">
+                <button v-for="card in group.cards" :key="card.theme.name" type="button"
+                    :aria-pressed="card.selected" :aria-label="card.theme.name"
+                    class="group relative isolate flex flex-col min-w-0 rounded-lg overflow-hidden text-left cursor-pointer transition-300 outline-none
+                        hover:-translate-y-0.5
+                        focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+                    :class="card.selected
+                        ? 'ring-2 ring-TBD-primary-light dark:ring-TBD-primary-dark'
+                        : 'ring-1 ring-TBD-text-dark/30 dark:ring-TBD-text-light/25 hover:ring-TBD-text-dark/60 dark:hover:ring-TBD-text-light/60'"
+                    @click="emit('select', card.theme)">
+
+                    <!-- preview: the theme's page in the current mode -->
+                    <div ref="previewEls" class="relative isolate flex flex-col justify-between p-2 overflow-hidden" aria-hidden="true"
+                        :style="{ aspectRatio: previewAspect }">
+                        <!-- the page in miniature: the theme gradient and its images in one isolated layer (like #app-root),
+                            so the images' opacity / mix-blend-mode / filters blend with the gradient as on the page -->
+                        <div class="absolute top-0 left-0 isolate origin-top-left pointer-events-none"
+                            :style="{ ...miniViewport, background: card.swatch.background }">
+                            <!-- hidden like on the page while the background images are off (quick actions) -->
+                            <img v-for="(image, index) in card.theme.images[themeStore.isDarkMode ? 'dark' : 'light']" :key="index" v-show="themeStore.fun && !image.hidden"
+                                class="fixed pointer-events-none" :style="image.style" :src="imageSrc(image)" alt="" loading="lazy">
                         </div>
-
-                        <div class="flex flex-wrap gap-0.75" v-if="themes[id]">
-                            <div v-for="color in themes[id].colors[themeStore.isDarkMode ? 'dark' : 'light']" 
-                                class="h-3 aspect-square rounded-xs outline-1 bg-TBD-bg-light dark:bg-TBD-bg-dark"
-                                :class="selected ? 'outline-TBD-text-light dark:outline-TBD-text-dark' : 'outline-TBD-text-dark dark:outline-TBD-text-light'" :key="color.property">
-                                <div class="wh-full" :style="{ backgroundColor: color.value }" >
-
-                                </div>
-                            </div>
+                        <div class="relative flex items-center justify-between gap-1">
+                            <span class="text-sm font-bold leading-none" :style="{ color: card.swatch.text }">Aa</span>
+                            <span class="px-1.5 rounded-sm text-2xs font-bold leading-4" :style="{ background: card.swatch.primary, color: card.swatch.onPrimary }">Aa</span>
                         </div>
-
+                        <div class="relative flex gap-1">
+                            <span v-for="accent in card.swatch.accents" :key="accent.name" class="size-2.5 rounded-full ring-1 ring-black/10"
+                                :style="{ background: accent.value }"/>
+                        </div>
                     </div>
 
-                </div>
-            </template>
-        </InputsDropdown> 
-        
-        <ButtonsButton slim outline icon :aria-label="$t('settings.theme.export')"
-            @mouseenter="setTooltip($t('settings.theme.export'))" @mouseleave="setTooltip()" @click="themeStore.exportTheme()">
-            <Icon class="text-lg" name="tabler:download"/>
-        </ButtonsButton>
+                    <!-- name, the theme's effect, selected mark -->
+                    <div class="relative flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-b-lg 
+                        border-t border-TBD-text-dark/30 dark:border-TBD-text-light/25">
+                        <ContainersBGEffect/>
+                        <span class="truncate">{{ card.theme.name }}</span>
+                        <span class="ml-auto flex items-center gap-1 shrink-0">
+                            <Icon v-if="card.effect" :name="card.effect.icon" aria-hidden="true" class="opacity-50"
+                                @mouseenter="setTooltip(card.effect.name)" @mouseleave="setTooltip()"/>
+                            <Icon v-if="card.selected" name="tabler:check" aria-hidden="true" class="text-TBD-primary-light dark:text-TBD-primary-dark"/>
+                        </span>
+                    </div>
+                </button>
+            </div>
+        </div>
     </div>
 </template>

@@ -5,7 +5,7 @@
         slim:          { type: Boolean, default: false, required: false }, // input size variant (affects absolute positioning)
 
         // position of error message relative to input (left or right)
-        errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false },
+        errorPosition: { type: String as PropType<ErrorPosition>, default: "right", required: false },
         // optional style override for error message container
         errorStyle:    { type: String, default: '', required: false },
     });

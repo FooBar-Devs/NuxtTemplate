@@ -16,6 +16,22 @@ export const getNextTheme = (themes: ColorTheme[], currentName: string): ColorTh
 export const findThemeColor = (colors: RootColor[], property: string): RootColor | undefined =>
     colors.find((color) => color.property === property);
 
+// a theme's colours for one mode by role, for previews (theme cards). Text on the background / on the primary swap
+// their property names between the modes. The page gradient is translucent, so it is drawn over white / black.
+const SWATCH_ACCENTS = ['primary', 'secondary', 'confirm', 'warning', 'error'] as const;
+export const themeSwatch = (theme: ColorTheme, mode: ThemeVariant) => {
+    const value = (property: string) => findThemeColor(theme.colors[mode], property)?.value ?? 'transparent';
+    const other = mode === 'light' ? 'dark' : 'light';
+    return {
+        mode,
+        background: `${value(`--color-TBD-bg-gradient-${mode}`)}, ${mode === 'light' ? 'white' : 'black'}`,
+        text: value(`--color-TBD-text-${other}`),
+        primary: value(`--color-TBD-primary-${mode}`),
+        onPrimary: value(`--color-TBD-text-${mode}`),
+        accents: SWATCH_ACCENTS.map((name) => ({ name, value: value(`--color-TBD-${name}-${mode}`) })),
+    };
+};
+
 // a new, empty background image, centred
 export const createThemeImage = (): ThemeImage => ({
     url: '',

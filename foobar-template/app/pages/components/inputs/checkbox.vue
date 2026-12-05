@@ -14,7 +14,7 @@
     const errorAbsolute = ref(false);
     const hintAbsolute = ref(false);
     const messagesAbsolute = ref(false);
-    const errorPosition = ref<errorPositions>('right');
+    const errorPosition = ref<ErrorPosition>('right');
     const before = ref("");
     const toggle = ref(false);
     const indeterminate = ref(false);

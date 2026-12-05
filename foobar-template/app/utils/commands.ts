@@ -45,6 +45,12 @@ export function builtInAppCommands(): AppCommand[] {
             keywords: ['pozadina', 'slike', 'fun', 'background', 'images'],
             run: () => { themeStore.fun = !themeStore.fun; },
         },
+        {
+            id: 'effects.toggle', group: THEME, icon: 'tabler:wand',
+            title: () => translate(themeStore.effects ? 'actions.effects.off' : 'actions.effects.on'),
+            keywords: ['efekt', 'animacija', 'effect', 'animation'],
+            run: () => { themeStore.effects = !themeStore.effects; },
+        },
 
         // APP
         {

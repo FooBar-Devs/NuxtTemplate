@@ -24,7 +24,12 @@
 </script>
 
 <template>
-    <div class="flex flex-col gap-2">
+    <div class="pl-4 pr-5 flex flex-col gap-2">
+
+        <p class="font-bold text-lg mt-2 uppercase">
+            {{ $t('settings.font.title') }}:
+        </p>
+
         <div class="flex flex-wrap items-end justify-between gap-2">
             <ButtonsTabs v-model="category" :tabs="categoryTabs" slim variant="underline" :label="$t('settings.font.label')"/>
 

@@ -53,15 +53,12 @@
             "message": "Restores the [default theme] and every setting, and deletes the [custom themes]. This cannot be undone."
         },
         "sections": {
-            "quickActions": "Quick actions",
             "effects": "Effects",
             "themes": "Themes",
             "colors": "Colours",
             "images": "Images"
         },
         "ui": {
-            "showOnHover": "Show the quick actions only while the pointer is over them",
-            "showThemeButton": "Show the next theme button",
             "glass": "Glass effect",
             "glassStrength": "Glass effect strength",
             "cardOpacity": "Element opacity",
@@ -75,7 +72,6 @@
             "createTip": "Create a new theme from the current one",
             "createNameTaken": "<p class=\"text-center\">Create a new theme from the current one.<br><b>The new theme needs a name no other theme has!</b></p>",
             "limit": "The maximum number of custom themes ({max}) is reached",
-            "current": "Current theme",
             "custom": "Custom themes",
             "builtIn": "Default themes",
             "export": "Download the current theme",
@@ -105,7 +101,7 @@
         "font": {
             "title": "Font",
             "label": "Interface font",
-            "size": "Text size",
+            "size": "Font size",
             "system": "System",
             "categories": {
                 "all": "All",
@@ -119,6 +115,29 @@
                 "m": "Medium",
                 "l": "Large",
                 "xl": "Extra large"
+            }
+        },
+        "effect": {
+            "title": "Background effect",
+            "label": "Animated background effect",
+            "enabled": "On",
+            "auto": "Automatic",
+            "autoNone": "This theme has no effect",
+            "names": {
+                "pixelDust": "Pixel dust",
+                "skyBirds": "Sky & birds",
+                "lemons": "Lemons",
+                "matrix": "Matrix rain",
+                "glitch": "Glitch signal",
+                "embers": "Embers",
+                "tvStatic": "TV static",
+                "bokeh": "Bokeh lights",
+                "yukopiSky": "Clouds & stars",
+                "hyperspace": "Hyperspace",
+                "oldFilm": "Old film",
+                "rain": "Rain",
+                "lagtrain": "Night train",
+                "manga": "Sparkle"
             }
         }
     },
@@ -156,6 +175,11 @@
             "label": "Version history, current v{version}",
             "open": "Open version history",
             "close": "Close version history"
+        },
+        "effects": {
+            "label": "Animated effect",
+            "on": "Turn the animated effect on",
+            "off": "Turn the animated effect off"
         }
     },
     "popups": {

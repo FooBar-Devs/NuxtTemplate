@@ -16,6 +16,9 @@ export const defaultUISettings : UISettings = {
     // FONT
     fontFamily: DEFAULT_FONT as string,
     fontScale: DEFAULT_FONT_SCALE as number,
+
+    // EFEKT
+    effect: 'auto' as string,
 };
 
 export const defaultColors: RootColors = JSONIFY(foobarTheme.colors);

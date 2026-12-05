@@ -10,7 +10,7 @@
         // error message
         errorMessage:  { type: String,  default: "",    required: false }, // validation error message
         errorAbsolute: { type: Boolean, default: false, required: false }, // error overlays below instead of pushing layout
-        errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, // error side, the hint takes the other side
+        errorPosition: { type: String as PropType<ErrorPosition>, default: "right", required: false }, // error side, the hint takes the other side
         errorStyle:    { type: String,  default: "",    required: false }, // optional style override for the error container
 
         // both

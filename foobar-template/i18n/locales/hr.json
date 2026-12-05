@@ -53,15 +53,12 @@
             "message": "Vraća [zadanu temu] i sve postavke, a [korisničke teme] se brišu. Ovo se ne može poništiti."
         },
         "sections": {
-            "quickActions": "Brze akcije",
             "effects": "Efekti",
             "themes": "Teme",
             "colors": "Boje",
             "images": "Slike"
         },
         "ui": {
-            "showOnHover": "Prikaži brze akcije tek kad je miš iznad njih",
-            "showThemeButton": "Prikaži gumb za sljedeću temu",
             "glass": "Uključi efekt stakla",
             "glassStrength": "Jačina efekta stakla",
             "cardOpacity": "Prozirnost elemenata",
@@ -75,7 +72,6 @@
             "createTip": "Izradi novu temu iz trenutne",
             "createNameTaken": "<p class=\"text-center\">Izradi novu temu iz trenutne.<br><b>Nova tema mora imati različit naziv od postojećih tema!</b></p>",
             "limit": "Dosegnut je maksimalan broj korisničkih tema ({max})",
-            "current": "Trenutna tema",
             "custom": "Korisničke teme",
             "builtIn": "Zadane teme",
             "export": "Preuzmi trenutnu temu",
@@ -105,7 +101,7 @@
         "font": {
             "title": "Font",
             "label": "Font sučelja",
-            "size": "Veličina teksta",
+            "size": "Veličina fonta",
             "system": "Sistemski",
             "categories": {
                 "all": "Svi",
@@ -119,6 +115,29 @@
                 "m": "Srednja",
                 "l": "Velika",
                 "xl": "Vrlo velika"
+            }
+        },
+        "effect": {
+            "title": "Pozadinski efekt",
+            "label": "Animirani efekt u pozadini",
+            "enabled": "Uključen",
+            "auto": "Automatski",
+            "autoNone": "Tema nema efekt",
+            "names": {
+                "pixelDust": "Pikselna prašina",
+                "skyBirds": "Nebo i ptice",
+                "lemons": "Limuni",
+                "matrix": "Matrix kiša",
+                "glitch": "Glitch signal",
+                "embers": "Žar",
+                "tvStatic": "TV šum",
+                "bokeh": "Svjetla",
+                "yukopiSky": "Oblaci i zvijezde",
+                "hyperspace": "Hiperprostor",
+                "oldFilm": "Stari film",
+                "rain": "Kiša",
+                "lagtrain": "Noćni vlak",
+                "manga": "Zvjezdice"
             }
         }
     },
@@ -156,6 +175,11 @@
             "label": "Pregled verzija, trenutna v{version}",
             "open": "Otvori pregled verzija",
             "close": "Zatvori pregled verzija"
+        },
+        "effects": {
+            "label": "Animirani efekt",
+            "on": "Uključi animirani efekt",
+            "off": "Isključi animirani efekt"
         }
     },
     "popups": {

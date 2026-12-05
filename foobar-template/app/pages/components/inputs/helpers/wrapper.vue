@@ -6,7 +6,7 @@
     const messagesAbsolute = ref(false);
     const errorMessage = ref('Example wrapper error');
     const hintMessage = ref('Example wrapper hint');
-    const errorPosition = ref<errorPositions>('right');
+    const errorPosition = ref<ErrorPosition>('right');
     const inputValue = ref('');
 
     const documentedProps = [

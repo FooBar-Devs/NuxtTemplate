@@ -48,6 +48,9 @@ declare global {
 		// FONT
 		fontFamily: string;   // a name from APP_FONTS (utils/themes/fonts.ts)
 		fontScale: number;    // text size multiplier (FONT_SCALES)
+
+		// EFEKT
+		effect: string;       // 'auto' (the theme's own effect) or an id from EFFECTS (utils/effects/index.ts)
 	};
 }
 export {

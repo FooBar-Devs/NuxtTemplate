@@ -11,7 +11,7 @@
     const errorAbsolute = ref(false);
     const hintAbsolute = ref(false);
     const messagesAbsolute = ref(false);
-    const errorPosition  = ref('right' as errorPositions);
+    const errorPosition  = ref('right' as ErrorPosition);
 
     const required = ref(false);
     const disabled = ref(false);

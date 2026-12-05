@@ -118,16 +118,8 @@ export const gyariTheme: ColorTheme = {
     },
     "images": {
         "light": [
-            {
-                "url": "transparent",
-                "style": "z-index: -10;\nheight: 100%;\nwidth: 100%;\nbackground: 100% 100% repeat url('https://media2.giphy.com/media/3o6vXRxrhj7Ov94Gbu/200w.gif?cid=6c09b952hptyc1ad6o50kb7e24mx4kjt7knhz2p2hr88diez&ep=v1_gifs_search&rid=200w.gif&ct=g'); image-rendering: pixelated;\nopacity: 5%;\nscale: 150%;"
-            }
         ],
         "dark": [
-            {
-                "url": "transparent",
-                "style": "z-index: -10;\nheight: 100%;\nwidth: 100%;\nbackground: 100% 100% repeat url('https://media2.giphy.com/media/3o6vXRxrhj7Ov94Gbu/200w.gif?cid=6c09b952hptyc1ad6o50kb7e24mx4kjt7knhz2p2hr88diez&ep=v1_gifs_search&rid=200w.gif&ct=g'); image-rendering: pixelated;\nopacity: 10%;\nscale: 150%;"
-            }
         ]
     }
 };

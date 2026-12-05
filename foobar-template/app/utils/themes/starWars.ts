@@ -25,7 +25,7 @@ export const starWarsTheme: ColorTheme = {
             {
                 "name": "Primarna",
                 "property": "--color-TBD-primary-light",
-                "value": "rgb(232,72,29)"
+                "value": "rgb(174,12,69)"
             },
             {
                 "name": "Sekundarna",
@@ -119,8 +119,8 @@ export const starWarsTheme: ColorTheme = {
     "images": {
         "light": [
             {
-                "url": "/images/fun/moons.svg",
-                "style": "z-index: -10;\nheight: 100%;"
+                "url": "https://static.wikia.nocookie.net/starwars/images/1/18/Tatooine3.png/revision/latest/thumbnail/width/360/height/360?cb=20130226044533",
+                "style": "z-index: -10;\nheight: 82.71%;\ntranslate: -50% -50%;\nwidth: 54.47%;\nmix-blend-mode: lighten;\nleft: 72.77%;\ntop: 41.37%;"
             }
         ],
         "dark": [

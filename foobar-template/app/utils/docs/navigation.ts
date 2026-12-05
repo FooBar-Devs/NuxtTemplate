@@ -7,9 +7,13 @@ export interface DocsNavItem {
 
 export interface DocsNavSection {
     title: string;
+    icon?: string;          // shown in the docs navigation next to the section title
+    description?: string;   // what the section groups (tooltip in the navigation)
     items: DocsNavItem[];
 }
 
+// The docs navigation, in reading order: guidelines first, then the components (inputs → helpers → buttons → text →
+// containers → feedback), then the app-wide features (theming, app tools). New pages go into the section that fits.
 export const docsSections: DocsNavSection[] = [
     {
         title: '',
@@ -25,6 +29,8 @@ export const docsSections: DocsNavSection[] = [
     },
     {
         title: 'Guidelines',
+        icon: 'tabler:book',
+        description: 'How to design and write code for the project',
         items: [
             {
                 title: 'UI Guidelines',
@@ -48,6 +54,8 @@ export const docsSections: DocsNavSection[] = [
     },
     {
         title: 'Inputs',
+        icon: 'tabler:forms',
+        description: 'Form fields with validation',
         items: [
             {
                 title: 'Text Input',
@@ -89,24 +97,20 @@ export const docsSections: DocsNavSection[] = [
     },
     {
         title: 'Input Helpers',
+        icon: 'tabler:tool',
+        description: 'The parts every field is built from',
         items: [
+            {
+                title: 'Input Wrapper',
+                description: 'Shared field wrapper for label, input, hint, and error.',
+                path: '/components/inputs/helpers/wrapper',
+                icon: 'tabler:box-margin',
+            },
             {
                 title: 'Label',
                 description: 'Reusable field label with description and required marker.',
                 path: '/components/inputs/helpers/label',
                 icon: 'tabler:tag',
-            },
-            {
-                title: 'Error Message',
-                description: 'Animated validation feedback component.',
-                path: '/components/inputs/helpers/errormessage',
-                icon: 'tabler:alert-circle',
-            },
-            {
-                title: 'Hint',
-                description: 'Helper text under an input, styled like the error message.',
-                path: '/components/inputs/helpers/hint',
-                icon: 'tabler:info-circle',
             },
             {
                 title: 'Messages',
@@ -115,15 +119,23 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:layout-bottombar',
             },
             {
-                title: 'Input Wrapper',
-                description: 'Shared field wrapper for label, input, hint, and error.',
-                path: '/components/inputs/helpers/wrapper',
-                icon: 'tabler:box-margin',
+                title: 'Hint',
+                description: 'Helper text under an input, styled like the error message.',
+                path: '/components/inputs/helpers/hint',
+                icon: 'tabler:info-circle',
+            },
+            {
+                title: 'Error Message',
+                description: 'Animated validation feedback component.',
+                path: '/components/inputs/helpers/errormessage',
+                icon: 'tabler:alert-circle',
             },
         ],
     },
     {
         title: 'Buttons',
+        icon: 'tabler:click',
+        description: 'Actions, toggles and tabs',
         items: [
             {
                 title: 'Button',
@@ -149,10 +161,12 @@ export const docsSections: DocsNavSection[] = [
                 path: '/components/buttons/collapse',
                 icon: 'tabler:layout-sidebar-left-collapse',
             },
-        ]
-    }, 
+        ],
+    },
     {
         title: 'Text',
+        icon: 'tabler:typography',
+        description: 'Inline text helpers',
         items: [
             {
                 title: 'Mark',
@@ -166,10 +180,55 @@ export const docsSections: DocsNavSection[] = [
                 path: '/components/text/line',
                 icon: 'tabler:separator',
             },
-        ]
+        ],
+    },
+    {
+        title: 'Containers',
+        icon: 'tabler:box',
+        description: 'Surfaces, layout and images',
+        items: [
+            {
+                title: 'Block',
+                description: 'Themed content container with optional horizontal or vertical collapsing.',
+                path: '/components/containers/block',
+                icon: 'tabler:square-rounded',
+            },
+            {
+                title: 'Card',
+                description: 'Small info card: eyebrow, icon, title and text on a field, glass or solid surface.',
+                path: '/components/containers/card',
+                icon: 'tabler:id',
+            },
+            {
+                title: 'BG Effect',
+                description: 'Background effect with color variants.',
+                path: '/components/containers/bgeffect',
+                icon: 'tabler:background',
+            },
+            {
+                title: 'Resizable Div',
+                description: 'Resizable container with configurable edges, corners, and constraints.',
+                path: '/components/containers/resizablediv',
+                icon: 'tabler:arrows-diagonal',
+            },
+            {
+                title: 'Image Preview',
+                description: 'Image box with fit, zoom, lens, comparison slider and fullscreen.',
+                path: '/components/containers/imagepreview',
+                icon: 'tabler:photo',
+            },
+            {
+                title: 'Image Lightbox',
+                description: 'Fullscreen image viewer with zoom, gallery and tools.',
+                path: '/components/containers/imagelightbox',
+                icon: 'tabler:arrows-maximize',
+            },
+        ],
     },
     {
         title: 'Feedback',
+        icon: 'tabler:message',
+        description: 'Telling the user what happened',
         items: [
             {
                 title: 'Popups',
@@ -184,21 +243,48 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:message-question',
             },
             {
-                title: 'Tutorial',
-                description: 'Guided tours that highlight elements step by step, with keyboard control and an app intro tour.',
-                path: '/components/feedback/tutorial',
-                icon: 'tabler:route',
-            },
-            {
                 title: 'Tooltip',
                 description: 'Hover hint that follows the pointer, added with the v-tip directive.',
                 path: '/components/feedback/tooltip',
                 icon: 'tabler:message-circle',
             },
-        ]
+            {
+                title: 'Tutorial',
+                description: 'Guided tours that highlight elements step by step, with keyboard control and an app intro tour.',
+                path: '/components/feedback/tutorial',
+                icon: 'tabler:route',
+            },
+        ],
+    },
+    {
+        title: 'Theming',
+        icon: 'tabler:palette',
+        description: 'Look of the whole app',
+        items: [
+            {
+                title: 'Themes',
+                description: 'Colour themes with light and dark variants, animated switching, custom themes and import / export.',
+                path: '/components/app/themes',
+                icon: 'tabler:palette',
+            },
+            {
+                title: 'Background & Effects',
+                description: 'Decorative theme images behind the page, their visual editor, and the animated effect of each theme.',
+                path: '/components/app/fun',
+                icon: 'tabler:photo',
+            },
+            {
+                title: 'Settings',
+                description: 'Floating settings window: language, quick actions, glass, radius, font, effect, themes, colours and images.',
+                path: '/components/app/settings',
+                icon: 'tabler:settings',
+            },
+        ],
     },
     {
         title: 'App',
+        icon: 'tabler:app-window',
+        description: 'App-wide tools around the pages',
         items: [
             {
                 title: 'Quick Actions',
@@ -207,25 +293,7 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:layout-grid',
             },
             {
-                title: 'Settings',
-                description: 'Floating settings window: quick actions, glass effect, radius, themes, colours and images.',
-                path: '/components/app/settings',
-                icon: 'tabler:settings',
-            },
-            {
-                title: 'Themes',
-                description: 'Colour themes with light and dark variants, animated switching, custom themes and import / export.',
-                path: '/components/app/themes',
-                icon: 'tabler:palette',
-            },
-            {
-                title: 'Background Images',
-                description: 'Decorative theme images behind the page, the visual editor and the Matrix rain.',
-                path: '/components/app/fun',
-                icon: 'tabler:photo',
-            },
-            {
-                title: 'Runner',
+                title: 'Search (Runner)',
                 description: 'Ctrl+K search for actions, themes and pages, with a calculator (Spotlight / KRunner style).',
                 path: '/components/app/runner',
                 icon: 'tabler:search',
@@ -248,49 +316,8 @@ export const docsSections: DocsNavSection[] = [
                 path: '/components/app/debugger',
                 icon: 'tabler:terminal-2',
             },
-        ]
+        ],
     },
-    {
-        title: 'Containers',
-        items: [
-            {
-                title: 'Resizable Div',
-                description: 'Resizable container with configurable edges, corners, and constraints.',
-                path: '/components/containers/resizablediv',
-                icon: 'tabler:arrows-diagonal',
-            },
-            {
-                title: 'BG Effect',
-                description: 'Background effect with color variants.',
-                path: '/components/containers/bgeffect',
-                icon: 'tabler:background',
-            },
-            {
-                title: 'Block',
-                description: 'Themed content container with optional horizontal or vertical collapsing.',
-                path: '/components/containers/block',
-                icon: 'tabler:square-rounded',
-            },
-            {
-                title: 'Card',
-                description: 'Small info card: eyebrow, icon, title and text on a field, glass or solid surface.',
-                path: '/components/containers/card',
-                icon: 'tabler:id',
-            },
-            {
-                title: 'Image Preview',
-                description: 'Image box with fit, zoom, lens, comparison slider and fullscreen.',
-                path: '/components/containers/imagepreview',
-                icon: 'tabler:photo',
-            },
-            {
-                title: 'Image Lightbox',
-                description: 'Fullscreen image viewer with zoom, gallery and tools.',
-                path: '/components/containers/imagelightbox',
-                icon: 'tabler:arrows-maximize',
-            },
-        ]
-    }
 ];
 
 export const docsItems = docsSections.flatMap((section) => section.items);
