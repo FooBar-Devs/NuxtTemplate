@@ -43,7 +43,7 @@
 </script>
 
 <template>
-    <div class="p-2 rounded text-xs bg-TBD-bg-dark/10 dark:bg-TBD-bg-light/5">
+    <div class="p-2 rounded text-xs bg-UI-bg-dark/10 dark:bg-UI-bg-light/5">
 
         <template v-if="kind === 'object'">
             <InputsHelpersLabel :label="label"/>
@@ -65,7 +65,7 @@
                     placeholder="null: type a JSON value" @keydown.enter="applyDraft"/>
                 <ButtonsButton slim outline :disabled="!draft.trim()" @click="applyDraft">Set</ButtonsButton>
             </div>
-            <p v-if="draftError" class="text-TBD-error-light dark:text-TBD-error-dark">{{ draftError }}</p>
+            <p v-if="draftError" class="text-UI-error-light dark:text-UI-error-dark">{{ draftError }}</p>
         </div>
 
         <!-- undefined, function, symbol, bigint: shown only -->

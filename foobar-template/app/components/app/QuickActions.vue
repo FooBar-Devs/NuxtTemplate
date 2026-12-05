@@ -120,7 +120,7 @@
                     <!-- decorative: the accessible name and tooltip already say what the button does -->
                     <span v-if="action.badge" aria-hidden="true"
                         class="absolute -bottom-1 -right-1 px-1 rounded text-[0.55rem] font-bold leading-3.5 pointer-events-none
-                            bg-TBD-bg-light text-TBD-text-dark dark:bg-TBD-bg-dark dark:text-TBD-text-light ring-1 ring-TBD-text-dark/20 dark:ring-TBD-text-light/20">
+                            bg-UI-bg-light text-UI-text-dark dark:bg-UI-bg-dark dark:text-UI-text-light ring-1 ring-UI-text-dark/20 dark:ring-UI-text-light/20">
                         {{ action.badge }}
                     </span>
                 </div>

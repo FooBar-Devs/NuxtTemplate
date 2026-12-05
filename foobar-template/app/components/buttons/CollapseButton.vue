@@ -46,7 +46,7 @@
         :aria-controls="controls || undefined"
         class="group relative flex-center transition-500 ease-out outline-none
             not-disabled:cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
-            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-TBD-primary-light dark:focus-visible:outline-TBD-primary-dark"
+            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-UI-primary-light dark:focus-visible:outline-UI-primary-dark"
         :class="[
             wrapperClass,
             vertical
@@ -57,9 +57,9 @@
         <!-- FACE (background colours; primary on hover) -->
         <span class="absolute flex-center-full transition-500 ease-out rounded-md
             shadow-inner-dark dark:shadow-inner-light drop-shadow-dark dark:drop-shadow-light
-            bg-TBD-bg-light dark:bg-TBD-bg-dark text-TBD-text-dark dark:text-TBD-text-light
-            not-group-disabled:group-hover:bg-TBD-primary-light dark:not-group-disabled:group-hover:bg-TBD-primary-dark
-            not-group-disabled:group-hover:text-TBD-text-light dark:not-group-disabled:group-hover:text-TBD-text-dark"
+            bg-UI-bg-light dark:bg-UI-bg-dark text-UI-text-dark dark:text-UI-text-light
+            not-group-disabled:group-hover:bg-UI-primary-light dark:not-group-disabled:group-hover:bg-UI-primary-dark
+            not-group-disabled:group-hover:text-UI-text-light dark:not-group-disabled:group-hover:text-UI-text-dark"
             :class="[
                 buttonClass,
                 // flat side: same rule in both orientations (vertical rotated = horizontal)
@@ -72,8 +72,8 @@
                     : (mirrored ? 'border-l' : 'border-r'),
                 // border colour on the flat side (same rule in both orientations)
                 vertical
-                    ? (mirrored ? 'border-TBD-border-dark dark:border-TBD-border-light' : 'border-TBD-border-light dark:border-TBD-border-dark')
-                    : (mirrored ? 'border-TBD-border-dark dark:border-TBD-border-light' : 'border-TBD-border-light dark:border-TBD-border-dark'),
+                    ? (mirrored ? 'border-UI-border-dark dark:border-UI-border-light' : 'border-UI-border-light dark:border-UI-border-dark')
+                    : (mirrored ? 'border-UI-border-dark dark:border-UI-border-light' : 'border-UI-border-light dark:border-UI-border-dark'),
             ]">
 
             <!-- ARROW ICON -->

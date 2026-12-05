@@ -482,8 +482,8 @@
                             <span class="font-bold opacity-75 uppercase tracking-wide text-2xs">State</span>
                             <span class="flex items-center gap-1 px-2 py-0.5 rounded-full transition-300"
                                 :class="notifications
-                                    ? 'bg-TBD-primary-light dark:bg-TBD-primary-dark text-TBD-text-light dark:text-TBD-text-dark'
-                                    : 'bg-TBD-text-dark/10 dark:bg-TBD-text-light/10'">
+                                    ? 'bg-UI-primary-light dark:bg-UI-primary-dark text-UI-text-light dark:text-UI-text-dark'
+                                    : 'bg-UI-text-dark/10 dark:bg-UI-text-light/10'">
                                 <Icon :name="notifications ? 'tabler:bell' : 'tabler:bell-off'"/>
                                 Notifications {{ notifications ? 'on' : 'off' }}
                             </span>
@@ -498,8 +498,8 @@
                             <span v-for="(enabled, key) in options" :key="key"
                                 class="flex items-center gap-1 px-2 py-0.5 rounded-full transition-300"
                                 :class="enabled
-                                    ? 'bg-TBD-primary-light dark:bg-TBD-primary-dark text-TBD-text-light dark:text-TBD-text-dark'
-                                    : 'bg-TBD-text-dark/10 dark:bg-TBD-text-light/10 opacity-60'">
+                                    ? 'bg-UI-primary-light dark:bg-UI-primary-dark text-UI-text-light dark:text-UI-text-dark'
+                                    : 'bg-UI-text-dark/10 dark:bg-UI-text-light/10 opacity-60'">
                                 <Icon :name="enabled ? 'tabler:check' : 'tabler:x'"/>
                                 {{ optionLabels[key] }}
                             </span>
@@ -532,7 +532,7 @@
                     <div class="flex flex-col gap-3 p-3 rounded-md text-xs input-bg input-ring">
                         <div class="flex items-center justify-between gap-2">
                             <span class="font-bold opacity-75 uppercase tracking-wide text-2xs">State</span>
-                            <span class="px-2 py-0.5 rounded-full bg-TBD-text-dark/10 dark:bg-TBD-text-light/10">
+                            <span class="px-2 py-0.5 rounded-full bg-UI-text-dark/10 dark:bg-UI-text-light/10">
                                 {{ fruits.length }} / {{ fruitOptions.length }} selected
                             </span>
                         </div>
@@ -541,8 +541,8 @@
                             <span v-for="fruit in fruitOptions" :key="fruit.value"
                                 class="flex items-center gap-1 px-2 py-0.5 rounded-full transition-300"
                                 :class="fruits.includes(fruit.value)
-                                    ? 'bg-TBD-primary-light dark:bg-TBD-primary-dark text-TBD-text-light dark:text-TBD-text-dark'
-                                    : 'bg-TBD-text-dark/10 dark:bg-TBD-text-light/10 opacity-60'">
+                                    ? 'bg-UI-primary-light dark:bg-UI-primary-dark text-UI-text-light dark:text-UI-text-dark'
+                                    : 'bg-UI-text-dark/10 dark:bg-UI-text-light/10 opacity-60'">
                                 <Icon :name="fruit.icon"/>
                                 {{ fruit.label }}
                             </span>

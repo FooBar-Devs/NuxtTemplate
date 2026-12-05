@@ -157,8 +157,8 @@
             <!-- STEP DIALOG -->
             <div v-if="step" ref="panel" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-describedby="tutorial-text"
                 class="tutorial-panel fixed pointer-events-auto w-[min(20rem,calc(100vw-1.5rem))] p-5 rounded-xl border shadow-2xl
-                    bg-TBD-bg-light dark:bg-TBD-bg-dark border-TBD-bg-dark/15 dark:border-TBD-bg-light/15
-                    text-TBD-text-dark dark:text-TBD-text-light"
+                    bg-UI-bg-light dark:bg-UI-bg-dark border-UI-bg-dark/15 dark:border-UI-bg-light/15
+                    text-UI-text-dark dark:text-UI-text-light"
                 :class="tutorial.loading && 'opacity-0'"
                 :style="{ left: `${layout.left}px`, top: `${layout.top}px` }">
 
@@ -174,18 +174,18 @@
 
                 <!-- HEADER: step and progress, close -->
                 <div class="flex items-center gap-2 mb-2 pr-7">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-TBD-primary-light dark:text-TBD-primary-dark">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-UI-primary-light dark:text-UI-primary-dark">
                         {{ $t('tutorial.step', { n: tutorial.index + 1, total: tutorial.total }) }}
                     </span>
                     <span class="flex gap-1" aria-hidden="true">
                         <span v-for="i in tutorial.total" :key="i" class="h-1 rounded-full transition-all duration-300"
-                            :class="i - 1 === tutorial.index ? 'w-3 bg-TBD-primary-light dark:bg-TBD-primary-dark' : 'w-1 bg-TBD-text-dark/25 dark:bg-TBD-text-light/25'"/>
+                            :class="i - 1 === tutorial.index ? 'w-3 bg-UI-primary-light dark:bg-UI-primary-dark' : 'w-1 bg-UI-text-dark/25 dark:bg-UI-text-light/25'"/>
                     </span>
                 </div>
                 <button type="button"   :aria-label="$t('tutorial.end')" v-tip="`${$t('tutorial.end')} (Esc)`"
                     class="absolute top-3 right-3 flex-center size-7 rounded-md cursor-pointer opacity-60 transition-300
-                        hover:opacity-100 hover:bg-TBD-bg-dark/10 dark:hover:bg-TBD-bg-light/10
-                        focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-TBD-primary-light dark:focus-visible:outline-TBD-primary-dark"
+                        hover:opacity-100 hover:bg-UI-bg-dark/10 dark:hover:bg-UI-bg-light/10
+                        focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-UI-primary-light dark:focus-visible:outline-UI-primary-dark"
                     @click="endTutorial(false)">
                     <Icon name="tabler:x" aria-hidden="true" class="text-lg"/>
                 </button>
@@ -194,7 +194,7 @@
                 <h2 id="tutorial-title" class="text-lg font-semibold leading-snug mb-2">{{ step.title }}</h2>
                 <p id="tutorial-text" class="text-sm leading-relaxed opacity-85 mb-4 wrap-break-word">
                     <template v-for="(part, i) in parts" :key="i">
-                        <span v-if="part.highlight" class="font-bold text-TBD-primary-light dark:text-TBD-primary-dark">{{ part.text }}</span>
+                        <span v-if="part.highlight" class="font-bold text-UI-primary-light dark:text-UI-primary-dark">{{ part.text }}</span>
                         <template v-else>{{ part.text }}</template>
                     </template>
                 </p>
@@ -218,7 +218,7 @@
 <style scoped>
     /* the cut-out: transparent box, its shadow dims everything else; glides between targets */
     .tutorial-hole {
-        box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--color-TBD-bg-dark) 60%, transparent);
+        box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--color-UI-bg-dark) 60%, transparent);
         transition: left 0.45s cubic-bezier(0.65, 0, 0.25, 1), top 0.45s cubic-bezier(0.65, 0, 0.25, 1),
             width 0.45s cubic-bezier(0.65, 0, 0.25, 1), height 0.45s cubic-bezier(0.65, 0, 0.25, 1), border-radius 0.45s ease;
     }
@@ -231,14 +231,14 @@
     }
     .tutorial-ring {
         padding: 2px;
-        background: conic-gradient(from var(--tutorial-angle), transparent 0 55%, var(--color-TBD-primary-light) 80%, transparent 100%);
+        background: conic-gradient(from var(--tutorial-angle), transparent 0 55%, var(--color-UI-primary-light) 80%, transparent 100%);
         mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
         animation: tutorial-spin 2.5s linear infinite;
         transition: left 0.45s cubic-bezier(0.65, 0, 0.25, 1), top 0.45s cubic-bezier(0.65, 0, 0.25, 1),
             width 0.45s cubic-bezier(0.65, 0, 0.25, 1), height 0.45s cubic-bezier(0.65, 0, 0.25, 1);
     }
     .dark .tutorial-ring {
-        background: conic-gradient(from var(--tutorial-angle), transparent 0 55%, var(--color-TBD-primary-dark) 80%, transparent 100%);
+        background: conic-gradient(from var(--tutorial-angle), transparent 0 55%, var(--color-UI-primary-dark) 80%, transparent 100%);
     }
     @keyframes tutorial-spin {
         to { --tutorial-angle: 360deg; }
@@ -254,7 +254,7 @@
 
     @media (prefers-reduced-motion: reduce) {
         .tutorial-hole, .tutorial-ring, .tutorial-panel { transition: opacity 0.2s ease; }
-        .tutorial-ring { animation: none; background: var(--color-TBD-primary-light); }
-        .dark .tutorial-ring { background: var(--color-TBD-primary-dark); }
+        .tutorial-ring { animation: none; background: var(--color-UI-primary-light); }
+        .dark .tutorial-ring { background: var(--color-UI-primary-dark); }
     }
 </style>

@@ -26,7 +26,7 @@
     ];
 
     const basicExample =`                        
-<div class="flex items-center gap-2 h-full overflow-hidden transition-300 bg-TBD-bg-light dark:bg-TBD-bg-dark"
+<div class="flex items-center gap-2 h-full overflow-hidden transition-300 bg-UI-bg-light dark:bg-UI-bg-dark"
     :class="!modelValue ? 'w-3' : 'w-full'">
 
     <ButtonsCollapseButton v-model="modelValue"/>
@@ -44,7 +44,7 @@ const liveExample =`
         flip ? 'flex-row-reverse' : 'flex-row'">
     <!-- COLLAPSE BUTTON PREVIEW -->
     <div class="flex items-center gap-2 overflow-hidden transition-300
-        bg-TBD-bg-light dark:bg-TBD-bg-dark rounded"
+        bg-UI-bg-light dark:bg-UI-bg-dark rounded"
         :class="[
 
             // Adjusts the flex direction based on orientation and flip props
@@ -96,7 +96,7 @@ const liveExample =`
 
                 <div class="flex items-center gap-3 h-16">
 
-                    <div class="flex items-center gap-2 h-full overflow-hidden transition-300 bg-TBD-bg-light dark:bg-TBD-bg-dark"
+                    <div class="flex items-center gap-2 h-full overflow-hidden transition-300 bg-UI-bg-light dark:bg-UI-bg-dark"
                         :class="!modelValue ? 'w-3' : 'w-full'">
 
                         <ButtonsCollapseButton v-model="modelValue"/>
@@ -140,7 +140,7 @@ const liveExample =`
                         
                         <!-- COLLAPSE BUTTON PREVIEW -->
                         <div class="flex items-center gap-2 overflow-hidden transition-300
-                            bg-TBD-bg-light dark:bg-TBD-bg-dark rounded"
+                            bg-UI-bg-light dark:bg-UI-bg-dark rounded"
                             :class="[
                                 // Adjusts the flex direction based on orientation and flip props
                                 vertical

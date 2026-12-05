@@ -37,7 +37,7 @@
 <template>
     <!-- RIGHT SIDEBAR: properties -->
     <div ref="rightPanelEl" class="absolute right-2 top-14 bottom-2 z-20 flex">
-        <ContainersBlock collapsable flip expanded-class="min-w-76 p-3! pr-5! bg-TBD-bg-light/75 dark:bg-TBD-bg-dark/75">
+        <ContainersBlock collapsable flip expanded-class="min-w-76 p-3! pr-5! bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
             <div class="flex flex-col gap-3 grow min-h-0 min-w-64 overflow-y-auto overflow-x-hidden">
                 <template v-if="current">
                     <div :key="formKey" class="flex flex-col gap-3 grow">
@@ -58,7 +58,7 @@
                                     :round="2" :increment="0.5" :min="0.1" :prevent-null="false"/>
                                 <button type="button" class="flex-center size-7 shrink-0 rounded-md cursor-pointer transition-300"
                                     :class="lockAspect
-                                        ? 'text-TBD-primary-light dark:text-TBD-primary-dark bg-TBD-primary-light/10 dark:bg-TBD-primary-dark/10'
+                                        ? 'text-UI-primary-light dark:text-UI-primary-dark bg-UI-primary-light/10 dark:bg-UI-primary-dark/10'
                                         : 'opacity-60 hover:opacity-100'"
                                      v-tip="lockAspect ? $t('editor.props.aspectLocked') : $t('editor.props.aspectUnlocked')"
                                     @click="lockAspect = !lockAspect">
@@ -97,7 +97,7 @@
                         <label class="flex flex-col gap-1 text-xs font-semibold">
                             <span class="flex justify-between">{{ $t('editor.props.opacity') }} <span class="opacity-60">{{ opacity }}%</span></span>
                             <input type="range" min="0" max="100" :value="opacity"
-                                class="accent-TBD-primary-light dark:accent-TBD-primary-dark cursor-pointer"
+                                class="accent-UI-primary-light dark:accent-UI-primary-dark cursor-pointer"
                                 @input="opacity = Number(($event.target as HTMLInputElement).value)"/>
                         </label>
 
@@ -105,7 +105,7 @@
                         <label class="flex flex-col gap-1 text-xs font-semibold">
                             <span class="flex justify-between">{{ $t('editor.props.blur') }} <span class="opacity-60">{{ blur }}px</span></span>
                             <input type="range" min="0" max="32" :value="blur"
-                                class="accent-TBD-primary-light dark:accent-TBD-primary-dark cursor-pointer"
+                                class="accent-UI-primary-light dark:accent-UI-primary-dark cursor-pointer"
                                 @input="blur = Number(($event.target as HTMLInputElement).value)"/>
                         </label>
 
@@ -123,12 +123,12 @@
                                 <button v-for="mode in FIT_MODES" :key="mode.value" type="button"
                                     class="flex flex-col items-center gap-1 p-1 rounded-lg border-2 cursor-pointer transition-300"
                                     :class="objectFit === mode.value
-                                        ? 'border-TBD-primary-light dark:border-TBD-primary-dark bg-TBD-primary-light/10 dark:bg-TBD-primary-dark/10'
-                                        : 'border-transparent hover:border-TBD-bg-dark/20 dark:hover:border-TBD-bg-light/20'"
+                                        ? 'border-UI-primary-light dark:border-UI-primary-dark bg-UI-primary-light/10 dark:bg-UI-primary-dark/10'
+                                        : 'border-transparent hover:border-UI-bg-dark/20 dark:hover:border-UI-bg-light/20'"
                                     v-tip="`object-fit: ${mode.value}`"
                                     @click="objectFit = mode.value">
                                     <!-- frame with the image box proportions -->
-                                    <div class="relative w-full overflow-hidden rounded ring-1 ring-TBD-bg-dark/20 dark:ring-TBD-bg-light/20"
+                                    <div class="relative w-full overflow-hidden rounded ring-1 ring-UI-bg-dark/20 dark:ring-UI-bg-light/20"
                                         :style="{
                                             aspectRatio: '4 / 3',
                                             background: 'repeating-conic-gradient(rgb(128 128 128 / .15) 0 25%, transparent 0 50%) 0 0 / 8px 8px',

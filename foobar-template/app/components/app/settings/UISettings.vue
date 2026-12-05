@@ -7,7 +7,7 @@
 
     debouncedWatch(
         () => themeStore.uiSettings.radiusSize, async () => {
-            document.documentElement.style.setProperty('--color-TBD-radius-TBD-scale', themeStore.uiSettings.radiusSize.toString());
+            document.documentElement.style.setProperty('--color-UI-radius-UI-scale', themeStore.uiSettings.radiusSize.toString());
         }, 'radiusSize'
     );
 </script>
@@ -33,7 +33,7 @@
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 
                         :class="themeStore.uiSettings.blurStrength == 8 ? 'opacity-25 pointer-events-none active:hover:rotate-0' : ''"
                         @mouseenter="setTooltip($t('common.resetToDefault'))" @mouseleave="setTooltip()"/>
-                    <Slider class="my-2 min-h-2 h-2 w-full self-center tbd-slider"
+                    <Slider class="my-2 min-h-2 h-2 w-full self-center ui-slider"
                         v-model="themeStore.uiSettings.blurStrength" :min="1" :max="100"
                         showTooltip="focus" :merge="1" :lazy="false"/>
                 </div>
@@ -46,7 +46,7 @@
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 
                         :class="themeStore.uiSettings.cardOpacity == 0.25 ? 'opacity-25 pointer-events-none active:hover:rotate-0' : ''"
                         @mouseenter="setTooltip($t('common.resetToDefault'))" @mouseleave="setTooltip()"/>
-                    <Slider class="my-2 min-h-2 h-2 w-full self-center tbd-slider"
+                    <Slider class="my-2 min-h-2 h-2 w-full self-center ui-slider"
                         v-model="themeStore.uiSettings.cardOpacity" :min="0" :max="1"
                         showTooltip="focus" :merge="0.1" :lazy="false" :step="-1"/>
                 </div>
@@ -59,7 +59,7 @@
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 
                         :class="themeStore.uiSettings.radiusSize == 1 ? 'opacity-25 pointer-events-none active:hover:rotate-0' : ''"
                         @mouseenter="setTooltip($t('common.resetToDefault'))" @mouseleave="setTooltip()"/>
-                    <Slider class="my-2 min-h-2 h-2 w-full self-center tbd-slider"
+                    <Slider class="my-2 min-h-2 h-2 w-full self-center ui-slider"
                         v-model="themeStore.uiSettings.radiusSize" :min="0" :max="4"
                         showTooltip="focus" :merge="1" :lazy="false" :step="-1"/>
                 </div>

@@ -238,7 +238,7 @@
                     <!-- MAX LENGTH COUNTER INSIDE -->
                     <div v-if="hasCounter && !outsideCounter" aria-hidden="true"
                         class="absolute text-2xs py-px px-1 rounded transition-300 bottom-0.5 right-2 backdrop-blur-sm"
-                        :class="{ 'text-TBD-error-light dark:text-TBD-error-dark font-bold' : nearLimit }">
+                        :class="{ 'text-UI-error-light dark:text-UI-error-dark font-bold' : nearLimit }">
                         <span class="opacity-50">{{ valueLength }} / {{ maxlength }}</span>
                     </div>
 
@@ -277,7 +277,7 @@
                             : 'input-bg-error input-ring-error input-text-error',
 
                         // near-limit warning
-                        { 'text-TBD-error-light! dark:text-TBD-error-dark! font-bold' : nearLimit },
+                        { 'text-UI-error-light! dark:text-UI-error-dark! font-bold' : nearLimit },
 
                         // disabled state opacity
                         { 'opacity-25' : disabled },

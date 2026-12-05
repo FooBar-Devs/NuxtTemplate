@@ -31,9 +31,9 @@
 
     // the surface without any shadow (shadows are separate, so every variant can turn them on or off)
     const surface = computed(() => ({
-        field: 'bg-TBD-bg-light/50 dark:bg-TBD-bg-dark/25 input-ring',
-        glass: 'border border-TBD-bg-dark/10 dark:border-TBD-bg-light/10',
-        solid: 'bg-TBD-bg-light dark:bg-TBD-bg-dark',
+        field: 'bg-UI-bg-light/50 dark:bg-UI-bg-dark/25 input-ring',
+        glass: 'border border-UI-bg-dark/10 dark:border-UI-bg-light/10',
+        solid: 'bg-UI-bg-light dark:bg-UI-bg-dark',
     })[props.variant]);
 
     const shadowLevel = computed<CardShadow>(() => {
@@ -71,7 +71,7 @@
         <!-- BADGE LAYOUT: tinted icon square, text beside it -->
         <div v-if="hasHeader && badge && icon" class="flex gap-3">
             <span aria-hidden="true" class="flex-center shrink-0 size-9 rounded-lg
-                bg-TBD-primary-light/15 text-TBD-primary-light dark:bg-TBD-primary-dark/15 dark:text-TBD-primary-dark">
+                bg-UI-primary-light/15 text-UI-primary-light dark:bg-UI-primary-dark/15 dark:text-UI-primary-dark">
                 <Icon :name="icon" class="text-xl"/>
             </span>
             <div class="flex flex-col gap-0.5 min-w-0">
@@ -86,7 +86,7 @@
         <template v-else-if="hasHeader">
             <p v-if="eyebrow" class="text-2xs uppercase tracking-ultrawide font-bold opacity-75">{{ eyebrow }}</p>
             <div v-if="icon || title || $slots.title" class="flex items-center gap-2">
-                <Icon v-if="icon" :name="icon" aria-hidden="true" class="shrink-0 text-xl text-TBD-primary-light dark:text-TBD-primary-dark"/>
+                <Icon v-if="icon" :name="icon" aria-hidden="true" class="shrink-0 text-xl text-UI-primary-light dark:text-UI-primary-dark"/>
                 <p class="font-bold"><slot name="title">{{ title }}</slot></p>
             </div>
             <p v-if="text" class="text-xs opacity-80">{{ text }}</p>

@@ -116,10 +116,10 @@
             :class="[tooltip.active ? 'opacity-100' : 'opacity-0', tooltip.css, {'dark' : themeStore.isDarkMode}]" 
             class="z-20000 fixed pointer-events-none flex justify-center transition-opacity duration-300">
 
-            <div id="tooltip" class="rounded dark:bg-TBD-bg-dark/50 bg-TBD-bg-light/50 
-                dark:text-TBD-text-light text-TBD-text-dark px-2 py-1 flex justify-left 
-                items-left absolute w-fit border ring-1 dark:ring-TBD-bg-dark 
-                ring-TBD-bg-light dark:border-TBD-bg-light border-TBD-bg-dark 
+            <div id="tooltip" class="rounded dark:bg-UI-bg-dark/50 bg-UI-bg-light/50 
+                dark:text-UI-text-light text-UI-text-dark px-2 py-1 flex justify-left 
+                items-left absolute w-fit border ring-1 dark:ring-UI-bg-dark 
+                ring-UI-bg-light dark:border-UI-bg-light border-UI-bg-dark 
                 font-bold dark:font-normal drop-shadow-lg transition-500 backdrop-blur-sm">
                 <div class="text-xs w-fit whitespace-nowrap" :innerHTML="safeContent"></div>
             </div>

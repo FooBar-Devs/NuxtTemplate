@@ -25,7 +25,7 @@
     <!-- HEADER -->
     <div ref="headerEl" class="absolute top-0 w-full px-2.5 z-30">
         <ContainersBlock class="absolute top-1.5 flex items-center gap-3 px-3 py-1.5
-            bg-TBD-bg-light/75 dark:bg-TBD-bg-dark/75">
+            bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
 
             <p class="font-bold text-sm whitespace-nowrap">{{ $t('editor.title') }}</p>
 

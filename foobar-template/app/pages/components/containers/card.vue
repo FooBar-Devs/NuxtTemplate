@@ -18,8 +18,8 @@
     const paddingTabs = [{ value: 'sm', label: 'sm' }, { value: 'md', label: 'md' }, { value: 'lg', label: 'lg' }];
 
     const swatches = [
-        { name: 'Primary', swatch: 'bg-TBD-primary-light dark:bg-TBD-primary-dark' },
-        { name: 'Error', swatch: 'bg-TBD-error-light dark:bg-TBD-error-dark' },
+        { name: 'Primary', swatch: 'bg-UI-primary-light dark:bg-UI-primary-dark' },
+        { name: 'Error', swatch: 'bg-UI-error-light dark:bg-UI-error-dark' },
     ];
 
     const documentedProps = [
@@ -74,7 +74,7 @@
         custom: `
 <!-- content only: no header props -->
 <ContainersCard row padding="sm">
-    <div class="size-10 rounded-md bg-TBD-primary-light dark:bg-TBD-primary-dark"/>
+    <div class="size-10 rounded-md bg-UI-primary-light dark:bg-UI-primary-dark"/>
     <span class="font-bold text-xs">Primary</span>
 </ContainersCard>
 

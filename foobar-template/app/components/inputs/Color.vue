@@ -206,30 +206,30 @@
         const bg = dark ? 'bg-dark' : 'bg-light';
         const primary = dark ? 'primary-dark' : 'primary-light';
         return {
-            '--cp-primary': `var(--color-TBD-${primary})`,
-            '--cp-container-bg': `color-mix(in srgb, var(--color-TBD-${bg}) ${dark ? 75 : 50}%, transparent)`,
-            '--cp-select-color': `color-mix(in srgb, var(--color-TBD-${primary}) 75%, transparent)`,
-            '--cp-range-border': dark ? 'var(--color-TBD-text-dark)' : 'var(--color-TBD-bg-light)',
-            '--cp-range-shadow': `var(--color-TBD-${primary})`,
-            '--cp-container-shadow': `color-mix(in srgb, var(--color-TBD-${dark ? 'bg-light' : 'bg-dark'}) 25%, transparent)`,
-            '--cp-gray-100': `color-mix(in srgb, var(--color-TBD-${text}) 25%, transparent)`,
-            '--cp-gray-200': `color-mix(in srgb, var(--color-TBD-${text}) 25%, transparent)`,
-            '--cp-gray-300': `color-mix(in srgb, var(--color-TBD-${text}) 50%, transparent)`,
-            '--cp-gray-400': `color-mix(in srgb, var(--color-TBD-${text}) 50%, transparent)`,
-            '--cp-gray-500': `var(--color-TBD-${text})`,
-            '--cp-gray-600': `var(--color-TBD-${text})`,
-            '--cp-gray-700': `var(--color-TBD-${text})`,
-            '--cp-gray-800': `var(--color-TBD-${text})`,
-            '--cp-gray-900': `var(--color-TBD-${text})`,
-            '--cp-inverse-dark': 'color-mix(in srgb, var(--color-TBD-text-light) 25%, transparent)',
-            '--cp-inverse-white': 'color-mix(in srgb, var(--color-TBD-text-light) 50%, transparent)',
+            '--cp-primary': `var(--color-UI-${primary})`,
+            '--cp-container-bg': `color-mix(in srgb, var(--color-UI-${bg}) ${dark ? 75 : 50}%, transparent)`,
+            '--cp-select-color': `color-mix(in srgb, var(--color-UI-${primary}) 75%, transparent)`,
+            '--cp-range-border': dark ? 'var(--color-UI-text-dark)' : 'var(--color-UI-bg-light)',
+            '--cp-range-shadow': `var(--color-UI-${primary})`,
+            '--cp-container-shadow': `color-mix(in srgb, var(--color-UI-${dark ? 'bg-light' : 'bg-dark'}) 25%, transparent)`,
+            '--cp-gray-100': `color-mix(in srgb, var(--color-UI-${text}) 25%, transparent)`,
+            '--cp-gray-200': `color-mix(in srgb, var(--color-UI-${text}) 25%, transparent)`,
+            '--cp-gray-300': `color-mix(in srgb, var(--color-UI-${text}) 50%, transparent)`,
+            '--cp-gray-400': `color-mix(in srgb, var(--color-UI-${text}) 50%, transparent)`,
+            '--cp-gray-500': `var(--color-UI-${text})`,
+            '--cp-gray-600': `var(--color-UI-${text})`,
+            '--cp-gray-700': `var(--color-UI-${text})`,
+            '--cp-gray-800': `var(--color-UI-${text})`,
+            '--cp-gray-900': `var(--color-UI-${text})`,
+            '--cp-inverse-dark': 'color-mix(in srgb, var(--color-UI-text-light) 25%, transparent)',
+            '--cp-inverse-white': 'color-mix(in srgb, var(--color-UI-text-light) 50%, transparent)',
 
             // own variables for the overrides below (one block for both modes)
-            '--tbd-cp-text': `var(--color-TBD-${text})`,
-                        '--tbd-cp-bg': `var(--color-TBD-${bg})`,
-            '--tbd-cp-border': `color-mix(in srgb, var(--color-TBD-${dark ? 'bg-light' : 'bg-dark'}) 25%, transparent)`,
-            '--tbd-cp-primary': `var(--color-TBD-${primary})`,
-            '--tbd-cp-on-primary': `var(--color-TBD-${dark ? 'text-dark' : 'text-light'})`,
+            '--UI-cp-text': `var(--color-UI-${text})`,
+                        '--UI-cp-bg': `var(--color-UI-${bg})`,
+            '--UI-cp-border': `color-mix(in srgb, var(--color-UI-${dark ? 'bg-light' : 'bg-dark'}) 25%, transparent)`,
+            '--UI-cp-primary': `var(--color-UI-${primary})`,
+            '--UI-cp-on-primary': `var(--color-UI-${dark ? 'text-dark' : 'text-light'})`,
         };
     });
 </script>
@@ -241,7 +241,7 @@
             <!-- SWATCH -->
             <button ref="swatchRef" type="button" :id="name" :name="name"
                 class="shrink-0 rounded-sm ring transition-150 outline-none
-                    focus-visible:ring-2 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+                    focus-visible:ring-2 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                 :class="[
                     disabled ? 'opacity-25 cursor-not-allowed'
                         : readonly ? 'opacity-50 cursor-default'
@@ -258,14 +258,14 @@
             <!-- LABEL -->
             <label v-if="label" :for="name" class="text-xs pt-0.5"
 :class="disabled ? 'opacity-25 cursor-not-allowed' : readonly ? 'cursor-default' : 'cursor-pointer'">
-                {{ label }}<span v-if="required" class="text-TBD-error-light dark:text-TBD-error-dark"> *</span>
+                {{ label }}<span v-if="required" class="text-UI-error-light dark:text-UI-error-dark"> *</span>
             </label>
 
             <!-- VALUE TEXT -->
             <input v-if="showValue && editable && !readonly && !disabled" type="text" spellcheck="false"
                 :value="draft ?? modelValue" :aria-label="$t('ui.color.value', { label: label || $t('ui.color.color') })"
                 class="min-w-0 flex-1 bg-transparent font-mono text-2xs opacity-75 outline-none rounded px-1 py-0.5
-                    input-ring focus:ring-TBD-primary-light dark:focus:ring-TBD-primary-dark"
+                    input-ring focus:ring-UI-primary-light dark:focus:ring-UI-primary-dark"
                 @input="draft = ($event.target as HTMLInputElement).value"
                 @keydown.enter.prevent="commitDraft" @keydown.esc="draft = null" @blur="commitDraft"/>
             <span v-else-if="showValue" class="min-w-0 truncate font-mono text-2xs opacity-75" :title="modelValue">
@@ -284,7 +284,7 @@
             <Transition enter-active-class="transition-opacity duration-300 ease-in-out" enter-from-class="opacity-0"
                 leave-active-class="transition-opacity duration-300 ease-in-out" leave-to-class="opacity-0">
                 <div v-if="active" ref="pickerEl" role="dialog" :aria-label="label ? $t('ui.color.pickerNamed', { label }) : $t('ui.color.picker')"
-                    class="tbd-color-picker fixed z-10" :style="gadgetStyles">
+                    class="ui-color-picker fixed z-10" :style="gadgetStyles">
 
                     <!-- theme variables inline on the picker root: they must beat the library's own [cp-theme] variables -->
                     <ColorPicker v-model="color"
@@ -298,7 +298,7 @@
                         :inputType="inputType"
                         :mode="mode"
                         :theme="themeStore.isDarkMode ? 'dark' : 'light'"
-                        class="backdrop-blur-sm outline-TBD-bg-dark/5 dark:outline-TBD-bg-light/10"
+                        class="backdrop-blur-sm outline-UI-bg-dark/5 dark:outline-UI-bg-light/10"
                         :style="colorPickerTheme"/>
                 </div>
             </Transition>
@@ -307,39 +307,39 @@
 </template>
 
 <style lang="scss">
-    // Overrides for the picker library's internals (one block for light and dark, colours come from --tbd-cp-* variables)
-    .tbd-color-picker .ck-cp-container {
+    // Overrides for the picker library's internals (one block for light and dark, colours come from --UI-cp-* variables)
+    .ui-color-picker .ck-cp-container {
         backdrop-filter: blur(8px);
         background-color: var(--cp-container-bg);
 
         * {
-            fill: var(--tbd-cp-text);
-            border-color: var(--tbd-cp-border);
+            fill: var(--UI-cp-text);
+            border-color: var(--UI-cp-border);
         }
 
         .ck-cp-input-label, button, input, .ck-gradient-set-label, .cp-btn, .ck-cp-local-color-container * {
-            color: var(--tbd-cp-text);
+            color: var(--UI-cp-text);
         }
 
         .ck-cp-linear-angle-container input[type="range"] {
-            background-color: var(--tbd-cp-bg);
-            outline: 1px solid color-mix(in srgb, var(--tbd-cp-text) 25%, transparent);
+            background-color: var(--UI-cp-bg);
+            outline: 1px solid color-mix(in srgb, var(--UI-cp-text) 25%, transparent);
         }
         .opacity_slider, .picker-hue-range-slider {
-            outline: 1px solid color-mix(in srgb, var(--tbd-cp-text) 25%, transparent);
+            outline: 1px solid color-mix(in srgb, var(--UI-cp-text) 25%, transparent);
         }
 
         .ck-gradient-set-label span {
             position: relative;
             left: 18px;
-            color: var(--tbd-cp-primary);
+            color: var(--UI-cp-primary);
             &::before {
                 position: absolute;
                 bottom: -7px;
                 left: -22px;
                 font-weight: bold;
                 font-size: 24px;
-                color: var(--tbd-cp-text);
+                color: var(--UI-cp-text);
             }
         }
 
@@ -348,7 +348,7 @@
         }
         .ck-cp-input-label {
             border-radius: .25rem;
-            background-color: var(--tbd-cp-bg);
+            background-color: var(--UI-cp-bg);
         }
 
         .ck-cp-input-checkbox-checked,
@@ -358,8 +358,8 @@
             margin-top: 1px;
         }
         .ck-cp-input-checkbox-checked {
-            background-color: var(--tbd-cp-primary);
-            * { fill: var(--tbd-cp-on-primary); }
+            background-color: var(--UI-cp-primary);
+            * { fill: var(--UI-cp-on-primary); }
         }
 
         #cp-btn-eyedropper,
@@ -381,21 +381,21 @@
         .cp-btn {
             transition: all .1s ease-in-out;
             cursor: pointer;
-            &:hover { background-color: color-mix(in srgb, var(--tbd-cp-text) 10%, transparent); }
+            &:hover { background-color: color-mix(in srgb, var(--UI-cp-text) 10%, transparent); }
         }
 
         .ck-cp-color-item,
         .cp-btn-save-color {
             transition: all .1s ease-in-out;
-            border: 1px solid color-mix(in srgb, var(--tbd-cp-text) 50%, transparent);
+            border: 1px solid color-mix(in srgb, var(--UI-cp-text) 50%, transparent);
             &:hover {
                 scale: 1.1;
-                border-color: color-mix(in srgb, var(--tbd-cp-text) 75%, transparent);
+                border-color: color-mix(in srgb, var(--UI-cp-text) 75%, transparent);
             }
         }
         .cp-btn-save-color:hover {
-            background-color: var(--tbd-cp-bg);
-            color: var(--tbd-cp-text);
+            background-color: var(--UI-cp-bg);
+            color: var(--UI-cp-text);
         }
     }
 </style>

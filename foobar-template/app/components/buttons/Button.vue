@@ -3,51 +3,51 @@
 
     // Solid button background styles
     const ButtonBackground = {
-        primary: "bg-TBD-primary-light dark:bg-TBD-primary-dark text-TBD-text-light dark:text-TBD-text-dark",
-        secondary: "bg-TBD-secondary-light dark:bg-TBD-secondary-dark text-TBD-text-light dark:text-TBD-text-dark",
-        error: "bg-TBD-error-light/75 dark:bg-TBD-error-dark/75 text-TBD-text-light dark:text-TBD-text-dark",
-        warning: "bg-TBD-warning-light/75 dark:bg-TBD-warning-dark/75 text-TBD-text-light dark:text-TBD-text-dark",
-        confirm: "bg-TBD-confirm-light/75 dark:bg-TBD-confirm-dark/75 text-TBD-text-light dark:text-TBD-text-dark",
-        neutral: `bg-TBD-text-dark/10 dark:bg-TBD-text-light/10
-            text-TBD-text-dark/80 dark:text-TBD-text-light/80
-            not-disabled:hover:text-TBD-text-dark dark:not-disabled:hover:text-TBD-text-light`,
+        primary: "bg-UI-primary-light dark:bg-UI-primary-dark text-UI-text-light dark:text-UI-text-dark",
+        secondary: "bg-UI-secondary-light dark:bg-UI-secondary-dark text-UI-text-light dark:text-UI-text-dark",
+        error: "bg-UI-error-light/75 dark:bg-UI-error-dark/75 text-UI-text-light dark:text-UI-text-dark",
+        warning: "bg-UI-warning-light/75 dark:bg-UI-warning-dark/75 text-UI-text-light dark:text-UI-text-dark",
+        confirm: "bg-UI-confirm-light/75 dark:bg-UI-confirm-dark/75 text-UI-text-light dark:text-UI-text-dark",
+        neutral: `bg-UI-text-dark/10 dark:bg-UI-text-light/10
+            text-UI-text-dark/80 dark:text-UI-text-light/80
+            not-disabled:hover:text-UI-text-dark dark:not-disabled:hover:text-UI-text-light`,
     };
 
     // Hover overlay styles for filled buttons
     const ButtonHover = {
-        primary: "bg-TBD-secondary-light dark:bg-TBD-secondary-dark",
-        secondary: "bg-TBD-primary-light dark:bg-TBD-primary-dark",
-        error: "bg-TBD-error-light dark:bg-TBD-error-dark",
-        warning: "bg-TBD-warning-light dark:bg-TBD-warning-dark",
-        confirm: "bg-TBD-confirm-light dark:bg-TBD-confirm-dark",
-        neutral: "bg-TBD-bg-dark/10 dark:bg-TBD-bg-light/10",
+        primary: "bg-UI-secondary-light dark:bg-UI-secondary-dark",
+        secondary: "bg-UI-primary-light dark:bg-UI-primary-dark",
+        error: "bg-UI-error-light dark:bg-UI-error-dark",
+        warning: "bg-UI-warning-light dark:bg-UI-warning-dark",
+        confirm: "bg-UI-confirm-light dark:bg-UI-confirm-dark",
+        neutral: "bg-UI-bg-dark/10 dark:bg-UI-bg-light/10",
     };
 
     // Outline button styles (ring + text); status colours go from 75% to full on hover
     const ButtonOutline = {
         primary: {
-            ring: "ring-TBD-primary-light not-disabled:hover:ring-TBD-secondary-light dark:ring-TBD-primary-dark dark:not-disabled:hover:ring-TBD-secondary-dark",
-            text: "text-TBD-primary-light dark:text-TBD-primary-dark not-group-disabled/button:group-hover/button:text-TBD-secondary-light dark:not-group-disabled/button:group-hover/button:text-TBD-secondary-dark"
+            ring: "ring-UI-primary-light not-disabled:hover:ring-UI-secondary-light dark:ring-UI-primary-dark dark:not-disabled:hover:ring-UI-secondary-dark",
+            text: "text-UI-primary-light dark:text-UI-primary-dark not-group-disabled/button:group-hover/button:text-UI-secondary-light dark:not-group-disabled/button:group-hover/button:text-UI-secondary-dark"
         },
         secondary: {
-            ring: "ring-TBD-secondary-light not-disabled:hover:ring-TBD-primary-light dark:ring-TBD-secondary-dark dark:not-disabled:hover:ring-TBD-primary-dark",
-            text: "text-TBD-secondary-light dark:text-TBD-secondary-dark not-group-disabled/button:group-hover/button:text-TBD-primary-light dark:not-group-disabled/button:group-hover/button:text-TBD-primary-dark"
+            ring: "ring-UI-secondary-light not-disabled:hover:ring-UI-primary-light dark:ring-UI-secondary-dark dark:not-disabled:hover:ring-UI-primary-dark",
+            text: "text-UI-secondary-light dark:text-UI-secondary-dark not-group-disabled/button:group-hover/button:text-UI-primary-light dark:not-group-disabled/button:group-hover/button:text-UI-primary-dark"
         },
         error: {
-            ring: "ring-TBD-error-light/75 not-disabled:hover:ring-TBD-error-light dark:ring-TBD-error-dark/75 dark:not-disabled:hover:ring-TBD-error-dark",
-            text: "text-TBD-error-light/75 not-group-disabled/button:group-hover/button:text-TBD-error-light dark:text-TBD-error-dark/75 dark:not-group-disabled/button:group-hover/button:text-TBD-error-dark"
+            ring: "ring-UI-error-light/75 not-disabled:hover:ring-UI-error-light dark:ring-UI-error-dark/75 dark:not-disabled:hover:ring-UI-error-dark",
+            text: "text-UI-error-light/75 not-group-disabled/button:group-hover/button:text-UI-error-light dark:text-UI-error-dark/75 dark:not-group-disabled/button:group-hover/button:text-UI-error-dark"
         },
         warning: {
-            ring: "ring-TBD-warning-light/75 not-disabled:hover:ring-TBD-warning-light dark:ring-TBD-warning-dark/75 dark:not-disabled:hover:ring-TBD-warning-dark",
-            text: "text-TBD-warning-light/75 not-group-disabled/button:group-hover/button:text-TBD-warning-light dark:text-TBD-warning-dark/75 dark:not-group-disabled/button:group-hover/button:text-TBD-warning-dark"
+            ring: "ring-UI-warning-light/75 not-disabled:hover:ring-UI-warning-light dark:ring-UI-warning-dark/75 dark:not-disabled:hover:ring-UI-warning-dark",
+            text: "text-UI-warning-light/75 not-group-disabled/button:group-hover/button:text-UI-warning-light dark:text-UI-warning-dark/75 dark:not-group-disabled/button:group-hover/button:text-UI-warning-dark"
         },
         confirm: {
-            ring: "ring-TBD-confirm-light/75 not-disabled:hover:ring-TBD-confirm-light dark:ring-TBD-confirm-dark/75 dark:not-disabled:hover:ring-TBD-confirm-dark",
-            text: "text-TBD-confirm-light/75 not-group-disabled/button:group-hover/button:text-TBD-confirm-light dark:text-TBD-confirm-dark/75 dark:not-group-disabled/button:group-hover/button:text-TBD-confirm-dark"
+            ring: "ring-UI-confirm-light/75 not-disabled:hover:ring-UI-confirm-light dark:ring-UI-confirm-dark/75 dark:not-disabled:hover:ring-UI-confirm-dark",
+            text: "text-UI-confirm-light/75 not-group-disabled/button:group-hover/button:text-UI-confirm-light dark:text-UI-confirm-dark/75 dark:not-group-disabled/button:group-hover/button:text-UI-confirm-dark"
         },
         neutral: {
-            ring: "ring-TBD-text-dark/60 not-disabled:hover:ring-TBD-text-dark dark:ring-TBD-text-light/60 dark:not-disabled:hover:ring-TBD-text-light",
-            text: "text-TBD-text-dark/75 not-group-disabled/button:group-hover/button:text-TBD-text-dark dark:text-TBD-text-light/75 dark:not-group-disabled/button:group-hover/button:text-TBD-text-light"
+            ring: "ring-UI-text-dark/60 not-disabled:hover:ring-UI-text-dark dark:ring-UI-text-light/60 dark:not-disabled:hover:ring-UI-text-light",
+            text: "text-UI-text-dark/75 not-group-disabled/button:group-hover/button:text-UI-text-dark dark:text-UI-text-light/75 dark:not-group-disabled/button:group-hover/button:text-UI-text-light"
         }
     };
 
@@ -131,7 +131,7 @@
         :aria-busy="loading || undefined"
         class="inline-block active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed backdrop-blur-sm
             transition-300 group/button relative overflow-hidden rounded-md cursor-pointer outline-none
-            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-TBD-primary-light dark:focus-visible:outline-TBD-primary-dark"
+            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-UI-primary-light dark:focus-visible:outline-UI-primary-dark"
         :class="[
             sizeClass,
 

@@ -368,11 +368,11 @@
 
                 <!-- SIDE ARROW: DECREASE -->
                 <button v-if="sideArrows" type="button" tabindex="-1" aria-hidden="true"
-                    class="flex-center shrink-0 cursor-pointer touch-none transition-300 hover:text-TBD-primary-light/75 dark:hover:text-TBD-primary-dark"
+                    class="flex-center shrink-0 cursor-pointer touch-none transition-300 hover:text-UI-primary-light/75 dark:hover:text-UI-primary-dark"
                     :class="[
                         slim ? 'text-lg' : 'text-2xl',
                         { 'pointer-events-none': disabled || readonly },
-                        errorMessage ? '' : 'text-TBD-text-dark/75 dark:text-TBD-text-light/50',
+                        errorMessage ? '' : 'text-UI-text-dark/75 dark:text-UI-text-light/50',
                     ]"
                     @pointerdown.prevent="startHold(false, $event)" @mousedown.prevent>
                     <Icon name="tabler:chevron-left"/>
@@ -405,11 +405,11 @@
 
                 <!-- SIDE ARROW: INCREASE -->
                 <button v-if="sideArrows" type="button" tabindex="-1" aria-hidden="true"
-                    class="flex-center shrink-0 cursor-pointer touch-none transition-300 hover:text-TBD-primary-light/75 dark:hover:text-TBD-primary-dark"
+                    class="flex-center shrink-0 cursor-pointer touch-none transition-300 hover:text-UI-primary-light/75 dark:hover:text-UI-primary-dark"
                     :class="[
                         slim ? 'text-lg' : 'text-2xl',
                         { 'pointer-events-none': disabled || readonly },
-                        errorMessage ? '' : 'text-TBD-text-dark/75 dark:text-TBD-text-light/50',
+                        errorMessage ? '' : 'text-UI-text-dark/75 dark:text-UI-text-light/50',
                     ]"
                     @pointerdown.prevent="startHold(true, $event)" @mousedown.prevent>
                     <Icon name="tabler:chevron-right"/>
@@ -420,17 +420,17 @@
                     :class="[
                         { 'pointer-events-none': disabled || readonly },
                         slim ? 'pr-1 gap-0.75 text-base' : 'pr-1.25 gap-1 text-2xl',
-                        errorMessage ? '' : 'text-TBD-text-dark/75 dark:text-TBD-text-light/50',
+                        errorMessage ? '' : 'text-UI-text-dark/75 dark:text-UI-text-light/50',
                     ]">
 
                     <!-- UP ARROW -->
                     <Icon name="tabler:chevron-left"
-                        class="rotate-90 -mb-1 cursor-pointer touch-none transition-300 hover:text-TBD-primary-light/75 dark:hover:text-TBD-primary-dark"
+                        class="rotate-90 -mb-1 cursor-pointer touch-none transition-300 hover:text-UI-primary-light/75 dark:hover:text-UI-primary-dark"
                         @pointerdown.prevent="startHold(true, $event)" @mousedown.prevent/>
 
                     <!-- DOWN ARROW -->
                     <Icon name="tabler:chevron-right"
-                        class="rotate-90 -mt-1 cursor-pointer touch-none transition-300 hover:text-TBD-primary-light/75 dark:hover:text-TBD-primary-dark"
+                        class="rotate-90 -mt-1 cursor-pointer touch-none transition-300 hover:text-UI-primary-light/75 dark:hover:text-UI-primary-dark"
                         @pointerdown.prevent="startHold(false, $event)" @mousedown.prevent/>
 
                 </div>

@@ -41,7 +41,7 @@
 
             <!-- REQUIRED MARK (when label exists); aria-hidden: inputs set aria-required -->
             <span v-if="required" aria-hidden="true"
-                class="relative text-TBD-error-light dark:text-TBD-error-dark transition-300">
+                class="relative text-UI-error-light dark:text-UI-error-dark transition-300">
                 <span class="text-lg absolute transition-300"
                     :class="slim ? '-top-1.75' : '-top-1.5'">*</span>
             </span>
@@ -60,7 +60,7 @@
 
 			<!-- REQUIRED MARK (fallback when no label, only description) -->
 			<span v-if="required && !hasLabel" aria-hidden="true"
-                class="relative text-TBD-error-light dark:text-TBD-error-dark transition-300">
+                class="relative text-UI-error-light dark:text-UI-error-dark transition-300">
 				<span class="text-lg absolute transition-300"
                     :class="[descriptionMarkClass, slim ? '-top-1.75' : '-top-1.25']">*</span>
 			</span>

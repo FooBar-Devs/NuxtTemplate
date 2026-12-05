@@ -54,9 +54,9 @@
                 <span class="sr-only">Filter pages</span>
                 <Icon name="tabler:search" aria-hidden="true" class="absolute left-2 size-4 opacity-50 pointer-events-none"/>
                 <input v-model="query" type="search" placeholder="Filter pages…" autocomplete="off"
-                    class="w-full h-8 pl-7.5 pr-7 rounded-md text-sm outline-none transition-300 bg-TBD-bg-light/40 dark:bg-TBD-bg-dark/40
-                        border border-TBD-bg-dark/10 dark:border-TBD-bg-light/10 placeholder:opacity-60
-                        focus:border-TBD-primary-light dark:focus:border-TBD-primary-dark [&::-webkit-search-cancel-button]:hidden"
+                    class="w-full h-8 pl-7.5 pr-7 rounded-md text-sm outline-none transition-300 bg-UI-bg-light/40 dark:bg-UI-bg-dark/40
+                        border border-UI-bg-dark/10 dark:border-UI-bg-light/10 placeholder:opacity-60
+                        focus:border-UI-primary-light dark:focus:border-UI-primary-dark [&::-webkit-search-cancel-button]:hidden"
                     @keydown.esc="query = ''">
                 <button v-if="query" type="button" aria-label="Clear the filter" class="absolute right-1.5 flex-center size-5 rounded cursor-pointer opacity-60 hover:opacity-100"
                     @click="query = ''">
@@ -74,7 +74,7 @@
                 <!-- section header: opens / closes the group -->
                 <button v-if="section.title" type="button" :aria-expanded="isOpen(section)" v-tip="section.description"
                     class="group flex items-center gap-2 w-full px-1.5 py-1.5 rounded-md cursor-pointer text-left transition-300
-                        hover:bg-TBD-bg-dark/5 dark:hover:bg-TBD-bg-light/5"
+                        hover:bg-UI-bg-dark/5 dark:hover:bg-UI-bg-light/5"
                     @click="toggle(section)">
                     <Icon v-if="section.icon" :name="section.icon" aria-hidden="true" class="shrink-0 size-4 opacity-60"/>
                     <span class="grow text-xs tracking-wider uppercase font-bold opacity-75">{{ section.title }}</span>
@@ -86,17 +86,17 @@
                 <!-- pages: grid rows animate the height open / closed -->
                 <div class="grid transition-[grid-template-rows] duration-300"
                     :class="isOpen(section) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'" :inert="!isOpen(section)">
-                    <ul class="min-h-0 overflow-hidden flex flex-col gap-0.5" :class="section.title ? 'ml-3.5 pl-2 border-l border-TBD-bg-dark/10 dark:border-TBD-bg-light/10 my-0.5' : 'mb-1'">
+                    <ul class="min-h-0 overflow-hidden flex flex-col gap-0.5" :class="section.title ? 'ml-3.5 pl-2 border-l border-UI-bg-dark/10 dark:border-UI-bg-light/10 my-0.5' : 'mb-1'">
                         <li v-for="item in section.items" :key="item.title">
                             <NuxtLink v-if="item.path" :to="item.path" :aria-current="item.path === route.path ? 'page' : undefined"
                                 class="relative flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition-300 outline-none
-                                    focus-visible:ring-2 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+                                    focus-visible:ring-2 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                                 :class="item.path === route.path
-                                    ? 'font-semibold bg-TBD-primary-light/10 dark:bg-TBD-primary-dark/15 text-TBD-primary-light dark:text-TBD-primary-dark'
-                                    : 'hover:bg-TBD-bg-dark/5 dark:hover:bg-TBD-bg-light/5'">
+                                    ? 'font-semibold bg-UI-primary-light/10 dark:bg-UI-primary-dark/15 text-UI-primary-light dark:text-UI-primary-dark'
+                                    : 'hover:bg-UI-bg-dark/5 dark:hover:bg-UI-bg-light/5'">
                                 <!-- active marker on the section line -->
                                 <span v-if="item.path === route.path && section.title" aria-hidden="true"
-                                    class="absolute -left-2.25 top-1.5 bottom-1.5 w-0.5 rounded-full bg-TBD-primary-light dark:bg-TBD-primary-dark"/>
+                                    class="absolute -left-2.25 top-1.5 bottom-1.5 w-0.5 rounded-full bg-UI-primary-light dark:bg-UI-primary-dark"/>
                                 <Icon :name="item.icon" aria-hidden="true" class="shrink-0 size-4"
                                     :class="item.path === route.path ? '' : 'opacity-60'"/>
                                 <span class="truncate">{{ item.title }}</span>

@@ -20,7 +20,7 @@
 <template>
     <!-- NON-ABSOLUTE ERROR MODE (pushes layout; grid rows 0fr -> 1fr animate to the natural height, no measuring) -->
     <div v-if="!errorAbsolute" aria-live="polite"
-        class="grid text-TBD-error-light dark:text-TBD-error-dark text-xs -mb-1
+        class="grid text-UI-error-light dark:text-UI-error-dark text-xs -mb-1
             transition-[grid-template-rows,opacity] duration-300 ease-in-out"
         :style="errorStyle"
         :class="[
@@ -37,7 +37,7 @@
 
     <!-- ABSOLUTE ERROR MODE (overlays below the input, fades) -->
     <div v-else aria-live="polite"
-        class="absolute text-TBD-error-light dark:text-TBD-error-dark text-xs transition-opacity duration-300 ease-in-out"
+        class="absolute text-UI-error-light dark:text-UI-error-dark text-xs transition-opacity duration-300 ease-in-out"
         :style="[errorStyle, { top: slim ? 'calc(100% + 0.2rem)' : 'calc(100% + 0.3rem)' }]"
         :class="[
             visible ? 'opacity-100' : 'opacity-0 pointer-events-none',

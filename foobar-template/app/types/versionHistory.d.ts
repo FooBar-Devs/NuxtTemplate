@@ -10,6 +10,7 @@ declare global {
 	type VersionEntry = {
 		version: string;
 		date: string;       // 'YYYY-MM', formatted for the current language (releaseDate)
+		commits?: string[]; // short git hashes of the release's commits, oldest first
 		changes: VersionChange[];
 	};
 }

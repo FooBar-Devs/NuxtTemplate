@@ -1,11 +1,14 @@
 // Release notes of FooBar UI (this template), newest first. The first entry is the current app version (APP_VERSION).
-// Built from the git history; versions are 0.x until the first stable release.
+// Built from the git history; versions are 0.x until the first stable release. commits: the short hashes of the
+// release's commits, oldest first (every commit belongs to exactly one release; the newest release may also hold
+// uncommitted work).
 // date: 'YYYY-MM' (shown as the month in the current language); text: Croatian is required, other languages are
 // optional and fall back to it (a new line can be added in Croatian only).
 export const versionHistory: VersionEntry[] = [
     {
         version: '0.13.0',
         date: '2026-12',
+        commits: ['d53afb2', '180aa90', 'd39519f', 'cd1f0bf', 'f01a39c', '7ec2d86'],
         changes: [
             { type: 'new', text: { hr: 'Višejezičnost: sučelje na hrvatskom i engleskom; odabir se pamti, a prvi posjet prati jezik preglednika', en: 'Multiple languages: the interface in Croatian and English; the choice is remembered, and the first visit follows the browser\'s language' } },
             { type: 'new', text: { hr: 'Promjena jezika iz brzih akcija (gumb s oznakom trenutnog jezika), postavki ili pretraživanja', en: 'Change the language from the quick actions (a button showing the current language), the settings or the search' } },
@@ -25,9 +28,12 @@ export const versionHistory: VersionEntry[] = [
             { type: 'new', text: { hr: 'Efekti poštuju smanjeno kretanje: umjesto animacije prikazuje se jedna mirna slika', en: 'Effects respect reduced motion: a single still frame instead of the animation' } },
             { type: 'improvement', text: { hr: 'Prekidač: pozadina se puni bojom zajedno s pomicanjem kružića, a neodređeno stanje ima crticu na sredini kružića', en: 'Switch: the background fills with colour as the knob moves, and the indeterminate state has a dash centred on the knob' } },
             { type: 'improvement', text: { hr: 'Postavke → Teme: kartice umjesto padajućeg izbornika, s umanjenim pregledom teme (pozadina, slike, boje) i ikonom njenog efekta', en: 'Settings → Themes: cards instead of a dropdown, with a scaled-down preview of the theme (background, images, colours) and an icon of its effect' } },
+            { type: 'improvement', text: { hr: 'Postavke se otvaraju uz gumb za postavke i prate ga kad se pomakne, a mogu se zatvoriti gumbom ✕ u naslovu', en: 'The settings open next to the settings button and follow it when it moves, and can be closed with the ✕ button in the title' } },
+            { type: 'improvement', text: { hr: 'Pregled verzija prikazuje broj commitova svake verzije (popis u tooltipu)', en: 'The version history shows how many commits each version has (listed in a tooltip)' } },
             { type: 'improvement', text: { hr: 'Navigacija dokumentacije: filter stranica, sekcije koje se otvaraju i zatvaraju (pamti se), ikone i broj stranica, a trenutna stranica je istaknuta i uvijek vidljiva', en: 'Docs navigation: a page filter, sections that open and close (remembered), icons and page counts, and the current page is highlighted and always in view' } },
             { type: 'improvement', text: { hr: 'Dokumentacija je preuređena: komponente su na jednom mjestu, a značajke aplikacije podijeljene u Teme i izgled te Aplikaciju', en: 'The docs are reorganised: the components are together, and the app features are split into Theming and App' } },
             { type: 'improvement', text: { hr: 'Tip ErrorPosition premješten je u utils/inputs/props.ts (uklonjen types/input.d.ts)', en: 'The ErrorPosition type moved to utils/inputs/props.ts (removed types/input.d.ts)' }, dev: true },
+            { type: 'improvement', text: { hr: 'Prefiks boja teme preimenovan iz TBD u UI: CSS varijable --color-UI-*, Tailwind klase (bg-UI-primary-light…) te ui-slider i ui-color-picker', en: 'The theme colour prefix is renamed from TBD to UI: the --color-UI-* CSS variables, the Tailwind classes (bg-UI-primary-light…) and ui-slider and ui-color-picker' }, dev: true },
             { type: 'improvement', text: { hr: 'Matrix kiša crta se puno brže (znakovi se iscrtaju jednom), pauzira u skrivenoj kartici preglednika i ne radi dok je isključena', en: 'The Matrix rain draws much faster (the glyphs are drawn once), pauses in a hidden browser tab and does not run while turned off' } },
             { type: 'improvement', text: { hr: 'Tabovi: tab s vlastitom bojom prikazuje je i kad nije odabran', en: 'Tabs: a tab with its own colour shows it also when not selected' } },
             { type: 'improvement', text: { hr: 'Kontrole u primjerima dokumentacije koriste tabove umjesto padajućih izbornika; boje su prikazane kao obojene točke', en: 'The controls in the docs examples use tabs instead of dropdowns; colours are shown as coloured dots' } },
@@ -46,6 +52,7 @@ export const versionHistory: VersionEntry[] = [
     {
         version: '0.12.0',
         date: '2026-12',
+        commits: ['195d2f5', '1b77619'],
         changes: [
             { type: 'new', text: { hr: 'Pretraživanje (Ctrl+K ili gumb s povećalom u brzim akcijama): naredbe, teme i stranice na jednom mjestu, otporno na tipfelere i dijakritike', en: 'Search (Ctrl+K or the magnifier button in the quick actions): commands, themes and pages in one place, tolerant of typos and diacritics' } },
             { type: 'new', text: { hr: 'Brzi račun u pretraživanju: upišite npr. 2*21 ili = sqrt(2), Enter kopira rezultat', en: 'Quick calculations in search: type e.g. 2*21 or = sqrt(2), Enter copies the result' } },
@@ -73,6 +80,7 @@ export const versionHistory: VersionEntry[] = [
     {
         version: '0.11.0',
         date: '2026-12',
+        commits: ['55cd84d', '4b6dfdb'],
         changes: [
             { type: 'new', text: { hr: 'Pregled verzija: dijalog s povijesti promjena, otvara se gumbom s brojem verzije u brzim akcijama', en: 'Version history: a dialog with the change log, opened with the version number button in the quick actions' } },
             { type: 'new', text: { hr: 'Prijava greške: snimka cijelog zaslona, odabranog područja ili učitana slika, pregled poruke prije slanja putem EmailJS-a', en: 'Bug report: a screenshot of the whole screen, a selected area or an uploaded image, with a preview of the message before sending through EmailJS' } },
@@ -99,12 +107,12 @@ export const versionHistory: VersionEntry[] = [
     {
         version: '0.10.0',
         date: '2026-12',
+        commits: ['404c752', '2a42f4e', '3037f2b'],
         changes: [
             { type: 'new', text: { hr: 'Animacija promjene svijetle / tamne teme: krug koji izraste iz prekidača (opruga, stiskanje pa širenje preko ekrana)', en: 'Light / dark theme change animation: a circle growing from the switch (spring, squeeze, then spreading across the screen)' } },
             { type: 'new', text: { hr: 'Luma wipe animacija pri promjeni teme, u bilo kojem od 8 smjerova (zadano nasumično)', en: 'Luma wipe animation on theme change, in any of 8 directions (random by default)' } },
             { type: 'new', text: { hr: 'Brže verzije animacija pri odabiru teme u postavkama i promjeni moda u vizualnom uređivaču', en: 'Faster animations when selecting a theme in the settings and changing the mode in the visual editor' } },
             { type: 'new', text: { hr: 'Animacija iz taba vizualnog uređivača prati oblik taba (zaobljeni pravokutnik umjesto kruga)', en: 'The animation from the visual editor\'s tab follows the tab\'s shape (rounded rectangle instead of a circle)' } },
-            { type: 'new', text: { hr: 'Uvoz i izvoz tema kao JSON datoteka (provjera formata i naziva)', en: 'Theme import and export as JSON files (format and name checks)' } },
             { type: 'improvement', text: { hr: 'Promjena teme više ne zapinje: tranzicije su isključene dok se tema primjenjuje, tema se primjenjuje jednom umjesto više puta', en: 'Theme changes no longer stutter: transitions are off while a theme is applied, and it is applied once instead of several times' } },
             { type: 'improvement', text: { hr: 'Boje teme rade preko CSS varijabli i color-mix(); uklonjene -rgb varijable', en: 'Theme colours work through CSS variables and color-mix(); the -rgb variables are gone' } },
             { type: 'improvement', text: { hr: 'Tamni mod postavlja klasu na <html> i color-scheme, pa i nativne kontrole prate temu', en: 'Dark mode sets the class on <html> and color-scheme, so native controls follow the theme too' } },
@@ -122,6 +130,7 @@ export const versionHistory: VersionEntry[] = [
     {
         version: '0.9.0',
         date: '2026-12',
+        commits: ['7ec7e3a', '2395212', 'a8d15b6', '02af0f5', '89b6a72'],
         changes: [
             { type: 'new', text: { hr: 'Vizualni uređivač slika teme: pozornica, popis slika, svojstva, boje teme, zumiranje, poništi / ponovi', en: 'Visual editor for theme images: stage, image list, properties, theme colours, zoom, undo / redo' } },
             { type: 'new', text: { hr: 'Tabs komponenta: varijante, boja po tabu, slotovi prije / poslije, povlačenje tabova i premještanje između grupa', en: 'Tabs component: variants, colour per tab, before / after slots, dragging tabs and moving them between groups' } },
@@ -139,6 +148,7 @@ export const versionHistory: VersionEntry[] = [
     {
         version: '0.8.0',
         date: '2026-11',
+        commits: ['91dcb47', 'ebb4ba5', 'b85dadd', 'a7f6834', 'fe475dd', '9593d00'],
         changes: [
             { type: 'new', text: { hr: 'Validacija polja s VeeValidate i Yup', en: 'Field validation with VeeValidate and Yup' } },
             { type: 'new', text: { hr: 'Svojstva za poruke o greškama na svim poljima (položaj, apsolutni prikaz, stil)', en: 'Error message props on every field (position, absolute display, style)' } },
@@ -152,6 +162,7 @@ export const versionHistory: VersionEntry[] = [
     {
         version: '0.7.0',
         date: '2026-10',
+        commits: ['c84c437'],
         changes: [
             { type: 'new', text: { hr: 'Tekstualne komponente Mark i Line s dokumentacijom', en: 'Mark and Line text components with documentation' } },
             { type: 'new', text: { hr: 'Dokumentacija za BGEffect i ResizableDiv', en: 'Documentation for BGEffect and ResizableDiv' } },
@@ -162,6 +173,7 @@ export const versionHistory: VersionEntry[] = [
     {
         version: '0.6.0',
         date: '2026-08',
+        commits: ['b5763ed', '3e1c93e', '3a8984b', 'cf6284d', 'd33d766', 'ac33436', '57b505a', 'c0f2715', '7303100', 'f4ec287'],
         changes: [
             { type: 'new', text: { hr: 'Stranica dokumentacije komponenti: zaglavlje, bočna navigacija, primjeri kôda, tablice svojstava i metoda', en: 'Component documentation page: header, side navigation, code examples, props and methods tables' } },
             { type: 'new', text: { hr: 'Logo komponenta i logotipi za svijetlu i tamnu temu', en: 'Logo component and logos for the light and dark theme' } },
@@ -169,13 +181,14 @@ export const versionHistory: VersionEntry[] = [
             { type: 'new', text: { hr: 'Dokumentacija za Toggle, Collapse i pregled slika', en: 'Documentation for Toggle, Collapse and the image preview' } },
             { type: 'improvement', text: { hr: 'Number polje: validacija, praćenje vrijednosti i dokumentirana svojstva', en: 'Number field: validation, value tracking and documented props' } },
             { type: 'improvement', text: { hr: 'Ažuriran color picker i poboljšan Dropdown', en: 'Updated colour picker and improved Dropdown' } },
-            { type: 'improvement', text: { hr: 'Ugrađene teme premještene u utils/themes', en: 'Built-in themes moved to utils/themes' } },
+            { type: 'new', text: { hr: 'Nove ugrađene teme: foobar (zadana) i siinamota', en: 'New built-in themes: foobar (the default) and siinamota' } },
             { type: 'improvement', text: { hr: 'Uređivači boja i slika pojednostavljeni (bez hover stanja)', en: 'Colour and image editors simplified (no hover state)' } },
         ],
     },
     {
         version: '0.5.0',
         date: '2026-06',
+        commits: ['0d6b29e'],
         changes: [
             { type: 'new', text: { hr: 'Number polje i InputWrapper (zajednički okvir polja s oznakom i greškom)', en: 'Number field and InputWrapper (a shared field frame with label and error)' } },
             { type: 'new', text: { hr: 'ResizableDiv kontejner', en: 'ResizableDiv container' } },
@@ -187,6 +200,7 @@ export const versionHistory: VersionEntry[] = [
     {
         version: '0.4.0',
         date: '2026-01',
+        commits: ['39edd14'],
         changes: [
             { type: 'new', text: { hr: 'Popup obavijesti i tooltipovi (usePopups, useTooltip)', en: 'Popup notifications and tooltips (usePopups, useTooltip)' } },
             { type: 'new', text: { hr: 'Nova polja: CheckBox i TextArea', en: 'New fields: CheckBox and TextArea' } },
@@ -194,12 +208,15 @@ export const versionHistory: VersionEntry[] = [
             { type: 'new', text: { hr: 'Pregled slika (ImagePreview)', en: 'Image preview (ImagePreview)' } },
             { type: 'improvement', text: { hr: 'Postavke podijeljene na odabir teme, akcije, uređivač boja, uređivač slika i UI postavke', en: 'Settings split into theme selection, actions, colour editor, image editor and UI settings' } },
             { type: 'improvement', text: { hr: 'Poboljšani Dropdown i Button', en: 'Improved Dropdown and Button' } },
+            { type: 'new', text: { hr: 'Uvoz i izvoz tema kao JSON datoteka (provjera formata i naziva)', en: 'Theme import and export as JSON files (format and name checks)' } },
+            { type: 'new', text: { hr: 'Ugrađene teme s pozadinskim slikama: B&W, gyari, inabakumori, iyowa, Matrix (s Matrix kišom), r-906, Rainy, Star Wars, tak, Yukopi i ZTMY', en: 'Built-in themes with background images: B&W, gyari, inabakumori, iyowa, Matrix (with Matrix rain), r-906, Rainy, Star Wars, tak, Yukopi and ZTMY' } },
             { type: 'improvement', text: { hr: 'Jasniji nazivi boja teme', en: 'Clearer theme colour names' } },
         ],
     },
     {
         version: '0.3.0',
         date: '2025-12',
+        commits: ['9dfaf7d'],
         changes: [
             { type: 'new', text: { hr: 'Theme Maker: Python alat za izdvajanje i uređivanje boja iz SCSS datoteka', en: 'Theme Maker: a Python tool for extracting and editing colours from SCSS files' } },
             { type: 'improvement', text: { hr: 'Ažurirane brze akcije i postavke teme', en: 'Updated quick actions and theme settings' } },
@@ -208,6 +225,7 @@ export const versionHistory: VersionEntry[] = [
     {
         version: '0.2.0',
         date: '2025-11',
+        commits: ['3114bdb'],
         changes: [
             { type: 'new', text: { hr: 'Store za teme sa svijetlom i tamnom varijantom', en: 'Theme store with light and dark variants' } },
             { type: 'new', text: { hr: 'Color picker dodatak', en: 'Colour picker plugin' } },
@@ -218,6 +236,7 @@ export const versionHistory: VersionEntry[] = [
     {
         version: '0.1.0',
         date: '2025-11',
+        commits: ['b69a684', 'bfe6ff2', '8a09f6d', '4728d9f', 'cf760ce', '3e536d7', 'ca5ce73', '9e43427', '98966b3', 'c141c33'],
         changes: [
             { type: 'new', text: { hr: 'Početni projekt: Nuxt 4 s TypeScriptom', en: 'Initial project: Nuxt 4 with TypeScript' } },
             { type: 'new', text: { hr: 'Tailwind CSS', en: 'Tailwind CSS' } },

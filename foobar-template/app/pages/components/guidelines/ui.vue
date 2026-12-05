@@ -27,17 +27,17 @@
 
     // light/dark token pairs; full class names are listed so Tailwind can find them
     const colorTokens = [
-        { name: 'Primary', token: 'primary', use: 'Main actions, selection, focus rings, active tabs.', swatch: 'bg-TBD-primary-light dark:bg-TBD-primary-dark' },
-        { name: 'Secondary', token: 'secondary', use: 'Secondary emphasis, links, snap guides.', swatch: 'bg-TBD-secondary-light dark:bg-TBD-secondary-dark' },
-        { name: 'Confirm', token: 'confirm', use: 'Success messages and confirming actions.', swatch: 'bg-TBD-confirm-light dark:bg-TBD-confirm-dark' },
-        { name: 'Warning', token: 'warning', use: 'Reset/undo-style actions and warnings.', swatch: 'bg-TBD-warning-light dark:bg-TBD-warning-dark' },
-        { name: 'Error', token: 'error', use: 'Errors, validation and destructive actions.', swatch: 'bg-TBD-error-light dark:bg-TBD-error-dark' },
-        { name: 'Second background', token: 'bg', use: 'Solid surfaces, input fills, dropdown lists.', swatch: 'bg-TBD-bg-light dark:bg-TBD-bg-dark' },
+        { name: 'Primary', token: 'primary', use: 'Main actions, selection, focus rings, active tabs.', swatch: 'bg-UI-primary-light dark:bg-UI-primary-dark' },
+        { name: 'Secondary', token: 'secondary', use: 'Secondary emphasis, links, snap guides.', swatch: 'bg-UI-secondary-light dark:bg-UI-secondary-dark' },
+        { name: 'Confirm', token: 'confirm', use: 'Success messages and confirming actions.', swatch: 'bg-UI-confirm-light dark:bg-UI-confirm-dark' },
+        { name: 'Warning', token: 'warning', use: 'Reset/undo-style actions and warnings.', swatch: 'bg-UI-warning-light dark:bg-UI-warning-dark' },
+        { name: 'Error', token: 'error', use: 'Errors, validation and destructive actions.', swatch: 'bg-UI-error-light dark:bg-UI-error-dark' },
+        { name: 'Second background', token: 'bg', use: 'Solid surfaces, input fills, dropdown lists.', swatch: 'bg-UI-bg-light dark:bg-UI-bg-dark' },
     ];
 
     const textTokens = [
-        { name: 'Text on background', classes: 'text-TBD-text-dark dark:text-TBD-text-light', use: 'Default text on page, cards and inputs.' },
-        { name: 'Text on primary', classes: 'text-TBD-text-light dark:text-TBD-text-dark', use: 'Text and icons on primary or other filled colors.' },
+        { name: 'Text on background', classes: 'text-UI-text-dark dark:text-UI-text-light', use: 'Default text on page, cards and inputs.' },
+        { name: 'Text on primary', classes: 'text-UI-text-light dark:text-UI-text-dark', use: 'Text and icons on primary or other filled colors.' },
     ];
 
     const opacityScale = [
@@ -163,20 +163,20 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
 
     const colorPairExample = `
 <!-- text on background -->
-<p class="text-TBD-text-dark dark:text-TBD-text-light">…</p>
+<p class="text-UI-text-dark dark:text-UI-text-light">…</p>
 
 <!-- filled primary with its text color -->
-<div class="bg-TBD-primary-light dark:bg-TBD-primary-dark
-    text-TBD-text-light dark:text-TBD-text-dark">…</div>
+<div class="bg-UI-primary-light dark:bg-UI-primary-dark
+    text-UI-text-light dark:text-UI-text-dark">…</div>
 
 <!-- hairline border and subtle hover fill -->
-<div class="border border-TBD-bg-dark/10 dark:border-TBD-bg-light/10
-    hover:bg-TBD-bg-dark/5 dark:hover:bg-TBD-bg-light/5">…</div>`;
+<div class="border border-UI-bg-dark/10 dark:border-UI-bg-light/10
+    hover:bg-UI-bg-dark/5 dark:hover:bg-UI-bg-light/5">…</div>`;
 
     const glassExample = `
 <!-- any surface: relative + isolate + overflow-hidden + BGEffect -->
 <section class="relative isolate overflow-hidden rounded-lg shadow-dark dark:shadow-light
-    border border-TBD-bg-dark/10 dark:border-TBD-bg-light/10">
+    border border-UI-bg-dark/10 dark:border-UI-bg-light/10">
     <ContainersBGEffect/>
     …
 </section>
@@ -208,18 +208,18 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
             <!-- COLORS -->
             <DocsArticleSection id="colors" title="Color Tokens">
                 <template #description>
-                    Colors are CSS variables set by the active theme (<b>--color-TBD-*</b>); for transparency use Tailwind's <b>/opacity</b> modifier or <b>color-mix()</b>.
+                    Colors are CSS variables set by the active theme (<b>--color-UI-*</b>); for transparency use Tailwind's <b>/opacity</b> modifier or <b>color-mix()</b>.
                     Every token exists as a <b>-light</b> and a <b>-dark</b> value; always write both:
-                    <b>bg-TBD-primary-light dark:bg-TBD-primary-dark</b>. Never use raw hex/rgb or Tailwind palette
+                    <b>bg-UI-primary-light dark:bg-UI-primary-dark</b>. Never use raw hex/rgb or Tailwind palette
                     colors (the only exception is black/white for overlays such as <b>bg-black/50</b>).
                 </template>
 
                 <div class="grid grid-cols-3 gap-2">
                     <ContainersCard v-for="c in colorTokens" :key="c.token" row padding="sm">
-                        <div class="size-10 shrink-0 rounded-md ring-1 ring-TBD-bg-dark/10 dark:ring-TBD-bg-light/10" :class="c.swatch"/>
+                        <div class="size-10 shrink-0 rounded-md ring-1 ring-UI-bg-dark/10 dark:ring-UI-bg-light/10" :class="c.swatch"/>
                         <div class="flex flex-col min-w-0">
                             <span class="font-bold text-xs">{{ c.name }}</span>
-                            <span class="text-2xs font-mono opacity-70 truncate">TBD-{{ c.token }}-light / -dark</span>
+                            <span class="text-2xs font-mono opacity-70 truncate">UI-{{ c.token }}-light / -dark</span>
                             <span class="text-2xs opacity-70">{{ c.use }}</span>
                         </div>
                     </ContainersCard>
@@ -227,7 +227,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
 
                 <DocsPanel icon="tabler:typography" eyebrow="tokens" title="Text colors" body-class="p-0">
                     <table class="w-full text-xs">
-                        <tbody class="divide-y divide-TBD-bg-dark/10 dark:divide-TBD-bg-light/10">
+                        <tbody class="divide-y divide-UI-bg-dark/10 dark:divide-UI-bg-light/10">
                             <tr v-for="t in textTokens" :key="t.name">
                                 <td class="px-4 py-2 font-bold whitespace-nowrap">{{ t.name }}</td>
                                 <td class="px-4 py-2 font-mono text-2xs">{{ t.classes }}</td>
@@ -235,7 +235,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                             </tr>
                         </tbody>
                     </table>
-                    <p class="px-4 py-2 text-2xs opacity-70 border-t border-TBD-bg-dark/10 dark:border-TBD-bg-light/10">
+                    <p class="px-4 py-2 text-2xs opacity-70 border-t border-UI-bg-dark/10 dark:border-UI-bg-light/10">
                         <b>text-dark</b> and <b>text-light</b> swap roles between modes — always use the pairs above, never one of them alone.
                     </p>
                 </DocsPanel>
@@ -245,11 +245,11 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                         <div v-for="o in ['', '/75', '/50', '/25', '/10']" :key="o" class="flex flex-col items-center gap-1">
                             <div class="w-full h-8 rounded-md"
                                 :class="{
-                                    'bg-TBD-primary-light dark:bg-TBD-primary-dark': o === '',
-                                    'bg-TBD-primary-light/75 dark:bg-TBD-primary-dark/75': o === '/75',
-                                    'bg-TBD-primary-light/50 dark:bg-TBD-primary-dark/50': o === '/50',
-                                    'bg-TBD-primary-light/25 dark:bg-TBD-primary-dark/25': o === '/25',
-                                    'bg-TBD-primary-light/10 dark:bg-TBD-primary-dark/10': o === '/10',
+                                    'bg-UI-primary-light dark:bg-UI-primary-dark': o === '',
+                                    'bg-UI-primary-light/75 dark:bg-UI-primary-dark/75': o === '/75',
+                                    'bg-UI-primary-light/50 dark:bg-UI-primary-dark/50': o === '/50',
+                                    'bg-UI-primary-light/25 dark:bg-UI-primary-dark/25': o === '/25',
+                                    'bg-UI-primary-light/10 dark:bg-UI-primary-dark/10': o === '/10',
                                 }"/>
                             <span class="text-2xs font-mono opacity-70">primary{{ o || ' (100)' }}</span>
                         </div>
@@ -283,14 +283,14 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                         <ul class="flex flex-col gap-1.5 text-xs">
                             <li><b class="font-mono">shadow-dark dark:shadow-light</b> — soft outer shadow for surfaces.</li>
                             <li><b class="font-mono">shadow-inner-dark dark:shadow-inner-light</b> — pressed / inset controls.</li>
-                            <li><b class="font-mono">border-TBD-bg-dark/10 dark:border-TBD-bg-light/10</b> — hairline borders.</li>
+                            <li><b class="font-mono">border-UI-bg-dark/10 dark:border-UI-bg-light/10</b> — hairline borders.</li>
                             <li>Never stack more than one shadow level on top of another glass surface.</li>
                         </ul>
                     </DocsPanel>
                     <DocsPanel icon="tabler:border-radius" eyebrow="shape" title="Radius">
                         <div class="flex flex-col gap-1.5 text-xs">
                             <div v-for="r in radii" :key="r.cls" class="flex items-center gap-3">
-                                <div class="size-6 shrink-0 bg-TBD-primary-light/25 dark:bg-TBD-primary-dark/25 ring-1 ring-TBD-primary-light dark:ring-TBD-primary-dark" :class="r.cls"/>
+                                <div class="size-6 shrink-0 bg-UI-primary-light/25 dark:bg-UI-primary-dark/25 ring-1 ring-UI-primary-light dark:ring-UI-primary-dark" :class="r.cls"/>
                                 <b class="font-mono w-24">{{ r.cls }}</b>
                                 <span class="opacity-80">{{ r.use }}</span>
                             </div>
@@ -315,7 +315,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
 
                 <DocsPanel icon="tabler:text-size" eyebrow="scale" title="Type scale" body-class="p-0">
                     <table class="w-full">
-                        <tbody class="divide-y divide-TBD-bg-dark/10 dark:divide-TBD-bg-light/10">
+                        <tbody class="divide-y divide-UI-bg-dark/10 dark:divide-UI-bg-light/10">
                             <tr v-for="t in typeScale" :key="t.cls">
                                 <td class="px-4 py-2 font-mono text-2xs whitespace-nowrap">{{ t.cls }}</td>
                                 <td class="px-4 py-2 whitespace-nowrap" :class="t.cls">{{ t.sample }}</td>
@@ -352,7 +352,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
 
                 <DocsPanel icon="tabler:layout-grid" eyebrow="utilities" title="Layout shortcuts (main.css)" body-class="p-0">
                     <table class="w-full text-xs">
-                        <tbody class="divide-y divide-TBD-bg-dark/10 dark:divide-TBD-bg-light/10">
+                        <tbody class="divide-y divide-UI-bg-dark/10 dark:divide-UI-bg-light/10">
                             <tr v-for="u in layoutUtilities" :key="u.cls">
                                 <td class="px-4 py-1.5 font-mono font-bold whitespace-nowrap">{{ u.cls }}</td>
                                 <td class="px-4 py-1.5 opacity-80">{{ u.css }}</td>
@@ -371,10 +371,10 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
 
                 <DocsPanel icon="tabler:ruler-measure" eyebrow="sizes" title="Normal vs slim" body-class="p-0">
                     <table class="w-full text-xs">
-                        <thead class="bg-TBD-bg-light dark:bg-TBD-bg-dark text-2xs uppercase tracking-ultrawide">
+                        <thead class="bg-UI-bg-light dark:bg-UI-bg-dark text-2xs uppercase tracking-ultrawide">
                             <tr><th class="px-4 py-1.5 text-left">Element</th><th class="px-4 py-1.5 text-left">Normal</th><th class="px-4 py-1.5 text-left">Slim</th></tr>
                         </thead>
-                        <tbody class="divide-y divide-TBD-bg-dark/10 dark:divide-TBD-bg-light/10">
+                        <tbody class="divide-y divide-UI-bg-dark/10 dark:divide-UI-bg-light/10">
                             <tr v-for="s in sizes" :key="s.element">
                                 <td class="px-4 py-2 font-bold">{{ s.element }}</td>
                                 <td class="px-4 py-2 font-mono text-2xs">{{ s.normal }}</td>
@@ -394,7 +394,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
             <DocsArticleSection id="components" title="Choosing Components">
                 <DocsPanel icon="tabler:components" eyebrow="reference" title="Which component to use" body-class="p-0">
                     <table class="w-full text-xs">
-                        <tbody class="divide-y divide-TBD-bg-dark/10 dark:divide-TBD-bg-light/10">
+                        <tbody class="divide-y divide-UI-bg-dark/10 dark:divide-UI-bg-light/10">
                             <tr v-for="c in componentChoices" :key="c.need">
                                 <td class="px-4 py-2">{{ c.need }}</td>
                                 <td class="px-4 py-2 font-mono text-2xs font-bold">{{ c.use }}</td>
@@ -421,7 +421,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
             <DocsArticleSection id="states" title="Interaction States">
                 <DocsPanel icon="tabler:pointer" eyebrow="states" title="State rules" body-class="p-0">
                     <table class="w-full text-xs">
-                        <tbody class="divide-y divide-TBD-bg-dark/10 dark:divide-TBD-bg-light/10">
+                        <tbody class="divide-y divide-UI-bg-dark/10 dark:divide-UI-bg-light/10">
                             <tr v-for="s in states" :key="s.state">
                                 <td class="px-4 py-2 font-bold whitespace-nowrap">{{ s.state }}</td>
                                 <td class="px-4 py-2 opacity-80">{{ s.rule }}</td>
@@ -509,7 +509,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
 
                 <div class="grid grid-cols-4 gap-2">
                     <ContainersCard v-for="m in motion" :key="m.cls" padding="md" class="group">
-                        <div class="h-2 w-1/4 rounded-full bg-TBD-primary-light dark:bg-TBD-primary-dark group-hover:w-full ease-out" :class="m.cls"/>
+                        <div class="h-2 w-1/4 rounded-full bg-UI-primary-light dark:bg-UI-primary-dark group-hover:w-full ease-out" :class="m.cls"/>
                         <b class="font-mono text-xs">{{ m.cls }}</b>
                         <span class="text-2xs opacity-70">{{ m.use }}</span>
                     </ContainersCard>
@@ -527,7 +527,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
 
                 <DocsPanel icon="tabler:stack-2" eyebrow="layers" title="Stacking order" body-class="p-0">
                     <table class="w-full text-xs">
-                        <tbody class="divide-y divide-TBD-bg-dark/10 dark:divide-TBD-bg-light/10">
+                        <tbody class="divide-y divide-UI-bg-dark/10 dark:divide-UI-bg-light/10">
                             <tr v-for="l in layers" :key="l.layer">
                                 <td class="px-4 py-2 font-bold">{{ l.layer }}</td>
                                 <td class="px-4 py-2 font-mono text-2xs whitespace-nowrap">{{ l.z }}</td>
@@ -551,8 +551,8 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                     <ul class="flex flex-col gap-1.5 text-xs list-disc pl-4">
                         <li>Read the mode from <b>themeStore.isDarkMode</b>; switch it with <b>themeStore.toggleTheme()</b> (pass <b>{ x, y }</b> in viewport px for the circle reveal from that point), set it with <b>themeStore.setDarkMode(dark)</b>.</li>
                         <li>Teleported elements (lists, pickers) are outside the app root — give them the <b>dark</b> class from the store when needed.</li>
-                        <li>Inline colors (<b>:style</b>) must use variables: <b>var(--color-TBD-primary-light)</b>, or <b>color-mix(in srgb, var(--color-TBD-primary-light) 50%, transparent)</b> for transparency.</li>
-                        <li>Gradients and the page background come from <b>--color-TBD-bg-gradient-light/-dark</b>.</li>
+                        <li>Inline colors (<b>:style</b>) must use variables: <b>var(--color-UI-primary-light)</b>, or <b>color-mix(in srgb, var(--color-UI-primary-light) 50%, transparent)</b> for transparency.</li>
+                        <li>Gradients and the page background come from <b>--color-UI-bg-gradient-light/-dark</b>.</li>
                         <li>Theme images are positioned with plain CSS and edited in the visual image editor; keep decorative images behind content (negative z-index).</li>
                         <li>Test every new screen with at least two themes and both modes.</li>
                     </ul>

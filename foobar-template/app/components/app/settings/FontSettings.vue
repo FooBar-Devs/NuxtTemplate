@@ -45,17 +45,17 @@
             <button v-for="font in fonts" :key="font.name" type="button"
                 :aria-pressed="font.selected" :aria-label="font.label"
                 class="relative isolate flex flex-col items-start gap-0.5 min-w-0 p-2 rounded-lg text-left cursor-pointer outline-none transition-300
-                    focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+                    focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                 :class="font.selected
-                    ? 'ring-2 ring-TBD-primary-light dark:ring-TBD-primary-dark'
-                    : 'ring-1 ring-TBD-text-dark/20 dark:ring-TBD-text-light/20 hover:ring-TBD-text-dark/60 dark:hover:ring-TBD-text-light/60'"
+                    ? 'ring-2 ring-UI-primary-light dark:ring-UI-primary-dark'
+                    : 'ring-1 ring-UI-text-dark/20 dark:ring-UI-text-light/20 hover:ring-UI-text-dark/60 dark:hover:ring-UI-text-light/60'"
                 :style="{ fontFamily: font.css }"
                 @click="themeStore.uiSettings.fontFamily = font.name">
                 <ContainersBGEffect/>
                 <span aria-hidden="true" class="text-lg leading-tight">Aa Čćžšđ</span>
                 <span class="flex items-center gap-1 w-full text-xs opacity-75">
                     <span class="truncate">{{ font.label }}</span>
-                    <Icon v-if="font.selected" name="tabler:check" aria-hidden="true" class="ml-auto shrink-0 text-TBD-primary-light dark:text-TBD-primary-dark"/>
+                    <Icon v-if="font.selected" name="tabler:check" aria-hidden="true" class="ml-auto shrink-0 text-UI-primary-light dark:text-UI-primary-dark"/>
                 </span>
             </button>
         </div>

@@ -86,7 +86,7 @@ setTooltip('Pomaknuto', 'top', 'justify-center', [0, -8]);   // offset [x, y]`,
                 <DocsCodeExample eyebrow="Example" title="setTooltip" description="Hover the boxes." language="typescript">{{ code.placement }}</DocsCodeExample>
                 <div class="flex flex-wrap gap-2">
                     <div v-for="side in placements" :key="side" tabindex="-1"
-                        class="flex-center w-24 h-12 rounded-lg border border-dashed border-TBD-bg-dark/30 dark:border-TBD-bg-light/30 text-xs"
+                        class="flex-center w-24 h-12 rounded-lg border border-dashed border-UI-bg-dark/30 dark:border-UI-bg-light/30 text-xs"
                         @mouseenter="setTooltip(`Tooltip: ${side}`, side)" @mouseleave="setTooltip()">
                         {{ side }}
                     </div>

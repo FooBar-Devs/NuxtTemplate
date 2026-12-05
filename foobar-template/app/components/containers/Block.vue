@@ -92,7 +92,7 @@
 <template>
     <!-- BLOCK WRAPPER -->
     <div ref="block" class="relative isolate flex p-8 overflow-hidden transition-500
-        text-TBD-text-dark dark:text-TBD-text-light"
+        text-UI-text-dark dark:text-UI-text-light"
         :class="[
             // visual style modifiers
             { 'rounded-lg' : rounded },

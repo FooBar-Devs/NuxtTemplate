@@ -74,7 +74,7 @@
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 flex flex-col gap-2" class="col-span-2">
                         <div class="relative flex flex-col gap-1">
-                            <div class="min-h-14 rounded-md border border-TBD-bg-dark/10 p-4 dark:border-TBD-bg-light/10"></div>
+                            <div class="min-h-14 rounded-md border border-UI-bg-dark/10 p-4 dark:border-UI-bg-light/10"></div>
                             <InputsHelpersHint :hint="hint" :hint-absolute="hintAbsolute" :position="position" :slim="slim"/>
                         </div>
                         <p class="text-xs opacity-60">Text after the field: an absolute hint overlays it instead of pushing it down.</p>

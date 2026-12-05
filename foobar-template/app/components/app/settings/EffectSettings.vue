@@ -34,14 +34,14 @@
             <button v-for="card in cards" :key="card.value" type="button"
                 :aria-pressed="card.selected" :aria-label="card.hint ? `${card.label}: ${card.hint}` : card.label"
                 class="relative isolate flex items-center gap-2 min-w-0 p-2 rounded-lg text-left cursor-pointer outline-none transition-300
-                    focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+                    focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                 :class="card.selected
-                    ? 'ring-2 ring-TBD-primary-light dark:ring-TBD-primary-dark'
-                    : 'ring-1 ring-TBD-text-dark/20 dark:ring-TBD-text-light/20 hover:ring-TBD-text-dark/60 dark:hover:ring-TBD-text-light/60'"
+                    ? 'ring-2 ring-UI-primary-light dark:ring-UI-primary-dark'
+                    : 'ring-1 ring-UI-text-dark/20 dark:ring-UI-text-light/20 hover:ring-UI-text-dark/60 dark:hover:ring-UI-text-light/60'"
                 @click="themeStore.uiSettings.effect = card.value">
                 <ContainersBGEffect/>
                 <Icon :name="card.icon" aria-hidden="true" class="shrink-0 text-xl"
-                    :class="card.selected ? 'text-TBD-primary-light dark:text-TBD-primary-dark' : 'opacity-75'"/>
+                    :class="card.selected ? 'text-UI-primary-light dark:text-UI-primary-dark' : 'opacity-75'"/>
                 <span class="flex flex-col min-w-0 leading-tight">
                     <span class="truncate text-sm">{{ card.label }}</span>
                     <span v-if="card.hint" class="truncate text-2xs opacity-60">{{ card.hint }}</span>

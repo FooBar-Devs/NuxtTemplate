@@ -395,7 +395,8 @@
             "fix": "Ispravak",
             "improvement": "Poboljšanje"
         },
-        "devOnly": "Samo u razvojnoj verziji"
+        "devOnly": "Samo u razvojnoj verziji",
+        "commits": "Commitova: {count}"
     },
     "reportBug": {
         "preview": {

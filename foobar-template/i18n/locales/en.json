@@ -395,7 +395,8 @@
             "fix": "Fix",
             "improvement": "Improvement"
         },
-        "devOnly": "Development builds only"
+        "devOnly": "Development builds only",
+        "commits": "Commits: {count}"
     },
     "reportBug": {
         "preview": {

@@ -329,7 +329,7 @@
                     <div class="flex-center text-2xl rotate-90 transition-all"
                         :class="slim ? '-mr-2 scale-75' : 'scale-100'">
                         <Icon name="tabler:chevron-left" class="transition-scale cursor-pointer"
-                            :class="show ? '-scale-100 text-TBD-primary-light dark:text-TBD-primary-dark' : ''"/>
+                            :class="show ? '-scale-100 text-UI-primary-light dark:text-UI-primary-dark' : ''"/>
                     </div>
                 </div>
             </template>
@@ -352,7 +352,7 @@
                         isBelow ? 'mt-2' : 'mb-2',
                     ]"
                     class="w-full backdrop-blur-sm drop-shadow-lg rounded overflow-hidden transition-height_opacity 
-                        absolute z-50 ring-1 ring-TBD-text-dark/10">
+                        absolute z-50 ring-1 ring-UI-text-dark/10">
 
                     <ul v-if="listRendered" :id="`${name}-list`" role="listbox" :aria-multiselectable="multiselect"
                         class="z-50 w-full text-left" 
@@ -381,22 +381,22 @@
 
                                 isSelected(v) && showSelectedHighlight
                                     ? [
-                                        `bg-TBD-primary-light dark:bg-TBD-primary-dark font-bold
-                                        text-TBD-text-light dark:text-TBD-text-dark`,
+                                        `bg-UI-primary-light dark:bg-UI-primary-dark font-bold
+                                        text-UI-text-light dark:text-UI-text-dark`,
 
                                         { 'cursor-default!': !multiselect && !deselectable },
 
                                         multiselect || deselectable
-                                            ? `hover:bg-TBD-primary-light/75 dark:hover:bg-TBD-primary-dark/75`
+                                            ? `hover:bg-UI-primary-light/75 dark:hover:bg-UI-primary-dark/75`
                                             : '',
                                     ]
                                     : disabled || readonly
-                                        ? `bg-TBD-bg-light/60 dark:bg-TBD-bg-dark/60
-                                        text-TBD-text-dark/75 dark:text-TBD-text-light/75 pointer-events-none`
-                                        : `bg-TBD-bg-light/60 dark:bg-TBD-bg-dark/60
-                                        hover:bg-TBD-primary-light/60 dark:hover:bg-TBD-primary-dark/60
-                                        text-TBD-text-dark/75 dark:text-TBD-text-light/75
-                                        hover:text-TBD-text-light dark:hover:text-TBD-text-dark`,
+                                        ? `bg-UI-bg-light/60 dark:bg-UI-bg-dark/60
+                                        text-UI-text-dark/75 dark:text-UI-text-light/75 pointer-events-none`
+                                        : `bg-UI-bg-light/60 dark:bg-UI-bg-dark/60
+                                        hover:bg-UI-primary-light/60 dark:hover:bg-UI-primary-dark/60
+                                        text-UI-text-dark/75 dark:text-UI-text-light/75
+                                        hover:text-UI-text-light dark:hover:text-UI-text-dark`,
                             ]">
 
                             <!-- CUSTOM ITEM SLOT -->

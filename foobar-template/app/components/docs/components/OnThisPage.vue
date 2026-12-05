@@ -80,8 +80,8 @@
                     <div class="w-full flex items-center gap-2 py-1.5 justify-start">
                         <span class="size-1.5 rounded-full transition-300"
                             :class="activeSectionIds.has(section.id)
-                                ? 'bg-TBD-text-light dark:bg-TBD-text-dark'
-                                : 'bg-TBD-text-dark/50 group-hover/button:bg-TBD-text-dark/75 dark:bg-TBD-text-light/50 dark:group-hover/button:bg-TBD-text-light/75'"/>
+                                ? 'bg-UI-text-light dark:bg-UI-text-dark'
+                                : 'bg-UI-text-dark/50 group-hover/button:bg-UI-text-dark/75 dark:bg-UI-text-light/50 dark:group-hover/button:bg-UI-text-light/75'"/>
                         <span class="text-left">
                             {{ section.title }}
                         </span>

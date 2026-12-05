@@ -38,12 +38,12 @@
             <div v-for="variant, j in (['light', 'dark'] as const)" :key="variant"
                 class="flex flex-col w-1/2">
 
-                <p class="font-bold mb-2 sticky top-8 z-1 py-1 text-center bg-TBD-bg-light dark:bg-TBD-bg-dark rounded border border-TBD-bg-dark/25 dark:border-TBD-bg-light/25">
+                <p class="font-bold mb-2 sticky top-8 z-1 py-1 text-center bg-UI-bg-light dark:bg-UI-bg-dark rounded border border-UI-bg-dark/25 dark:border-UI-bg-light/25">
                     {{ variant === 'light' ? $t('common.lightTheme') : $t('common.darkTheme') }}
                 </p>
 
                 <div v-for="image, i in selectedTheme.images[variant]"
-                    class="flex flex-col gap-1 items-center px-1 pt-1 pb-3 border dark:border-TBD-bg-light/25 rounded-lg mt-2">
+                    class="flex flex-col gap-1 items-center px-1 pt-1 pb-3 border dark:border-UI-bg-light/25 rounded-lg mt-2">
 
                     <div class="flex w-full gap-1">
                         <InputsText class="w-full" v-model="image.url" slim

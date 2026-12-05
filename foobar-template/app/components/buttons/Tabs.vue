@@ -4,12 +4,12 @@
 
     // Colours of the indicator and the active tab (module-level: built once for all instances)
     const TabColors = {
-        primary:   { bg: 'bg-TBD-primary-light dark:bg-TBD-primary-dark',     text: 'text-TBD-primary-light dark:text-TBD-primary-dark' },
-        secondary: { bg: 'bg-TBD-secondary-light dark:bg-TBD-secondary-dark', text: 'text-TBD-secondary-light dark:text-TBD-secondary-dark' },
-        error:     { bg: 'bg-TBD-error-light dark:bg-TBD-error-dark',         text: 'text-TBD-error-light dark:text-TBD-error-dark' },
-        warning:   { bg: 'bg-TBD-warning-light dark:bg-TBD-warning-dark',     text: 'text-TBD-warning-light dark:text-TBD-warning-dark' },
-        confirm:   { bg: 'bg-TBD-confirm-light dark:bg-TBD-confirm-dark',     text: 'text-TBD-confirm-light dark:text-TBD-confirm-dark' },
-        neutral:   { bg: 'bg-TBD-text-dark/15 dark:bg-TBD-text-light/15',     text: 'text-TBD-text-dark dark:text-TBD-text-light' },
+        primary:   { bg: 'bg-UI-primary-light dark:bg-UI-primary-dark',     text: 'text-UI-primary-light dark:text-UI-primary-dark' },
+        secondary: { bg: 'bg-UI-secondary-light dark:bg-UI-secondary-dark', text: 'text-UI-secondary-light dark:text-UI-secondary-dark' },
+        error:     { bg: 'bg-UI-error-light dark:bg-UI-error-dark',         text: 'text-UI-error-light dark:text-UI-error-dark' },
+        warning:   { bg: 'bg-UI-warning-light dark:bg-UI-warning-dark',     text: 'text-UI-warning-light dark:text-UI-warning-dark' },
+        confirm:   { bg: 'bg-UI-confirm-light dark:bg-UI-confirm-dark',     text: 'text-UI-confirm-light dark:text-UI-confirm-dark' },
+        neutral:   { bg: 'bg-UI-text-dark/15 dark:bg-UI-text-light/15',     text: 'text-UI-text-dark dark:text-UI-text-light' },
     };
 
     export type TabColor = keyof typeof TabColors;
@@ -242,7 +242,7 @@
     const activeColor = computed<TabColor>(() => items.value[activeIndex.value]?.color ?? props.color);
     const colors = computed(() => TabColors[activeColor.value] ?? TabColors.primary);
     // text on the segmented pill: light on colours, normal text on the neutral pill
-    const onPillText = computed(() => activeColor.value === 'neutral' ? colors.value.text : 'text-TBD-text-light dark:text-TBD-text-dark');
+    const onPillText = computed(() => activeColor.value === 'neutral' ? colors.value.text : 'text-UI-text-light dark:text-UI-text-dark');
 
     // ------------------------------------------------------------------ panels
 
@@ -457,8 +457,8 @@
             :class="[
                 vertical ? 'flex-col overflow-y-auto' : 'flex-row overflow-x-auto',
                 variant === 'segmented'
-                    ? 'gap-0.5 p-0.5 rounded-lg bg-TBD-bg-dark/5 dark:bg-TBD-bg-light/5'
-                    : [vertical ? 'border-l-2' : 'border-b-2', 'border-TBD-text-dark/10 dark:border-TBD-text-light/10'],
+                    ? 'gap-0.5 p-0.5 rounded-lg bg-UI-bg-dark/5 dark:bg-UI-bg-light/5'
+                    : [vertical ? 'border-l-2' : 'border-b-2', 'border-UI-text-dark/10 dark:border-UI-text-light/10'],
                 stretch ? (vertical ? 'h-full grow' : 'w-full grow') : (vertical ? 'h-fit max-h-full' : 'w-fit max-w-full'),
 
                 // no tabs: keep the size of one tab (28px / 48px tall) and some width, so the bar stays visible
@@ -471,7 +471,7 @@
             @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
 
             <!-- drop line while dragging a tab over this bar -->
-            <span v-if="dropLineStyle" aria-hidden="true" class="absolute z-2 pointer-events-none rounded-full bg-TBD-primary-light dark:bg-TBD-primary-dark"
+            <span v-if="dropLineStyle" aria-hidden="true" class="absolute z-2 pointer-events-none rounded-full bg-UI-primary-light dark:bg-UI-primary-dark"
                 :class="vertical ? 'left-0 right-0 h-0.5' : 'top-0 bottom-0 w-0.5'" :style="dropLineStyle"/>
 
             <!-- sliding indicator (pill or underline) -->
@@ -497,7 +497,7 @@
                     { 'cursor-grab active:cursor-grabbing' : isDraggable(tab) },
                     { 'grow' : stretch },
                     // hover background for inactive segmented tabs
-                    variant === 'segmented' && i !== activeIndex && !isDisabled(tab) ? 'hover:bg-TBD-bg-dark/5 dark:hover:bg-TBD-bg-light/5' : '',
+                    variant === 'segmented' && i !== activeIndex && !isDisabled(tab) ? 'hover:bg-UI-bg-dark/5 dark:hover:bg-UI-bg-light/5' : '',
                 ]">
 
                 <button :ref="(el) => { tabEls[i] = el as HTMLButtonElement | null; }" type="button" role="tab"
@@ -509,7 +509,7 @@
                     :disabled="isDisabled(tab)"
                     v-tip="tab.tip"
                     class="relative flex gap-1 grow whitespace-nowrap font-semibold transition-300 outline-none rounded-md
-                        focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark
+                        focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark
                         disabled:opacity-30 disabled:cursor-not-allowed not-disabled:cursor-pointer"
                     :class="[
                         // same total height as inputs and buttons: 48px / 28px slim (segmented subtracts its 2px padding)

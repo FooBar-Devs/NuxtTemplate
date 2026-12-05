@@ -198,16 +198,16 @@
 <template>
     <Transition name="blur-fade">
         <!-- backdrop: a click outside the panel closes -->
-        <div v-if="visible" class="fixed inset-0 z-2000 flex justify-center items-start px-4 pt-[12vh] backdrop-blur-sm bg-TBD-bg-dark/30 dark:bg-TBD-bg-dark/50"
+        <div v-if="visible" class="fixed inset-0 z-2000 flex justify-center items-start px-4 pt-[12vh] backdrop-blur-sm bg-UI-bg-dark/30 dark:bg-UI-bg-dark/50"
             @click.self="close">
 
             <div ref="panel" role="dialog" aria-modal="true" :aria-label="$t('actions.search.label')"
                 class="flex flex-col w-full max-w-xl max-h-[70vh] rounded-xl overflow-hidden shadow-2xl border
-                    bg-TBD-bg-light/90 dark:bg-TBD-bg-dark/90 backdrop-blur-md border-TBD-bg-dark/15 dark:border-TBD-bg-light/15
-                    text-TBD-text-dark dark:text-TBD-text-light">
+                    bg-UI-bg-light/90 dark:bg-UI-bg-dark/90 backdrop-blur-md border-UI-bg-dark/15 dark:border-UI-bg-light/15
+                    text-UI-text-dark dark:text-UI-text-light">
 
                 <!-- SEARCH FIELD -->
-                <div class="flex items-center gap-3 px-4 min-h-14 border-b border-TBD-bg-dark/10 dark:border-TBD-bg-light/10">
+                <div class="flex items-center gap-3 px-4 min-h-14 border-b border-UI-bg-dark/10 dark:border-UI-bg-light/10">
                     <Icon name="tabler:search" aria-hidden="true" class="text-xl shrink-0 opacity-60"/>
                     <input ref="input" v-model="query" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
                         aria-controls="runner-results" :aria-activedescendant="results.length ? `runner-option-${active}` : undefined"
@@ -222,7 +222,7 @@
                         <div role="presentation" class="px-4 pt-2 pb-1 text-2xs font-semibold uppercase tracking-wider opacity-50">{{ group.name }}</div>
                         <div v-for="item in group.items" :id="`runner-option-${item.index}`" :key="item.id" role="option" :aria-selected="item.index === active"
                             class="flex items-center gap-3 mx-2 px-3 py-2 rounded-lg cursor-pointer"
-                            :class="item.index === active ? 'bg-TBD-primary-light text-TBD-text-light dark:bg-TBD-primary-dark dark:text-TBD-text-dark' : ''"
+                            :class="item.index === active ? 'bg-UI-primary-light text-UI-text-light dark:bg-UI-primary-dark dark:text-UI-text-dark' : ''"
                             @mousemove="active = item.index" @click="runResult(item)">
                             <Icon :name="item.icon" aria-hidden="true" class="text-lg shrink-0"/>
                             <span class="flex flex-col min-w-0 grow">
@@ -237,7 +237,7 @@
                 </div>
 
                 <!-- FOOTER -->
-                <div class="flex items-center gap-4 px-4 py-2 text-2xs opacity-60 border-t border-TBD-bg-dark/10 dark:border-TBD-bg-light/10">
+                <div class="flex items-center gap-4 px-4 py-2 text-2xs opacity-60 border-t border-UI-bg-dark/10 dark:border-UI-bg-light/10">
                     <span><kbd>⇑</kbd> <kbd>⇓</kbd> {{ $t('runner.keySelect') }}</span>
                     <span><kbd>Enter</kbd> {{ $t('runner.keyRun') }}</span>
                     <span><kbd>Esc</kbd> {{ $t('runner.keyClose') }}</span>

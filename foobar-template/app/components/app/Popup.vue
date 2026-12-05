@@ -3,27 +3,27 @@
     const POPUP_STYLE: Record<T_PopupTypes, { icon: string; accent: string; border: string; bar: string }> = {
         success: {
             icon: 'tabler:circle-check',
-            accent: 'text-TBD-confirm-light dark:text-TBD-confirm-dark',
-            border: 'border-TBD-confirm-light/60 dark:border-TBD-confirm-dark/60',
-            bar: 'bg-TBD-confirm-light dark:bg-TBD-confirm-dark',
+            accent: 'text-UI-confirm-light dark:text-UI-confirm-dark',
+            border: 'border-UI-confirm-light/60 dark:border-UI-confirm-dark/60',
+            bar: 'bg-UI-confirm-light dark:bg-UI-confirm-dark',
         },
         error: {
             icon: 'tabler:alert-circle',
-            accent: 'text-TBD-error-light dark:text-TBD-error-dark',
-            border: 'border-TBD-error-light/60 dark:border-TBD-error-dark/60',
-            bar: 'bg-TBD-error-light dark:bg-TBD-error-dark',
+            accent: 'text-UI-error-light dark:text-UI-error-dark',
+            border: 'border-UI-error-light/60 dark:border-UI-error-dark/60',
+            bar: 'bg-UI-error-light dark:bg-UI-error-dark',
         },
         warning: {
             icon: 'tabler:alert-triangle',
-            accent: 'text-TBD-warning-light dark:text-TBD-warning-dark',
-            border: 'border-TBD-warning-light/60 dark:border-TBD-warning-dark/60',
-            bar: 'bg-TBD-warning-light dark:bg-TBD-warning-dark',
+            accent: 'text-UI-warning-light dark:text-UI-warning-dark',
+            border: 'border-UI-warning-light/60 dark:border-UI-warning-dark/60',
+            bar: 'bg-UI-warning-light dark:bg-UI-warning-dark',
         },
         info: {
             icon: 'tabler:info-circle',
-            accent: 'text-TBD-primary-light dark:text-TBD-primary-dark',
-            border: 'border-TBD-primary-light/60 dark:border-TBD-primary-dark/60',
-            bar: 'bg-TBD-primary-light dark:bg-TBD-primary-dark',
+            accent: 'text-UI-primary-light dark:text-UI-primary-dark',
+            border: 'border-UI-primary-light/60 dark:border-UI-primary-dark/60',
+            bar: 'bg-UI-primary-light dark:bg-UI-primary-dark',
         },
     };
 </script>
@@ -48,7 +48,7 @@
     <div :role="popup.type === 'error' ? 'alert' : 'status'"
         class="relative flex items-center gap-2 w-fit max-w-full overflow-hidden pl-2 pr-1 py-1 rounded-md border shadow-md
             text-sm font-semibold backdrop-blur-sm pointer-events-auto
-            bg-TBD-bg-light/90 dark:bg-TBD-bg-dark/90 text-TBD-text-dark dark:text-TBD-text-light"
+            bg-UI-bg-light/90 dark:bg-UI-bg-dark/90 text-UI-text-dark dark:text-UI-text-light"
         :class="[style.border, !dismissible && 'pr-2']">
 
         <Icon :name="style.icon" aria-hidden="true" class="shrink-0 text-xl" :class="style.accent"/>
@@ -63,8 +63,8 @@
 
         <button v-if="dismissible" type="button" :aria-label="$t('popups.dismiss')" v-tip="$t('common.close')"
             class="shrink-0 flex-center size-6 rounded cursor-pointer opacity-60 transition-300
-                hover:opacity-100 hover:bg-TBD-bg-dark/10 dark:hover:bg-TBD-bg-light/10
-                focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-TBD-primary-light dark:focus-visible:outline-TBD-primary-dark"
+                hover:opacity-100 hover:bg-UI-bg-dark/10 dark:hover:bg-UI-bg-light/10
+                focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-UI-primary-light dark:focus-visible:outline-UI-primary-dark"
             @click="emit('dismiss')">
             <Icon name="tabler:x" aria-hidden="true" class="text-base"/>
         </button>

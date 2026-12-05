@@ -49,18 +49,18 @@
 <template>
     <Transition name="blur-fade">
         <!-- backdrop: a click on it (not on the panel) cancels -->
-        <div v-if="request && options" class="fixed inset-0 z-7500 flex-center p-4 backdrop-blur-sm bg-TBD-bg-dark/30 dark:bg-TBD-bg-dark/50"
+        <div v-if="request && options" class="fixed inset-0 z-7500 flex-center p-4 backdrop-blur-sm bg-UI-bg-dark/30 dark:bg-UI-bg-dark/50"
             @click.self="cancel">
 
             <div ref="panel" :key="request.id" :role="danger ? 'alertdialog' : 'dialog'" aria-modal="true"
                 aria-labelledby="prompt-dialog-title" :aria-describedby="options.message ? 'prompt-dialog-message' : undefined"
                 class="w-full max-w-sm">
-                <ContainersBlock class="flex-col w-full gap-4! p-6! bg-TBD-bg-light/90 dark:bg-TBD-bg-dark/90">
+                <ContainersBlock class="flex-col w-full gap-4! p-6! bg-UI-bg-light/90 dark:bg-UI-bg-dark/90">
 
                     <!-- HEADER -->
                     <div class="flex items-center gap-2">
                         <Icon :name="icon" aria-hidden="true" class="shrink-0 text-2xl"
-                            :class="danger ? 'text-TBD-error-light dark:text-TBD-error-dark' : 'text-TBD-primary-light dark:text-TBD-primary-dark'"/>
+                            :class="danger ? 'text-UI-error-light dark:text-UI-error-dark' : 'text-UI-primary-light dark:text-UI-primary-dark'"/>
                         <h2 id="prompt-dialog-title" class="font-bold">{{ options.title }}</h2>
                     </div>
 
@@ -68,7 +68,7 @@
                     <p v-if="options.message" id="prompt-dialog-message" class="text-sm opacity-80 wrap-break-word">
                         <template v-for="(part, index) in parts" :key="index">
                             <span v-if="part.highlight" class="font-bold"
-                                :class="danger ? 'text-TBD-error-light dark:text-TBD-error-dark' : 'text-TBD-primary-light dark:text-TBD-primary-dark'">{{ part.text }}</span>
+                                :class="danger ? 'text-UI-error-light dark:text-UI-error-dark' : 'text-UI-primary-light dark:text-UI-primary-dark'">{{ part.text }}</span>
                             <template v-else>{{ part.text }}</template>
                         </template>
                     </p>
@@ -80,7 +80,7 @@
                                 :placeholder="options.placeholder" :maxlength="options.maxlength ?? 64"
                                 :aria-invalid="showError && !!error" :aria-describedby="showError && error ? 'prompt-dialog-error' : undefined"/>
                             <p v-if="showError && error" id="prompt-dialog-error" role="alert"
-                                class="text-xs text-TBD-error-light dark:text-TBD-error-dark">{{ error }}</p>
+                                class="text-xs text-UI-error-light dark:text-UI-error-dark">{{ error }}</p>
                         </div>
 
                         <!-- ACTIONS -->

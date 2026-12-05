@@ -19,7 +19,7 @@
                 var colors = saved.selectedTheme && saved.selectedTheme.colors && saved.selectedTheme.colors[dark ? 'dark' : 'light'];
                 (colors || []).forEach(function (c) {
                     root.style.setProperty(c.property, c.value);
-                    if (c.property === '--color-TBD-bg-' + (dark ? 'dark' : 'light')) bg = c.value;
+                    if (c.property === '--color-UI-bg-' + (dark ? 'dark' : 'light')) bg = c.value;
                 });
                 // font and text size (UI settings), like utils/themes/fonts.ts applyFontVars, so the app starts in them
                 var ui = saved.uiSettings || {};
@@ -52,16 +52,16 @@
 <style>
     /* colours: the saved theme's (set on :root by the script above), else the default FooBar theme */
     .spa-loading {
-        --logo-primary: var(--color-TBD-primary-light, rgb(48,43,42));
-        --logo-text: var(--color-TBD-text-light, rgb(224,223,221));
-        color: var(--color-TBD-text-dark, rgb(48,43,42));
+        --logo-primary: var(--color-UI-primary-light, rgb(48,43,42));
+        --logo-text: var(--color-UI-text-light, rgb(224,223,221));
+        color: var(--color-UI-text-dark, rgb(48,43,42));
         position: fixed; inset: 0; display: grid; place-items: center;
         font-family: var(--app-font, "Poppins", system-ui, sans-serif);
     }
     .dark .spa-loading {
-        --logo-primary: var(--color-TBD-primary-dark, rgb(224,223,221));
-        --logo-text: var(--color-TBD-text-dark, rgb(34,23,22));
-        color: var(--color-TBD-text-light, rgb(209,206,201));
+        --logo-primary: var(--color-UI-primary-dark, rgb(224,223,221));
+        --logo-text: var(--color-UI-text-dark, rgb(34,23,22));
+        color: var(--color-UI-text-light, rgb(209,206,201));
     }
     .spa-loading-brand { display: flex; flex-direction: column; align-items: center; gap: .75rem; }
     .spa-loading-logo { width: 5rem; height: 5rem; animation: spa-pulse 1.6s ease-in-out infinite; }

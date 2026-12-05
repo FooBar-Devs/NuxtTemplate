@@ -81,7 +81,7 @@
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 flex flex-col gap-2">
                         <div class="relative flex flex-col gap-1">
-                            <div class="min-h-14 rounded-md border border-TBD-bg-dark/10 p-4 dark:border-TBD-bg-light/10"></div>
+                            <div class="min-h-14 rounded-md border border-UI-bg-dark/10 p-4 dark:border-UI-bg-light/10"></div>
                             <InputsHelpersMessages :hint="hint" :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute"
                                 :error-position="errorPosition" :slim="slim"/>
                         </div>

@@ -137,9 +137,9 @@
 
     // custom tab content: status dot + count
     const issues = [
-        { value: 'open', label: 'Open', count: 24, dot: 'bg-TBD-confirm-light dark:bg-TBD-confirm-dark' },
-        { value: 'review', label: 'In review', count: 5, dot: 'bg-TBD-warning-light dark:bg-TBD-warning-dark' },
-        { value: 'closed', label: 'Closed', count: 112, dot: 'bg-TBD-text-dark/40 dark:bg-TBD-text-light/40' },
+        { value: 'open', label: 'Open', count: 24, dot: 'bg-UI-confirm-light dark:bg-UI-confirm-dark' },
+        { value: 'review', label: 'In review', count: 5, dot: 'bg-UI-warning-light dark:bg-UI-warning-dark' },
+        { value: 'closed', label: 'Closed', count: 112, dot: 'bg-UI-text-dark/40 dark:bg-UI-text-light/40' },
     ];
 
     const examplesCode = {

@@ -294,7 +294,7 @@
 <template>
     <!-- IMAGE PREVIEW -->
     <div ref="rootRef" class="group relative overflow-hidden rounded-md outline-none select-none [-webkit-user-drag:none]
-            focus-visible:ring-2 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+            focus-visible:ring-2 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
         :class="[
             checkerboard ? 'input-ring' : 'input-bg input-ring',
             canZoom && zoom > minZoom ? 'cursor-grab active:cursor-grabbing touch-none'
@@ -357,41 +357,41 @@
 
             <!-- labels (theme marks on a frosted backing so they read on any image) -->
             <span v-if="compareLabels[0]" class="absolute top-1 left-1.5 z-1">
-                <TextMark class="rounded-2sm! bg-TBD-bg-light/90! dark:bg-TBD-bg-dark/90!" color="neutral" outline>{{ compareLabels[0] }}</TextMark>
+                <TextMark class="rounded-2sm! bg-UI-bg-light/90! dark:bg-UI-bg-dark/90!" color="neutral" outline>{{ compareLabels[0] }}</TextMark>
             </span>
             <span v-if="compareLabels[1]" class="absolute top-1 right-1.5 z-1">
-                <TextMark class="rounded-2sm! bg-TBD-bg-light/90! dark:bg-TBD-bg-dark/90!" color="neutral" outline>{{ compareLabels[1] }}</TextMark>
+                <TextMark class="rounded-2sm! bg-UI-bg-light/90! dark:bg-UI-bg-dark/90!" color="neutral" outline>{{ compareLabels[1] }}</TextMark>
             </span>
 
             <!-- slider handle -->
             <div role="slider" tabindex="0" :aria-label="$t('ui.image.compare')" aria-valuemin="0" aria-valuemax="100"
                 :aria-valuenow="Math.round(comparePosition)" @keydown="onCompareKeydown"
                 class="absolute flex flex-col items-center h-full -translate-x-1/2 py-px
-                    focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-offset-2 focus-visible:[&>span]:ring-TBD-primary-light dark:focus-visible:[&>span]:ring-TBD-primary-dark"
+                    focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-offset-2 focus-visible:[&>span]:ring-UI-primary-light dark:focus-visible:[&>span]:ring-UI-primary-dark"
                 :style="{ left: `${comparePosition}%` }">
-                <div class="grow w-1 z-2 bg-TBD-bg-light/75 dark:bg-TBD-bg-dark/75 transition-300
-                    border-x border-y-TBD-bg-dark/75 dark:border-y-TBD-bg-light/75"></div>
+                <div class="grow w-1 z-2 bg-UI-bg-light/75 dark:bg-UI-bg-dark/75 transition-300
+                    border-x border-y-UI-bg-dark/75 dark:border-y-UI-bg-light/75"></div>
                 <span class="flex-center z-1 size-6 rounded shadow transition-300
-                    bg-TBD-bg-light/50 dark:bg-TBD-bg-dark/50 backdrop-blur-xs
-                    text-TBD-bg-dark dark:text-TBD-bg-light
-                    ring ring-TBD-bg-dark/75 dark:ring-TBD-bg-light/75">
+                    bg-UI-bg-light/50 dark:bg-UI-bg-dark/50 backdrop-blur-xs
+                    text-UI-bg-dark dark:text-UI-bg-light
+                    ring ring-UI-bg-dark/75 dark:ring-UI-bg-light/75">
                     <Icon name="tabler:arrows-horizontal" class="text-base"/>
                 </span>
-                <div class="grow w-1 z-2 bg-TBD-bg-light/75 dark:bg-TBD-bg-dark/75 transition-300
-                    border-x border-y-TBD-bg-dark/75 dark:border-y-TBD-bg-light/75"></div>
+                <div class="grow w-1 z-2 bg-UI-bg-light/75 dark:bg-UI-bg-dark/75 transition-300
+                    border-x border-y-UI-bg-dark/75 dark:border-y-UI-bg-light/75"></div>
             </div>
         </template>
 
         <!-- LENS -->
         <div v-if="lensStyle" aria-hidden="true"
-            class="absolute rounded-full ring ring-TBD-bg-dark/75 dark:ring-TBD-bg-light/75 
-                pointer-events-none bg-TBD-bg-light dark:bg-TBD-bg-dark"
+            class="absolute rounded-full ring ring-UI-bg-dark/75 dark:ring-UI-bg-light/75 
+                pointer-events-none bg-UI-bg-light dark:bg-UI-bg-dark"
             :class="isPixelArt ? 'pixelated' : 'smooth'" :style="lensStyle"/>
 
         <!-- OVERLAY CONTROLS (hover / focus): theme buttons on a frosted panel -->
         <div v-if="!failed && (fullscreen || (canZoom && zoomControls))"
             class="absolute bottom-1.5 right-1.5 flex items-center gap-1 p-1 rounded-lg transition-opacity duration-200
-                bg-TBD-bg-light/75 dark:bg-TBD-bg-dark/75 backdrop-blur-sm
+                bg-UI-bg-light/75 dark:bg-UI-bg-dark/75 backdrop-blur-sm
                 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
             @pointerdown.stop @dblclick.stop @click.stop>
             <template v-if="canZoom && zoomControls">

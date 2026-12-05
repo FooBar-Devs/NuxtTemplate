@@ -7,56 +7,56 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Theme tokens. The colour values live in root.css (:root) and the theme store overrides them at runtime.
-   "reference": Tailwind only learns the names (generates bg-TBD-…, text-TBD-… utilities) and emits no :root variables, so
+   "reference": Tailwind only learns the names (generates bg-UI-…, text-UI-… utilities) and emits no :root variables, so
    there is no --x: var(--x) self-reference in the output. "inline": utilities use the expressions directly, so colour /
    radius-scale variables overridden on an element (e.g. the theme preview) apply there too. */
 @theme inline reference {
-    --color-TBD-bg-light: var(--color-TBD-bg-light);
-    --color-TBD-bg-dark: var(--color-TBD-bg-dark);
+    --color-UI-bg-light: var(--color-UI-bg-light);
+    --color-UI-bg-dark: var(--color-UI-bg-dark);
 
-    --color-TBD-text-dark: var(--color-TBD-text-dark);
-    --color-TBD-text-light: var(--color-TBD-text-light);
+    --color-UI-text-dark: var(--color-UI-text-dark);
+    --color-UI-text-light: var(--color-UI-text-light);
 
-    --color-TBD-primary-light: var(--color-TBD-primary-light);
-    --color-TBD-primary-dark: var(--color-TBD-primary-dark);
+    --color-UI-primary-light: var(--color-UI-primary-light);
+    --color-UI-primary-dark: var(--color-UI-primary-dark);
 
-    --color-TBD-secondary-light: var(--color-TBD-secondary-light);
-    --color-TBD-secondary-dark: var(--color-TBD-secondary-dark);
+    --color-UI-secondary-light: var(--color-UI-secondary-light);
+    --color-UI-secondary-dark: var(--color-UI-secondary-dark);
 
-    --color-TBD-confirm-light: var(--color-TBD-confirm-light);
-    --color-TBD-confirm-dark: var(--color-TBD-confirm-dark);
+    --color-UI-confirm-light: var(--color-UI-confirm-light);
+    --color-UI-confirm-dark: var(--color-UI-confirm-dark);
 
-    --color-TBD-warning-light: var(--color-TBD-warning-light);
-    --color-TBD-warning-dark: var(--color-TBD-warning-dark);
+    --color-UI-warning-light: var(--color-UI-warning-light);
+    --color-UI-warning-dark: var(--color-UI-warning-dark);
 
-    --color-TBD-error-light: var(--color-TBD-error-light);
-    --color-TBD-error-dark: var(--color-TBD-error-dark);
+    --color-UI-error-light: var(--color-UI-error-light);
+    --color-UI-error-dark: var(--color-UI-error-dark);
 
-    --shadow-dark: 0px 0px 1px 0px color-mix(in srgb, var(--color-TBD-bg-dark) 10%, transparent), 0px 0px 8px 1px color-mix(in srgb, var(--color-TBD-bg-dark) 5%, transparent);
-    --shadow-light: 0px 0px 1px 0px color-mix(in srgb, var(--color-TBD-bg-light) 20%, transparent), 0px 0px 8px 1px color-mix(in srgb, var(--color-TBD-bg-light) 3%, transparent);
-    --shadow-pixelated: 16px 0 0 0 color-mix(in srgb, var(--color-TBD-bg-dark) 12.5%, transparent);
+    --shadow-dark: 0px 0px 1px 0px color-mix(in srgb, var(--color-UI-bg-dark) 10%, transparent), 0px 0px 8px 1px color-mix(in srgb, var(--color-UI-bg-dark) 5%, transparent);
+    --shadow-light: 0px 0px 1px 0px color-mix(in srgb, var(--color-UI-bg-light) 20%, transparent), 0px 0px 8px 1px color-mix(in srgb, var(--color-UI-bg-light) 3%, transparent);
+    --shadow-pixelated: 16px 0 0 0 color-mix(in srgb, var(--color-UI-bg-dark) 12.5%, transparent);
 
-    --drop-shadow-pixelated: 4px 0px 0px color-mix(in srgb, var(--color-TBD-bg-dark) 12.5%, transparent);
-    --drop-shadow-strong-dark: 0px 0px .5px color-mix(in srgb, var(--color-TBD-bg-dark) 50%, transparent);
-    --drop-shadow-strong-light: 0px 0px .5px color-mix(in srgb, var(--color-TBD-bg-light) 50%, transparent);
+    --drop-shadow-pixelated: 4px 0px 0px color-mix(in srgb, var(--color-UI-bg-dark) 12.5%, transparent);
+    --drop-shadow-strong-dark: 0px 0px .5px color-mix(in srgb, var(--color-UI-bg-dark) 50%, transparent);
+    --drop-shadow-strong-light: 0px 0px .5px color-mix(in srgb, var(--color-UI-bg-light) 50%, transparent);
 
-    --shadow-inner-dark: inset 0px 0px 2px color-mix(in srgb, var(--color-TBD-bg-dark) 25%, transparent);
-    --shadow-inner-light: inset 0px 0px 1px color-mix(in srgb, var(--color-TBD-bg-light) 25%, transparent);
+    --shadow-inner-dark: inset 0px 0px 2px color-mix(in srgb, var(--color-UI-bg-dark) 25%, transparent);
+    --shadow-inner-light: inset 0px 0px 1px color-mix(in srgb, var(--color-UI-bg-light) 25%, transparent);
 
-    --shadow-inner-strong-dark: inset 0px 0px 2px color-mix(in srgb, var(--color-TBD-bg-dark) 50%, transparent);
-    --shadow-inner-strong-light: inset 0px 0px 2px color-mix(in srgb, var(--color-TBD-bg-light) 50%, transparent);
+    --shadow-inner-strong-dark: inset 0px 0px 2px color-mix(in srgb, var(--color-UI-bg-dark) 50%, transparent);
+    --shadow-inner-strong-light: inset 0px 0px 2px color-mix(in srgb, var(--color-UI-bg-light) 50%, transparent);
 
     /* stronger soft shadow and a hard offset (pixel) shadow for raised surfaces (ContainersCard shadow="strong" / "pixelated") */
-    --shadow-strong-dark: 0px 1px 2px 0px color-mix(in srgb, var(--color-TBD-bg-dark) 20%, transparent), 0px 6px 20px 2px color-mix(in srgb, var(--color-TBD-bg-dark) 15%, transparent);
-    --shadow-strong-light: 0px 1px 2px 0px color-mix(in srgb, var(--color-TBD-bg-light) 30%, transparent), 0px 6px 20px 2px color-mix(in srgb, var(--color-TBD-bg-light) 8%, transparent);
-    --shadow-pixel-dark: 4px 4px 0px 0px color-mix(in srgb, var(--color-TBD-bg-dark) 20%, transparent);
-    --shadow-pixel-light: 4px 4px 0px 0px color-mix(in srgb, var(--color-TBD-bg-light) 15%, transparent);
+    --shadow-strong-dark: 0px 1px 2px 0px color-mix(in srgb, var(--color-UI-bg-dark) 20%, transparent), 0px 6px 20px 2px color-mix(in srgb, var(--color-UI-bg-dark) 15%, transparent);
+    --shadow-strong-light: 0px 1px 2px 0px color-mix(in srgb, var(--color-UI-bg-light) 30%, transparent), 0px 6px 20px 2px color-mix(in srgb, var(--color-UI-bg-light) 8%, transparent);
+    --shadow-pixel-dark: 4px 4px 0px 0px color-mix(in srgb, var(--color-UI-bg-dark) 20%, transparent);
+    --shadow-pixel-light: 4px 4px 0px 0px color-mix(in srgb, var(--color-UI-bg-light) 15%, transparent);
 
     /* inner shadows as inset-shadow-*: they combine with an outer shadow-* instead of replacing it */
-    --inset-shadow-dark: inset 0px 0px 2px color-mix(in srgb, var(--color-TBD-bg-dark) 25%, transparent);
-    --inset-shadow-light: inset 0px 0px 1px color-mix(in srgb, var(--color-TBD-bg-light) 25%, transparent);
-    --inset-shadow-strong-dark: inset 0px 0px 6px color-mix(in srgb, var(--color-TBD-bg-dark) 40%, transparent);
-    --inset-shadow-strong-light: inset 0px 0px 6px color-mix(in srgb, var(--color-TBD-bg-light) 30%, transparent);
+    --inset-shadow-dark: inset 0px 0px 2px color-mix(in srgb, var(--color-UI-bg-dark) 25%, transparent);
+    --inset-shadow-light: inset 0px 0px 1px color-mix(in srgb, var(--color-UI-bg-light) 25%, transparent);
+    --inset-shadow-strong-dark: inset 0px 0px 6px color-mix(in srgb, var(--color-UI-bg-dark) 40%, transparent);
+    --inset-shadow-strong-light: inset 0px 0px 6px color-mix(in srgb, var(--color-UI-bg-light) 30%, transparent);
 
     /* text sizes follow the UI setting Font → size (--font-scale on <html>, utils/themes/fonts.ts); spacing does not */
     --text-2xs: calc(0.675rem * var(--font-scale, 1));
@@ -81,16 +81,16 @@
     --breakpoint-3xl: 2240px;
 
 
-    --radius-xs: calc(0.0625rem * var(--color-TBD-radius-TBD-scale));
-    --radius-sm: calc(0.125rem * var(--color-TBD-radius-TBD-scale));
-    --radius-2sm: calc(0.25rem * var(--color-TBD-radius-TBD-scale));
-    --radius-md: calc(0.375rem * var(--color-TBD-radius-TBD-scale));
-    --radius: calc(0.375rem * var(--color-TBD-radius-TBD-scale)); /* plain "rounded" (same as md) */
-    --radius-lg: calc(0.5rem * var(--color-TBD-radius-TBD-scale));
-    --radius-xl: calc(0.75rem * var(--color-TBD-radius-TBD-scale));
-    --radius-2xl: calc(1rem * var(--color-TBD-radius-TBD-scale));
-    --radius-3xl: calc(1.5rem * var(--color-TBD-radius-TBD-scale));
-    --radius-full: calc(9999px * var(--color-TBD-radius-TBD-scale));
+    --radius-xs: calc(0.0625rem * var(--color-UI-radius-UI-scale));
+    --radius-sm: calc(0.125rem * var(--color-UI-radius-UI-scale));
+    --radius-2sm: calc(0.25rem * var(--color-UI-radius-UI-scale));
+    --radius-md: calc(0.375rem * var(--color-UI-radius-UI-scale));
+    --radius: calc(0.375rem * var(--color-UI-radius-UI-scale)); /* plain "rounded" (same as md) */
+    --radius-lg: calc(0.5rem * var(--color-UI-radius-UI-scale));
+    --radius-xl: calc(0.75rem * var(--color-UI-radius-UI-scale));
+    --radius-2xl: calc(1rem * var(--color-UI-radius-UI-scale));
+    --radius-3xl: calc(1.5rem * var(--color-UI-radius-UI-scale));
+    --radius-full: calc(9999px * var(--color-UI-radius-UI-scale));
 }
 
 @utility direction-rtl { direction: rtl; }
@@ -101,7 +101,7 @@
    before utilities, so scrollbar-none and the other scrollbar utilities still win (unlayered it would beat them all) */
 @layer components {
     @supports not selector(::-webkit-scrollbar) {
-        * { scrollbar-color: var(--color-TBD-thumb) transparent; scrollbar-width: thin; }
+        * { scrollbar-color: var(--color-UI-thumb) transparent; scrollbar-width: thin; }
     }
 }
 
@@ -143,7 +143,7 @@ body {
 @utility transition-1000 { @apply transition-all duration-1000 }
 
 /* TEXT */
-@utility text-link { @apply hover:underline text-TBD-secondary-light! dark:text-TBD-secondary-dark! visited:text-TBD-secondary-light/50! dark:visited:text-TBD-secondary-dark/50! }
+@utility text-link { @apply hover:underline text-UI-secondary-light! dark:text-UI-secondary-dark! visited:text-UI-secondary-light/50! dark:visited:text-UI-secondary-dark/50! }
 
 /* POSITION */
 @utility tl-0 { @apply top-0 left-0 }
@@ -177,41 +177,41 @@ body {
 @utility bg-blur-lg { @apply before:backdrop-blur-lg }
 
 /* STYLE */
-@utility bg-light-radial { background-color: white; background-image: var(--color-TBD-bg-gradient-light) }
-@utility bg-dark-radial { background-color: black; background-image: var(--color-TBD-bg-gradient-dark) }
+@utility bg-light-radial { background-color: white; background-image: var(--color-UI-bg-gradient-light) }
+@utility bg-dark-radial { background-color: black; background-image: var(--color-UI-bg-gradient-dark) }
 
-@utility input-bg { @apply bg-TBD-bg-light/50 dark:bg-TBD-bg-dark/25 shadow-dark dark:shadow-light }
-@utility input-ring { @apply ring-1 ring-inset ring-TBD-text-dark hover:ring-TBD-text-dark/75 dark:ring-TBD-text-light/60 dark:hover:ring-TBD-text-light/80 }
-@utility input-text { @apply text-TBD-text-dark hover:text-TBD-text-dark/75 dark:text-TBD-text-light/60 dark:hover:text-TBD-text-light/80 }
-@utility focus-within-input-ring { @apply focus-within:ring-2 focus-within:ring-TBD-primary-light hover:focus-within:ring-TBD-primary-light dark:focus-within:ring-TBD-primary-dark dark:hover:focus-within:ring-TBD-primary-dark }
-@utility focus-within-input-text { @apply focus-within:text-TBD-primary-light hover:focus-within:text-TBD-primary-light dark:focus-within:text-TBD-primary-dark dark:hover:focus-within:text-TBD-primary-dark }
+@utility input-bg { @apply bg-UI-bg-light/50 dark:bg-UI-bg-dark/25 shadow-dark dark:shadow-light }
+@utility input-ring { @apply ring-1 ring-inset ring-UI-text-dark hover:ring-UI-text-dark/75 dark:ring-UI-text-light/60 dark:hover:ring-UI-text-light/80 }
+@utility input-text { @apply text-UI-text-dark hover:text-UI-text-dark/75 dark:text-UI-text-light/60 dark:hover:text-UI-text-light/80 }
+@utility focus-within-input-ring { @apply focus-within:ring-2 focus-within:ring-UI-primary-light hover:focus-within:ring-UI-primary-light dark:focus-within:ring-UI-primary-dark dark:hover:focus-within:ring-UI-primary-dark }
+@utility focus-within-input-text { @apply focus-within:text-UI-primary-light hover:focus-within:text-UI-primary-light dark:focus-within:text-UI-primary-dark dark:hover:focus-within:text-UI-primary-dark }
 
-@utility input-border { @apply border border-TBD-text-dark hover:border-TBD-text-dark/75 dark:border-TBD-text-light/60 dark:hover:border-TBD-text-light/80 }
-@utility focus-within-input-border { @apply focus-within:border focus-within:border-TBD-primary-light hover:focus-within:border-TBD-primary-light dark:focus-within:border-TBD-primary-dark dark:hover:focus-within:border-TBD-primary-dark }
+@utility input-border { @apply border border-UI-text-dark hover:border-UI-text-dark/75 dark:border-UI-text-light/60 dark:hover:border-UI-text-light/80 }
+@utility focus-within-input-border { @apply focus-within:border focus-within:border-UI-primary-light hover:focus-within:border-UI-primary-light dark:focus-within:border-UI-primary-dark dark:hover:focus-within:border-UI-primary-dark }
 
-@utility input-bg-error { @apply bg-TBD-error-light/25 dark:bg-TBD-error-dark/10 shadow-dark dark:shadow-light }
-@utility input-ring-error { @apply ring-1 ring-inset ring-TBD-error-light hover:ring-TBD-error-light/75 dark:ring-TBD-error-dark/75 dark:hover:ring-TBD-error-dark/80 }
-@utility input-text-error { @apply text-TBD-error-light hover:text-TBD-error-light/75 dark:text-TBD-error-dark/60 dark:hover:text-TBD-error-dark/80 }
-@utility focus-within-input-ring-error { @apply focus-within:ring-2 focus-within:ring-TBD-error-light hover:focus-within:ring-TBD-error-light dark:focus-within:ring-TBD-error-dark dark:hover:focus-within:ring-TBD-error-dark }
-@utility focus-within-input-text-error { @apply focus-within:text-TBD-error-light hover:focus-within:text-TBD-error-light dark:focus-within:text-TBD-error-dark dark:hover:focus-within:text-TBD-error-dark }
+@utility input-bg-error { @apply bg-UI-error-light/25 dark:bg-UI-error-dark/10 shadow-dark dark:shadow-light }
+@utility input-ring-error { @apply ring-1 ring-inset ring-UI-error-light hover:ring-UI-error-light/75 dark:ring-UI-error-dark/75 dark:hover:ring-UI-error-dark/80 }
+@utility input-text-error { @apply text-UI-error-light hover:text-UI-error-light/75 dark:text-UI-error-dark/60 dark:hover:text-UI-error-dark/80 }
+@utility focus-within-input-ring-error { @apply focus-within:ring-2 focus-within:ring-UI-error-light hover:focus-within:ring-UI-error-light dark:focus-within:ring-UI-error-dark dark:hover:focus-within:ring-UI-error-dark }
+@utility focus-within-input-text-error { @apply focus-within:text-UI-error-light hover:focus-within:text-UI-error-light dark:focus-within:text-UI-error-dark dark:hover:focus-within:text-UI-error-dark }
 
-@utility tbd-slider {
+@utility ui-slider {
     /* shared by both themes */
     --slider-handle-ring-width: 4px;
     --slider-handle-shadow: 0px 0px 0px 1px rgba(0,0,0,.75), 0px 0px 0px 2px rgba(255,255,255,.75);
-    --slider-handle-bg: var(--color-TBD-text-light);
+    --slider-handle-bg: var(--color-UI-text-light);
 
-    --slider-bg: color-mix(in srgb, var(--color-TBD-bg-dark) 25%, transparent);
-    --slider-connect-bg: var(--color-TBD-primary-light);
-    --slider-tooltip-bg: var(--color-TBD-primary-light);
-    --slider-tooltip-color: var(--color-TBD-text-light);
-    --slider-handle-ring-color: color-mix(in srgb, var(--color-TBD-primary-light) 50%, transparent);
+    --slider-bg: color-mix(in srgb, var(--color-UI-bg-dark) 25%, transparent);
+    --slider-connect-bg: var(--color-UI-primary-light);
+    --slider-tooltip-bg: var(--color-UI-primary-light);
+    --slider-tooltip-color: var(--color-UI-text-light);
+    --slider-handle-ring-color: color-mix(in srgb, var(--color-UI-primary-light) 50%, transparent);
 
     @variant dark {
-        --slider-bg: color-mix(in srgb, var(--color-TBD-bg-light) 25%, transparent);
-        --slider-connect-bg: var(--color-TBD-primary-dark);
-        --slider-tooltip-bg: var(--color-TBD-primary-dark);
-        --slider-tooltip-color: var(--color-TBD-text-dark);
-        --slider-handle-ring-color: color-mix(in srgb, var(--color-TBD-primary-dark) 50%, transparent);
+        --slider-bg: color-mix(in srgb, var(--color-UI-bg-light) 25%, transparent);
+        --slider-connect-bg: var(--color-UI-primary-dark);
+        --slider-tooltip-bg: var(--color-UI-primary-dark);
+        --slider-tooltip-color: var(--color-UI-text-dark);
+        --slider-handle-ring-color: color-mix(in srgb, var(--color-UI-primary-dark) 50%, transparent);
     }
 }

@@ -30,7 +30,7 @@
 
                 <!-- EDITOR WINDOW: the canvas fills it, header and sidebars float above as glass panels -->
                 <div class="relative wh-full overflow-hidden rounded-2xl shadow-dark dark:shadow-light
-                    text-TBD-text-dark dark:text-TBD-text-light">
+                    text-UI-text-dark dark:text-UI-text-light">
 
                     <AppSettingsVisualImageEditorStage/>
                     <AppSettingsVisualImageEditorHeader/>

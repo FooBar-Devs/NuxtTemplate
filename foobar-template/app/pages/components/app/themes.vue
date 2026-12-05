@@ -45,7 +45,7 @@
             { method: 'deleteTheme', description: 'Deletes the selected custom theme and selects the default one.', parameters: [], returns: 'void' },
             { method: 'resetColor', description: 'One colour back to its saved value.', parameters: [
                 { name: 'variant', type: "'light' | 'dark'", description: 'Variant.', required: true, default: '' },
-                { name: 'property', type: 'string', description: "CSS variable, e.g. '--color-TBD-primary-light'.", required: true, default: '' },
+                { name: 'property', type: 'string', description: "CSS variable, e.g. '--color-UI-primary-light'.", required: true, default: '' },
             ], returns: 'void' },
             { method: 'exportTheme / importTheme', description: 'Downloads the selected theme as JSON / asks for a JSON file, validates it and adds it (warns on a bad format or a taken name).', parameters: [], returns: 'void / Promise<void>' },
         ];
@@ -87,12 +87,12 @@ themeStore.cycleThemes();                         // next theme`,
 themeStore.toggleTheme(elementOrigin(event.currentTarget as Element));
 themeStore.setDarkMode(true);                     // no origin: plain switch`,
         colors: `<!-- every colour is a CSS variable with a light and a dark value -->
-<div class="bg-TBD-bg-light dark:bg-TBD-bg-dark text-TBD-text-dark dark:text-TBD-text-light">
+<div class="bg-UI-bg-light dark:bg-UI-bg-dark text-UI-text-dark dark:text-UI-text-light">
     <ButtonsButton color="primary">…</ButtonsButton>
 </div>
 /* plain CSS */
-color: var(--color-TBD-primary-light);
-background: color-mix(in srgb, var(--color-TBD-bg-dark) 50%, transparent);`,
+color: var(--color-UI-primary-light);
+background: color-mix(in srgb, var(--color-UI-bg-dark) 50%, transparent);`,
         builtin: `// 1. utils/themes/ocean.ts (start from an exported theme JSON)
 export const oceanTheme: ColorTheme = { name: 'Ocean', colors: { light: [...], dark: [...] }, images: { light: [], dark: [] } };
 
@@ -125,10 +125,10 @@ export const defaultColorThemes = [defaultColorTheme, ..., oceanTheme];`,
                             :aria-pressed="card.selected" :aria-label="card.theme.name"
                             class="group relative isolate flex flex-col rounded-lg overflow-hidden text-left cursor-pointer transition-300 outline-none
                                 shadow-dark dark:shadow-light hover:-translate-y-0.5
-                                focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+                                focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                             :class="card.selected
-                                ? 'ring-2 ring-TBD-primary-light dark:ring-TBD-primary-dark'
-                                : 'ring-1 ring-TBD-bg-dark/10 dark:ring-TBD-bg-light/10 hover:ring-TBD-text-dark/40 dark:hover:ring-TBD-text-light/40'"
+                                ? 'ring-2 ring-UI-primary-light dark:ring-UI-primary-dark'
+                                : 'ring-1 ring-UI-bg-dark/10 dark:ring-UI-bg-light/10 hover:ring-UI-text-dark/40 dark:hover:ring-UI-text-light/40'"
                             @click="themeStore.selectTheme(card.theme, direction)">
 
                             <div class="grid grid-cols-2 h-20" aria-hidden="true">
@@ -147,7 +147,7 @@ export const defaultColorThemes = [defaultColorTheme, ..., oceanTheme];`,
                             <div class="relative flex items-center gap-1.5 px-2 py-1.5 text-xs font-semibold capitalize">
                                 <ContainersBGEffect/>
                                 <span class="truncate">{{ card.theme.name }}</span>
-                                <Icon v-if="card.selected" name="tabler:check" class="ml-auto shrink-0 text-TBD-primary-light dark:text-TBD-primary-dark"/>
+                                <Icon v-if="card.selected" name="tabler:check" class="ml-auto shrink-0 text-UI-primary-light dark:text-UI-primary-dark"/>
                             </div>
                         </button>
                     </div>
@@ -171,14 +171,14 @@ export const defaultColorThemes = [defaultColorTheme, ..., oceanTheme];`,
 
             <DocsArticleSection id="colors" title="Colours">
                 <template #description>
-                    Components use the theme through Tailwind classes (<b>bg-TBD-primary-light</b>,
-                    <b>dark:bg-TBD-primary-dark</b>) or the variables directly; transparency comes from color-mix().
+                    Components use the theme through Tailwind classes (<b>bg-UI-primary-light</b>,
+                    <b>dark:bg-UI-primary-dark</b>) or the variables directly; transparency comes from color-mix().
                     The first colour, <b>Pozadina</b>, is the page background and may be a gradient.
                 </template>
                 <DocsCodeExample eyebrow="Example" title="Using theme colours" description="Classes and plain CSS." language="html">{{ code.colors }}</DocsCodeExample>
                 <DocsPanel icon="tabler:palette" eyebrow="selectedTheme" :title="`${themeStore.selectedTheme.name} (${variant})`" body-class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-4">
                     <div v-for="color in currentColors" :key="color.property" class="flex items-center gap-2 text-xs min-w-0">
-                        <span class="size-6 shrink-0 rounded border border-TBD-bg-dark/20 dark:border-TBD-bg-light/20" :style="{ background: color.value }"/>
+                        <span class="size-6 shrink-0 rounded border border-UI-bg-dark/20 dark:border-UI-bg-light/20" :style="{ background: color.value }"/>
                         <span class="flex flex-col min-w-0">
                             <span class="font-semibold truncate">{{ colorLabel(color, variant) }}</span>
                             <span class="font-mono opacity-60 truncate">{{ color.property }}</span>

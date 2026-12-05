@@ -2,12 +2,12 @@
     // Line colours as text colour; solid strokes paint bg-current, dashed / dotted ones border-current
     // (module-level: built once). [normal, slim]
     const LineColors = {
-        neutral:   ['text-TBD-text-dark/25 dark:text-TBD-text-light/25', 'text-TBD-text-dark/10 dark:text-TBD-text-light/10'],
-        primary:   ['text-TBD-primary-light dark:text-TBD-primary-dark', 'text-TBD-primary-light/50 dark:text-TBD-primary-dark/50'],
-        secondary: ['text-TBD-secondary-light dark:text-TBD-secondary-dark', 'text-TBD-secondary-light/50 dark:text-TBD-secondary-dark/50'],
-        error:     ['text-TBD-error-light dark:text-TBD-error-dark', 'text-TBD-error-light/50 dark:text-TBD-error-dark/50'],
-        warning:   ['text-TBD-warning-light dark:text-TBD-warning-dark', 'text-TBD-warning-light/50 dark:text-TBD-warning-dark/50'],
-        confirm:   ['text-TBD-confirm-light dark:text-TBD-confirm-dark', 'text-TBD-confirm-light/50 dark:text-TBD-confirm-dark/50'],
+        neutral:   ['text-UI-text-dark/25 dark:text-UI-text-light/25', 'text-UI-text-dark/10 dark:text-UI-text-light/10'],
+        primary:   ['text-UI-primary-light dark:text-UI-primary-dark', 'text-UI-primary-light/50 dark:text-UI-primary-dark/50'],
+        secondary: ['text-UI-secondary-light dark:text-UI-secondary-dark', 'text-UI-secondary-light/50 dark:text-UI-secondary-dark/50'],
+        error:     ['text-UI-error-light dark:text-UI-error-dark', 'text-UI-error-light/50 dark:text-UI-error-dark/50'],
+        warning:   ['text-UI-warning-light dark:text-UI-warning-dark', 'text-UI-warning-light/50 dark:text-UI-warning-dark/50'],
+        confirm:   ['text-UI-confirm-light dark:text-UI-confirm-dark', 'text-UI-confirm-light/50 dark:text-UI-confirm-dark/50'],
     } as const;
 
     export type LineColor = keyof typeof LineColors;

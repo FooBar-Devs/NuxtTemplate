@@ -1,6 +1,6 @@
 .dark {
     pre code.hljs {
-		color: var(--color-TBD-text-light);
+		color: var(--color-UI-text-light);
 		background: none;
 		font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
 		text-align: left;
@@ -23,36 +23,36 @@
 		padding: 1em;
 		margin: 0.5em 0;
 		overflow: auto;
-		background: color-mix(in srgb, var(--color-TBD-bg-dark) 50%, transparent);
+		background: color-mix(in srgb, var(--color-UI-bg-dark) 50%, transparent);
         border-radius: 4px;
     }
     
     .hljs-comment,
     .hljs-quote {
-        color: var(--color-TBD-text-light);
+        color: var(--color-UI-text-light);
         font-style: italic
     }
     .hljs-doctag,
     .hljs-keyword,
     .hljs-formula {
-        color: var(--color-TBD-secondary-dark);
+        color: var(--color-UI-secondary-dark);
     }
     .hljs-section,
     .hljs-name,
     .hljs-selector-tag,
     .hljs-deletion,
     .hljs-subst {
-        color: var(--color-TBD-error-dark);
+        color: var(--color-UI-error-dark);
     }
     .hljs-literal {
-        color: var(--color-TBD-primary-dark);
+        color: var(--color-UI-primary-dark);
     }
     .hljs-string,
     .hljs-regexp,
     .hljs-addition,
     .hljs-attribute,
     .hljs-meta .hljs-string {
-        color: var(--color-TBD-confirm-dark);
+        color: var(--color-UI-confirm-dark);
     }
     .hljs-attr,
     .hljs-variable,
@@ -62,7 +62,7 @@
     .hljs-selector-attr,
     .hljs-selector-pseudo,
     .hljs-number {
-        color: var(--color-TBD-warning-dark);
+        color: var(--color-UI-warning-dark);
     }
     .hljs-symbol,
     .hljs-bullet,
@@ -70,12 +70,12 @@
     .hljs-meta,
     .hljs-selector-id,
     .hljs-title {
-        color: var(--color-TBD-primary-dark);
+        color: var(--color-UI-primary-dark);
     }
     .hljs-built_in,
     .hljs-title.class_,
     .hljs-class .hljs-title {
-        color: var(--color-TBD-secondary-dark);
+        color: var(--color-UI-secondary-dark);
     }
     .hljs-emphasis {
         font-style: italic

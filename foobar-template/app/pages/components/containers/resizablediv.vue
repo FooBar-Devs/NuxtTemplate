@@ -114,7 +114,7 @@
                 </DocsCodeExample>
 
                 <ContainersResizableDiv :initial-width="320" :initial-height="120" resize-right resize-bottom constraintWidthToParent>
-                    <div class="flex-center h-full rounded-md bg-TBD-bg-dark/10 p-4 dark:bg-TBD-bg-light/10">
+                    <div class="flex-center h-full rounded-md bg-UI-bg-dark/10 p-4 dark:bg-UI-bg-light/10">
                         Resize me
                     </div>
                 </ContainersResizableDiv>
@@ -180,7 +180,7 @@
                             :aspect-ratio="aspectRatio"
                             v-model:width="sizeW" v-model:height="sizeH"
                             @resize-start="lastEvent = 'resize-start'" @resize-end="(size) => lastEvent = `resize-end ${size.width}×${size.height}`">
-                            <div class="flex-center text-center h-full rounded-md bg-TBD-primary-light/15 p-4 dark:bg-TBD-primary-dark/15">
+                            <div class="flex-center text-center h-full rounded-md bg-UI-primary-light/15 p-4 dark:bg-UI-primary-dark/15">
                                 Drag an edge, or focus it (Tab) and use the arrow keys
                             </div>
                         </ContainersResizableDiv>

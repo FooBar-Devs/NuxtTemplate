@@ -13,11 +13,11 @@
 </script>
 
 <template>
-    <div class="w-full self-baseline px-window py-8 text-TBD-text-dark dark:text-TBD-text-light">
+    <div class="w-full self-baseline px-window py-8 text-UI-text-dark dark:text-UI-text-light">
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-6">
 
             <!-- HERO -->
-            <section class="relative isolate overflow-hidden rounded-2xl border border-TBD-bg-dark/10 shadow-dark dark:border-TBD-bg-light/10 dark:shadow-light">
+            <section class="relative isolate overflow-hidden rounded-2xl border border-UI-bg-dark/10 shadow-dark dark:border-UI-bg-light/10 dark:shadow-light">
                 <ContainersBGEffect/>
 
                 <div class="flex flex-col gap-6 p-6 sm:p-10">
@@ -82,9 +82,9 @@
                         <ul class="flex flex-col">
                             <li v-for="item in section.items" :key="item.title">
                                 <NuxtLink :to="item.path" class="group flex items-center gap-2 -mx-2 px-2 py-1.5 rounded-md text-sm transition-300
-                                    hover:bg-TBD-text-dark/5 dark:hover:bg-TBD-text-light/5 outline-none
-                                    focus-visible:ring-2 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark">
-                                    <Icon :name="item.icon" class="shrink-0 text-base opacity-60 group-hover:opacity-100 group-hover:text-TBD-primary-light dark:group-hover:text-TBD-primary-dark transition-300"/>
+                                    hover:bg-UI-text-dark/5 dark:hover:bg-UI-text-light/5 outline-none
+                                    focus-visible:ring-2 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark">
+                                    <Icon :name="item.icon" class="shrink-0 text-base opacity-60 group-hover:opacity-100 group-hover:text-UI-primary-light dark:group-hover:text-UI-primary-dark transition-300"/>
                                     <span class="truncate">{{ item.title }}</span>
                                     <Icon name="tabler:chevron-right" class="ml-auto shrink-0 opacity-0 -translate-x-1 group-hover:opacity-60 group-hover:translate-x-0 transition-300"/>
                                 </NuxtLink>

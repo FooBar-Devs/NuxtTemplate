@@ -302,16 +302,16 @@
 
     <!-- DIALOG -->
     <Transition name="blur-fade">
-        <div v-if="panelOpen" class="fixed inset-0 z-3000 flex-center p-4 backdrop-blur-xs bg-TBD-bg-dark/15 dark:bg-TBD-bg-light/5">
+        <div v-if="panelOpen" class="fixed inset-0 z-3000 flex-center p-4 backdrop-blur-xs bg-UI-bg-dark/15 dark:bg-UI-bg-light/5">
 
             <div ref="panel" role="dialog" aria-modal="true" aria-labelledby="report-bug-title" tabindex="-1"
                 :inert="!!preview" class="w-full max-w-lg outline-none">
-                <ContainersBlock class="flex-col w-full gap-4! p-6! max-h-[calc(100dvh-2rem)] overflow-y-auto! bg-TBD-bg-light/75 dark:bg-TBD-bg-dark/75">
+                <ContainersBlock class="flex-col w-full gap-4! p-6! max-h-[calc(100dvh-2rem)] overflow-y-auto! bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
 
                     <!-- HEADER -->
                     <div class="flex items-center gap-2">
                         <Icon name="tabler:bug" aria-hidden="true"
-                            class="text-2xl text-TBD-error-light dark:text-TBD-error-dark"/>
+                            class="text-2xl text-UI-error-light dark:text-UI-error-dark"/>
                         <h2 id="report-bug-title" class="font-bold">{{ $t('reportBug.title') }}</h2>
                     </div>
 
@@ -322,17 +322,17 @@
                         <div class="flex gap-3">
                             <button v-for="option in captureOptions" :key="option.key" type="button" @click="option.run"
                                 class="flex-1 flex flex-col items-center gap-2 p-4 rounded-lg cursor-pointer transition-300
-                                    border border-TBD-bg-dark/15 dark:border-TBD-bg-light/15
-                                    hover:border-TBD-primary-light dark:hover:border-TBD-primary-dark
-                                    hover:bg-TBD-primary-light/5 dark:hover:bg-TBD-primary-dark/5
-                                    focus-visible:outline-2 focus-visible:outline-TBD-primary-light dark:focus-visible:outline-TBD-primary-dark">
-                                <Icon :name="option.icon" aria-hidden="true" class="text-2xl text-TBD-primary-light dark:text-TBD-primary-dark"/>
+                                    border border-UI-bg-dark/15 dark:border-UI-bg-light/15
+                                    hover:border-UI-primary-light dark:hover:border-UI-primary-dark
+                                    hover:bg-UI-primary-light/5 dark:hover:bg-UI-primary-dark/5
+                                    focus-visible:outline-2 focus-visible:outline-UI-primary-light dark:focus-visible:outline-UI-primary-dark">
+                                <Icon :name="option.icon" aria-hidden="true" class="text-2xl text-UI-primary-light dark:text-UI-primary-dark"/>
                                 <span class="text-sm font-medium">{{ option.title }}</span>
                                 <span class="text-xs opacity-60 text-center">{{ option.text }}</span>
                             </button>
                         </div>
 
-                        <p v-if="error" role="alert" class="text-xs text-TBD-error-light dark:text-TBD-error-dark">{{ error }}</p>
+                        <p v-if="error" role="alert" class="text-xs text-UI-error-light dark:text-UI-error-dark">{{ error }}</p>
 
                         <div class="flex justify-between gap-3">
                             <ButtonsButton slim outline color="error" @click="close">{{ $t('common.cancel') }}</ButtonsButton>
@@ -349,7 +349,7 @@
                                 <div class="flex gap-3 text-xs">
                                     <button v-if="screenshot" type="button" class="cursor-pointer hover:underline opacity-70"
                                         @click="clearScreenshot">{{ $t('reportBug.removeImage') }}</button>
-                                    <button type="button" class="cursor-pointer hover:underline text-TBD-primary-light dark:text-TBD-primary-dark"
+                                    <button type="button" class="cursor-pointer hover:underline text-UI-primary-light dark:text-UI-primary-dark"
                                         @click="step = 'choosing'">{{ screenshot ? $t('reportBug.retake') : $t('reportBug.addImage') }}</button>
                                 </div>
                             </div>
@@ -378,7 +378,7 @@
                                 v-model="sender.email"/>
                         </div>
 
-                        <p v-if="error" role="alert" class="text-xs text-TBD-error-light dark:text-TBD-error-dark">{{ error }}</p>
+                        <p v-if="error" role="alert" class="text-xs text-UI-error-light dark:text-UI-error-dark">{{ error }}</p>
 
                         <div class="flex justify-between gap-3 pt-1">
                             <ButtonsButton slim outline color="error" @click="close">{{ $t('common.cancel') }}</ButtonsButton>

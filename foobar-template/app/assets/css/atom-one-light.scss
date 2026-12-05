@@ -1,6 +1,6 @@
 .light {
     pre code.hljs {
-		color: var(--color-TBD-text-dark);
+		color: var(--color-UI-text-dark);
 		background: none;
 		font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
 		text-align: left;
@@ -23,36 +23,36 @@
 		padding: 1em;
 		margin: 0.5em 0;
 		overflow: auto;
-		background: color-mix(in srgb, var(--color-TBD-bg-light) 5%, transparent);
+		background: color-mix(in srgb, var(--color-UI-bg-light) 5%, transparent);
         border-radius: 4px;
     }
     
     .hljs-comment,
     .hljs-quote {
-        color: var(--color-TBD-text-dark);
+        color: var(--color-UI-text-dark);
         font-style: italic
     }
     .hljs-doctag,
     .hljs-keyword,
     .hljs-formula {
-        color: var(--color-TBD-warning-light);
+        color: var(--color-UI-warning-light);
     }
     .hljs-section,
     .hljs-name,
     .hljs-selector-tag,
     .hljs-deletion,
     .hljs-subst {
-        color: var(--color-TBD-error-light);
+        color: var(--color-UI-error-light);
     }
     .hljs-literal {
-        color: var(--color-TBD-primary-light);
+        color: var(--color-UI-primary-light);
     }
     .hljs-string,
     .hljs-regexp,
     .hljs-addition,
     .hljs-attribute,
     .hljs-meta .hljs-string {
-        color: var(--color-TBD-confirm-light);
+        color: var(--color-UI-confirm-light);
     }
     .hljs-attr,
     .hljs-variable,
@@ -62,7 +62,7 @@
     .hljs-selector-attr,
     .hljs-selector-pseudo,
     .hljs-number {
-        color: var(--color-TBD-secondary-light);
+        color: var(--color-UI-secondary-light);
     }
     .hljs-symbol,
     .hljs-bullet,
@@ -70,12 +70,12 @@
     .hljs-meta,
     .hljs-selector-id,
     .hljs-title {
-        color: var(--color-TBD-primary-light);
+        color: var(--color-UI-primary-light);
     }
     .hljs-built_in,
     .hljs-title.class_,
     .hljs-class .hljs-title {
-        color: var(--color-TBD-warning-light);
+        color: var(--color-UI-warning-light);
     }
     .hljs-emphasis {
         font-style: italic

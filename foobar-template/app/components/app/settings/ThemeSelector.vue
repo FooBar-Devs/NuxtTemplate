@@ -100,10 +100,10 @@
                     :aria-pressed="card.selected" :aria-label="card.theme.name"
                     class="group relative isolate flex flex-col min-w-0 rounded-lg overflow-hidden text-left cursor-pointer transition-300 outline-none
                         hover:-translate-y-0.5
-                        focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+                        focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                     :class="card.selected
-                        ? 'ring-2 ring-TBD-primary-light dark:ring-TBD-primary-dark'
-                        : 'ring-1 ring-TBD-text-dark/30 dark:ring-TBD-text-light/25 hover:ring-TBD-text-dark/60 dark:hover:ring-TBD-text-light/60'"
+                        ? 'ring-2 ring-UI-primary-light dark:ring-UI-primary-dark'
+                        : 'ring-1 ring-UI-text-dark/30 dark:ring-UI-text-light/25 hover:ring-UI-text-dark/60 dark:hover:ring-UI-text-light/60'"
                     @click="emit('select', card.theme)">
 
                     <!-- preview: the theme's page in the current mode -->
@@ -129,13 +129,13 @@
 
                     <!-- name, the theme's effect, selected mark -->
                     <div class="relative flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-b-lg 
-                        border-t border-TBD-text-dark/30 dark:border-TBD-text-light/25">
+                        border-t border-UI-text-dark/30 dark:border-UI-text-light/25">
                         <ContainersBGEffect/>
                         <span class="truncate">{{ card.theme.name }}</span>
                         <span class="ml-auto flex items-center gap-1 shrink-0">
                             <Icon v-if="card.effect" :name="card.effect.icon" aria-hidden="true" class="opacity-50"
                                 @mouseenter="setTooltip(card.effect.name)" @mouseleave="setTooltip()"/>
-                            <Icon v-if="card.selected" name="tabler:check" aria-hidden="true" class="text-TBD-primary-light dark:text-TBD-primary-dark"/>
+                            <Icon v-if="card.selected" name="tabler:check" aria-hidden="true" class="text-UI-primary-light dark:text-UI-primary-dark"/>
                         </span>
                     </div>
                 </button>

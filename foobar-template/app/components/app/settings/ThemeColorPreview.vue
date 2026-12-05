@@ -16,7 +16,7 @@
     // active mode reads, so every component shows the previewed variant.
     const previewVars = computed(() => {
         // like the app root: the other variant's colors underneath (used by "contrast" classes such as
-        // dark:bg-TBD-bg-light/10), the previewed variant's colors on top
+        // dark:bg-UI-bg-light/10), the previewed variant's colors on top
         const other: Variant = props.variant === 'dark' ? 'light' : 'dark';
         const vars: Record<string, string> = {};
         themeStore.selectedTheme.colors[other].forEach((color) => {
@@ -33,11 +33,11 @@
         };
 
         ['bg', 'primary', 'secondary', 'confirm', 'warning', 'error'].forEach((base) =>
-            copy(`--color-TBD-${base}-${previewed}`, `--color-TBD-${base}-${active}`));
+            copy(`--color-UI-${base}-${previewed}`, `--color-UI-${base}-${active}`));
 
         // text on background / text on primary swap their variable names between modes
-        const textOnBg = (mode: Variant) => mode === 'light' ? '--color-TBD-text-dark' : '--color-TBD-text-light';
-        const textOnPrimary = (mode: Variant) => mode === 'light' ? '--color-TBD-text-light' : '--color-TBD-text-dark';
+        const textOnBg = (mode: Variant) => mode === 'light' ? '--color-UI-text-dark' : '--color-UI-text-light';
+        const textOnPrimary = (mode: Variant) => mode === 'light' ? '--color-UI-text-light' : '--color-UI-text-dark';
         const onBg = props.colors[textOnBg(previewed)];
         const onPrimary = props.colors[textOnPrimary(previewed)];
         if (onBg) vars[textOnBg(active)] = onBg;
@@ -56,13 +56,13 @@
         const dark = props.variant === 'dark';
         const suffix = dark ? 'dark' : 'light';
         return [
-            { label: t('preview.swatch.primary'),   variable: `--color-TBD-primary-${suffix}` },
-            { label: t('preview.swatch.secondary'), variable: `--color-TBD-secondary-${suffix}` },
-            { label: t('preview.swatch.confirm'),   variable: `--color-TBD-confirm-${suffix}` },
-            { label: t('preview.swatch.warning'),   variable: `--color-TBD-warning-${suffix}` },
-            { label: t('preview.swatch.error'),     variable: `--color-TBD-error-${suffix}` },
-            { label: t('preview.swatch.textOnBg'),  variable: dark ? '--color-TBD-text-light' : '--color-TBD-text-dark' },
-            { label: t('preview.swatch.bg'),        variable: `--color-TBD-bg-${suffix}` },
+            { label: t('preview.swatch.primary'),   variable: `--color-UI-primary-${suffix}` },
+            { label: t('preview.swatch.secondary'), variable: `--color-UI-secondary-${suffix}` },
+            { label: t('preview.swatch.confirm'),   variable: `--color-UI-confirm-${suffix}` },
+            { label: t('preview.swatch.warning'),   variable: `--color-UI-warning-${suffix}` },
+            { label: t('preview.swatch.error'),     variable: `--color-UI-error-${suffix}` },
+            { label: t('preview.swatch.textOnBg'),  variable: dark ? '--color-UI-text-light' : '--color-UI-text-dark' },
+            { label: t('preview.swatch.bg'),        variable: `--color-UI-bg-${suffix}` },
         ];
     });
 
@@ -74,7 +74,7 @@
 
     // card background like ContainersBGEffect (same --card-opacity / --card-blur variables), in the previewed variant
     const cardStyle = computed(() => ({
-        backgroundColor: `color-mix(in srgb, var(--color-TBD-bg-${props.variant}) var(--card-opacity), transparent)`,
+        backgroundColor: `color-mix(in srgb, var(--color-UI-bg-${props.variant}) var(--card-opacity), transparent)`,
         backdropFilter: 'blur(var(--card-blur))',
     }));
 </script>
@@ -91,23 +91,23 @@
                 :class="variant === 'dark' ? 'bg-dark-radial' : 'bg-light-radial'">
 
                 <!-- glass card on the gradient -->
-                <div class="flex flex-col gap-1 p-2.5 rounded-lg text-TBD-text-dark dark:text-TBD-text-light" :style="cardStyle">
+                <div class="flex flex-col gap-1 p-2.5 rounded-lg text-UI-text-dark dark:text-UI-text-light" :style="cardStyle">
                     <p class="font-bold text-sm">{{ $t('preview.card') }}</p>
                     <p>{{ $t('preview.cardText') }}</p>
                     <p class="opacity-60">{{ $t('preview.muted') }}</p>
                     <TextLine slim class="my-1"/>
-                    <p class="text-TBD-primary-light dark:text-TBD-primary-dark font-semibold">{{ $t('preview.primaryText') }}</p>
-                    <p class="text-TBD-secondary-light dark:text-TBD-secondary-dark font-semibold">{{ $t('preview.secondaryText') }}</p>
+                    <p class="text-UI-primary-light dark:text-UI-primary-dark font-semibold">{{ $t('preview.primaryText') }}</p>
+                    <p class="text-UI-secondary-light dark:text-UI-secondary-dark font-semibold">{{ $t('preview.secondaryText') }}</p>
                 </div>
 
                 <!-- solid second background -->
-                <div class="flex flex-col gap-1 p-2.5 rounded-lg bg-TBD-bg-light dark:bg-TBD-bg-dark text-TBD-text-dark dark:text-TBD-text-light">
+                <div class="flex flex-col gap-1 p-2.5 rounded-lg bg-UI-bg-light dark:bg-UI-bg-dark text-UI-text-dark dark:text-UI-text-light">
                     <p class="font-bold">{{ $t('preview.secondBg') }}</p>
                     <p>{{ $t('preview.secondBgText') }}</p>
                 </div>
 
                 <!-- text on primary -->
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-TBD-primary-light dark:bg-TBD-primary-dark text-TBD-text-light dark:text-TBD-text-dark">
+                <div class="flex items-center justify-between p-2.5 rounded-lg bg-UI-primary-light dark:bg-UI-primary-dark text-UI-text-light dark:text-UI-text-dark">
                     <p class="font-bold">{{ $t('preview.onPrimary') }}</p>
                     <Icon class="text-lg" name="tabler:check"/>
                 </div>
@@ -118,7 +118,7 @@
         <section class="flex flex-col gap-1.5">
             <p class="font-bold uppercase opacity-60 text-xs">{{ $t('preview.components') }}</p>
 
-            <div class="flex flex-col gap-2 p-3 rounded-lg bg-TBD-bg-light dark:bg-TBD-bg-dark text-TBD-text-dark dark:text-TBD-text-light ring-1 ring-black/10">
+            <div class="flex flex-col gap-2 p-3 rounded-lg bg-UI-bg-light dark:bg-UI-bg-dark text-UI-text-dark dark:text-UI-text-light ring-1 ring-black/10">
                 <!-- filled buttons -->
                 <div class="grid grid-cols-3 gap-1">
                     <ButtonsButton v-for="color in BUTTON_COLORS" :key="color" slim :color="color" class="px-1!">
@@ -159,7 +159,7 @@
         <section class="flex flex-col gap-1.5">
             <p class="font-bold uppercase opacity-60 text-xs">{{ $t('preview.opacities') }}</p>
 
-            <div class="flex flex-col gap-1 p-2 rounded-lg bg-TBD-bg-light dark:bg-TBD-bg-dark text-TBD-text-dark dark:text-TBD-text-light ring-1 ring-black/10">
+            <div class="flex flex-col gap-1 p-2 rounded-lg bg-UI-bg-light dark:bg-UI-bg-dark text-UI-text-dark dark:text-UI-text-light ring-1 ring-black/10">
                 <div class="grid grid-cols-[5.5rem_repeat(5,1fr)] gap-1 items-center text-xs opacity-60 font-mono">
                     <span/>
                     <span v-for="o in OPACITIES" :key="o" class="text-center">{{ o }}%</span>

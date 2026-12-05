@@ -8,5 +8,5 @@
 <template>
     <div aria-hidden="true"
         class="absolute inset-0 -z-1 pointer-events-none rounded-[inherit] backdrop-blur-(--card-blur)
-            bg-TBD-bg-light/(--card-opacity) dark:bg-TBD-bg-dark/(--card-opacity)"/>
+            bg-UI-bg-light/(--card-opacity) dark:bg-UI-bg-dark/(--card-opacity)"/>
 </template>

@@ -7,7 +7,7 @@
 </script>
 
 <template>
-    <div class="flex flex-col w-full min-h-dvh self-start items-center p-4 gap-4 text-TBD-text-dark dark:text-TBD-text-light">
+    <div class="flex flex-col w-full min-h-dvh self-start items-center p-4 gap-4 text-UI-text-dark dark:text-UI-text-light">
         
         <DocsShellHeader/>
 

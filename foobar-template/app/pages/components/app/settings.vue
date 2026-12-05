@@ -9,7 +9,7 @@
             { property: 'glassEffect', description: 'Uključi efekt stakla: blurred, see-through surfaces (--card-blur).', type: 'boolean', default: true, required: false },
             { property: 'blurStrength', description: 'Jačina efekta stakla, px.', type: 'number', default: '8', required: false },
             { property: 'cardOpacity', description: 'Prozirnost elemenata: background opacity of glass surfaces (--card-opacity).', type: 'number (0-1)', default: '0.25', required: false },
-            { property: 'radiusSize', description: 'Zaobljenost elemenata: multiplies every radius (--color-TBD-radius-TBD-scale).', type: 'number', default: '1', required: false },
+            { property: 'radiusSize', description: 'Zaobljenost elemenata: multiplies every radius (--color-UI-radius-UI-scale).', type: 'number', default: '1', required: false },
             { property: 'fontFamily', description: "Font: the interface font, a name from APP_FONTS (utils/themes/fonts.ts) or 'system'. Written to --app-font (body font-family).", type: 'string', default: "'Poppins'", required: false },
             { property: 'fontScale', description: 'Veličina teksta: multiplies every text-* size and the body text (--font-scale); spacing stays the same.', type: '0.9 | 1 | 1.125 | 1.25', default: '1', required: false },
             { property: 'colorThemes', description: 'Custom themes (up to 3), see Themes.', type: 'ColorTheme[]', default: '[]', required: false },

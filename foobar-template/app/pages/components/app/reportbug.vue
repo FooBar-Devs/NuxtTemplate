@@ -99,7 +99,7 @@ reportBug.visible.value;          // read-only`,
                     Without configuration the dialog works up to the preview and <b>Pošalji</b> is disabled. Create an
                     EmailJS service and template (paste <b>BUG_REPORT_EMAIL_TEMPLATE</b> from utils/reportBug.ts as the
                     template's HTML), then set the three variables. Status here:
-                    <b :class="configured ? 'text-TBD-confirm-light dark:text-TBD-confirm-dark' : 'text-TBD-warning-light dark:text-TBD-warning-dark'">{{ configured ? 'configured' : 'not configured' }}</b>.
+                    <b :class="configured ? 'text-UI-confirm-light dark:text-UI-confirm-dark' : 'text-UI-warning-light dark:text-UI-warning-dark'">{{ configured ? 'configured' : 'not configured' }}</b>.
                 </template>
                 <DocsCodeExample eyebrow="Config" title=".env" description="Public values (runtimeConfig.public): they ship to the browser." language="bash">{{ code.env }}</DocsCodeExample>
             </DocsArticleSection>

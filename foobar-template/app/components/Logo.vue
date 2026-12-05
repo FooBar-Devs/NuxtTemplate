@@ -3,13 +3,13 @@
     
     const primaryColor = computed(() => {
         return themeStore.isDarkMode 
-            ? 'var(--color-TBD-primary-dark)' 
-            : 'var(--color-TBD-primary-light)';
+            ? 'var(--color-UI-primary-dark)' 
+            : 'var(--color-UI-primary-light)';
     });
     const textColor = computed(() => {
         return themeStore.isDarkMode 
-            ? 'var(--color-TBD-text-dark)' 
-            : 'var(--color-TBD-text-light)';
+            ? 'var(--color-UI-text-dark)' 
+            : 'var(--color-UI-text-light)';
     });
 </script>
 

@@ -19,16 +19,16 @@
         <AppTooltip/>
 
         <div class="flex-col-center gap-2">
-            <h1 class="text-9xl font-extrabold tracking-tight text-TBD-primary-light">
+            <h1 class="text-9xl font-extrabold tracking-tight text-UI-primary-light">
                 {{ status }}
             </h1>
-            <b class="text-3xl tracking-tight text-TBD-text-dark dark:text-TBD-text-light">
+            <b class="text-3xl tracking-tight text-UI-text-dark dark:text-UI-text-light">
                 {{ notFound ? $t('error.notFound') : $t('error.generic') }}
             </b>
-            <p class="text-lg text-TBD-text-dark/75 dark:text-TBD-text-light/50">
+            <p class="text-lg text-UI-text-dark/75 dark:text-UI-text-light/50">
                 {{ notFound ? $t('error.notFoundText') : $t('error.genericText') }}
             </p>
-            <b v-if="!notFound && error?.message" class="tracking-wide text-TBD-error-light dark:text-TBD-error-dark">
+            <b v-if="!notFound && error?.message" class="tracking-wide text-UI-error-light dark:text-UI-error-dark">
                 {{ error.message }}
             </b>
             

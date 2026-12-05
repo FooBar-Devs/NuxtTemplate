@@ -82,7 +82,7 @@
                 <DocsCodeExample eyebrow="Example" title="ThemeImage" description="One image of a theme." language="typescript">{{ code.image }}</DocsCodeExample>
                 <DocsPanel icon="tabler:photo" eyebrow="selectedTheme" :title="`${themeStore.selectedTheme.name}: ${images.length} ${variant} image(s)`" body-class="flex flex-wrap gap-2 p-4">
                     <img v-for="(image, index) in images" :key="index" :src="themeStore.getImagePreview(image)" alt=""
-                        class="h-16 w-16 object-contain rounded border border-TBD-bg-dark/15 dark:border-TBD-bg-light/15" :class="image.hidden && 'opacity-30'"/>
+                        class="h-16 w-16 object-contain rounded border border-UI-bg-dark/15 dark:border-UI-bg-light/15" :class="image.hidden && 'opacity-30'"/>
                     <p v-if="!images.length" class="text-xs opacity-60">This theme has no {{ variant }} images.</p>
                 </DocsPanel>
             </DocsArticleSection>

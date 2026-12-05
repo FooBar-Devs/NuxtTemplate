@@ -522,7 +522,7 @@
                 role="separator" tabindex="0" :aria-orientation="handle.axis" :aria-label="$t('ui.resize.handle', { edge: $t(`ui.resize.edges.${handle.direction}`) })"
                 v-bind="handleAria(handle.axis)"
                 class="group absolute flex-center select-none touch-none z-5 transition-opacity opacity-70 hover:opacity-100 focus-visible:opacity-100
-                    outline-none rounded-full focus-visible:ring-2 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+                    outline-none rounded-full focus-visible:ring-2 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                 :class="[
                     handle.position,
                     handle.axis === 'horizontal' ? 'h-3 cursor-ns-resize' : 'w-3 cursor-ew-resize',
@@ -532,14 +532,14 @@
                 @keydown="onHandleKeydown($event, handle.direction)"
                 @dblclick="resetSize">
 
-                <div class="pointer-events-none flex-center rounded-full bg-TBD-text-light transition-all dark:bg-TBD-text-dark"
+                <div class="pointer-events-none flex-center rounded-full bg-UI-text-light transition-all dark:bg-UI-text-dark"
                     :class="[
                         handle.axis === 'horizontal'
                             ? (fullEdge ? 'h-1 w-16 max-w-full group-hover:w-20' : 'h-1 w-6 group-hover:w-8')
                             : (fullEdge ? 'h-16 max-h-full w-1 group-hover:h-20' : 'h-6 w-1 group-hover:h-8'),
                     ]">
 
-                    <div class="rounded-full bg-TBD-text-dark transition-all dark:bg-TBD-text-light"
+                    <div class="rounded-full bg-UI-text-dark transition-all dark:bg-UI-text-light"
                         :class="[
                             handle.axis === 'horizontal'
                                 ? (fullEdge ? 'h-0.5 w-15.5 max-w-full group-hover:w-19.5' : 'h-0.5 w-5.5 group-hover:w-7.5')
@@ -555,16 +555,16 @@
                 role="separator" tabindex="0" :aria-label="$t('ui.resize.handle', { edge: $t(`ui.resize.edges.${handle.direction}`) })"
                 v-bind="handleAria('both')"
                 class="group absolute h-6 w-6 select-none touch-none z-5 opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100
-                    outline-none rounded-md focus-visible:ring-2 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+                    outline-none rounded-md focus-visible:ring-2 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                 :class="[handle.position, handle.cursor]"
                 @pointerdown="onPointerDown($event, handle.direction)"
                 @keydown="onHandleKeydown($event, handle.direction)"
                 @dblclick="resetSize">
 
-                <div class="pointer-events-none absolute h-3.5 w-3.5 border-TBD-text-light transition-all group-hover:h-4.5 group-hover:w-4.5 dark:border-TBD-text-dark"
+                <div class="pointer-events-none absolute h-3.5 w-3.5 border-UI-text-light transition-all group-hover:h-4.5 group-hover:w-4.5 dark:border-UI-text-dark"
                     :class="[handle.outerPosition, handle.innerBorder]">
 
-                    <div class="pointer-events-none absolute h-3 w-3 border-TBD-text-dark transition-all group-hover:h-4 group-hover:w-4 dark:border-TBD-text-light"
+                    <div class="pointer-events-none absolute h-3 w-3 border-UI-text-dark transition-all group-hover:h-4 group-hover:w-4 dark:border-UI-text-light"
                         :class="[handle.innerBorder]" />
                 </div>
             </div>

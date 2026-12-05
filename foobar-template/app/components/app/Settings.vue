@@ -44,6 +44,24 @@
         themeStore.selectTheme(v, 'random', 'fast'); // quick wipe while browsing themes
     }
 
+    // the panel follows the settings button in the quick actions (its place changes with the theme button, font size,
+    // window size…): the wrapper sits 100 px above the button's top and 20 px right of its left edge, so with the padding
+    // the panel's top right corner is next to the button. Layout offsets (not getBoundingClientRect) ignore the
+    // quick actions' slide-out translate, so the panel stays put while they are hidden.
+    const anchor = ref({ top: 32, right: 40 });   // top-8 right-10 until the button is found
+    const { width: windowWidth } = useWindowSize();
+    const updateAnchor = () => {
+        let el = document.getElementById('quick-action-settings') as HTMLElement | null;
+        if (!el) return;
+        let left = 0, top = 0;
+        for (; el; el = el.offsetParent as HTMLElement | null) { left += el.offsetLeft; top += el.offsetTop; }
+        anchor.value = { top: top - 100, right: windowWidth.value - left - 20 };
+    };
+    const anchorStyle = computed(() => ({ top: `${anchor.value.top}px`, right: `${anchor.value.right}px` }));
+    onMounted(() => nextTick(updateAnchor));
+    watch([windowWidth, () => themeStore.settingsOpen, () => STRINGIFY(themeStore.uiSettings)], () => nextTick(updateAnchor));
+    useResizeObserver(() => document.getElementById('quick-actions'), updateAnchor);
+
     watch(() => themeStore.settingsOpen, (newVal) => {
         if (!newVal && settingsPanel.value) {
             settingsPanel.value.collapse();
@@ -54,13 +72,13 @@
 </script>
 
 <template>
-    <div data-theme-editor-hide class="fixed z-5500 top-8 right-10 flex flex-col transition-300 ease-in px-6 pt-24.75 pb-6 pointer-events-none"
+    <div data-theme-editor-hide class="fixed z-5500 flex flex-col transition-300 ease-in px-6 pt-24.75 pb-6 pointer-events-none" :style="anchorStyle"
         :class="!themeStore.settingsOpen ? 'opacity-0 pointer-events-none blur-sm z-2000' : 'opacity-100'">
         <ContainersResizableDiv resize-bottom resize-left hide-edges
             :min-width="408" :min-height="328" :initial-height="816"
             class="overflow-hidden rounded-lg shadow-dark dark:shadow-light aspect-square z-5 wh-full
-            flex-col-full text-xs dark:bg-TBD-bg-dark/50
-            dark:text-TBD-text-light bg-TBD-bg-light/50 text-TBD-text-dark border border-TBD-bg-dark/10"
+            flex-col-full text-xs dark:bg-UI-bg-dark/50
+            dark:text-UI-text-light bg-UI-bg-light/50 text-UI-text-dark border border-UI-bg-dark/10"
             :class="themeStore.settingsOpen ? 'pointer-events-auto' : 'pointer-events-none'" ref="settingsPanel"
             id="TUTORIAL_settings">
 
@@ -68,8 +86,15 @@
             
             <div class="overflow-y-auto overflow-x-hidden flex-col-full">
                 <div class="w-full min-w-102 min-h-8 flex overflow-hidden text-center text-sm">
-                    <div class="flex-center grow px-2 bg-TBD-primary-light dark:bg-TBD-primary-dark text-TBD-text-light dark:text-TBD-text-dark">
+                    <div class="relative flex-center grow px-8 bg-UI-primary-light dark:bg-UI-primary-dark text-UI-text-light dark:text-UI-text-dark">
                         {{ $t('settings.title') }}
+                        <!-- close -->
+                        <button type="button" :aria-label="$t('actions.settings.close')" v-tip="$t('actions.settings.close')"
+                            class="absolute right-1.5 flex-center size-6 rounded cursor-pointer transition-150 hover:bg-black/15 active:scale-90
+                                outline-none focus-visible:ring-2 focus-visible:ring-current"
+                            @click="themeStore.settingsOpen = false">
+                            <Icon name="tabler:x" aria-hidden="true" class="text-base"/>
+                        </button>
                     </div>
                 </div>
 

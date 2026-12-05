@@ -4,114 +4,114 @@ export const siinamotaTheme: ColorTheme = {
     "light": [
         {
             "name":"Pozadina",
-            "property":"--color-TBD-bg-gradient-light",
+            "property":"--color-UI-bg-gradient-light",
             "value":"radial-gradient(175% 125% at 50% 0%, rgba(14, 165, 233, 0.45) 0%, rgba(235, 232, 230, 0.25) 66%, rgba(157, 136, 0, 0.15) 100%)"
         },
         {
             "name":"Druga pozadina",
-            "property":"--color-TBD-bg-light",
+            "property":"--color-UI-bg-light",
             "value":"rgb(250, 250, 250)"
         },
         {
             "name":"Tekst na pozadini",
-            "property":"--color-TBD-text-dark",
+            "property":"--color-UI-text-dark",
             "value":"rgb(51, 47, 43)"
         },
         {
             "name":"Tekst na primarnoj",
-            "property":"--color-TBD-text-light",
+            "property":"--color-UI-text-light",
             "value":"rgb(250, 250, 250)"
         },
         {
             "name":"Primarna",
-            "property":"--color-TBD-primary-light",
+            "property":"--color-UI-primary-light",
             "value":"rgb(14, 165, 233)"
         },
         {
             "name":"Sekundarna",
-            "property":"--color-TBD-secondary-light",
+            "property":"--color-UI-secondary-light",
             "value":"rgb(0, 151, 157)"
         },
         {
             "name":"Potvrdi",
-            "property":"--color-TBD-confirm-light",
+            "property":"--color-UI-confirm-light",
             "value":"rgb(4, 175, 118)"
         },
         {
             "name":"Upozorenje",
-            "property":"--color-TBD-warning-light",
+            "property":"--color-UI-warning-light",
             "value":"rgb(223, 111, 7)"
         },
         {
             "name":"Greška",
-            "property":"--color-TBD-error-light",
+            "property":"--color-UI-error-light",
             "value":"rgb(210, 15, 76)"
         },
         {
             "name":"Traka",
-            "property":"--color-TBD-thumb",
+            "property":"--color-UI-thumb",
             "value":"rgb(153, 153, 153)"
         },
         {
             "name":"Traka: hover",
-            "property":"--color-TBD-thumbhover",
+            "property":"--color-UI-thumbhover",
             "value":"rgb(123, 123, 123)"
         }
     ],
     "dark":[
         {
             "name":"Pozadina",
-            "property":"--color-TBD-bg-gradient-dark",
+            "property":"--color-UI-bg-gradient-dark",
             "value":"radial-gradient(175% 125% at 50% 0%, rgba(15, 24, 36, 0.85) 0%, rgba(30, 34, 56, 0.85) 63%, rgba(20, 40, 45, 1) 100%)"
         },
         {
             "name":"Druga pozadina",
-            "property":"--color-TBD-bg-dark",
+            "property":"--color-UI-bg-dark",
             "value":"rgb(1, 5, 10)"
         },
         {
             "name":"Tekst na pozadini",
-            "property":"--color-TBD-text-light",
+            "property":"--color-UI-text-light",
             "value":"rgb(216, 217, 218)"
         },
         {
             "name":"Tekst na primarnoj",
-            "property":"--color-TBD-text-dark",
+            "property":"--color-UI-text-dark",
             "value":"rgb(216, 217, 218)"
         },
         {
             "name":"Primarna",
-            "property":"--color-TBD-primary-dark",
+            "property":"--color-UI-primary-dark",
             "value":"rgb(4, 100, 145)"
         },
         {
             "name":"Sekundarna",
-            "property":"--color-TBD-secondary-dark",
+            "property":"--color-UI-secondary-dark",
             "value":"rgb(4, 135, 144)"
         },
         {
             "name":"Potvrdi",
-            "property":"--color-TBD-confirm-dark",
+            "property":"--color-UI-confirm-dark",
             "value":"rgb(6, 137, 65)"
         },
         {
             "name":"Upozorenje",
-            "property":"--color-TBD-warning-dark",
+            "property":"--color-UI-warning-dark",
             "value":"rgb(146, 81, 1)"
         },
         {
             "name":"Greška",
-            "property":"--color-TBD-error-dark",
+            "property":"--color-UI-error-dark",
             "value":"rgb(169, 10, 68)"
         },
         {
             "name":"Traka",
-            "property":"--color-TBD-thumb",
+            "property":"--color-UI-thumb",
             "value":"rgb(0, 108, 161)"
         },
         {
             "name":"Traka: hover",
-            "property":"--color-TBD-thumbhover",
+            "property":"--color-UI-thumbhover",
             "value":"rgb(0, 134, 193)"
         }
     ]

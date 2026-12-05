@@ -153,7 +153,7 @@ defineExpose({ update });`;
 <template>
     <!-- BLOCK WRAPPER -->
     <div class="relative flex p-8 overflow-hidden transition-500
-        text-TBD-text-dark dark:text-TBD-text-light"
+        text-UI-text-dark dark:text-UI-text-light"
         :class="[
             // visual style modifiers
             { 'rounded-2xl' : rounded },
@@ -239,7 +239,7 @@ const pageSections = [
     ];
 
     const checklist = [
-        'Colors only through TBD tokens, written as light/dark pairs.',
+        'Colors only through UI tokens, written as light/dark pairs.',
         'Works in light and dark mode and with at least two themes.',
         'Slim/normal size respected; text sizes from the scale.',
         'Hover, focus, disabled (and error) states exist.',
@@ -264,7 +264,7 @@ const pageSections = [
             <DocsArticleSection id="stack" title="Stack">
                 <DocsPanel icon="tabler:stack-2" eyebrow="technology" title="What the template is built with" body-class="p-0">
                     <table class="w-full text-xs">
-                        <tbody class="divide-y divide-TBD-bg-dark/10 dark:divide-TBD-bg-light/10">
+                        <tbody class="divide-y divide-UI-bg-dark/10 dark:divide-UI-bg-light/10">
                             <tr v-for="s in stack" :key="s.name">
                                 <td class="px-4 py-2 font-bold whitespace-nowrap">{{ s.name }}</td>
                                 <td class="px-4 py-2 opacity-80">{{ s.note }}</td>
@@ -296,7 +296,7 @@ const pageSections = [
 
                 <DocsPanel icon="tabler:file-import" eyebrow="rules" title="What is global" body-class="p-0">
                     <table class="w-full text-xs">
-                        <tbody class="divide-y divide-TBD-bg-dark/10 dark:divide-TBD-bg-light/10">
+                        <tbody class="divide-y divide-UI-bg-dark/10 dark:divide-UI-bg-light/10">
                             <tr v-for="a in autoImports" :key="a.what">
                                 <td class="px-4 py-2 font-bold whitespace-nowrap align-top">{{ a.what }}</td>
                                 <td class="px-4 py-2 opacity-80">{{ a.rule }}</td>
@@ -313,10 +313,10 @@ const pageSections = [
             <DocsArticleSection id="naming" title="Naming">
                 <DocsPanel icon="tabler:abc" eyebrow="conventions" title="Names" body-class="p-0">
                     <table class="w-full text-xs">
-                        <thead class="bg-TBD-bg-light dark:bg-TBD-bg-dark text-2xs uppercase tracking-ultrawide">
+                        <thead class="bg-UI-bg-light dark:bg-UI-bg-dark text-2xs uppercase tracking-ultrawide">
                             <tr><th class="px-4 py-1.5 text-left">What</th><th class="px-4 py-1.5 text-left">Rule</th><th class="px-4 py-1.5 text-left">Example</th></tr>
                         </thead>
-                        <tbody class="divide-y divide-TBD-bg-dark/10 dark:divide-TBD-bg-light/10">
+                        <tbody class="divide-y divide-UI-bg-dark/10 dark:divide-UI-bg-light/10">
                             <tr v-for="n in naming" :key="n.thing">
                                 <td class="px-4 py-2 font-bold whitespace-nowrap">{{ n.thing }}</td>
                                 <td class="px-4 py-2 opacity-80">{{ n.rule }}</td>
@@ -414,7 +414,7 @@ const pageSections = [
                 <ul class="flex flex-col gap-1.5 text-xs list-disc pl-4">
                     <li>Style with Tailwind utilities; the design rules are on the <NuxtLink to="/components/guidelines/ui" class="text-link">UI Guidelines</NuxtLink> page.</li>
                     <li>A repeated combination becomes an <b>@utility</b> in main.css, placed in the matching section (TRANSITION, FLEX, STYLE…).</li>
-                    <li>New theme tokens are added to <b>@theme</b> as <b>--color-TBD-*-light</b> / <b>-dark</b> and to every theme’s color lists.</li>
+                    <li>New theme tokens are added to <b>@theme</b> as <b>--color-UI-*-light</b> / <b>-dark</b> and to every theme’s color lists.</li>
                     <li><b>&lt;style&gt;</b> blocks only for transitions, keyframes or third-party overrides; use <b>scoped</b>.</li>
                     <li>Inline <b>:style</b> only for computed values (positions, sizes, theme variables).</li>
                 </ul>
@@ -499,7 +499,7 @@ const pageSections = [
                 <DocsPanel icon="tabler:checklist" eyebrow="review" title="Definition of done">
                     <ul class="flex flex-col gap-1.5 text-xs">
                         <li v-for="c in checklist" :key="c" class="flex items-start gap-2">
-                            <Icon name="tabler:square-check" class="text-base shrink-0 text-TBD-confirm-light dark:text-TBD-confirm-dark"/>
+                            <Icon name="tabler:square-check" class="text-base shrink-0 text-UI-confirm-light dark:text-UI-confirm-dark"/>
                             <span>{{ c }}</span>
                         </li>
                     </ul>

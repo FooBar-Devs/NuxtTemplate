@@ -143,42 +143,42 @@
     onMounted(() => inputRef.value?.focus());
 
     const KIND_CLASS: Record<ConsoleLineKind, string> = {
-        input:   'text-TBD-primary-light dark:text-TBD-primary-dark',
+        input:   'text-UI-primary-light dark:text-UI-primary-dark',
         output:  '',
         info:    'opacity-60',
-        success: 'text-TBD-confirm-light dark:text-TBD-confirm-dark',
-        warning: 'text-TBD-warning-light dark:text-TBD-warning-dark',
-        error:   'text-TBD-error-light dark:text-TBD-error-dark',
+        success: 'text-UI-confirm-light dark:text-UI-confirm-dark',
+        warning: 'text-UI-warning-light dark:text-UI-warning-dark',
+        error:   'text-UI-error-light dark:text-UI-error-dark',
     };
 </script>
 
 <template>
     <div class="flex flex-col grow min-h-0 rounded-lg overflow-hidden font-mono text-xs border
-        bg-TBD-bg-dark/5 dark:bg-TBD-bg-light/5 border-TBD-bg-dark/10 dark:border-TBD-bg-light/10 text-TBD-text-dark dark:text-TBD-text-light" @click="focusInput">
+        bg-UI-bg-dark/5 dark:bg-UI-bg-light/5 border-UI-bg-dark/10 dark:border-UI-bg-light/10 text-UI-text-dark dark:text-UI-text-light" @click="focusInput">
         <div ref="log" role="log" aria-live="polite" aria-label="Console output" class="grow min-h-0 overflow-auto p-3 flex flex-col gap-0.5">
             <div v-for="line in consoleLines" :key="line.id" class="whitespace-pre-wrap wrap-break-word leading-relaxed" :class="KIND_CLASS[line.kind]">
                 <span v-if="line.kind === 'input'" aria-hidden="true">> </span>{{ line.text }}
             </div>
         </div>
 
-        <div class="relative flex items-center gap-2 px-3 py-2 border-t border-TBD-text-dark/15 dark:border-TBD-text-light/15">
+        <div class="relative flex items-center gap-2 px-3 py-2 border-t border-UI-text-dark/15 dark:border-UI-text-light/15">
             <!-- COMPLETION LIST (above the field; mousedown.prevent: clicking keeps the focus in the field) -->
             <div v-if="listOpen" class="absolute bottom-full left-6 mb-1 flex flex-col min-w-48 max-w-[calc(100%-3rem)] rounded-md overflow-hidden
-                    border border-TBD-text-dark/20 dark:border-TBD-text-light/20 bg-TBD-bg-light dark:bg-TBD-bg-dark shadow-xl" @mousedown.prevent>
+                    border border-UI-text-dark/20 dark:border-UI-text-light/20 bg-UI-bg-light dark:bg-UI-bg-dark shadow-xl" @mousedown.prevent>
                 <ul id="console-suggestions" role="listbox" aria-label="Completions" class="max-h-56 overflow-y-auto py-1">
                     <li v-for="(option, index) in suggestions" :id="`console-suggestion-${index}`" :key="option" role="option" :aria-selected="index === selected"
                         class="px-3 py-0.5 cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis"
-                        :class="index === selected ? 'bg-TBD-primary-light/20 dark:bg-TBD-primary-dark/40' : 'hover:bg-TBD-text-dark/10 dark:hover:bg-TBD-text-light/10'"
+                        :class="index === selected ? 'bg-UI-primary-light/20 dark:bg-UI-primary-dark/40' : 'hover:bg-UI-text-dark/10 dark:hover:bg-UI-text-light/10'"
                         @click="accept(index)">
                         {{ option }}
                     </li>
                 </ul>
-                <div class="px-3 py-1 text-2xs opacity-50 border-t border-TBD-text-dark/15 dark:border-TBD-text-light/15 whitespace-nowrap">
+                <div class="px-3 py-1 text-2xs opacity-50 border-t border-UI-text-dark/15 dark:border-UI-text-light/15 whitespace-nowrap">
                     {{ suggestions.length }} · Tab / ⇑⇓ pick · Enter keep · Esc undo
                 </div>
             </div>
 
-            <span aria-hidden="true" class="text-TBD-primary-light dark:text-TBD-primary-dark" :class="running && 'animate-pulse'">></span>
+            <span aria-hidden="true" class="text-UI-primary-light dark:text-UI-primary-dark" :class="running && 'animate-pulse'">></span>
             <input ref="input" v-model="draft" type="text" aria-label="Console command" spellcheck="false" autocomplete="off" autocapitalize="off"
                 role="combobox" aria-autocomplete="list" :aria-expanded="listOpen" aria-controls="console-suggestions"
                 :aria-activedescendant="listOpen && selected >= 0 ? `console-suggestion-${selected}` : undefined"

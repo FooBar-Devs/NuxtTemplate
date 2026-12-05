@@ -1,19 +1,19 @@
 <script lang="ts">
     // Mark colours (module-level: built once for all instances)
     const MarkColors = {
-        primary:   { bg: 'bg-TBD-primary-light/20 dark:bg-TBD-primary-dark/20 text-TBD-primary-light dark:text-TBD-primary-dark',
-                     ring: 'ring-TBD-primary-light/50 dark:ring-TBD-primary-dark/50' },
-        secondary: { bg: 'bg-TBD-secondary-light/20 dark:bg-TBD-secondary-dark/20 text-TBD-secondary-light dark:text-TBD-secondary-dark',
-                     ring: 'ring-TBD-secondary-light/50 dark:ring-TBD-secondary-dark/50' },
-        error:     { bg: 'bg-TBD-error-light/20 dark:bg-TBD-error-dark/20 text-TBD-error-light dark:text-TBD-error-dark',
-                     ring: 'ring-TBD-error-light/50 dark:ring-TBD-error-dark/50' },
-        warning:   { bg: 'bg-TBD-warning-light/20 dark:bg-TBD-warning-dark/20 text-TBD-warning-light dark:text-TBD-warning-dark',
-                     ring: 'ring-TBD-warning-light/50 dark:ring-TBD-warning-dark/50' },
-        confirm:   { bg: 'bg-TBD-confirm-light/20 dark:bg-TBD-confirm-dark/20 text-TBD-confirm-light dark:text-TBD-confirm-dark',
-                     ring: 'ring-TBD-confirm-light/50 dark:ring-TBD-confirm-dark/50' },
+        primary:   { bg: 'bg-UI-primary-light/20 dark:bg-UI-primary-dark/20 text-UI-primary-light dark:text-UI-primary-dark',
+                     ring: 'ring-UI-primary-light/50 dark:ring-UI-primary-dark/50' },
+        secondary: { bg: 'bg-UI-secondary-light/20 dark:bg-UI-secondary-dark/20 text-UI-secondary-light dark:text-UI-secondary-dark',
+                     ring: 'ring-UI-secondary-light/50 dark:ring-UI-secondary-dark/50' },
+        error:     { bg: 'bg-UI-error-light/20 dark:bg-UI-error-dark/20 text-UI-error-light dark:text-UI-error-dark',
+                     ring: 'ring-UI-error-light/50 dark:ring-UI-error-dark/50' },
+        warning:   { bg: 'bg-UI-warning-light/20 dark:bg-UI-warning-dark/20 text-UI-warning-light dark:text-UI-warning-dark',
+                     ring: 'ring-UI-warning-light/50 dark:ring-UI-warning-dark/50' },
+        confirm:   { bg: 'bg-UI-confirm-light/20 dark:bg-UI-confirm-dark/20 text-UI-confirm-light dark:text-UI-confirm-dark',
+                     ring: 'ring-UI-confirm-light/50 dark:ring-UI-confirm-dark/50' },
         // neutral uses the text tokens (like the other components), not the background ones
-        neutral:   { bg: 'bg-TBD-text-dark/10 dark:bg-TBD-text-light/10 text-TBD-text-dark/80 dark:text-TBD-text-light/80',
-                     ring: 'ring-TBD-text-dark/25 dark:ring-TBD-text-light/25' },
+        neutral:   { bg: 'bg-UI-text-dark/10 dark:bg-UI-text-light/10 text-UI-text-dark/80 dark:text-UI-text-light/80',
+                     ring: 'ring-UI-text-dark/25 dark:ring-UI-text-light/25' },
     };
 
     export type MarkColor = keyof typeof MarkColors;

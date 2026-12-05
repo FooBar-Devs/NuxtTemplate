@@ -16,17 +16,17 @@
     });
 
     const headerClass = computed(() => props.tone === 'primary'
-        ? 'bg-TBD-primary-light text-TBD-text-light dark:bg-TBD-primary-dark dark:text-TBD-text-dark'
-        : 'dark:bg-TBD-bg-dark bg-TBD-bg-light dark:text-TBD-text-light text-TBD-text-dark');
+        ? 'bg-UI-primary-light text-UI-text-light dark:bg-UI-primary-dark dark:text-UI-text-dark'
+        : 'dark:bg-UI-bg-dark bg-UI-bg-light dark:text-UI-text-light text-UI-text-dark');
 </script>
 
 <template>
-    <section class="flex flex-col relative isolate overflow-hidden rounded-lg border border-TBD-bg-dark/10 shadow-dark dark:border-TBD-bg-light/10 dark:shadow-light"
+    <section class="flex flex-col relative isolate overflow-hidden rounded-lg border border-UI-bg-dark/10 shadow-dark dark:border-UI-bg-light/10 dark:shadow-light"
         :class="sticky ? 'sticky top-4 self-start' : ''">
         
         <ContainersBGEffect/>
 
-        <div class="flex items-center justify-between gap-2 border-b border-TBD-bg-dark/10 px-4 py-2 dark:border-TBD-bg-light/10 transition-300"
+        <div class="flex items-center justify-between gap-2 border-b border-UI-bg-dark/10 px-4 py-2 dark:border-UI-bg-light/10 transition-300"
             :class="headerClass">
 
             <slot name="header-left"/>

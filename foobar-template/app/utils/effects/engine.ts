@@ -43,14 +43,14 @@ export interface ThemeEffect {
 
     // theme colour roles → the CSS property per mode (in dark mode the "-light" text is the one on the background)
     const COLOR_PROPS = {
-        primary:   ['--color-TBD-primary-light', '--color-TBD-primary-dark'],
-        secondary: ['--color-TBD-secondary-light', '--color-TBD-secondary-dark'],
-        confirm:   ['--color-TBD-confirm-light', '--color-TBD-confirm-dark'],
-        warning:   ['--color-TBD-warning-light', '--color-TBD-warning-dark'],
-        error:     ['--color-TBD-error-light', '--color-TBD-error-dark'],
-        bg:        ['--color-TBD-bg-light', '--color-TBD-bg-dark'],
-        text:      ['--color-TBD-text-dark', '--color-TBD-text-light'],    // text on the background
-        onPrimary: ['--color-TBD-text-light', '--color-TBD-text-dark'],    // text on the primary colour
+        primary:   ['--color-UI-primary-light', '--color-UI-primary-dark'],
+        secondary: ['--color-UI-secondary-light', '--color-UI-secondary-dark'],
+        confirm:   ['--color-UI-confirm-light', '--color-UI-confirm-dark'],
+        warning:   ['--color-UI-warning-light', '--color-UI-warning-dark'],
+        error:     ['--color-UI-error-light', '--color-UI-error-dark'],
+        bg:        ['--color-UI-bg-light', '--color-UI-bg-dark'],
+        text:      ['--color-UI-text-dark', '--color-UI-text-light'],    // text on the background
+        onPrimary: ['--color-UI-text-light', '--color-UI-text-dark'],    // text on the primary colour
     } as const;
     export type EffectColorRole = keyof typeof COLOR_PROPS;
 

@@ -209,7 +209,7 @@
 
             <div v-if="open" ref="overlayRef" role="dialog" aria-modal="true" :aria-label="alt || name || $t('ui.image.image')"
                 class="fixed inset-0 z-500 flex flex-col select-none backdrop-blur-md
-                    bg-TBD-bg-light/90 dark:bg-TBD-bg-dark/90 text-TBD-text-dark dark:text-TBD-text-light"
+                    bg-UI-bg-light/90 dark:bg-UI-bg-dark/90 text-UI-text-dark dark:text-UI-text-light"
                 @keydown="onKeydown">
 
                 <!-- HEADER: info + close -->
@@ -233,7 +233,7 @@
                             <Icon name="tabler:zoom-in" class="text-base"/>
                         </ButtonsButton>
 
-                        <span class="w-px h-5 mx-1 bg-TBD-text-dark/20 dark:bg-TBD-text-light/20"/>
+                        <span class="w-px h-5 mx-1 bg-UI-text-dark/20 dark:bg-UI-text-light/20"/>
 
                         <!-- rotate / flip -->
                         <ButtonsButton slim icon outline color="neutral" :aria-label="$t('ui.image.rotateLeft')" v-tip="$t('ui.image.rotateLeft')" @click="rotation -= 90">
@@ -249,7 +249,7 @@
                             <Icon name="tabler:flip-horizontal" class="text-base"/>
                         </ButtonsButton>
 
-                        <span class="w-px h-5 mx-1 bg-TBD-text-dark/20 dark:bg-TBD-text-light/20"/>
+                        <span class="w-px h-5 mx-1 bg-UI-text-dark/20 dark:bg-UI-text-light/20"/>
 
                         <!-- view -->
                         <div class="flex items-center gap-3 px-1">
@@ -263,7 +263,7 @@
                                 :disabled="gridTooLarge" :indeterminate="gridTooLarge"/>
                         </div>
 
-                        <span class="w-px h-5 mx-1 bg-TBD-text-dark/20 dark:bg-TBD-text-light/20"/>
+                        <span class="w-px h-5 mx-1 bg-UI-text-dark/20 dark:bg-UI-text-light/20"/>
 
                         <!-- export -->
                         <ButtonsButton slim outline :color="copyState === 'fail' ? 'error' : copyState === 'done' ? 'confirm' : 'neutral'"
@@ -290,7 +290,7 @@
                 <div ref="stageRef" class="relative flex-1 overflow-hidden touch-none mx-3 rounded-lg input-ring"
                     :class="[
                         zoom > minZoom ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in',
-                        'bg-TBD-bg-light text-TBD-text-dark dark:bg-TBD-bg-dark dark:text-TBD-text-light',
+                        'bg-UI-bg-light text-UI-text-dark dark:bg-UI-bg-dark dark:text-UI-text-light',
                     ]"
                     :style="checkerboard ? { backgroundImage: CHECKERBOARD_IMAGE, backgroundSize: '16px 16px' } : undefined"
                     @wheel="handlers.onWheel" @pointerdown="handlers.onPointerDown" @pointermove="handlers.onPointerMove"
@@ -322,7 +322,7 @@
                             <Icon name="tabler:chevron-left" class="text-2xl"/>
                         </ButtonsButton>
                         <ButtonsButton icon outline color="neutral" 
-                            class="absolute! right-3 top-1/2 -translate-y-1/2 backdrop-blur-sm bg-TBD-bg-light/75 dark:bg-TBD-bg-dark/75"
+                            class="absolute! right-3 top-1/2 -translate-y-1/2 backdrop-blur-sm bg-UI-bg-light/75 dark:bg-UI-bg-dark/75"
                             :aria-label="$t('ui.image.next')" @click.stop="go(1)" @pointerdown.stop>
                             <Icon name="tabler:chevron-right" class="text-2xl"/>
                         </ButtonsButton>
@@ -334,10 +334,10 @@
                     <button v-for="(image, i) in images" :key="image + i" type="button"
                         :aria-label="$t('ui.image.imageN', { n: i + 1 })" :aria-current="i === current ? 'true' : undefined" v-tip="imageNameFromSrc(image)"
                         class="shrink-0 size-14 rounded-md overflow-hidden ring-2 transition-150 cursor-pointer outline-none
-                            focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
+                            focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                         :class="i === current
-                            ? 'ring-TBD-primary-light dark:ring-TBD-primary-dark'
-                            : 'ring-TBD-text-dark/15 dark:ring-TBD-text-light/15 opacity-60 hover:opacity-100'"
+                            ? 'ring-UI-primary-light dark:ring-UI-primary-dark'
+                            : 'ring-UI-text-dark/15 dark:ring-UI-text-light/15 opacity-60 hover:opacity-100'"
                         @click="current = i; emit('update:index', i)">
                         <img :src="image" alt="" loading="lazy" decoding="async" class="wh-full object-cover"/>
                     </button>

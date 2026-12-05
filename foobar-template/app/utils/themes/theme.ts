@@ -24,11 +24,11 @@ export const themeSwatch = (theme: ColorTheme, mode: ThemeVariant) => {
     const other = mode === 'light' ? 'dark' : 'light';
     return {
         mode,
-        background: `${value(`--color-TBD-bg-gradient-${mode}`)}, ${mode === 'light' ? 'white' : 'black'}`,
-        text: value(`--color-TBD-text-${other}`),
-        primary: value(`--color-TBD-primary-${mode}`),
-        onPrimary: value(`--color-TBD-text-${mode}`),
-        accents: SWATCH_ACCENTS.map((name) => ({ name, value: value(`--color-TBD-${name}-${mode}`) })),
+        background: `${value(`--color-UI-bg-gradient-${mode}`)}, ${mode === 'light' ? 'white' : 'black'}`,
+        text: value(`--color-UI-text-${other}`),
+        primary: value(`--color-UI-primary-${mode}`),
+        onPrimary: value(`--color-UI-text-${mode}`),
+        accents: SWATCH_ACCENTS.map((name) => ({ name, value: value(`--color-UI-${name}-${mode}`) })),
     };
 };
 
@@ -56,7 +56,7 @@ export const getThemeImagePreview = (image: ThemeImage): string => {
 // unknown variables in imported themes). Text colours depend on the variant: in light mode text-dark is the text on
 // the background and text-light the text on primary; in dark mode the other way round.
 export function colorLabel(color: RootColor, variant: ThemeVariant): string {
-    const base = color.property.replace(/^--color-TBD-/, '');
+    const base = color.property.replace(/^--color-UI-/, '');
     const plain = base.replace(/-(light|dark)$/, '');
     if (plain === 'text') {
         const onBackground = (variant === 'light') === base.endsWith('-dark');
@@ -82,7 +82,7 @@ export const applyThemeToRoot = (colors: RootColor[], dark: boolean, radiusScale
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
     for (const { property, value } of colors) root.style.setProperty(property, value);
-    if (radiusScale) root.style.setProperty('--color-TBD-radius-TBD-scale', String(radiusScale));
+    if (radiusScale) root.style.setProperty('--color-UI-radius-UI-scale', String(radiusScale));
     root.classList.toggle('dark', dark);
     root.style.colorScheme = dark ? 'dark' : 'light';
 };

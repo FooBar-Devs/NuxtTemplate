@@ -46,9 +46,9 @@
         :aria-pressed="stateless ? undefined : modelValue"
         :aria-label="label || undefined"
         class="relative flex-center overflow-hidden rounded-full cursor-pointer transition-300 outline-none
-            bg-TBD-bg-dark text-TBD-bg-light dark:bg-TBD-bg-light dark:text-TBD-bg-dark
+            bg-UI-bg-dark text-UI-bg-light dark:bg-UI-bg-light dark:text-UI-bg-dark
             not-disabled:hover:brightness-125 disabled:opacity-25 disabled:cursor-not-allowed
-            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-TBD-primary-light dark:focus-visible:outline-TBD-primary-dark"
+            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-UI-primary-light dark:focus-visible:outline-UI-primary-dark"
         :class="slim ? 'size-6 text-sm' : 'size-8'">
 
         <!-- ON ICON (slides in from the left / fades in) -->

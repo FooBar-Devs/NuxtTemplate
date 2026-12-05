@@ -104,12 +104,12 @@
 <template>
     <Transition name="blur-fade">
         <!-- backdrop: a click on it (not on the panel) closes -->
-        <div v-if="globalStore.debugOpen" class="fixed inset-0 z-1500 flex-center p-4 sm:p-8 backdrop-blur-sm bg-TBD-bg-dark/30 dark:bg-TBD-bg-dark/50"
+        <div v-if="globalStore.debugOpen" class="fixed inset-0 z-1500 flex-center p-4 sm:p-8 backdrop-blur-sm bg-UI-bg-dark/30 dark:bg-UI-bg-dark/50"
             @click.self="close">
 
             <div ref="panel" role="dialog" aria-modal="true" aria-labelledby="debugger-title"
                 class="flex flex-col gap-3 w-full h-full max-w-7xl p-4 rounded-xl shadow-xl
-                    bg-TBD-bg-light dark:bg-TBD-bg-dark text-TBD-text-dark dark:text-TBD-text-light">
+                    bg-UI-bg-light dark:bg-UI-bg-dark text-UI-text-dark dark:text-UI-text-light">
 
                 <!-- HEADER -->
                 <div class="flex items-center gap-3">
@@ -119,7 +119,7 @@
                     <span class="text-xs opacity-60">dev only · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></span>
                     <ButtonsTabs :model-value="category" :tabs="categoryTabs" @update:model-value="(tab) => category = tab as typeof category" slim label="Debugger view" class="ml-auto"/>
                     <button type="button" aria-label="Close the debugger" v-tip="'Close (Esc)'"
-                        class="flex-center size-8 rounded-md cursor-pointer opacity-60 transition-300 hover:opacity-100 hover:bg-TBD-bg-dark/10 dark:hover:bg-TBD-bg-light/10"
+                        class="flex-center size-8 rounded-md cursor-pointer opacity-60 transition-300 hover:opacity-100 hover:bg-UI-bg-dark/10 dark:hover:bg-UI-bg-light/10"
                         @click="close">
                         <Icon name="tabler:x" aria-hidden="true" class="text-xl"/>
                     </button>
@@ -129,7 +129,7 @@
                 <div v-if="category === 'stores'" class="flex flex-col gap-3 grow min-h-0">
 
                     <!-- store picker and actions -->
-                    <div class="flex flex-wrap items-center gap-3 pb-3 border-b border-TBD-bg-dark/15 dark:border-TBD-bg-light/15">
+                    <div class="flex flex-wrap items-center gap-3 pb-3 border-b border-UI-bg-dark/15 dark:border-UI-bg-light/15">
                         <ButtonsTabs v-if="storeTabs.length" :model-value="current?.$id" :tabs="storeTabs" variant="underline" slim label="Store"
                             @update:model-value="(id) => globalStore.storeSelected = String(id)"/>
 
@@ -160,8 +160,8 @@
                             show-icon show-length class="overflow-auto min-h-0 text-xs"/>
 
                         <!-- field editor -->
-                        <div class="flex flex-col min-h-0 rounded-lg border border-TBD-bg-dark/15 dark:border-TBD-bg-light/15 overflow-hidden">
-                            <p class="flex items-center gap-2 px-3 py-2 text-xs font-semibold bg-TBD-error-light/10 dark:bg-TBD-error-dark/15 text-TBD-error-light dark:text-TBD-error-dark">
+                        <div class="flex flex-col min-h-0 rounded-lg border border-UI-bg-dark/15 dark:border-UI-bg-light/15 overflow-hidden">
+                            <p class="flex items-center gap-2 px-3 py-2 text-xs font-semibold bg-UI-error-light/10 dark:bg-UI-error-dark/15 text-UI-error-light dark:text-UI-error-dark">
                                 <Icon name="tabler:alert-triangle" aria-hidden="true" class="text-base shrink-0"/>
                                 Changes apply to the live store immediately (and are saved if the store is persisted).
                             </p>
@@ -178,7 +178,7 @@
 
                 <!-- MESSAGES -->
                 <div v-else class="flex flex-col gap-3 grow min-h-0">
-                    <div class="flex items-center gap-3 pb-3 border-b border-TBD-bg-dark/15 dark:border-TBD-bg-light/15">
+                    <div class="flex items-center gap-3 pb-3 border-b border-UI-bg-dark/15 dark:border-UI-bg-light/15">
                         <ButtonsTabs v-model="messageFilter" :tabs="messageTabs" variant="underline" slim label="Message type"/>
                         <ButtonsButton slim outline color="neutral" class="ml-auto" :disabled="!popupHistory.length" @click="clearPopupHistory">
                             <span class="flex-center gap-1"><Icon name="tabler:clear-all" aria-hidden="true"/> Clear history</span>
@@ -203,7 +203,7 @@
     <button type="button" :aria-label="globalStore.debugOpen ? 'Close the debugger' : 'Open the debugger'" :aria-expanded="globalStore.debugOpen"
         v-tip="'Debugger (Ctrl+Shift+D)'"
         class="fixed bottom-2 right-2 z-1500 flex-center size-9 rounded-full cursor-pointer opacity-40 transition-300 hover:opacity-100 focus-visible:opacity-100"
-        :class="globalStore.debugOpen ? 'text-TBD-confirm-light dark:text-TBD-confirm-dark' : 'text-TBD-error-light dark:text-TBD-error-dark'"
+        :class="globalStore.debugOpen ? 'text-UI-confirm-light dark:text-UI-confirm-dark' : 'text-UI-error-light dark:text-UI-error-dark'"
         @click="toggle">
         <Icon name="tabler:terminal-2" aria-hidden="true" class="text-2xl"/>
     </button>

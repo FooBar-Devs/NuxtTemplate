@@ -157,9 +157,9 @@
                         :aria-describedby="describedBy"
                         @change="handleInput" @click="onClick" @blur="handleBlur"
                         class="relative z-3 peer appearance-none transition-300 outline-none
-                            focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark
-                            checked:ring-TBD-primary-light dark:checked:ring-TBD-primary-dark
-                            indeterminate:ring-TBD-primary-light dark:indeterminate:ring-TBD-primary-dark"
+                            focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark
+                            checked:ring-UI-primary-light dark:checked:ring-UI-primary-dark
+                            indeterminate:ring-UI-primary-light dark:indeterminate:ring-UI-primary-dark"
                         :class="[
                             // shape
                             toggle
@@ -167,10 +167,10 @@
                                 : ['rounded aspect-square', slim ? 'h-4' : 'h-6'],
 
                             // checked / indeterminate fill: the whole box; a switch has its own fill that follows the knob
-                            toggle ? '' : 'checked:bg-TBD-primary-light dark:checked:bg-TBD-primary-dark indeterminate:bg-TBD-primary-light dark:indeterminate:bg-TBD-primary-dark',
+                            toggle ? '' : 'checked:bg-UI-primary-light dark:checked:bg-UI-primary-dark indeterminate:bg-UI-primary-light dark:indeterminate:bg-UI-primary-dark',
 
                             // hover ring only when it can change
-                            { 'checked:hover:ring-TBD-text-dark dark:checked:hover:ring-TBD-text-light indeterminate:hover:ring-TBD-text-dark indeterminate:dark:checked:hover:ring-TBD-text-light' : !disabled && !readonly },
+                            { 'checked:hover:ring-UI-text-dark dark:checked:hover:ring-UI-text-light indeterminate:hover:ring-UI-text-dark indeterminate:dark:checked:hover:ring-UI-text-light' : !disabled && !readonly },
 
                             // error vs normal styles
                             errorMessage
@@ -199,7 +199,7 @@
                         <span v-if="toggle" aria-hidden="true"
                             class="absolute h-full left-0 inset-y-0 pointer-events-none
                                 transition-[width,opacity] duration-300
-                                bg-TBD-primary-light dark:bg-TBD-primary-dark"
+                                bg-UI-primary-light dark:bg-UI-primary-dark"
                             :class="slim
                                 ? [isIndeterminate ? 'w-5.5' : checked ? 'w-6.75' : 'w-0 opacity-0', 'rounded-[6px]']
                                 : [isIndeterminate ? 'w-8.5' : checked ? 'w-10.75' : 'w-0 opacity-0', 'rounded-[5px]']"/>
@@ -209,9 +209,9 @@
                         track (left-0.5 + travel = track width - knob - 2px) -->
                     <span v-if="toggle" aria-hidden="true"
                         class="absolute z-4 flex-center rounded-2sm pointer-events-none transition-300 shadow
-                            bg-TBD-text-dark dark:bg-TBD-text-light
-                            peer-checked:bg-TBD-text-light dark:peer-checked:bg-TBD-text-dark
-                            peer-indeterminate:bg-TBD-text-light! dark:peer-indeterminate:bg-TBD-text-dark!
+                            bg-UI-text-dark dark:bg-UI-text-light
+                            peer-checked:bg-UI-text-light dark:peer-checked:bg-UI-text-dark
+                            peer-indeterminate:bg-UI-text-light! dark:peer-indeterminate:bg-UI-text-dark!
                             peer-indeterminate:*:scale-100 peer-indeterminate:*:opacity-100"
                         :class="[slim
                             ? 'left-0.5 size-3 peer-checked:translate-x-3 peer-indeterminate:translate-x-1.5!'
@@ -220,7 +220,7 @@
                         <!-- INDETERMINATE DASH: inside the knob, so it moves with it -->
                         <Icon name="tabler:minus" aria-hidden="true"
                             :class="slim ? 'text-xs' : 'text-base'"
-                            class="scale-0 opacity-0 transition-300 text-TBD-primary-light dark:text-TBD-primary-dark"/>
+                            class="scale-0 opacity-0 transition-300 text-UI-primary-light dark:text-UI-primary-dark"/>
                     </span>
 
                     <!-- CHECK / INDETERMINATE ICON -->
@@ -228,11 +228,11 @@
                         <Icon name="tabler:check" aria-hidden="true"
                             :class="slim ? 'text-sm' : 'text-xl'"
                             class="z-3 peer-not-checked:scale-0 peer-not-checked:opacity-0 peer-indeterminate:scale-0 peer-indeterminate:opacity-0
-                                transition-300 absolute pointer-events-none text-TBD-text-light dark:text-TBD-text-dark"/>
+                                transition-300 absolute pointer-events-none text-UI-text-light dark:text-UI-text-dark"/>
                         <Icon name="tabler:minus" aria-hidden="true"
                             :class="slim ? 'text-sm' : 'text-xl'"
                             class="z-3 peer-not-indeterminate:scale-0 peer-not-indeterminate:opacity-0
-                                transition-300 absolute pointer-events-none text-TBD-text-light dark:text-TBD-text-dark"/>
+                                transition-300 absolute pointer-events-none text-UI-text-light dark:text-UI-text-dark"/>
                     </template>
                 </div>
 
@@ -257,7 +257,7 @@
                         description-mark-class="-top-2!"
                         class="font-normal"
                         :class="[
-                            { 'text-TBD-error-light dark:text-TBD-error-dark' : errorMessage },
+                            { 'text-UI-error-light dark:text-UI-error-dark' : errorMessage },
 
                             // disabled state opacity
                             { 'opacity-25' : disabled },
