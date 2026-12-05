@@ -64,8 +64,11 @@
                 <div class="w-full px-4 py-2 flex gap-2">
                     <ButtonsButton class="grow" type="button" outline slim
                         :disabled="STRINGIFY(themeStore.uiSettings) == STRINGIFY(defaultUISettings) && themeStore.selectedTheme.name == themeStore.uiSettings.selectedTheme && STRINGIFY(themeStore.selectedTheme) == STRINGIFY(themeStore.defaultTheme)"
-                        color-outline="error" @click="themeStore.resetUISettings()">
+                        color="error" @click="themeStore.resetUISettings()">
                         Resetiraj na zadane postavke
+                    </ButtonsButton>
+                    <ButtonsButton id="tutorial-start" type="button" outline slim @click="startAppTour()">
+                        <span class="flex-center gap-1"><Icon name="tabler:route" aria-hidden="true" class="text-base"/> Pokreni vodič</span>
                     </ButtonsButton>
                 </div>
 

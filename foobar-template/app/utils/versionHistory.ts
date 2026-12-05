@@ -1,0 +1,151 @@
+// Release notes of FooBar UI (this template), newest first. The first entry is the current app version (APP_VERSION).
+// Built from the git history; versions are 0.x until the first stable release.
+export const versionHistory: VersionEntry[] = [
+    {
+        version: '0.11.0',
+        date: 'Prosinac 2026',
+        changes: [
+            { type: 'new', text: 'Pregled verzija: dijalog s povijesti promjena, otvara se gumbom s brojem verzije u brzim akcijama' },
+            { type: 'new', text: 'Prijava greške sa snimkom zaslona (cijeli zaslon ili odabrano područje), slanje putem EmailJS-a' },
+            { type: 'new', text: 'Interaktivni tutorial za nove korisnike' },
+            { type: 'new', text: 'Debugger s pregledom i uređivanjem stanja storeova (vue-json-pretty)' },
+            { type: 'new', text: 'Dijalog za upite (prompt) i pojedinačni popup prozori' },
+            { type: 'new', text: 'globalStore sa šifriranim i sažetim spremanjem stanja (crypto-js + zipson)' },
+            { type: 'improvement', text: 'Gumb za prijavu greške u brzim akcijama koristi ToggleButton kao i ostali gumbi' },
+            { type: 'improvement', text: 'Dijalozi imaju blur-fade animaciju, fokus ostaje unutar dijaloga, Escape i klik izvan zatvaraju' },
+            { type: 'improvement', text: 'Broj verzije definiran je na jednom mjestu (najnoviji unos ove povijesti)' },
+        ],
+    },
+    {
+        version: '0.10.0',
+        date: 'Prosinac 2026',
+        changes: [
+            { type: 'new', text: 'Animacija promjene svijetle / tamne teme: krug koji izraste iz prekidača (opruga, stiskanje pa širenje preko ekrana)' },
+            { type: 'new', text: 'Luma wipe animacija pri promjeni teme, u bilo kojem od 8 smjerova (zadano nasumično)' },
+            { type: 'new', text: 'Brže verzije animacija pri odabiru teme u postavkama i promjeni moda u vizualnom uređivaču' },
+            { type: 'new', text: 'Animacija iz taba vizualnog uređivača prati oblik taba (zaobljeni pravokutnik umjesto kruga)' },
+            { type: 'new', text: 'Uvoz i izvoz tema kao JSON datoteka (provjera formata i naziva)' },
+            { type: 'improvement', text: 'Promjena teme više ne zapinje: tranzicije su isključene dok se tema primjenjuje, tema se primjenjuje jednom umjesto više puta' },
+            { type: 'improvement', text: 'Boje teme rade preko CSS varijabli i color-mix(); uklonjene -rgb varijable' },
+            { type: 'improvement', text: 'Tamni mod postavlja klasu na <html> i color-scheme, pa i nativne kontrole prate temu' },
+            { type: 'improvement', text: 'Pohranjuju se samo korisnički odabiri (tema, postavke, mod), a ne privremeno stanje' },
+            { type: 'improvement', text: 'Logika tema premještena iz storea u utils/themes/theme.ts; store podijeljen u regije' },
+            { type: 'improvement', text: 'Zaglavlje i podnožje dokumentacije koriste Block komponentu' },
+            { type: 'improvement', text: '"Uredi vizualno" zatvara postavke i sklapa brze akcije' },
+            { type: 'improvement', text: 'Tanki scrollbar u Firefoxu, autofill ne blokira ostale tranzicije, prijelazi stranica poštuju smanjeno kretanje' },
+            { type: 'improvement', text: 'Poboljšane komponente Mark, Line, BGEffect i ResizableDiv (pristupačnost, tipkovnica, jednostavniji API)' },
+            { type: 'fix', text: 'Kod prelaska na svijetlu temu animacija više ne bljesne na kraju' },
+            { type: 'fix', text: 'Dropdown tema više ne mijenja temu prije animacije' },
+            { type: 'fix', text: 'Slike vizualnog uređivača mijenjaju se zajedno s animacijom moda, a ne prije nje' },
+        ],
+    },
+    {
+        version: '0.9.0',
+        date: 'Prosinac 2026',
+        changes: [
+            { type: 'new', text: 'Vizualni uređivač slika teme: pozornica, popis slika, svojstva, boje teme, zumiranje, poništi / ponovi' },
+            { type: 'new', text: 'Tabs komponenta: varijante, boja po tabu, slotovi prije / poslije, povlačenje tabova i premještanje između grupa' },
+            { type: 'new', text: 'Pomoćne komponente Hint i Messages za poruke ispod polja' },
+            { type: 'new', text: 'ImageLightbox i zumiranje slika (useImageZoom)' },
+            { type: 'new', text: 'Pregled boja teme (ThemeColorPreview) u postavkama' },
+            { type: 'new', text: 'Stranice smjernica: UI smjernice i smjernice za kôd' },
+            { type: 'new', text: 'Pomoćne funkcije za čitanje i uređivanje CSS stilova (utils/styles/cssStyle.ts)' },
+            { type: 'new', text: 'Nova početna stranica s pregledom kategorija komponenti' },
+            { type: 'improvement', text: 'Gumbi izdvojeni u zasebnu mapu: Button, CollapseButton, ToggleButton' },
+            { type: 'improvement', text: 'TextArea: brojač znakova i poruke se više ne preklapaju' },
+            { type: 'improvement', text: 'Dokumentacija: sadržaj stranice (On this page), sekcije članka i tablice metoda' },
+        ],
+    },
+    {
+        version: '0.8.0',
+        date: 'Studeni 2026',
+        changes: [
+            { type: 'new', text: 'Validacija polja s VeeValidate i Yup' },
+            { type: 'new', text: 'Svojstva za poruke o greškama na svim poljima (položaj, apsolutni prikaz, stil)' },
+            { type: 'new', text: 'Block kontejner (sklopivi blok sa staklenom pozadinom)' },
+            { type: 'new', text: 'Skripta za generiranje dokumentacije (scripts/docs_generator.py)' },
+            { type: 'improvement', text: 'Svojstvo required na poljima je opcionalno' },
+            { type: 'improvement', text: 'Komponente reorganizirane u mape containers i inputs/helpers' },
+            { type: 'improvement', text: 'Dotjerana dokumentacija svih komponenti i ispravljene sitne greške' },
+        ],
+    },
+    {
+        version: '0.7.0',
+        date: 'Listopad 2026',
+        changes: [
+            { type: 'new', text: 'Tekstualne komponente Mark i Line s dokumentacijom' },
+            { type: 'new', text: 'Dokumentacija za BGEffect i ResizableDiv' },
+            { type: 'improvement', text: 'Dokumentacija podijeljena na shell (zaglavlje, bočna traka, podnožje) i komponente (paneli, tablice)' },
+            { type: 'improvement', text: 'Poboljšan Dropdown' },
+        ],
+    },
+    {
+        version: '0.6.0',
+        date: 'Kolovoz 2026',
+        changes: [
+            { type: 'new', text: 'Stranica dokumentacije komponenti: zaglavlje, bočna navigacija, primjeri kôda, tablice svojstava i metoda' },
+            { type: 'new', text: 'Logo komponenta i logotipi za svijetlu i tamnu temu' },
+            { type: 'new', text: 'Isticanje kôda u primjerima (Atom One svijetla i tamna tema)' },
+            { type: 'new', text: 'Dokumentacija za Toggle, Collapse i pregled slika' },
+            { type: 'improvement', text: 'Number polje: validacija, praćenje vrijednosti i dokumentirana svojstva' },
+            { type: 'improvement', text: 'Ažuriran color picker i poboljšan Dropdown' },
+            { type: 'improvement', text: 'Ugrađene teme premještene u utils/themes' },
+            { type: 'improvement', text: 'Uređivači boja i slika pojednostavljeni (bez hover stanja)' },
+        ],
+    },
+    {
+        version: '0.5.0',
+        date: 'Lipanj 2026',
+        changes: [
+            { type: 'new', text: 'Number polje i InputWrapper (zajednički okvir polja s oznakom i greškom)' },
+            { type: 'new', text: 'ResizableDiv kontejner' },
+            { type: 'new', text: 'Animirana pozadina (Fun) koja se može uključiti u brzim akcijama' },
+            { type: 'new', text: 'Stranica za greške (error.vue)' },
+            { type: 'improvement', text: 'Text polje prerađeno, dodana testna stranica' },
+        ],
+    },
+    {
+        version: '0.4.0',
+        date: 'Siječanj 2026',
+        changes: [
+            { type: 'new', text: 'Popup obavijesti i tooltipovi (usePopups, useTooltip)' },
+            { type: 'new', text: 'Nova polja: CheckBox i TextArea' },
+            { type: 'new', text: 'BGEffect (staklena pozadina) i Line komponenta' },
+            { type: 'new', text: 'Pregled slika (ImagePreview)' },
+            { type: 'improvement', text: 'Postavke podijeljene na odabir teme, akcije, uređivač boja, uređivač slika i UI postavke' },
+            { type: 'improvement', text: 'Poboljšani Dropdown i Button' },
+            { type: 'improvement', text: 'Jasniji nazivi boja teme' },
+        ],
+    },
+    {
+        version: '0.3.0',
+        date: 'Prosinac 2025',
+        changes: [
+            { type: 'new', text: 'Theme Maker: Python alat za izdvajanje i uređivanje boja iz SCSS datoteka' },
+            { type: 'improvement', text: 'Ažurirane brze akcije i postavke teme' },
+        ],
+    },
+    {
+        version: '0.2.0',
+        date: 'Studeni 2025',
+        changes: [
+            { type: 'new', text: 'Store za teme sa svijetlom i tamnom varijantom' },
+            { type: 'new', text: 'Color picker dodatak' },
+            { type: 'new', text: 'Prve komponente: Button, CollapseButton, Color, Dropdown, ErrorMessage, Label, Text, Toggle' },
+            { type: 'new', text: 'Brze akcije (gornji desni kut) i postavke teme' },
+        ],
+    },
+    {
+        version: '0.1.0',
+        date: 'Studeni 2025',
+        changes: [
+            { type: 'new', text: 'Početni projekt: Nuxt 4 s TypeScriptom' },
+            { type: 'new', text: 'Tailwind CSS' },
+            { type: 'new', text: 'Pinia s trajnim spremanjem stanja' },
+            { type: 'new', text: 'Struktura mapa: components, composables, layouts, middleware, stores, types, utils' },
+        ],
+    },
+];
+
+// the current app version: always the newest release above (the only place it is defined)
+export const APP_VERSION = versionHistory[0]!.version;

@@ -38,7 +38,6 @@ declare global {
 		// AKCIJE
 		showQuickActionsOnHover: boolean;
 		showThemeButton: boolean;
-		showPixelartButton: boolean;
 
 		// EFEKTI
 		glassEffect: boolean;

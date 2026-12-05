@@ -2,6 +2,8 @@
     const hint = ref('Shown to other users.');
     const errorMessage = ref('Field is required.');
     const errorAbsolute = ref(false);
+    const hintAbsolute = ref(false);
+    const messagesAbsolute = ref(false);
     const errorPosition = ref<errorPositions>('right');
     const slim = ref(false);
 
@@ -10,6 +12,8 @@
         { property: 'hint', description: 'Helper text (or the #hint slot).', type: 'string', default: '', required: false },
         { property: 'errorMessage', description: 'Validation error text.', type: 'string', default: '', required: false },
         { property: 'errorAbsolute', description: 'Error overlays below the field instead of pushing the layout.', type: 'boolean', default: false, required: false },
+        { property: 'hintAbsolute', description: 'Hint overlays below the field (fades) instead of pushing the layout.', type: 'boolean', default: false, required: false },
+        { property: 'messagesAbsolute', description: 'Hint and error both overlay below the field (same as hintAbsolute + errorAbsolute).', type: 'boolean', default: false, required: false },
         { property: 'errorPosition', description: 'Side of the error. The hint always takes the other side.', type: '"left" | "right"', default: '"right"', required: false },
         { property: 'errorStyle', description: 'Optional style override for the error container.', type: 'string', default: '', required: false },
         { property: 'slim', description: 'Spacing for the compact input variant.', type: 'boolean', default: false, required: false },
@@ -58,24 +62,27 @@
                     Change the texts and positions to see how the hint and error share the line.
                 </template>
 
-                <div class="grid gap-4 grid-cols-3">
+                <div class="grid gap-4 grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">
                             <InputsText v-model="hint" :maxlength="200" slim label="Hint" name="messagesDocsHint" class="col-span-2"/>
                             <InputsText v-model="errorMessage" :maxlength="200" slim label="Error Message" name="messagesDocsError" class="col-span-2"/>
-                            <InputsCheckBox v-model="errorAbsolute" slim label="Absolute" name="messagesDocsAbsolute"/>
+                            <InputsCheckBox v-model="errorAbsolute" slim label="Error Absolute" name="messagesDocsAbsolute"/>
+                            <InputsCheckBox v-model="hintAbsolute" slim label="Hint Absolute" name="messagesDocsAbsoluteHint"/>
+                            <InputsCheckBox v-model="messagesAbsolute" slim label="Messages Absolute" name="messagesDocsAbsoluteMessages"/>
                             <InputsCheckBox v-model="slim" slim label="Slim" name="messagesDocsSlim"/>
                             <InputsDropdown v-model="errorPosition" slim label="Error Position" name="messagesDocsPosition" label-name="label" emit-name="value" class="col-span-2"
                                 :list="[{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }]"/>
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 flex flex-col gap-2" class="col-span-2">
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 flex flex-col gap-2">
                         <div class="relative flex flex-col gap-1">
                             <div class="min-h-14 rounded-md border border-TBD-bg-dark/10 p-4 dark:border-TBD-bg-light/10"></div>
-                            <InputsHelpersMessages :hint="hint" :error-message="errorMessage" :error-absolute="errorAbsolute"
+                            <InputsHelpersMessages :hint="hint" :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute"
                                 :error-position="errorPosition" :slim="slim"/>
                         </div>
+                        <p id="messagesDocsAfter" class="text-xs opacity-60">Text after the field: absolute messages overlay it instead of pushing it down.</p>
                     </DocsPanel>
                 </div>
             </DocsArticleSection>

@@ -5,7 +5,7 @@
     defineOptions({ inheritAttrs: false });
 
     const props = defineProps({
-        // disabled, readonly, required, label, description, errorAbsolute, errorPosition, errorStyle, slim
+        // disabled, readonly, required, label, description, hint, hintAbsolute, errorAbsolute, messagesAbsolute, errorPosition, errorStyle, slim
         ...inputBaseProps,
 
         // v-model value
@@ -198,7 +198,7 @@
 
 <template>
     <InputsHelpersInputWrapper :hint="hint" v-bind="rootAttrs" :input-id="name" :label="label" :description="description" :required="required"
-        :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :slim="slim"
+        :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute" :errorPosition="errorPosition" :slim="slim"
         :errorStyle="errorStyle" :messages-style="messagesStyle">
 
         <!-- LABEL SLOT -->

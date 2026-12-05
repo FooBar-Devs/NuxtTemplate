@@ -58,7 +58,7 @@
                         :class="isDefaultColor(color) ? 'opacity-20 pointer-events-none' : 'opacity-70 hover:opacity-100'"
                         v-tip="'Vrati spremljenu boju'"
                         @click="themeStore.resetColor(activeVariant, color.property)">
-                        <Icon class="text-lg" name="material-symbols:refresh-rounded"/>
+                        <Icon class="text-lg" name="tabler:refresh"/>
                     </button>
                     <InputsColor v-model="color.value" :name="`visualEditor_${activeVariant}_${color.property}_${i}`"
                         :show-picker-mode="false" :mode="i === 0 ? 'gradient' : 'solid'" :show-alpha="i === 0"

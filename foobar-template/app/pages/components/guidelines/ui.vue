@@ -122,15 +122,18 @@
         { layer: 'App root', z: 'fixed, stacking context at 0', note: 'Everything inside the app shell, incl. settings.' },
         { layer: 'Full-screen modals (e.g. image editor)', z: 'z-5, teleported to body', note: 'Below floating lists so they still work inside.' },
         { layer: 'Dropdown lists, color picker', z: 'z-10, teleported to body', note: 'Floating UI attached to a control.' },
+        { layer: 'Quick actions', z: 'z-1500', note: 'Top-right action strip.' },
+        { layer: 'Settings panel', z: 'z-2000', note: 'Floating settings window.' },
+        { layer: 'Tutorial', z: 'z-2500', note: 'Tour dim, highlight and step dialog: above the app chrome.' },
+        { layer: 'Dialogs', z: 'z-3000 … z-3200', note: 'Version history and bug report 3000, bug preview 3100, confirm / prompt 3200 (always answerable).' },
         { layer: 'Popups', z: 'z-10000', note: 'Toast messages, bottom left.' },
         { layer: 'Tooltip', z: 'z-20000', note: 'Always on top.' },
     ];
 
     const iconSets = [
-        { set: 'tabler:*', use: 'Default for new UI (outline, consistent stroke).' },
-        { set: 'material-symbols:*', use: 'Existing inputs and system icons (refresh, delete, chevrons).' },
-        { set: 'line-md:*', use: 'Animated icons (theme toggle).' },
-        { set: 'mdi:*', use: 'Only where tabler has no match.' },
+        { set: 'tabler:*', use: 'The only icon set in the app (outline, one consistent stroke). Find names at tabler.io/icons.' },
+        { set: 'tabler:*-filled', use: 'Filled variants, for a selected / active state next to the outline icon.' },
+        { set: 'animate-spin', use: 'Loading: tabler:loader-2 with animate-spin instead of animated icon sets.' },
     ];
 
     const motion = [
@@ -457,7 +460,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                 <template #description>
                     Explain controls with the app tooltip (<b>setTooltip</b> from useTooltip) — never the native
                     <b>title</b> attribute. Report results and errors with popups (<b>pushPopup</b> from usePopups) using
-                    message constants from <b>app/utils/messages</b>. Don't use <b>alert()</b> or <b>confirm()</b>.
+                    message constants from <b>app/utils/messages</b>, and ask with <b>confirmDialog</b> / <b>promptDialog</b> (usePrompt). Don't use <b>alert()</b>, <b>confirm()</b> or <b>prompt()</b>.
                 </template>
 
                 <div class="grid grid-cols-2 gap-3">
@@ -487,7 +490,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
             <!-- ICONS -->
             <DocsArticleSection id="icons" title="Icons">
                 <template #description>
-                    Icons are Iconify icons rendered with <b>&lt;Icon name="set:icon"/&gt;</b>. Size them with text classes
+                    Icons are Tabler icons (Iconify) rendered with <b>&lt;Icon name="tabler:icon"/&gt;</b>; don't mix in other sets. Size them with text classes
                     and color them with the surrounding text color. Check that an icon name exists before using it.
                 </template>
 

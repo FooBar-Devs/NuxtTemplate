@@ -28,7 +28,7 @@
         <p class="font-bold text-lg mt-4 -mb-2"> SLIKE: </p>
 
         <!-- VISUAL EDITOR -->
-        <ButtonsButton slim class="h-9! px-4! text-sm!" type="button" @click="openEditor(themeStore.isDarkMode ? 'dark' : 'light')">
+        <ButtonsButton id="tutorial-visual-editor" slim class="h-9! px-4! text-sm!" type="button" @click="openEditor(themeStore.isDarkMode ? 'dark' : 'light')">
             <span class="flex-center gap-1.5">
                 <Icon name="tabler:photo-edit" class="text-xl"/> Uredi vizualno
             </span>
@@ -62,7 +62,7 @@
                             @click="themeStore.deleteImage(variant, i); setTooltip();"
                             slim class="px-0! min-w-7 aspect-square" outline color-outline="error" type="button">
                             <div class="flex-center">
-                                <Icon class="text-xl" name="material-symbols:delete-outline-rounded"/>
+                                <Icon class="text-xl" name="tabler:trash"/>
                             </div>
                         </ButtonsButton>
                     </div>

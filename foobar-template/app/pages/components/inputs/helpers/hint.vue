@@ -2,9 +2,11 @@
     const hint = ref('Use at least 8 characters.');
     const position = ref<'left' | 'right'>('left');
     const slim = ref(false);
+    const hintAbsolute = ref(false);
 
     const documentedProps = [
         { property: 'hint', description: 'Helper text shown under the input. Hidden (collapsed) when empty and no slot content is given.', type: 'string', default: '', required: false },
+        { property: 'hintAbsolute', description: 'Overlays below the input (fades) instead of pushing the layout, like errorAbsolute. Inputs: hintAbsolute, or messagesAbsolute for hint + error.', type: 'boolean', default: false, required: false },
         { property: 'position', description: 'Side of the text. In InputsHelpersMessages it is always the side opposite the error.', type: '"left" | "right"', default: '"left"', required: false },
         { property: 'slim', description: 'Spacing for the compact input variant.', type: 'boolean', default: false, required: false },
     ];
@@ -25,7 +27,10 @@
 <InputsHelpersHint hint="Use at least 8 characters."/>
 
 <!-- on any input: hint prop, or the #below slot for custom content -->
-<InputsText name="password" label="Password" hint="Use at least 8 characters."/>`;
+<InputsText name="password" label="Password" hint="Use at least 8 characters."/>
+
+<!-- overlays below the field instead of pushing the layout (messages-absolute: hint + error) -->
+<InputsText name="password" label="Password" hint="Use at least 8 characters." hint-absolute/>`;
 </script>
 
 <template>
@@ -61,6 +66,7 @@
                         <div class="grid gap-2 grid-cols-2">
                             <InputsText v-model="hint" :maxlength="200" slim label="Hint" name="hintDocsText" class="col-span-2"/>
                             <InputsCheckBox v-model="slim" slim label="Slim" name="hintDocsSlim"/>
+                            <InputsCheckBox v-model="hintAbsolute" slim label="Absolute" name="hintDocsAbsolute"/>
                             <InputsDropdown v-model="position" slim label="Position" name="hintDocsPosition" label-name="label" emit-name="value" class="col-span-2"
                                 :list="[{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }]"/>
                         </div>
@@ -69,8 +75,9 @@
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 flex flex-col gap-2" class="col-span-2">
                         <div class="relative flex flex-col gap-1">
                             <div class="min-h-14 rounded-md border border-TBD-bg-dark/10 p-4 dark:border-TBD-bg-light/10"></div>
-                            <InputsHelpersHint :hint="hint" :position="position" :slim="slim"/>
+                            <InputsHelpersHint :hint="hint" :hint-absolute="hintAbsolute" :position="position" :slim="slim"/>
                         </div>
+                        <p class="text-xs opacity-60">Text after the field: an absolute hint overlays it instead of pushing it down.</p>
                     </DocsPanel>
                 </div>
             </DocsArticleSection>

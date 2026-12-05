@@ -101,7 +101,7 @@ const REVEAL_STEPS = [
 ];
 const withSteps = (shapes: string[]): Keyframe[] => REVEAL_STEPS.map((step, i) => ({ ...step, clipPath: shapes[i] }));
 
-// circle from a point (or a round element): 0 → bubble → slightly smaller bubble → past the farthest corner
+// circle from a point (or a round element): 0 ⇒ bubble ⇒ slightly smaller bubble ⇒ past the farthest corner
 const circleKeyframes = ({ x, y }: ThemeRevealOrigin): Keyframe[] => {
     const circle = (r: number) => `circle(${r}px at ${x}px ${y}px)`;
     const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));

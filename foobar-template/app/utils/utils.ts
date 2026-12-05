@@ -1,3 +1,6 @@
+import CryptoJS from 'crypto-js';
+import { stringify as zipson_stringify, parse as zipson_parse } from 'zipson';
+
 export function wait(seconds: number): Promise<void> {
     return new Promise((resolve) => {
         setTimeout(resolve, seconds * 1000);
@@ -72,4 +75,32 @@ export function debouncedWatch<T>(
         },
         { deep: true }
     );
+}
+
+export function serializeState(state: any): string {
+    const key = import.meta.env.VITE_CODE_ENCRYPTION_KEY;
+    try {
+        const stateString = zipson_stringify(state);
+        return CryptoJS.AES.encrypt(stateString, key).toString();
+    } catch (error) {
+        console.error('Serialization error:', error);
+        return '';
+    }
+}
+
+export function deserializeState(encrypted: string): any {
+    const key = import.meta.env.VITE_CODE_ENCRYPTION_KEY;
+    try {
+        const bytes = CryptoJS.AES.decrypt(encrypted, key);
+        const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+        if (!decrypted) return null;
+        try {
+            return zipson_parse(decrypted);
+        } catch {
+            return JSON.parse(decrypted);
+        }
+    } catch (error) {
+        console.error('Deserialization error:', error);
+        return null;
+    }
 }

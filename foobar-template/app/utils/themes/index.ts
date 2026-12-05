@@ -6,7 +6,6 @@ export const defaultUISettings : UISettings = {
     // AKCIJE
     showQuickActionsOnHover: false as boolean,
     showThemeButton: true as boolean,
-    showPixelartButton: true as boolean,
 
     // EFEKTI
     glassEffect: true as boolean,

@@ -25,16 +25,6 @@ type SetTooltip = (
     offset?: [number, number]
 ) => void;
 
-/**
- * Pushes a popup message to the popups queue.
- * 
- * @param {T_Message} popup - The popup object containing `type` and `message`.
- * @param {boolean | { [key: string]: any }} [store=false] - Optional store object or boolean to control additional logic. If `store` is an object with an `updating` property, it will be set to `false` after a delay.
- * @param {number} [time=0] - Time in milliseconds to wait before resetting the `store.updating` property.
- * @param {T_ErrorDetails} [error={ location: '', message: '' }] - Optional error details object for logging errors. Includes `location` and `message`.
- * 
- * @returns {Promise<void>} - A promise that resolves when the function is complete.
- */
 const setTooltip: SetTooltip = (
     content = "",
     type = "top",

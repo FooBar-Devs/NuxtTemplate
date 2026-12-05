@@ -155,7 +155,7 @@ export const useThemeStore = defineStore('themeStore', () => {
         // asks for a theme JSON file, validates it and adds it as a custom theme (warns on a bad format or a taken name)
         const importTheme = async () => {
             const popup = (msg: Parameters<typeof getMessage>[0], message: string) =>
-                pushPopup(getMessage(msg), updating, 1, { location: 'themeStore - importTheme()', message });
+                pushPopup(getMessage(msg), { unlock: updating, unlockDelay: 1000, log: { location: 'themeStore - importTheme()', message } });
 
             try {
                 const file = await pickJsonFile();

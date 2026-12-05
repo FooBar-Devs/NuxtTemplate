@@ -4,12 +4,14 @@
         label:         { type: String,  default: "",    required: false }, // label text above input
         description:   { type: String,  default: "",    required: false }, // optional helper text under label
         hint:          { type: String,  default: "",    required: false }, // helper text under the input (same line as the error)
+        hintAbsolute:  { type: Boolean, default: false, required: false }, // hint overlays below instead of pushing layout
         slim:          { type: Boolean, default: false, required: false }, // compact input variant
         inputId:       { type: String,  default: "",    required: false }, // id of the input: links label (for), description and error ids
         
         // error message props
         errorMessage:  { type: String,  default: "",    required: false }, // validation error message
         errorAbsolute: { type: Boolean, default: false, required: false }, // error message positioning mode
+        messagesAbsolute: { type: Boolean, default: false, required: false }, // hint and error both overlay (= hintAbsolute + errorAbsolute)
         // position of error message relative to input (left or right)
         errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false },
         // optional style override for error message container
@@ -34,7 +36,8 @@
         <!-- HINT + ERROR MESSAGE (one line, opposite sides); #below slot = hint content -->
         <Transition name="fade" mode="out-in" appear>
             <InputsHelpersMessages v-if="hint || errorMessage" :input-id="inputId" :slim="slim" :hint="hint" :style="messagesStyle"
-                :error-message="errorMessage" :error-absolute="errorAbsolute" :error-position="errorPosition" :error-style="errorStyle">
+                :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute"
+                :error-position="errorPosition" :error-style="errorStyle">
                 <template v-if="$slots.below" #hint> <slot name="below"/> </template>
             </InputsHelpersMessages>
         </Transition>

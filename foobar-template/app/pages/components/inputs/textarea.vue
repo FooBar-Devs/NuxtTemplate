@@ -15,6 +15,8 @@
     const minheight = ref(20);
     const maxheight = ref(200);
     const errorAbsolute = ref(false);
+    const hintAbsolute = ref(false);
+    const messagesAbsolute = ref(false);
     const errorPosition  = ref('right' as errorPositions);
     const disabled = ref(false);
     const readonly = ref(false);
@@ -92,6 +94,20 @@
         {
             property: 'errorAbsolute',
             description: 'Error message positioning mode.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'hintAbsolute',
+            description: 'Hint overlays below the field (fades) instead of pushing the layout.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'messagesAbsolute',
+            description: 'Hint and error both overlay below the field (same as hintAbsolute + errorAbsolute).',
             type: 'boolean',
             default: false,
             required: false,
@@ -353,7 +369,9 @@ const allowedExample =
                                 <InputsCheckBox slim v-model="showCounter" label="Show Counter" name="textAreaShowCounter"/>
                                 <InputsCheckBox slim v-model="outsideCounter" label="Outside Counter" name="textAreaOutsideCounter"/>
                                 <InputsCheckBox slim v-model="autoGrow" label="Auto Grow" name="textAreaAutoGrow"/>
+                                <InputsCheckBox slim v-model="messagesAbsolute" label="Messages Absolute" name="textAreaErrorAbsoluteMessages"/>
                                 <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="textAreaErrorAbsolute"/>
+                                <InputsCheckBox slim v-model="hintAbsolute" label="Hint Absolute" name="textAreaErrorAbsoluteHint"/>
 
                                 <InputsNumber slim label="Min lines" v-model="minLines" name="textAreaMinLines" :min="0"/>
                                 <InputsNumber slim label="Max lines" v-model="maxLines" name="textAreaMaxLines" :min="-1"/>
@@ -384,7 +402,7 @@ const allowedExample =
                                 :max-lines="maxLines"
                                 :auto-grow="autoGrow"
                                 :warn-at="warnAt"
-                                :errorAbsolute="errorAbsolute"
+                                :errorAbsolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute"
                                 :errorPosition="errorPosition"
                                 :show-counter="showCounter"
                                 :outside-counter="outsideCounter"

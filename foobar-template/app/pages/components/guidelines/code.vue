@@ -24,7 +24,7 @@
         { name: 'Tailwind CSS 4', note: 'CSS-first config in app/assets/css/main.css (@theme, @utility, @custom-variant).' },
         { name: 'Pinia', note: 'Setup stores, persisted to localStorage with pinia-plugin-persistedstate.' },
         { name: 'VeeValidate + yup', note: 'useField in every form input; schemas with yup.' },
-        { name: '@nuxt/icon', note: 'Iconify icons via <Icon name="set:icon"/>.' },
+        { name: '@nuxt/icon', note: 'Tabler icons (Iconify) via <Icon name="tabler:icon"/>.' },
         { name: 'VueUse', note: 'Utilities such as onClickOutside, auto-imported.' },
     ];
 
@@ -123,7 +123,7 @@ scripts/
 import { inputBaseProps } from '~/utils/inputs/props';
 
 const props = defineProps({
-    // disabled, readonly, required, label, description, errorAbsolute, errorPosition, errorStyle, slim
+    // disabled, readonly, required, label, description, hint, hintAbsolute, errorAbsolute, messagesAbsolute, errorPosition, errorStyle, slim
     ...inputBaseProps,
 
     // line orientation
@@ -434,7 +434,7 @@ const pageSections = [
                 <ul class="flex flex-col gap-1 text-xs list-disc pl-4">
                     <li>Components change store state through actions when more than one field changes.</li>
                     <li>Copy objects with <b>JSONIFY</b> when moving them between store fields (selected vs. default theme).</li>
-                    <li>Long-running actions set <b>updating</b> and reset it via <b>pushPopup(…, store)</b>.</li>
+                    <li>Long-running actions set <b>updating</b> and reset it via <b>pushPopup(msg, { unlock: updating })</b>.</li>
                 </ul>
             </DocsArticleSection>
 

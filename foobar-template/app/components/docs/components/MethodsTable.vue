@@ -7,14 +7,15 @@
         returns: Array<string> | string;
     }
 
-    defineProps<{
+    withDefaults(defineProps<{
         rows: DocsMethodRow[];
-    }>();
+        title?: string; // panel title
+    }>(), { title: 'Methods' });
 
 </script>
 
 <template>
-    <DocsPanel eyebrow="api reference" title="Methods" bodyClass="p-0">
+    <DocsPanel eyebrow="api reference" :title="title" bodyClass="p-0">
 
         <div class="flex bg-TBD-bg-light dark:bg-TBD-bg-dark px-3 py-1.5
             text-xs tracking-ultrawide uppercase font-bold text-TBD-text-dark dark:text-TBD-text-light

@@ -2,7 +2,10 @@
     const required = ref(true);
     const slim = ref(false);
     const errorAbsolute = ref(false);
+    const hintAbsolute = ref(false);
+    const messagesAbsolute = ref(false);
     const errorMessage = ref('Example wrapper error');
+    const hintMessage = ref('Example wrapper hint');
     const errorPosition = ref<errorPositions>('right');
     const inputValue = ref('');
 
@@ -15,6 +18,8 @@
         { property: 'inputId', description: 'Id of the input inside the slot. Sets the label for attribute and gives the description and error the ids <inputId>-description and <inputId>-error, for aria-describedby.', type: 'string', default: '', required: false },
         { property: 'errorMessage', description: 'Validation error message displayed below the input.', type: 'string', default: '', required: false },
         { property: 'errorAbsolute', description: 'Controls error message positioning mode.', type: 'boolean', default: false, required: false },
+        { property: 'hintAbsolute', description: 'Hint overlays below the field (fades) instead of pushing the layout.', type: 'boolean', default: false, required: false },
+        { property: 'messagesAbsolute', description: 'Hint and error both overlay below the field (same as hintAbsolute + errorAbsolute).', type: 'boolean', default: false, required: false },
         { property: 'errorPosition', description: 'Position of the error message relative to the input (left or right).', type: '"left" | "right"', default: '"right"', required: false },
         { property: 'errorStyle', description: 'Optional style override for error message container.', type: 'string', default: '', required: false },
     ];
@@ -110,12 +115,15 @@
                     and immediately see how the wrapper is rendered.
                 </template>
 
-                <div class="grid gap-4 grid-cols-3">
+                <div class="grid gap-4 grid-cols-2">
 
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">
 
-                            <InputsText v-model="errorMessage" :maxlength="200" slim label="Error Message" name="errorMessage" class="col-span-2" >
+                            <InputsText v-model="errorMessage" :maxlength="200" slim label="Error Message" name="errorMessage">
+                            </InputsText>
+
+                            <InputsText v-model="hintMessage" :maxlength="200" slim label="Hint Message" name="hintMessage">
                             </InputsText>
 
                             <InputsCheckBox v-model="required" slim label="Required" name="required" >
@@ -124,25 +132,28 @@
                             <InputsCheckBox v-model="slim" slim label="Slim" name="slim" >
                             </InputsCheckBox>
 
-                            <InputsCheckBox v-model="errorAbsolute" slim label="Error Absolute" name="errorAbsolute" class="col-span-2" >
+                            <InputsCheckBox v-model="errorAbsolute" slim label="Error Absolute" name="errorAbsolute" >
                             </InputsCheckBox>
+                            <InputsCheckBox v-model="hintAbsolute" slim label="Hint Absolute" name="errorAbsoluteHint"/>
 
-                            <InputsDropdown v-model="errorPosition" slim label="Error Position" name="errorPosition" label-name="label"  emit-name="value" class="col-span-2"
+                            <InputsDropdown v-model="errorPosition" slim label="Error Position" name="errorPosition" label-name="label"  emit-name="value"
                                 :list="[{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }]" >
                             </InputsDropdown>
+                            <InputsCheckBox v-model="messagesAbsolute" slim label="Messages Absolute" name="errorAbsoluteMessages" inline-align/>
 
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Wrapper" body-class="p-4" class="col-span-2">
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Wrapper" body-class="p-4">
 
                         <InputsHelpersInputWrapper
                             label="Wrapped Input"
                             description="Input injected via slot"
                             :required="required"
                             :slim="slim"
+                            :hint="hintMessage"
                             :error-message="errorMessage"
-                            :error-absolute="errorAbsolute"
+                            :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute"
                             :error-position="errorPosition"
                         >
                             <template #input>

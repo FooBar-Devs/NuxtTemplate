@@ -194,7 +194,7 @@
             <DocsArticleSection id="keyboard" title="Keyboard & Accessibility">
                 <template #description>
                     Every handle is a focusable <b>role="separator"</b> with <b>aria-valuenow / min / max</b> and a label. Focus it with
-                    <b>Tab</b>, then <b>←/→</b> (side handles) or <b>↑/↓</b> (top / bottom) resize by 10px, with <b>Shift</b> by 1px; corner
+                    <b>Tab</b>, then <b>⇐/⇒</b> (side handles) or <b>↑/↓</b> (top / bottom) resize by 10px, with <b>Shift</b> by 1px; corner
                     handles take all four arrows. <b>Home / End</b> jump to the minimum / maximum, and <b>double-clicking</b> a handle
                     resets the size. Handles sit inside the edges, so a container with overflow-hidden does not clip them.
                 </template>

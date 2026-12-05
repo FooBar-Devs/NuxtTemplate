@@ -163,6 +163,29 @@ export const docsSections: DocsNavSection[] = [
         ]
     },
     {
+        title: 'Feedback',
+        items: [
+            {
+                title: 'Popups',
+                description: 'Short self-closing messages after an action, with highlights, pause on hover and screen-reader support.',
+                path: '/components/feedback/popups',
+                icon: 'tabler:message-2',
+            },
+            {
+                title: 'Dialogs',
+                description: 'Confirm and prompt dialogs that return a promise, with destructive mode, validation and a queue.',
+                path: '/components/feedback/dialogs',
+                icon: 'tabler:message-question',
+            },
+            {
+                title: 'Tutorial',
+                description: 'Guided tours that highlight elements step by step, with keyboard control and an app intro tour.',
+                path: '/components/feedback/tutorial',
+                icon: 'tabler:route',
+            },
+        ]
+    },
+    {
         title: 'Containers',
         items: [
             {

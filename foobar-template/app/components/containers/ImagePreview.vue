@@ -153,7 +153,7 @@
     // ------------------------------------------------------------------ zoom
 
     const isComparing = computed(() => !!props.compare);
-    const canZoom = computed(() => props.zoomable && !isComparing.value && !failed.value);
+    const canZoom = computed(() => props.zoomable && !failed.value); // also with compare: both images zoom and pan together
 
     const { zoom, style: zoomStyle, zoomIn, zoomOut, reset, wasDragged, handlers, onKeydown: zoomKeydown } = useImageZoom(rootRef, {
         enabled: () => canZoom.value,
@@ -238,19 +238,34 @@
         zoomKeydown(event);
     }
 
+    function startWipe(event: PointerEvent) {
+        event.preventDefault(); // no text/image selection or native image drag while wiping
+        comparing.value = true;
+        (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+        setCompareFrom(event);
+    }
+
+    // pointers down on the image (a second one turns a wipe into a pinch zoom)
+    const pointersDown = new Set<number>();
+
+    // compare: the handle always moves the slider; elsewhere a drag wipes while not zoomed and pans once zoomed in.
+    // With zoom on, the zoom handlers get every image pointer too, so a second finger starts a pinch.
     function onPointerDown(event: PointerEvent) {
         if (isComparing.value) {
-            event.preventDefault(); // no text/image selection or native image drag while wiping
-            comparing.value = true;
-            (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-            setCompareFrom(event);
-            return;
+            if ((event.target as Element).closest('[role="slider"]')) return startWipe(event);
+            pointersDown.add(event.pointerId);
+            if (pointersDown.size > 1) comparing.value = false;
+            else if (!canZoom.value || zoom.value <= props.minZoom) startWipe(event);
+            if (!canZoom.value) return;
         }
         handlers.onPointerDown(event);
     }
 
     function onPointerMove(event: PointerEvent) {
-        if (isComparing.value) { if (comparing.value) setCompareFrom(event); return; }
+        if (isComparing.value) {
+            if (comparing.value) setCompareFrom(event);
+            if (!canZoom.value) return;
+        }
         handlers.onPointerMove(event);
         if (props.lens && event.pointerType !== 'touch') {
             const rect = rootRef.value?.getBoundingClientRect();
@@ -260,6 +275,7 @@
 
     function onPointerUp(event: PointerEvent) {
         comparing.value = false;
+        pointersDown.delete(event.pointerId);
         handlers.onPointerUp(event);
     }
 
@@ -280,8 +296,9 @@
             focus-visible:ring-2 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
         :class="[
             checkerboard ? 'input-ring' : 'input-bg input-ring',
-            isComparing ? 'cursor-ew-resize touch-none'
-                : canZoom ? (zoom > minZoom ? 'cursor-grab active:cursor-grabbing touch-none' : 'cursor-zoom-in touch-none')
+            canZoom && zoom > minZoom ? 'cursor-grab active:cursor-grabbing touch-none'
+                : isComparing ? 'cursor-ew-resize touch-none'
+                : canZoom ? 'cursor-zoom-in touch-none'
                 : fullscreen ? 'cursor-pointer' : '',
         ]"
         :style="rootStyle"
@@ -327,20 +344,22 @@
                 :style="layerStyle(src)"/>
         </div>
 
-        <!-- COMPARE LAYER (right side, wiped by the slider) -->
+        <!-- COMPARE LAYER (right side, wiped by the slider): clipped in box coordinates, zoomed like the image layer -->
         <template v-if="isComparing && !failed">
-            <div class="absolute inset-px pointer-events-none" :style="{ clipPath: `inset(1px 1px 1px ${comparePosition}%)` }">
-                <img v-if="!background" :src="compare" alt="" draggable="false" class="wh-full select-none"
-                    :class="isPixelArt ? 'pixelated' : 'smooth'" :style="imgStyle"/>
-                <div v-else class="wh-full" :class="isPixelArt ? 'pixelated' : 'smooth'" :style="layerStyle(compare)"/>
+            <div class="absolute inset-px pointer-events-none overflow-hidden" :style="{ clipPath: `inset(1px 1px 1px ${comparePosition}%)` }">
+                <div class="absolute inset-0" :style="canZoom ? zoomStyle : undefined">
+                    <img v-if="!background" :src="compare" alt="" draggable="false" class="wh-full select-none"
+                        :class="isPixelArt ? 'pixelated' : 'smooth'" :style="imgStyle"/>
+                    <div v-else class="wh-full" :class="isPixelArt ? 'pixelated' : 'smooth'" :style="layerStyle(compare)"/>
+                </div>
             </div>
 
             <!-- labels (theme marks on a frosted backing so they read on any image) -->
-            <span v-if="compareLabels[0]" class="absolute top-1 left-1.5">
-                <TextMark class="rounded-2sm!" color="neutral" outline>{{ compareLabels[0] }}</TextMark>
+            <span v-if="compareLabels[0]" class="absolute top-1 left-1.5 z-1">
+                <TextMark class="rounded-2sm! bg-TBD-bg-light/90! dark:bg-TBD-bg-dark/90!" color="neutral" outline>{{ compareLabels[0] }}</TextMark>
             </span>
-            <span v-if="compareLabels[1]" class="absolute top-1 right-1.5">
-                <TextMark class="rounded-2sm!" color="neutral" outline>{{ compareLabels[1] }}</TextMark>
+            <span v-if="compareLabels[1]" class="absolute top-1 right-1.5 z-1">
+                <TextMark class="rounded-2sm! bg-TBD-bg-light/90! dark:bg-TBD-bg-dark/90!" color="neutral" outline>{{ compareLabels[1] }}</TextMark>
             </span>
 
             <!-- slider handle -->

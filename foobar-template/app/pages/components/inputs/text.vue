@@ -13,6 +13,8 @@
     const hint = ref('Shown under the input.');
     const icon = ref('tabler:user');
     const errorAbsolute = ref(false);
+    const hintAbsolute = ref(false);
+    const messagesAbsolute = ref(false);
     const errorPosition  = ref('right' as errorPositions);
     const disabled = ref(false);
     const readonly = ref(false);
@@ -86,6 +88,20 @@
         { 
             property: 'errorAbsolute',  
             description: 'Error message positioning mode.',       
+            type: 'boolean', 
+            default: false,
+            required: false, 
+        },
+        { 
+            property: 'hintAbsolute',  
+            description: 'Hint overlays below the field (fades) instead of pushing the layout.',       
+            type: 'boolean', 
+            default: false,
+            required: false, 
+        },
+        { 
+            property: 'messagesAbsolute',  
+            description: 'Hint and error both overlay below the field (same as hintAbsolute + errorAbsolute).',       
             type: 'boolean', 
             default: false,
             required: false, 
@@ -315,9 +331,11 @@ const allowedExample =
                             <InputsCheckBox slim v-model="readonly" label="Readonly" name="readonly"/>
                             <InputsCheckBox slim v-model="slim" label="Slim" name="slim"/>
                             <InputsCheckBox slim v-model="clearable" label="Clearable" name="clearable"/>
+                            <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="errorAbsolute" />
+                            <InputsCheckBox slim v-model="hintAbsolute" label="Hint Absolute" name="errorAbsoluteHint"/>
                             <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
                                 :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]"/>
-                            <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="errorAbsolute" inline-align/>
+                            <InputsCheckBox slim v-model="messagesAbsolute" label="Messages Absolute" name="errorAbsoluteMessages" inline-align/>
                         </div>
                     </DocsPanel>
 
@@ -334,7 +352,7 @@ const allowedExample =
                                 :description="description"
                                 :hint="hint"
                                 :icon="icon"
-                                :errorAbsolute="errorAbsolute"
+                                :errorAbsolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute"
                                 :errorPosition="errorPosition"
                                 :disabled="disabled"
                                 :readonly="readonly"

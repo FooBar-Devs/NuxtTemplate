@@ -3,7 +3,7 @@
 </script>
 
 <template>
-    <DocsPanel sticky icon="tabler:books" eyebrow="Documentation"
+    <DocsPanel id="docs-navigation" sticky icon="tabler:books" eyebrow="Documentation"
         title="UI Components" tone="primary" body-class="p-0"
         class="min-w-64 w-64 top-23! max-h-[calc(100dvh-108px)]">
 

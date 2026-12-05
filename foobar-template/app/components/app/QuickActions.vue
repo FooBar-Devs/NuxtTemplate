@@ -1,35 +1,104 @@
 <script setup lang="ts">
-    import type { ComponentPublicInstance } from 'vue';
+    import { APP_VERSION } from '~/utils/versionHistory';
 
     const themeStore = useThemeStore();
-    const cycleThemeToggle = ref(false);
+    const versionHistory = useVersionHistory();
+    const reportBug = useReportBug();
 
+    // one round action button. pressed: on / off state (aria-pressed); undefined = plain action (stateless)
+    type QuickAction = {
+        key: string;
+        label: string;          // accessible name (fixed; the state is carried by aria-pressed)
+        tip: string;            // tooltip: what a click does right now
+        pressed?: boolean;
+        onIcon?: string;        // undefined = ToggleButton default (moon / sun)
+        offIcon?: string;
+        alt?: boolean;          // cross-fade icons instead of sliding
+        dialog?: boolean;       // opens a dialog (aria-haspopup)
+        class?: string;
+        run: (event: MouseEvent) => void;
+    };
 
-    // the light / dark reveal circle starts at the toggle's centre
-    const darkToggle = useTemplateRef<ComponentPublicInstance>('darkToggle');
-    const toggleDarkMode = () => themeStore.toggleTheme(elementOrigin(darkToggle.value?.$el as HTMLElement | undefined));
+    const actions = computed<QuickAction[]>(() => {
+        const { showThemeButton } = themeStore.uiSettings;
+        const list: QuickAction[] = [];
+
+        if (showThemeButton) list.push({
+            key: 'theme', label: 'Sljedeća tema', tip: `Sljedeća tema (trenutna: ${themeStore.selectedTheme.name})`,
+            onIcon: 'tabler:paint', offIcon: 'tabler:paint', alt: true,
+            run: () => themeStore.cycleThemes(),
+        });
+
+        list.push(
+            {
+                key: 'fun', label: 'Slike u pozadini', pressed: themeStore.fun,
+                tip: themeStore.fun ? 'Makni slike u pozadini' : 'Pokreni slike u pozadini',
+                onIcon: 'tabler:photo', offIcon: 'tabler:photo-off', alt: true,
+                run: () => { themeStore.fun = !themeStore.fun; },
+            },
+            {
+                // the light / dark reveal starts at the clicked button (default icons: sun / moon)
+                key: 'dark', label: 'Tamna tema', pressed: themeStore.isDarkMode,
+                tip: themeStore.isDarkMode ? 'Prebaci na svijetlu temu' : 'Prebaci na tamnu temu',
+                run: (event) => themeStore.toggleTheme(elementOrigin(event.currentTarget as Element | null)),
+            },
+            {
+                key: 'bug', label: 'Prijava greške', pressed: reportBug.visible.value, dialog: true,
+                tip: reportBug.visible.value ? 'Zatvori prijavu greške' : 'Prijavi grešku',
+                onIcon: 'tabler:bug-off', offIcon: 'tabler:bug', alt: true,
+                // second row: right-aligned under the first row (no theme button = the row is already full width)
+                class: showThemeButton ? 'col-span-2 place-self-end' : '',
+                run: () => reportBug.toggle(),
+            },
+            {
+                key: 'settings', label: 'Postavke', pressed: themeStore.settingsOpen,
+                tip: themeStore.settingsOpen ? 'Zatvori postavke' : 'Otvori postavke',
+                onIcon: 'tabler:settings', offIcon: 'tabler:settings-off', alt: true,
+                run: () => { themeStore.settingsOpen = !themeStore.settingsOpen; },
+            },
+        );
+        return list;
+    });
+
+    // "show on hover" setting: the actions slide in only while the pointer (or keyboard focus) is on the quick actions
+    const hovered = ref(false);
+    const focusedWithin = ref(false);
+    const hidden = computed(() => themeStore.quickActionsCollapsed
+        || (themeStore.uiSettings.showQuickActionsOnHover && !hovered.value && !focusedWithin.value && !tutorial.active));
 </script>
 
 <template>
     <div class="fixed z-1500 flex flex-row-reverse top-4 right-2 pointer-events-none">
-        <div class="flex flex-row-reverse items-center gap-2 overflow-hidden ">
-                
-            <ButtonsCollapseButton v-model="themeStore.quickActionsCollapsed" flip class="pointer-events-auto z-10"/>
+        <div class="flex flex-row-reverse gap-2 overflow-hidden pointer-events-auto"
+            @mouseenter="hovered = true" @mouseleave="hovered = false"
+            @focusin="focusedWithin = true" @focusout="focusedWithin = false">
 
-            <div class="relative flex flex-col items-center gap-2 transition-500"
-                :class="themeStore.quickActionsCollapsed ? 'pointer-events-none -right-16 opacity-0' : 'pointer-events-auto right-0'">
-            
-                <ButtonsToggleButton @toggle="themeStore.cycleThemes()" v-model="cycleThemeToggle" class="z-5" label="Sljedeća tema"
-                    on-icon="material-symbols:format-paint-outline-rounded" off-icon="material-symbols:format-paint-outline-rounded" altAnimation/>
+            <!-- Collapse button (slides the actions away; the strip stays) -->
+            <ButtonsCollapseButton v-model="themeStore.quickActionsCollapsed" flip class="z-10"
+                controls="quick-actions"
+                :label="themeStore.quickActionsCollapsed ? 'Prikaži brze akcije' : 'Sakrij brze akcije'"
+                v-tip="themeStore.quickActionsCollapsed ? 'Prikaži brze akcije' : 'Sakrij brze akcije'"/>
 
-                <ButtonsToggleButton v-model="themeStore.settingsOpen" class="z-5" label="Postavke"
-                    altAnimation on-icon="line-md:cog-off" off-icon="line-md:cog"/>
+            <!-- slides with translate (GPU, no layout per frame); inert while hidden: not tabbable, not read out -->
+            <div id="quick-actions" role="group" aria-label="Brze akcije" :inert="hidden"
+                class="relative grid grid-cols-3 gap-2 transition-[translate,opacity] duration-500"
+                :class="hidden ? 'pointer-events-none translate-x-full opacity-0' : 'translate-x-0'">
 
-                <ButtonsToggleButton v-model="themeStore.fun" class="z-5" label="Animacije u pozadini"
-                    altAnimation on-icon="material-symbols:stop-circle-outline-rounded" off-icon="material-symbols:play-circle-outline-rounded"/>
+                <ButtonsToggleButton v-for="action in actions" :key="action.key" :id="`quick-action-${action.key}`"
+                    :model-value="action.pressed ?? false" manualUpdate :stateless="action.pressed === undefined"
+                    :label="action.label" v-tip="action.tip" :aria-haspopup="action.dialog ? 'dialog' : undefined"
+                    :on-icon="action.onIcon" :off-icon="action.offIcon" :alt-animation="action.alt" :class="action.class"
+                    @toggle="(_value: boolean, event: MouseEvent) => action.run(event)"/>
 
-                <ButtonsToggleButton ref="darkToggle" @toggle="toggleDarkMode" v-model="themeStore.isDarkMode" 
-                    manualUpdate class="z-5" label="Tamna tema"/>
+                <!-- Version history button (small pill with the current version) -->
+                <ButtonsButton id="quick-action-version" slim color="neutral" :underline="false" class="h-5! px-1.5! text-2xs! tabular-nums col-span-3"
+                    :aria-pressed="versionHistory.visible.value" aria-haspopup="dialog"
+                    :aria-label="`Pregled verzija, trenutna v${APP_VERSION}`"
+                    v-tip="versionHistory.visible.value ? 'Zatvori pregled verzija' : 'Otvori pregled verzija'"
+                    @click="versionHistory.toggle()">
+                    v{{ APP_VERSION }}
+                </ButtonsButton>
+
             </div>
 
         </div>

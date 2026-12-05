@@ -17,11 +17,13 @@ export const inputFieldProps = {
     label:       { type: String,  default: "",    required: false }, // label text
     description: { type: String,  default: "",    required: false }, // helper text under the label
     hint:        { type: String,  default: "",    required: false }, // helper text under the input, same line as the error (or #below slot)
+    hintAbsolute: { type: Boolean, default: false, required: false }, // hint overlays below the input instead of pushing layout
 } as const;
 
 // error message (see InputsHelpersErrorMessage)
 export const inputErrorProps = {
     errorAbsolute: { type: Boolean, default: false, required: false },                       // error overlays below the input instead of pushing layout
+    messagesAbsolute: { type: Boolean, default: false, required: false },                    // hint and error both overlay (= hintAbsolute + errorAbsolute)
     errorPosition: { type: String as PropType<errorPositions>, default: "right", required: false }, // side of the error message
     errorStyle:    { type: String,  default: "",    required: false },                       // optional style override for the error container
 } as const;

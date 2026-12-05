@@ -5,7 +5,7 @@
     const themeStore = useThemeStore();
 
     const props = defineProps({
-        // disabled, readonly, required, label, description, errorAbsolute, errorPosition, errorStyle, slim
+        // disabled, readonly, required, label, description, hint, hintAbsolute, errorAbsolute, messagesAbsolute, errorPosition, errorStyle, slim
         ...inputBaseProps,
 
         // v-model value
@@ -269,7 +269,7 @@
         ]">
 
         <InputsHelpersInputWrapper :hint="hint" :input-id="name" :label="label" :description="description" :required="required"
-            :error-message="errorMessage" :error-absolute="errorAbsolute"  :error-position="errorPosition" :error-style="errorStyle" :slim="slim">
+            :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute"  :error-position="errorPosition" :error-style="errorStyle" :slim="slim">
 
             <!-- LABEL SLOT -->
             <template v-if="$slots.label" #label> <slot name="label"/> </template>
@@ -326,9 +326,9 @@
                     </div>
 
                     <!-- EXPAND ICON -->
-                    <div class="flex-center text-2xl rotate-90"
-                        :class="slim ? '-mr-2' : ''">
-                        <Icon name="material-symbols:chevron-left-rounded" class="transition-scale cursor-pointer"
+                    <div class="flex-center text-2xl rotate-90 transition-all"
+                        :class="slim ? '-mr-2 scale-75' : 'scale-100'">
+                        <Icon name="tabler:chevron-left" class="transition-scale cursor-pointer"
                             :class="show ? '-scale-100 text-TBD-primary-light dark:text-TBD-primary-dark' : ''"/>
                     </div>
                 </div>

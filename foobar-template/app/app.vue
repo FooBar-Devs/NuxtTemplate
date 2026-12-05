@@ -27,6 +27,11 @@
             document.documentElement.style.setProperty(property, value));
     };
 
+    // first visit: offer the app tour (not inside the visual editor's preview frame)
+    onMounted(() => {
+        if (!route.query['theme-preview']) void offerAppTour();
+    });
+
     onMounted(() => {
         if (!route.query['theme-preview'] || window.parent === window) return;
         window.addEventListener('message', onThemePreviewMessage);
@@ -40,15 +45,24 @@
     <div id="app-root" data-app-root class="fixed flex-center-full transition-1000 overflow-auto scroll-smooth" 
         :class="[globalStore.isDarkMode ? 'dark bg-dark-radial' : 'light bg-light-radial']">    
 
+        <AppDebugger/>
         <AppQuickActions/>
         <AppSettings/>
+
         <AppTooltip/>
+        <AppPromptDialog/>
+        <AppPreviewAlertPrompt/>
         <AppPopups/>
-        <AppFun/>
+
+        <AppTutorial/>
 
         <NuxtLayout class="transition-500 wh-full">
             <NuxtPage/>
         </NuxtLayout>
+
+        <AppFun/>
+        <AppReportBugDialog/>
+        <AppVersionHistoryDialog/>
         
     </div>
 </template>

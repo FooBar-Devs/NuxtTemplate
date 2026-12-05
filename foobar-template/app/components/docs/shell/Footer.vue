@@ -18,7 +18,7 @@
                 <span>All rights reserved</span>
             </p>
             <span class="flex items-center gap-1">
-                Made with <Icon name="line-md:coffee-half-empty-filled-loop" class="text-xl mb-1"/> by <b>FooBar</b>
+                Made with <Icon name="tabler:coffee" class="text-xl mb-1"/> by <b>FooBar</b>
             </span>
         </ContainersBlock>
     </footer>

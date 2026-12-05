@@ -10,8 +10,9 @@
     const documentedProps = [
         { property: 'v-model / modelValue', description: 'Current on/off state.', type: 'boolean', default: false, required: false },
         { property: 'manualUpdate', description: 'Clicking only emits toggle and does not update v-model; the parent changes the value itself (e.g. after an action).', type: 'boolean', default: false, required: false },
-        { property: 'onIcon', description: 'Iconify icon shown while the toggle is on.', type: 'string', default: 'line-md:moon-loop', required: false },
-        { property: 'offIcon', description: 'Iconify icon shown while the toggle is off.', type: 'string', default: 'line-md:sunny-loop', required: false },
+        { property: 'onIcon', description: 'Iconify icon shown while the toggle is on.', type: 'string', default: 'tabler:moon', required: false },
+        { property: 'offIcon', description: 'Iconify icon shown while the toggle is off.', type: 'string', default: 'tabler:sun', required: false },
+        { property: 'stateless', description: 'Makes it an action button instead of an on / off switch: no aria-pressed and v-model is never updated; listen to toggle (e.g. "next theme").', type: 'boolean', default: false, required: false },
         { property: 'altAnimation', description: 'Cross-fades the icons instead of sliding them.', type: 'boolean', default: false, required: false },
         { property: 'slim', description: 'Smaller size (24px instead of 32px).', type: 'boolean', default: false, required: false },
         { property: 'disabled', description: 'Disables the toggle.', type: 'boolean', default: false, required: false },
@@ -19,7 +20,7 @@
     ];
 
     const documentedEvents = [
-        { method: 'toggle', description: 'Emitted on click with the new value, also when manualUpdate is set.', parameters: [{ name: 'value', type: 'boolean', description: 'The new state.', required: true, default: '' }], returns: 'void' },
+        { method: 'toggle', description: 'Emitted on click with the new value, also when manualUpdate is set.', parameters: [{ name: 'value', type: 'boolean', description: 'The new state.', required: true, default: '' }, { name: 'event', type: 'MouseEvent', description: 'The click (e.g. event.currentTarget for the button\'s position).', required: true, default: '' }], returns: 'void' },
     ];
 
     const pageSections = [
@@ -33,7 +34,7 @@
 
     const basicExample =
 `<ButtonsToggleButton v-model="settingsOpen" label="Settings"
-    on-icon="line-md:cog-off" off-icon="line-md:cog"/>`;
+    on-icon="tabler:settings-off" off-icon="tabler:settings"/>`;
 
     const manualExample =
 `<!-- the store switches the value itself (with its own side effects) -->
@@ -65,7 +66,7 @@
                 </DocsCodeExample>
 
                 <div class="mt-4 flex items-center gap-3">
-                    <ButtonsToggleButton v-model="toggledBasic" label="Settings" on-icon="line-md:cog-off" off-icon="line-md:cog"/>
+                    <ButtonsToggleButton v-model="toggledBasic" label="Settings" on-icon="tabler:settings-off" off-icon="tabler:settings"/>
                     <span class="text-xs opacity-75">
                         State: {{ toggledBasic ? 'On' : 'Off' }}
                     </span>

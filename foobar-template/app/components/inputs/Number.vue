@@ -5,7 +5,7 @@
     defineOptions({ inheritAttrs: false });
 
     const props = defineProps({
-        // disabled, readonly, required, label, description, errorAbsolute, errorPosition, errorStyle, slim
+        // disabled, readonly, required, label, description, hint, hintAbsolute, errorAbsolute, messagesAbsolute, errorPosition, errorStyle, slim
         ...inputBaseProps,
 
         // v-model value
@@ -327,7 +327,7 @@
 
 <template>
     <InputsHelpersInputWrapper :hint="hint" v-bind="rootAttrs" :input-id="name" :label="label" :description="description" :required="required"
-        :error-message="errorMessage" :error-absolute="errorAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim">
+        :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute" :errorPosition="errorPosition" :errorStyle="errorStyle" :slim="slim">
 
         <!-- LABEL SLOT -->
         <template v-if="$slots.label" #label> <slot name="label"/> </template>
@@ -375,7 +375,7 @@
                         errorMessage ? '' : 'text-TBD-text-dark/75 dark:text-TBD-text-light/50',
                     ]"
                     @pointerdown.prevent="startHold(false, $event)" @mousedown.prevent>
-                    <Icon name="material-symbols:chevron-left-rounded"/>
+                    <Icon name="tabler:chevron-left"/>
                 </button>
 
                 <!-- NUMBER INPUT FIELD (native placeholder, faded and hidden on focus) -->
@@ -412,7 +412,7 @@
                         errorMessage ? '' : 'text-TBD-text-dark/75 dark:text-TBD-text-light/50',
                     ]"
                     @pointerdown.prevent="startHold(true, $event)" @mousedown.prevent>
-                    <Icon name="material-symbols:chevron-right-rounded"/>
+                    <Icon name="tabler:chevron-right"/>
                 </button>
 
                 <!-- NUMBER ARROWS (pointer events: mouse, pen and touch; mousedown.prevent keeps focus in the input) -->
@@ -424,12 +424,12 @@
                     ]">
 
                     <!-- UP ARROW -->
-                    <Icon name="material-symbols:chevron-left-rounded"
+                    <Icon name="tabler:chevron-left"
                         class="rotate-90 -mb-1 cursor-pointer touch-none transition-300 hover:text-TBD-primary-light/75 dark:hover:text-TBD-primary-dark"
                         @pointerdown.prevent="startHold(true, $event)" @mousedown.prevent/>
 
                     <!-- DOWN ARROW -->
-                    <Icon name="material-symbols:chevron-right-rounded"
+                    <Icon name="tabler:chevron-right"
                         class="rotate-90 -mt-1 cursor-pointer touch-none transition-300 hover:text-TBD-primary-light/75 dark:hover:text-TBD-primary-dark"
                         @pointerdown.prevent="startHold(false, $event)" @mousedown.prevent/>
 

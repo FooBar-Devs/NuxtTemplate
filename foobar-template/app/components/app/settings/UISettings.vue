@@ -13,6 +13,16 @@
 
         <div class="grow flex flex-col pr-1 gap-1">
             <p class="font-bold text-lg">
+                BRZE AKCIJE:
+            </p>
+
+            <InputsCheckBox slim v-model="themeStore.uiSettings.showQuickActionsOnHover"
+                label="Prikaži brze akcije tek kad je miš iznad njih" name="showQuickActionsOnHover"/>
+
+            <InputsCheckBox slim v-model="themeStore.uiSettings.showThemeButton"
+                label="Prikaži gumb za sljedeću temu" name="showThemeButton"/>
+
+            <p class="font-bold text-lg mt-2">
                 EFEKTI:
             </p>                        
             
@@ -23,7 +33,7 @@
                 :class="themeStore.uiSettings.glassEffect ? 'opacity-100 h-11': 'opacity-0 h-0 pointer-events-none'">
                 <InputsHelpersLabel label="Jačina efekta stakla" class="-mb-1 ml-1 mt-1" />
                 <div class="flex items-center gap-2">
-                    <Icon name="material-symbols:refresh-rounded" @click="themeStore.uiSettings.blurStrength = 8"
+                    <Icon name="tabler:refresh" @click="themeStore.uiSettings.blurStrength = 8"
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 
                         :class="themeStore.uiSettings.blurStrength == 8 ? 'opacity-25 pointer-events-none active:hover:rotate-0' : ''"
                         @mouseenter="setTooltip('Resetiraj na zadanu vrijednost')" @mouseleave="setTooltip()"/>
@@ -36,7 +46,7 @@
             <div class="transition-300 -mb-1">
                 <InputsHelpersLabel label="Prozirnost elemenata" class="-mb-1 ml-1 mt-1" />
                 <div class="flex items-center gap-2">
-                    <Icon name="material-symbols:refresh-rounded" @click="themeStore.uiSettings.cardOpacity = 0.25"
+                    <Icon name="tabler:refresh" @click="themeStore.uiSettings.cardOpacity = 0.25"
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 
                         :class="themeStore.uiSettings.cardOpacity == 0.25 ? 'opacity-25 pointer-events-none active:hover:rotate-0' : ''"
                         @mouseenter="setTooltip('Resetiraj na zadanu vrijednost')" @mouseleave="setTooltip()"/>
@@ -49,7 +59,7 @@
             <div class="transition-300 -mb-1">
                 <InputsHelpersLabel label="Zaobljenost elemenata" class="-mb-1 ml-1 mt-1" />
                 <div class="flex items-center gap-2">
-                    <Icon name="material-symbols:refresh-rounded" @click="themeStore.uiSettings.radiusSize = 1"
+                    <Icon name="tabler:refresh" @click="themeStore.uiSettings.radiusSize = 1"
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 
                         :class="themeStore.uiSettings.radiusSize == 1 ? 'opacity-25 pointer-events-none active:hover:rotate-0' : ''"
                         @mouseenter="setTooltip('Resetiraj na zadanu vrijednost')" @mouseleave="setTooltip()"/>

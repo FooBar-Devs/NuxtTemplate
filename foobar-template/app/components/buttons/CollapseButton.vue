@@ -76,11 +76,10 @@
             ]">
 
             <!-- ARROW ICON -->
-            <Icon name="material-symbols:arrow-left-rounded" aria-hidden="true"
+            <Icon name="tabler:chevron-right" aria-hidden="true"
                 class="shrink-0 transition-500 ease-out pointer-events-none"
                 :class="[
-                    slim ? 'scale-150' : 'scale-200',
-                    modelValue ? (slim ? '-scale-x-150' : '-scale-x-200') : '',
+                    modelValue ? '-scale-x-100' : '',
 
                     // orientation
                     { 'rotate-90' : vertical && !mirrored },

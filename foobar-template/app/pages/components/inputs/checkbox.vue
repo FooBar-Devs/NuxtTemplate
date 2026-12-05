@@ -12,6 +12,8 @@
     const description = ref('Use this option to enable the feature.');
     const hint = ref('You can turn this off anytime.');
     const errorAbsolute = ref(false);
+    const hintAbsolute = ref(false);
+    const messagesAbsolute = ref(false);
     const errorPosition = ref<errorPositions>('right');
     const before = ref("");
     const toggle = ref(false);
@@ -131,6 +133,20 @@
         {
             property: 'errorAbsolute',
             description: 'Controls the positioning mode of the validation error.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'hintAbsolute',
+            description: 'Hint overlays below the field (fades) instead of pushing the layout.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'messagesAbsolute',
+            description: 'Hint and error both overlay below the field (same as hintAbsolute + errorAbsolute).',
             type: 'boolean',
             default: false,
             required: false,
@@ -352,7 +368,9 @@
                             <InputsCheckBox slim v-model="inlineAlign" label="Inline Align" name="checkboxInlineAlign"/>
                             <InputsCheckBox slim v-model="toggle" label="Toggle" name="checkboxSwitch"/>
                             <InputsCheckBox slim v-model="indeterminate" label="Indeterminate" name="checkboxIndeterminate"/>
+                            <InputsCheckBox v-model="messagesAbsolute" slim label="Messages Absolute" name="errorAbsoluteMessages"/>
                             <InputsCheckBox v-model="errorAbsolute" slim label="Error Absolute" name="errorAbsolute"/>
+                            <InputsCheckBox v-model="hintAbsolute" slim label="Hint Absolute" name="errorAbsoluteHint"/>
                             <InputsDropdown v-model="errorPosition" slim label="Error Position" name="errorPosition" label-name="label" emit-name="value"
                                 :list="[{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }]" class="col-span-2"/>
                         </div>
@@ -386,7 +404,7 @@
                                 :description="description"
                                 :hint="hint"
                                 :required="required"
-                                :error-absolute="errorAbsolute"
+                                :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute"
                                 :error-position="errorPosition"
                                 :slim="slim"
                                 :disabled="disabled"

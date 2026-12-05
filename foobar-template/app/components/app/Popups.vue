@@ -1,70 +1,57 @@
-<template>
-    <div class="fixed bottom-4 left-4 z-10000 flex items-end max-w-xl pointer-events-none">
+<script setup lang="ts">
+    // Live popups (bottom-left). Pointer or keyboard focus on them pauses every timer, so there is time to read.
+    const hovered = ref(false);
+    const focused = ref(false);
+    watch(() => hovered.value || focused.value, (hold) => hold ? pausePopups() : resumePopups());
 
-        <div :class="popups.length > 0 ? '' : 'scale-0'"
-            class="group transition-500 pointer-events-auto cursor-pointer p-4 relative top-4 right-4"
-            @mouseenter="setTooltip('Izbriši popup')" @mouseleave="setTooltip('')" >
-            <div class="drop-shadow-md px-0 py-1 w-fit h-fit text-sm font-bold 
-                    rounded-md flex-center border backdrop-blur-xs 
-                    text-TBD-error-light dark:text-TBD-error-dark
-                    bg-TBD-error-light/25 dark:bg-TBD-error-dark/10
-                    border-TBD-error-light dark:border-TBD-error-dark"
-                    @click="popups.splice(0,1)">
-                <Icon class="text-xl min-w-7 group-hover:scale-125 transition-300"
-                    name="material-symbols:delete-forever-outline-rounded"/>
-            </div>
-        </div>
-        <div class="relative -left-6 flex flex-col gap-2">
-            <TransitionGroup>
-                <div v-for="popup in popups" :key="popup.message">
-                    <div v-if="popup.type === 'error'" class="drop-shadow-md px-2 py-1 
-                        text-sm font-bold rounded-md flex items-center gap-2 border backdrop-blur-xs 
-                        text-TBD-error-light dark:text-TBD-error-dark 
-                        bg-TBD-error-light/25 dark:bg-TBD-error-dark/10
-                        border-TBD-error-light dark:border-TBD-error-dark">
-                        <Icon class="text-xl min-w-7 -mx-1.5"
-                            name="material-symbols:bug-report-outline-rounded"/>
-                        <div :innerHTML="popup.message" class="[&_span]:text-TBD-text-dark dark:[&_span]:text-TBD-text-light"></div>
-                    </div>
-                    <div v-if="popup.type === 'success'" class="drop-shadow-md px-2 py-1 
-                        text-sm font-bold rounded-md flex items-center gap-2 border backdrop-blur-xs
-                        text-TBD-confirm-light dark:text-TBD-confirm-dark 
-                        bg-TBD-confirm-light/25 dark:bg-TBD-confirm-dark/10
-                        border-TBD-confirm-light dark:border-TBD-confirm-dark">
-                        <Icon class="text-xl min-w-7 -mx-1.5"
-                            name="material-symbols:check-circle-outline-rounded"/>
-                        <div :innerHTML="popup.message" class="[&_span]:text-TBD-text-dark dark:[&_span]:text-TBD-text-light"></div>
-                    </div>
-                    <div v-if="popup.type === 'warning'" class="drop-shadow-md px-2 py-1 
-                        text-sm font-bold rounded-md flex items-center gap-2 border backdrop-blur-xs
-                        text-TBD-warning-light dark:text-TBD-warning-dark 
-                        bg-TBD-warning-light/25 dark:bg-TBD-warning-dark/10
-                        border-TBD-warning-light dark:border-TBD-warning-dark">
-                        <Icon class="text-xl min-w-7 -mx-1.5"
-                            name="material-symbols:warning-outline-rounded"/>
-                        <div :innerHTML="popup.message" class="[&_span]:text-TBD-text-dark dark:[&_span]:text-TBD-text-light"></div>
-                    </div>
+    // focus leaving the whole stack (not moving between its buttons)
+    function onFocusOut(event: FocusEvent) {
+        if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) focused.value = false;
+    }
+</script>
+
+<template>
+    <section aria-label="Obavijesti"
+        class="group/popups fixed bottom-4 left-4 z-10000 flex flex-col items-start max-w-[min(36rem,calc(100vw-2rem))] pointer-events-none"
+        @mouseenter="hovered = true" @mouseleave="hovered = false" @focusin="focused = true" @focusout="onFocusOut">
+
+        <!-- polite live region: new popups are read out; each item collapses its height when it leaves -->
+        <TransitionGroup tag="div" name="popup" aria-live="polite" class="flex flex-col items-start max-w-full">
+            <div v-for="popup in popups" :key="popup.id" class="popup-item grid max-w-full">
+                <div class="min-h-0 overflow-hidden p-1">
+                    <AppPopup :popup="popup" dismissible @dismiss="dismissPopup(popup.id)"/>
                 </div>
-            </TransitionGroup>     
-        </div> 
-    </div>
+            </div>
+        </TransitionGroup>
+
+        <Transition name="popup">
+            <div v-if="popups.length > 1" class="popup-item grid">
+                <div class="min-h-0 overflow-hidden p-1">
+                    <ButtonsButton slim outline color="neutral" class="pointer-events-auto text-xs! backdrop-blur-lg" @click="clearPopups">
+                        Zatvori sve ({{ popups.length }})
+                    </ButtonsButton>
+                </div>
+            </div>
+        </Transition>
+    </section>
 </template>
 
 <style scoped>
-    .v-enter-from {
+    /* enter / leave: the row grows / collapses (grid 0fr ↔ 1fr), so the others slide instead of jumping */
+    .popup-item {
+        grid-template-rows: 1fr;
+    }
+    .popup-enter-active, .popup-leave-active {
+        transition: grid-template-rows 0.3s ease, opacity 0.3s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .popup-enter-from, .popup-leave-to {
+        grid-template-rows: 0fr;
         opacity: 0;
-        transform: translateY(50%);
+        transform: translateX(-1rem);
     }
-    .v-leave-to {
-        opacity: 0;
-        transform: translateY(-50%);
-    }
-    .v-enter-to, .v-leave-from {
-        opacity: 1;
-        transform: translateY(0%);
-    }
-    .v-enter-active,
-    .v-leave-active {
-        transition: transform 0.5s ease-out, opacity 0.5s ease-out, translateY 0.5s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        .popup-enter-active, .popup-leave-active { transition: opacity 0.2s ease; }
+        .popup-enter-from, .popup-leave-to { transform: none; grid-template-rows: 1fr; }
     }
 </style>

@@ -7,7 +7,7 @@
     type GroupValue = string | number | boolean | Record<string, any>;
 
     const props = defineProps({
-        // disabled, readonly, required, label, description, errorAbsolute, errorPosition, errorStyle, slim
+        // disabled, readonly, required, label, description, hint, hintAbsolute, errorAbsolute, messagesAbsolute, errorPosition, errorStyle, slim
         ...inputBaseProps,
 
         // v-model value: boolean, or an array when `value` is set (checkbox group)
@@ -194,7 +194,7 @@
                         ]"/>
 
                     <!-- INDETERMINATE DASH (on the centered knob) -->
-                    <Icon name="material-symbols:remove-rounded" aria-hidden="true"
+                    <Icon name="tabler:minus" aria-hidden="true"
                         :class="slim ? 'text-xs' : 'text-base'"
                         class="peer-not-indeterminate:scale-0 peer-not-indeterminate:opacity-0
                             transition-300 absolute pointer-events-none text-TBD-primary-light dark:text-TBD-primary-dark"/>
@@ -202,11 +202,11 @@
 
                 <!-- CHECK / INDETERMINATE ICON -->
                 <template v-else>
-                    <Icon name="material-symbols:check-rounded" aria-hidden="true"
+                    <Icon name="tabler:check" aria-hidden="true"
                         :class="slim ? 'text-lg' : 'text-2xl'"
                         class="peer-not-checked:scale-0 peer-not-checked:opacity-0 peer-indeterminate:scale-0 peer-indeterminate:opacity-0
                             transition-300 absolute pointer-events-none text-TBD-text-light dark:text-TBD-text-dark"/>
-                    <Icon name="material-symbols:remove-rounded" aria-hidden="true"
+                    <Icon name="tabler:minus" aria-hidden="true"
                         :class="slim ? 'text-lg' : 'text-2xl'"
                         class="peer-not-indeterminate:scale-0 peer-not-indeterminate:opacity-0
                             transition-300 absolute pointer-events-none text-TBD-text-light dark:text-TBD-text-dark"/>
@@ -255,7 +255,7 @@
         <!-- HINT + ERROR MESSAGE (one line, opposite sides); #below slot = hint content -->
         <Transition name="fade" mode="out-in" appear>
             <InputsHelpersMessages v-if="hint || errorMessage" :input-id="inputId" :slim="slim" :hint="hint" :class="{ 'mt-1' : !inlineAlign }"
-                :error-message="errorMessage" :error-absolute="errorAbsolute" :error-position="errorPosition" :error-style="errorStyle">
+                :error-message="errorMessage" :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute" :error-position="errorPosition" :error-style="errorStyle">
                 <template v-if="$slots.below" #hint> <slot name="below"/> </template>
             </InputsHelpersMessages>
         </Transition>

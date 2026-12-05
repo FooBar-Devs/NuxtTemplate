@@ -38,10 +38,10 @@
 </script>
 
 <template>
-    <div class="flex items-end gap-2 mt-2">
+    <div id="tutorial-theme-selector" class="flex items-end gap-2 mt-2">
         <ButtonsButton slim outline icon aria-label="Učitaj temu"
             @mouseenter="setTooltip('Učitaj temu')" @mouseleave="setTooltip()" @click="themeStore.importTheme()">
-            <Icon class="text-lg" name="ic:round-upload"/>
+            <Icon class="text-lg" name="tabler:upload"/>
         </ButtonsButton>
         
         <InputsText v-model="selectedThemeNewNameModel" slim label="Naziv nove teme" 
@@ -52,7 +52,7 @@
             
             @mouseleave="setTooltip()" @click="themeStore.addNewTheme(selectedThemeNewName)"
             :disabled="(!newTheme || selectedThemeNewName == '' || themeStore.uiSettings.colorThemes.concat(JSONIFY(defaultColorThemes)).map(t=>t.name).includes(selectedThemeNewName)) || themeStore.uiSettings.colorThemes.length >= 3">
-            <Icon class="text-lg" name="mdi:paint-outline"/>
+            <Icon class="text-lg" name="tabler:paint"/>
         </ButtonsButton>
         <InputsDropdown :close-on-select="false" slim label="Trenutna tema" name="colorTheme" class="w-auto! grow" :showSelectedHighlight="false"
             :model-value="themeStore.selectedTheme" :show-items-amount="5" @item-selected="(v : any) => emit('select', v as ColorTheme)" :item-height="48" :item-height-offset="32 + (themeStore.uiSettings.colorThemes.length > 0 ? 32 : 0)" ref="colorThemesDropdown" :list="JSONIFY(themes)" labelName="name"
@@ -92,7 +92,7 @@
         
         <ButtonsButton slim outline icon aria-label="Preuzmi trenutnu temu"
             @mouseenter="setTooltip('Preuzmi trenutnu temu')" @mouseleave="setTooltip()" @click="themeStore.exportTheme()">
-            <Icon class="text-lg" name="ic:round-download"/>
+            <Icon class="text-lg" name="tabler:download"/>
         </ButtonsButton>
     </div>
 </template>

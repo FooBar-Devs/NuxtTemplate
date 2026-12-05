@@ -14,7 +14,7 @@ declare global {
 		type: T_PopupTypes;
 		message: string;
 	};
-	type T_PopupTypes = "success" | "error" | "warning";
+	type T_PopupTypes = "success" | "error" | "warning" | "info";
 }
 export {
 	T_LogMessage,

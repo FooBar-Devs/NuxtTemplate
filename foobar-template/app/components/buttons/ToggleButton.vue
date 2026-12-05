@@ -3,10 +3,11 @@
         // v-model value
         modelValue:    { type: Boolean, default: false, required: false },
         manualUpdate:  { type: Boolean, default: false, required: false }, // clicking only emits toggle; the parent updates the value itself
+        stateless:     { type: Boolean, default: false, required: false }, // an action, not an on / off switch: no aria-pressed, v-model untouched
 
         // icons
-        onIcon:        { type: String,  default: 'line-md:moon-loop',  required: false }, // Iconify icon shown while on
-        offIcon:       { type: String,  default: 'line-md:sunny-loop', required: false }, // Iconify icon shown while off
+        onIcon:        { type: String,  default: 'tabler:moon',  required: false }, // Iconify icon shown while on
+        offIcon:       { type: String,  default: 'tabler:sun', required: false }, // Iconify icon shown while off
 
         // look & state
         altAnimation:  { type: Boolean, default: false, required: false }, // cross-fade icons instead of sliding them
@@ -18,15 +19,15 @@
     // Vue v-model emit definition
     const emit = defineEmits<{
         (e: 'update:modelValue', value: boolean): void;
-        (e: 'toggle', value: boolean): void; // new value, also emitted with manualUpdate
+        (e: 'toggle', value: boolean, event: MouseEvent): void; // new value (also with manualUpdate / stateless) and the click
     }>();
 
     // Handles toggle button click
-    const onClick = () => {
+    const onClick = (event: MouseEvent) => {
         if (props.disabled) return;
         const newValue = !props.modelValue;
-        if (!props.manualUpdate) emit('update:modelValue', newValue);
-        emit('toggle', newValue);
+        if (!props.manualUpdate && !props.stateless) emit('update:modelValue', newValue);
+        emit('toggle', newValue, event);
     };
 
     // icon positions: slide (the hidden icon waits outside the button) or cross-fade
@@ -42,7 +43,7 @@
 <template>
     <button type="button" @click="onClick"
         :disabled="disabled"
-        :aria-pressed="modelValue"
+        :aria-pressed="stateless ? undefined : modelValue"
         :aria-label="label || undefined"
         class="relative flex-center overflow-hidden rounded-full cursor-pointer transition-300 outline-none
             bg-TBD-bg-dark text-TBD-bg-light dark:bg-TBD-bg-light dark:text-TBD-bg-dark

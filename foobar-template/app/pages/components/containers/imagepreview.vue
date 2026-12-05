@@ -76,7 +76,7 @@
         { property: 'lensZoom / lensSize', description: 'Magnification and diameter (px) of the lens.', type: 'number', default: '3 / 120', required: false },
         { property: 'fullscreen', description: 'Opens ContainersImageLightbox: click (or Enter), or the expand button when zoomable.', type: 'boolean', default: false, required: false },
         { property: 'gallery', description: 'Images to browse in the lightbox (the shown image is selected).', type: 'string[]', default: '[]', required: false },
-        { property: 'compare', description: 'Second image: a slider wipes between image (left) and compare (right). Disables zoom.', type: 'string', default: "''", required: false },
+        { property: 'compare', description: 'Second image: a slider wipes between image (left) and compare (right). With zoomable both images zoom and pan together: drag the handle to wipe, drag the image to wipe at 100% and to pan when zoomed in.', type: 'string', default: "''", required: false },
         { property: 'compareLabels', description: 'Labels for the left and right image.', type: 'string[]', default: '[]', required: false },
     ];
 
@@ -125,7 +125,7 @@
 
     const fullscreenExample = `<ContainersImagePreview :image="images[0]" :gallery="images" fullscreen/>`;
 
-    const compareExample = `<ContainersImagePreview :image="before" :compare="after" :compare-labels="['Before', 'After']"/>`;
+    const compareExample = `<ContainersImagePreview :image="before" :compare="after" :compare-labels="['Before', 'After']" zoomable zoom-controls/>`;
 
     const statesExample = `<ContainersImagePreview image="/missing.png" fallback="/placeholder.png"/>
 
@@ -204,10 +204,11 @@
 
             <DocsArticleSection id="compare" title="Comparison">
                 <template #description>
-                    <b>compare</b> adds a second image; drag the slider (or use the arrow keys on it) to wipe between them.
+                    <b>compare</b> adds a second image; drag the slider (or use the arrow keys on it) to wipe between them. With <b>zoomable</b> both images zoom together (wheel, pinch, double-click), and a drag on the image pans once zoomed in.
                 </template>
                 <DocsCodeExample eyebrow="Example" title="Before / after" description="The same photo at low resolution and in full resolution.">{{ compareExample }}</DocsCodeExample>
-                <ContainersImagePreview :image="photoLowRes" :compare="photo" :compare-labels="['Low-res', 'Original']" aspect="16/9" class="max-w-md"/>
+                <ContainersImagePreview :image="photoLowRes" :compare="photo" :compare-labels="['Low-res', 'Original']" aspect="16/9" class="max-w-md"
+                    zoomable zoom-controls/>
             </DocsArticleSection>
 
             <DocsArticleSection id="states" title="Loading & Errors">

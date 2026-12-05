@@ -77,7 +77,7 @@
             <section class="flex flex-col gap-3" aria-labelledby="home-components">
                 <div class="flex items-end justify-between gap-3">
                     <h2 id="home-components" class="text-xl font-bold">Components</h2>
-                    <NuxtLink to="/components" class="text-xs opacity-70 hover:opacity-100 hover:underline">View all docs →</NuxtLink>
+                    <NuxtLink to="/components" class="text-xs opacity-70 hover:opacity-100 hover:underline">View all docs ⇒</NuxtLink>
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -7,6 +7,16 @@ export default defineNuxtConfig({
 
     devtools: { enabled: false },
 
+    // public config, set through .env: NUXT_PUBLIC_EMAILJS_SERVICE_ID, NUXT_PUBLIC_EMAILJS_TEMPLATE_ID, NUXT_PUBLIC_EMAILJS_PUBLIC_KEY
+    // (empty = bug reports show only the e-mail preview)
+    runtimeConfig: {
+        public: {
+            emailjsServiceId: '',
+            emailjsTemplateId: '',
+            emailjsPublicKey: '',
+        },
+    },
+
     css: ['~/assets/css/main.css'],
     
     imports: {
@@ -49,7 +59,13 @@ export default defineNuxtConfig({
         plugins: [
             tailwindcss(),
         ],
+        // module workers (utils/reportBug.ts ⇒ workers/screenshot.worker.ts) can import and code-split like the app
+        worker: {
+            format: 'es',
+        },
         optimizeDeps: {
+            // jSquash loads its .wasm next to its JS: pre-bundling would break those paths
+            exclude: ['@jsquash/jpeg', '@jsquash/resize'],
             include: [
                 '@cyhnkckali/vue3-color-picker',
                 '@vue/devtools-core',

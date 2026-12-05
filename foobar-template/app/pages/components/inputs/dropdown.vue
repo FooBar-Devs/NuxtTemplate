@@ -9,6 +9,8 @@
 
     const selectedExample = ref<any>('');
     const errorAbsolute = ref(false);
+    const hintAbsolute = ref(false);
+    const messagesAbsolute = ref(false);
     const errorPosition  = ref('right' as errorPositions);
 
     const required = ref(false);
@@ -138,6 +140,20 @@
         {
             property: 'errorAbsolute',
             description: 'Controls the positioning mode of the validation error.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'hintAbsolute',
+            description: 'Hint overlays below the field (fades) instead of pushing the layout.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'messagesAbsolute',
+            description: 'Hint and error both overlay below the field (same as hintAbsolute + errorAbsolute).',
             type: 'boolean',
             default: false,
             required: false,
@@ -400,6 +416,8 @@
                             <InputsDropdown slim label="Error Position" v-model="errorPosition" name="errorPosition" labelName="label" emitName="value"
                                 :list="[{label: 'Left', value: 'left'}, {label: 'Right', value: 'right'}]"/>
                             <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="dropdownErrorAbsolute" inline-align/>
+                            <InputsCheckBox slim v-model="hintAbsolute" label="Hint Absolute" name="dropdownErrorAbsoluteHint" inline-align/>
+                            <InputsCheckBox slim v-model="messagesAbsolute" label="Messages Absolute" name="dropdownErrorAbsoluteMessages" inline-align/>
                         </div>
                     </DocsPanel> 
 
@@ -413,7 +431,7 @@
                                 :hint="hint"
                                 :placeholder="placeholder"
                                 :required="required"
-                                :error-absolute="errorAbsolute"
+                                :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute"
                                 :error-position="errorPosition"
                                 :disabled="disabled"
                                 :readonly="readonly"
