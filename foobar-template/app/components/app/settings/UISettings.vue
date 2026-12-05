@@ -28,33 +28,33 @@
                 </div>
 
                 <div class="grow flex flex-col pr-1 gap-1">
-                    <p class="font-bold text-lg mt-2">
-                        BRZE AKCIJE:
+                    <p class="font-bold text-lg uppercase">
+                        {{ $t('settings.sections.quickActions') }}:
                     </p>
 
                     <InputsCheckBox slim v-model="themeStore.uiSettings.showQuickActionsOnHover"
-                        label="Prikaži brze akcije tek kad je miš iznad njih" name="showQuickActionsOnHover"/>
+                        :label="$t('settings.ui.showOnHover')" name="showQuickActionsOnHover"/>
 
                     <InputsCheckBox slim v-model="themeStore.uiSettings.showThemeButton"
-                        label="Prikaži gumb za sljedeću temu" name="showThemeButton"/>
+                        :label="$t('settings.ui.showThemeButton')" name="showThemeButton"/>
                 </div>
             </div>
 
-            <p class="font-bold text-lg mt-2">
-                EFEKTI:
+            <p class="font-bold text-lg mt-2 uppercase">
+                {{ $t('settings.sections.effects') }}:
             </p>                        
             
             <InputsCheckBox slim v-model="themeStore.uiSettings.glassEffect"
-                label="Uključi efekt stakla" name="glassEffect"/>
+                :label="$t('settings.ui.glass')" name="glassEffect"/>
             
             <div class="transition-300 -mb-1"
                 :class="themeStore.uiSettings.glassEffect ? 'opacity-100 h-11': 'opacity-0 h-0 pointer-events-none'">
-                <InputsHelpersLabel label="Jačina efekta stakla" class="-mb-1 ml-1 mt-1" />
+                <InputsHelpersLabel :label="$t('settings.ui.glassStrength')" class="-mb-1 ml-1 mt-1" />
                 <div class="flex items-center gap-2">
                     <Icon name="tabler:refresh" @click="themeStore.uiSettings.blurStrength = 8"
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 
                         :class="themeStore.uiSettings.blurStrength == 8 ? 'opacity-25 pointer-events-none active:hover:rotate-0' : ''"
-                        @mouseenter="setTooltip('Resetiraj na zadanu vrijednost')" @mouseleave="setTooltip()"/>
+                        @mouseenter="setTooltip($t('common.resetToDefault'))" @mouseleave="setTooltip()"/>
                     <Slider class="my-2 min-h-2 h-2 w-full self-center tbd-slider"
                         v-model="themeStore.uiSettings.blurStrength" :min="1" :max="100"
                         showTooltip="focus" :merge="1" :lazy="false"/>
@@ -62,12 +62,12 @@
             </div>
             
             <div class="transition-300 -mb-1">
-                <InputsHelpersLabel label="Prozirnost elemenata" class="-mb-1 ml-1 mt-1" />
+                <InputsHelpersLabel :label="$t('settings.ui.cardOpacity')" class="-mb-1 ml-1 mt-1" />
                 <div class="flex items-center gap-2">
                     <Icon name="tabler:refresh" @click="themeStore.uiSettings.cardOpacity = 0.25"
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 
                         :class="themeStore.uiSettings.cardOpacity == 0.25 ? 'opacity-25 pointer-events-none active:hover:rotate-0' : ''"
-                        @mouseenter="setTooltip('Resetiraj na zadanu vrijednost')" @mouseleave="setTooltip()"/>
+                        @mouseenter="setTooltip($t('common.resetToDefault'))" @mouseleave="setTooltip()"/>
                     <Slider class="my-2 min-h-2 h-2 w-full self-center tbd-slider"
                         v-model="themeStore.uiSettings.cardOpacity" :min="0" :max="1"
                         showTooltip="focus" :merge="0.1" :lazy="false" :step="-1"/>
@@ -75,17 +75,22 @@
             </div>
             
             <div class="transition-300 -mb-1">
-                <InputsHelpersLabel label="Zaobljenost elemenata" class="-mb-1 ml-1 mt-1" />
+                <InputsHelpersLabel :label="$t('settings.ui.radius')" class="-mb-1 ml-1 mt-1" />
                 <div class="flex items-center gap-2">
                     <Icon name="tabler:refresh" @click="themeStore.uiSettings.radiusSize = 1"
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 
                         :class="themeStore.uiSettings.radiusSize == 1 ? 'opacity-25 pointer-events-none active:hover:rotate-0' : ''"
-                        @mouseenter="setTooltip('Resetiraj na zadanu vrijednost')" @mouseleave="setTooltip()"/>
+                        @mouseenter="setTooltip($t('common.resetToDefault'))" @mouseleave="setTooltip()"/>
                     <Slider class="my-2 min-h-2 h-2 w-full self-center tbd-slider"
                         v-model="themeStore.uiSettings.radiusSize" :min="0" :max="4"
                         showTooltip="focus" :merge="1" :lazy="false" :step="-1"/>
                 </div>
             </div>
+
+            <p class="font-bold text-lg mt-2 uppercase">
+                {{ $t('settings.font.title') }}:
+            </p>
+            <AppSettingsFontSettings/>
         </div>
     </div>
 </template>

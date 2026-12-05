@@ -101,6 +101,25 @@
             "style": "Stil slike...",
             "add": "Dodaj sliku",
             "max": "Najviše {max} slika po temi"
+        },
+        "font": {
+            "title": "Font",
+            "label": "Font sučelja",
+            "size": "Veličina teksta",
+            "system": "Sistemski",
+            "categories": {
+                "all": "Svi",
+                "sans": "Bez serifa",
+                "serif": "Serif",
+                "mono": "Mono",
+                "other": "Ostali"
+            },
+            "sizes": {
+                "s": "Mala",
+                "m": "Srednja",
+                "l": "Velika",
+                "xl": "Vrlo velika"
+            }
         }
     },
     "actions": {
@@ -513,7 +532,9 @@
         "debugOpen": "Otvori debugger",
         "debugOpenHint": "Storeovi i poruke",
         "debugConsole": "Otvori konzolu",
-        "debugConsoleHint": "Naredbe za upravljanje aplikacijom"
+        "debugConsoleHint": "Naredbe za upravljanje aplikacijom",
+        "font": "Font: {name}",
+        "fontHint": "Promijeni font sučelja"
     },
     "ui": {
         "collapse": {

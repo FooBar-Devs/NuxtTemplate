@@ -21,6 +21,11 @@
                     root.style.setProperty(c.property, c.value);
                     if (c.property === '--color-TBD-bg-' + (dark ? 'dark' : 'light')) bg = c.value;
                 });
+                // font and text size (UI settings), like utils/themes/fonts.ts applyFontVars, so the app starts in them
+                var ui = saved.uiSettings || {};
+                if (ui.fontFamily) root.style.setProperty('--app-font', ui.fontFamily === 'system'
+                    ? 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : '"' + ui.fontFamily + '", sans-serif');
+                if (ui.fontScale) root.style.setProperty('--font-scale', String(ui.fontScale));
             }
         } catch (e) { /* no or broken saved state: default theme */ }
         if (dark && bg === 'rgb(224,223,221)') bg = 'rgb(26,20,20)';
@@ -51,7 +56,7 @@
         --logo-text: var(--color-TBD-text-light, rgb(224,223,221));
         color: var(--color-TBD-text-dark, rgb(48,43,42));
         position: fixed; inset: 0; display: grid; place-items: center;
-        font-family: "Poppins", system-ui, sans-serif;
+        font-family: var(--app-font, "Poppins", system-ui, sans-serif);
     }
     .dark .spa-loading {
         --logo-primary: var(--color-TBD-primary-dark, rgb(224,223,221));

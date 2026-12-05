@@ -48,11 +48,17 @@ export default defineNuxtConfig({
         },
     },
 
-    // Poppins, downloaded at build time and served from the app itself (no request to Google, no render-blocking CSS);
-    // only the weights the UI uses
+    // interface fonts (UI settings → Font, utils/themes/fonts.ts), downloaded at build time and served from the app itself
+    // (no request to Google, no render-blocking CSS). The font is picked through a CSS variable, so the module cannot see
+    // which one is used: global keeps every @font-face rule; the browser still downloads a font only when it is used.
+    // Only Poppins (the default) is preloaded.
     fonts: {
+        defaults: { weights: [400, 500, 600, 700, 800], styles: ['normal'], subsets: ['latin', 'latin-ext'] },
         families: [
-            { name: 'Poppins', provider: 'google', weights: [400, 500, 600, 700, 800], styles: ['normal', 'italic'] },
+            { name: 'Poppins', provider: 'google', global: true, styles: ['normal', 'italic'] },
+            ...['Inter', 'Roboto', 'Open Sans', 'Nunito', 'Montserrat', 'DM Sans', 'Work Sans', 'Merriweather', 'Lora',
+                'JetBrains Mono', 'Atkinson Hyperlegible', 'Comic Neue', 'Pixelify Sans']
+                .map((name) => ({ name, provider: 'google', global: true, preload: false })),
         ],
     },
 

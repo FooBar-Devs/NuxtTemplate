@@ -12,6 +12,10 @@ export const defaultUISettings : UISettings = {
     blurStrength: 8 as number,
     cardOpacity: 0.25 as number,
     radiusSize: 1 as number,
+
+    // FONT
+    fontFamily: DEFAULT_FONT as string,
+    fontScale: DEFAULT_FONT_SCALE as number,
 };
 
 export const defaultColors: RootColors = JSONIFY(foobarTheme.colors);

@@ -101,6 +101,25 @@
             "style": "Image style...",
             "add": "Add image",
             "max": "At most {max} images per theme"
+        },
+        "font": {
+            "title": "Font",
+            "label": "Interface font",
+            "size": "Text size",
+            "system": "System",
+            "categories": {
+                "all": "All",
+                "sans": "Sans serif",
+                "serif": "Serif",
+                "mono": "Mono",
+                "other": "Other"
+            },
+            "sizes": {
+                "s": "Small",
+                "m": "Medium",
+                "l": "Large",
+                "xl": "Extra large"
+            }
         }
     },
     "actions": {
@@ -513,7 +532,9 @@
         "debugOpen": "Open the debugger",
         "debugOpenHint": "Stores and messages",
         "debugConsole": "Open the console",
-        "debugConsoleHint": "Commands to control the app"
+        "debugConsoleHint": "Commands to control the app",
+        "font": "Font: {name}",
+        "fontHint": "Change the interface font"
     },
     "ui": {
         "collapse": {

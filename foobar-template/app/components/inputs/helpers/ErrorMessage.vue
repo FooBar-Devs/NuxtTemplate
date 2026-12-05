@@ -18,7 +18,6 @@
 </script>
 
 <template>
-
     <!-- NON-ABSOLUTE ERROR MODE (pushes layout; grid rows 0fr -> 1fr animate to the natural height, no measuring) -->
     <div v-if="!errorAbsolute" aria-live="polite"
         class="grid text-TBD-error-light dark:text-TBD-error-dark text-xs -mb-1
@@ -48,5 +47,4 @@
         <div>{{ visible ? errorMessage : shownMessage }}</div>
 
     </div>
-
 </template>

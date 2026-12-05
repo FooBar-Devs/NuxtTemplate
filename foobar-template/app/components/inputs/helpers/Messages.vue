@@ -20,6 +20,7 @@
     const slots = useSlots();
 
     const hasHint = computed(() => isNonEmptyString(props.hint) || !!slots.hint);
+    const hasError = computed(() => isNonEmptyString(props.errorMessage));
     const hintPosition = computed(() => props.errorPosition === 'left' ? 'right' : 'left');
 
     const hintAbs = computed(() => props.hintAbsolute || props.messagesAbsolute);
@@ -42,13 +43,13 @@
             :hint="hint" :hint-absolute="hintAbs" :slim="slim" :position="hintPosition"
             class="min-w-0 transition-[max-width] duration-300"
             :class="hintAbs
-                ? [errorAbs && '-mt-1', sharing && errorAbs ? 'max-w-[calc(50%-0.75rem)]' : 'max-w-[calc(100%-0.75rem)]']
+                ? [(!hasError || errorAbs) && '-mt-1', sharing && errorAbs ? 'max-w-[calc(50%-0.75rem)]' : 'max-w-[calc(100%-0.75rem)]']
                 : (sharing && !errorAbs ? 'max-w-1/2' : 'max-w-full')">
             <slot name="hint"/>
         </InputsHelpersHint>
 
         <!-- ERROR MESSAGE -->
-        <InputsHelpersErrorMessage :id="inputId ? `${inputId}-error` : undefined" class="flex-1 min-w-0"
+        <InputsHelpersErrorMessage v-if="hasError" :id="inputId ? `${inputId}-error` : undefined" class="flex-1 min-w-0"
             :class="errorAbs && [
                 (!hasHint || hintAbs) && '-mt-1',
                 sharing && hintAbs && 'max-w-[calc(50%-0.75rem)]',

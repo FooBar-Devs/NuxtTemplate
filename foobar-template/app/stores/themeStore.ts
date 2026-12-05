@@ -52,6 +52,17 @@ export const useThemeStore = defineStore('themeStore', () => {
             { deep: true },
         );
 
+        // font and text size (--app-font, --font-scale). Settings saved before fonts existed get the defaults.
+        watch(
+            () => [uiSettings.value.fontFamily, uiSettings.value.fontScale],
+            () => {
+                if (!findAppFont(uiSettings.value.fontFamily)) uiSettings.value.fontFamily = DEFAULT_FONT;
+                if (!FONT_SCALES.includes(uiSettings.value.fontScale as typeof FONT_SCALES[number])) uiSettings.value.fontScale = DEFAULT_FONT_SCALE;
+                applyFontVars(uiSettings.value);
+            },
+            { immediate: true },
+        );
+
         // glass surfaces read --card-opacity / --card-blur
         watch(
             () => [uiSettings.value.cardOpacity, uiSettings.value.glassEffect, uiSettings.value.blurStrength],

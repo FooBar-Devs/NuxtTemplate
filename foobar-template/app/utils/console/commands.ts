@@ -385,6 +385,36 @@ export function builtInConsoleCommands(): ConsoleCommand[] {
                     },
                 ],
             },
+            {
+                name: 'font', description: 'Interface font and text size: list, current, set, size.',
+                sub: [
+                    { name: 'list', description: 'All fonts (* = current).', run: () =>
+                        APP_FONTS.map((font) => `${font.name === useThemeStore().uiSettings.fontFamily ? '*' : ' '} ${font.name.padEnd(22)} ${font.category}`).join('\n') },
+                    { name: 'current', description: 'Current font and text size.', run: () =>
+                        `${useThemeStore().uiSettings.fontFamily} · size ×${useThemeStore().uiSettings.fontScale}` },
+                    {
+                        name: 'set', description: 'Switches the font (saved with the UI settings).', usage: '<name>',
+                        complete: (args) => args.length ? [] : APP_FONTS.map((font) => font.name.includes(' ') ? `"${font.name}"` : font.name),
+                        run: ({ positional }, ctx) => {
+                            const name = need(positional.join(' ').replace(/^"|"$/g, ''), 'font set <name>');
+                            const font = APP_FONTS.find((item) => item.name.toLowerCase() === name.toLowerCase());
+                            if (!font) throw new Error(`Unknown font: ${name}. Try: font list`);
+                            useThemeStore().uiSettings.fontFamily = font.name;
+                            ctx.print(`Font: ${font.name}`, 'success');
+                        },
+                    },
+                    {
+                        name: 'size', description: `Text size multiplier: ${FONT_SCALES.join(', ')}.`, usage: '<scale>',
+                        complete: (args) => args.length ? [] : FONT_SCALES.map(String),
+                        run: ({ positional }, ctx) => {
+                            const scale = Number(need(positional[0], 'font size <scale>'));
+                            if (!FONT_SCALES.includes(scale as typeof FONT_SCALES[number])) throw new Error(`Size must be one of: ${FONT_SCALES.join(', ')}`);
+                            useThemeStore().uiSettings.fontScale = scale;
+                            ctx.print(`Text size: ×${scale}`, 'success');
+                        },
+                    },
+                ],
+            },
             { name: 'reload', description: 'Reloads the page.', run: () => { location.reload(); } },
             {
                 name: 'version', description: 'App version and the latest release notes.',

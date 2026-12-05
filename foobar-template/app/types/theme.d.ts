@@ -44,6 +44,10 @@ declare global {
 		blurStrength: number;
 		cardOpacity: number;
 		radiusSize: number;
+
+		// FONT
+		fontFamily: string;   // a name from APP_FONTS (utils/themes/fonts.ts)
+		fontScale: number;    // text size multiplier (FONT_SCALES)
 	};
 }
 export {

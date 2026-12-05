@@ -131,11 +131,11 @@
         <div v-if="inlineAlign" aria-hidden="true" class="invisible select-none font-bold"
             :class="slim ? 'text-xs' : 'text-sm'">&nbsp;</div>
 
-        <div :class="inlineAlign ? ['flex items-center', slim ? 'h-7' : 'h-12'] : 'contents'">
+        <div :class="inlineAlign ? ['flex items-center', slim ? 'min-h-7' : 'min-h-12'] : 'contents'">
             <label class="relative flex items-center" :for="inputId"
                 :class="[
-                    // vertical sizing depending on input size variant
-                    slim ? 'h-4 gap-1' : 'h-6 gap-2',
+                    // vertical sizing depending on input size variant (min: a label that wraps makes the row taller)
+                    slim ? 'min-h-4 gap-1' : 'min-h-6 gap-2',
 
                     // cursor per state
                     disabled ? 'cursor-not-allowed *:cursor-not-allowed'
@@ -236,7 +236,12 @@
                     </template>
                 </div>
 
-                <div class="flex items-center" :class="slim ? 'gap-1 h-6' : 'gap-2 h-8'">
+                <!-- text block: as tall as its text, at least the row height, so a wrapping label makes the row taller.
+                     With a description it stays 8px taller than the row and pulled out by -my-1 (the row keeps its height) -->
+                <div class="flex items-center"
+                    :class="[slim ? 'gap-1' : 'gap-2', isNonEmptyString(description) || $slots.description
+                        ? ['-my-1', slim ? 'min-h-6' : 'min-h-8']
+                        : (slim ? 'min-h-4' : 'min-h-6')]">
 
                     <!-- SLOT BEFORE-->
                     <slot name="before"/>

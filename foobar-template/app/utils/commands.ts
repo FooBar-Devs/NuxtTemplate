@@ -96,6 +96,16 @@ export function builtInAppCommands(): AppCommand[] {
             run: () => setAppLocale(item.code),
         })),
 
+        // one per font that is not the current one ("Font: Inter")
+        ...APP_FONTS.map((font): AppCommand => ({
+            id: `font.${font.name.toLowerCase().replace(/\s+/g, '-')}`, group: APP, icon: 'tabler:typography',
+            title: () => translate('commands.font', { name: font.name === SYSTEM_FONT ? translate('settings.font.system') : font.name }),
+            subtitle: () => translate('commands.fontHint'),
+            keywords: ['font', 'pismo', 'slova', 'typography', 'tipografija', font.name],
+            when: () => useThemeStore().uiSettings.fontFamily !== font.name,
+            run: () => { useThemeStore().uiSettings.fontFamily = font.name; },
+        })),
+
         // PAGE
         {
             id: 'page.top', group: PAGE, icon: 'tabler:arrow-bar-to-up', title: () => translate('commands.pageTop'),

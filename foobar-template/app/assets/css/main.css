@@ -58,7 +58,17 @@
     --inset-shadow-strong-dark: inset 0px 0px 6px color-mix(in srgb, var(--color-TBD-bg-dark) 40%, transparent);
     --inset-shadow-strong-light: inset 0px 0px 6px color-mix(in srgb, var(--color-TBD-bg-light) 30%, transparent);
 
-    --text-2xs: 0.675rem;
+    /* text sizes follow the UI setting Font → size (--font-scale on <html>, utils/themes/fonts.ts); spacing does not */
+    --text-2xs: calc(0.675rem * var(--font-scale, 1));
+    --text-xs: calc(0.75rem * var(--font-scale, 1));
+    --text-sm: calc(0.875rem * var(--font-scale, 1));
+    --text-base: calc(1rem * var(--font-scale, 1));
+    --text-lg: calc(1.125rem * var(--font-scale, 1));
+    --text-xl: calc(1.25rem * var(--font-scale, 1));
+    --text-2xl: calc(1.5rem * var(--font-scale, 1));
+    --text-3xl: calc(1.875rem * var(--font-scale, 1));
+    --text-4xl: calc(2.25rem * var(--font-scale, 1));
+    --text-5xl: calc(3rem * var(--font-scale, 1));
 
     --text-1_5xl: 1.375rem;
     --text-1_5xl--line-height: 1.9rem;    
@@ -95,8 +105,10 @@
     }
 }
 
+/* the UI setting Font (--app-font on <html>, utils/themes/fonts.ts); text without a text-* class follows the size too */
 body {
-    font-family: "Poppins", sans-serif;
+    font-family: var(--app-font, "Poppins", sans-serif);
+    font-size: calc(1rem * var(--font-scale, 1));
 }
 
 @utility transition-height_opacity { transition: opacity 0.3s ease-in-out, height 0.3s ease-in-out; }

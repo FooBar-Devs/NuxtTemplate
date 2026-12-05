@@ -307,7 +307,9 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
             <!-- TYPOGRAPHY -->
             <DocsArticleSection id="typography" title="Typography">
                 <template #description>
-                    The UI font is <b>Poppins</b>. Keep to the scale below; use weight and opacity for hierarchy before size.
+                    The default UI font is <b>Poppins</b>; users can pick another font and a text size in the settings (Font), so
+                    never hard-code a font family or a px font size: use the <b>text-*</b> scale below (it follows the chosen size)
+                    and inherit the font. Use weight and opacity for hierarchy before size.
                     Labels in toolbars, tabs and headers use <b>whitespace-nowrap</b>.
                 </template>
 
