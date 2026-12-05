@@ -76,12 +76,12 @@
 
 <template>
     <div class="fixed z-5000 flex flex-row-reverse top-4 right-2 pointer-events-none">
-        <div class="flex flex-row-reverse gap-2 overflow-hidden pointer-events-auto"
+        <div class="flex flex-row-reverse gap-2 overflow-hidden pointer-events-none"
             @mouseenter="hovered = true" @mouseleave="hovered = false"
             @focusin="focusedWithin = true" @focusout="focusedWithin = false">
 
             <!-- Collapse button (slides the actions away; the strip stays) -->
-            <ButtonsCollapseButton v-model="themeStore.quickActionsCollapsed" flip class="z-10"
+            <ButtonsCollapseButton v-model="themeStore.quickActionsCollapsed" flip class="z-10 pointer-events-auto"
                 controls="quick-actions"
                 :label="themeStore.quickActionsCollapsed ? 'Prikaži brze akcije' : 'Sakrij brze akcije'"
                 v-tip="themeStore.quickActionsCollapsed ? 'Prikaži brze akcije' : 'Sakrij brze akcije'"/>
@@ -89,7 +89,7 @@
             <!-- slides with translate (GPU, no layout per frame); inert while hidden: not tabbable, not read out -->
             <div id="quick-actions" role="group" aria-label="Brze akcije" :inert="hidden"
                 class="relative grid grid-cols-3 gap-2 transition-[translate,opacity] duration-500"
-                :class="hidden ? 'pointer-events-none translate-x-full opacity-0' : 'translate-x-0'">
+                :class="hidden ? 'pointer-events-none translate-x-full opacity-0' : 'translate-x-0 pointer-events-auto'">
 
                 <ButtonsToggleButton v-for="action in actions" :key="action.key" :id="`quick-action-${action.key}`"
                     :model-value="action.pressed ?? false" manualUpdate :stateless="action.pressed === undefined"

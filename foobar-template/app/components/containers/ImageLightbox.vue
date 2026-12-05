@@ -81,14 +81,17 @@
         showGrid.value = null;
     });
 
-    const { width: stageWidth, height: stageHeight } = useElementSize(stageRef);
+    // the zoomed layer holds the image (inset 1px inside the stage): every image/grid measurement uses its size,
+    // not the stage's, or the grid is 2px too wide and drifts a little more with every pixel
+    const layerRef = useTemplateRef<HTMLElement>('layer');
+    const { width: layerWidth, height: layerHeight } = useElementSize(layerRef);
 
     // rotated by 90/270 the image is scaled down so it still fits the stage
     const imageStyle = computed(() => {
         let fit = 1;
         if (sideways.value && natural.value.width) {
-            const rect = displayedRect(stageWidth.value, stageHeight.value, natural.value.width, natural.value.height);
-            fit = Math.min(1, stageWidth.value / rect.height, stageHeight.value / rect.width);
+            const rect = displayedRect(layerWidth.value, layerHeight.value, natural.value.width, natural.value.height);
+            fit = Math.min(1, layerWidth.value / rect.height, layerHeight.value / rect.width);
         }
         return { transform: `rotate(${rotation.value}deg) scale(${(flipX.value ? -1 : 1) * fit}, ${(flipY.value ? -1 : 1) * fit})` };
     });
@@ -108,27 +111,32 @@
     const gridTooLarge = computed(() => Math.max(natural.value.width, natural.value.height) > 512);
     const isGridOn = computed(() => !gridTooLarge.value && (showGrid.value ?? isPixelArt.value));
 
-    // drawn inside the zoomed layer (moves with zoom/pan, no lag during the zoom animation);
-    // repeating gradients keep exact fractional cell sizes, so lines do not drift on large images
-    const gridStyle = computed(() => {
+    // drawn inside the zoomed layer (moves with zoom/pan, no lag during the zoom animation) as an SVG in image-pixel
+    // units laid exactly over the image: one line per pixel edge, 1 screen px thick at any zoom (stroke width set
+    // from cell size and zoom: non-scaling-stroke ignores the CSS zoom transform in Firefox) and snapped to device pixels like the pixelated image (crispEdges). CSS repeating gradients were dropping
+    // lines whenever a cell was a fractional number of px (e.g. 32.25px: only every 4th line was drawn in Firefox).
+    const gridBox = computed(() => {
         if (!isGridOn.value || sideways.value || !natural.value.width) return null;
         // small images (<= 256px) show the grid right away, larger ones only while zoomed in
         const small = Math.max(natural.value.width, natural.value.height) <= 256;
         if (!small && zoom.value <= props.minZoom) return null;
-        const rect = displayedRect(stageWidth.value, stageHeight.value, natural.value.width, natural.value.height);
-        const cell = rect.width / natural.value.width;   // one image pixel, in unzoomed stage px
+        const rect = displayedRect(layerWidth.value, layerHeight.value, natural.value.width, natural.value.height);
+        const cell = rect.width / natural.value.width;   // one image pixel, in unzoomed layer px
         if (cell * zoom.value < 4) return null;          // too dense to be useful
-        const thickness = 1 / zoom.value;                 // 1 screen px after scaling
-        const line = 'color-mix(in srgb, currentColor 35%, transparent)';
-        const lines = (direction: string) =>
-            `repeating-linear-gradient(${direction}, ${line} 0 ${thickness}px, transparent ${thickness}px ${cell}px)`;
         return {
-            left: `${rect.x}px`,
-            top: `${rect.y}px`,
-            width: `${rect.width}px`,
-            height: `${rect.height}px`,
-            backgroundImage: `${lines('to right')}, ${lines('to bottom')}`,
+            style: { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.width}px`, height: `${rect.height}px` },
+            stroke: 1 / (cell * zoom.value),             // 1 screen px, in image px
         };
+    });
+
+    // every pixel edge, outline included (at most 513 + 513 lines: larger images have no grid)
+    const gridPath = computed(() => {
+        const { width, height } = natural.value;
+        if (!width || gridTooLarge.value) return '';
+        let path = '';
+        for (let x = 0; x <= width; x++) path += `M${x} 0V${height}`;
+        for (let y = 0; y <= height; y++) path += `M0 ${y}H${width}`;
+        return path;
     });
 
     // ------------------------------------------------------------------ info, copy, download, fullscreen
@@ -288,14 +296,18 @@
                     @wheel="handlers.onWheel" @pointerdown="handlers.onPointerDown" @pointermove="handlers.onPointerMove"
                     @pointerup="handlers.onPointerUp" @pointercancel="handlers.onPointerCancel" @dblclick="handlers.onDoubleClick">
 
-                    <div class="absolute inset-px" :style="zoomStyle" @click="onStageClick">
+                    <div ref="layer" class="absolute inset-px" :style="zoomStyle" @click="onStageClick">
                         <img v-if="src && !failed" :key="src" :src="src" :alt="alt" draggable="false" decoding="async"
                             class="wh-full object-contain transition-transform duration-200"
                             :class="isSharp ? 'pixelated' : 'smooth'" :style="imageStyle"
                             @load="onLoad" @error="failed = true"/>
 
                         <!-- PIXEL GRID (inside the zoomed layer) -->
-                        <div v-if="gridStyle" class="absolute pointer-events-none" :style="gridStyle"/>
+                        <svg v-if="gridBox" class="absolute pointer-events-none overflow-visible" :style="gridBox.style" aria-hidden="true"
+                            :viewBox="`0 0 ${natural.width} ${natural.height}`" preserveAspectRatio="none">
+                            <path :d="gridPath" fill="none" stroke="currentColor" stroke-opacity="0.35" :stroke-width="gridBox.stroke"
+                                shape-rendering="crispEdges"/>
+                        </svg>
                     </div>
 
                     <div v-if="failed" class="absolute inset-px flex-center flex-col gap-2 text-sm opacity-70 pointer-events-none">

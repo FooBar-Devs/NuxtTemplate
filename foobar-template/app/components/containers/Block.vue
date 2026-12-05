@@ -95,7 +95,7 @@
         text-TBD-text-dark dark:text-TBD-text-light"
         :class="[
             // visual style modifiers
-            { 'rounded-2xl' : rounded },
+            { 'rounded-lg' : rounded },
             { 'shadow-dark dark:shadow-light' : shadow },
 
             // spacing
