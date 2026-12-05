@@ -2,7 +2,6 @@
 @import "./root.css";
 @import "./atom-one-dark.scss";
 @import "./atom-one-light.scss";
-@import "vue-json-pretty/lib/styles.css";
 
 @plugin "tailwind-scrollbar";
 @custom-variant dark (&:where(.dark, .dark *));

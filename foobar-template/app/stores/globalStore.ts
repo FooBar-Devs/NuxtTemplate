@@ -1,35 +1,31 @@
+// App-wide state that does not belong to a feature store. Today: the debugger's preferences (dev builds only).
 export const useGlobalStore = defineStore("globalStore", () => {
-    // shows admin-only entries (e.g. in the version history); set it from your auth / user data
-    const isAdmin = ref(false);
-
-    const updating = ref(false);
-
-    const debugOpen = ref(false);
-    const depth = ref(1);
+    const debugOpen = ref(false);           // AppDebugger panel (not persisted: always starts closed)
+    const debugTab = ref<'stores' | 'messages' | 'console'>('stores'); // the debugger's open tab
+    const depth = ref(2);                   // expanded levels in the debugger's state trees
     const storeSelected = ref("globalStore");
 
-    const elementRefsDict = ref<Record<string, any>>({});
-
+    // debugOpen stays as it is (resetting from the debugger must not close it)
     const $reset = () => {
-        isAdmin.value = false;
-        updating.value = false;
+        depth.value = 2;
+        storeSelected.value = "globalStore";
     };
 
     return {
-        isAdmin,
-        updating,
         debugOpen,
+        debugTab,
         depth,
         storeSelected,
-        elementRefsDict,
         $reset,
     };
 }, {
     persist: {
         storage: localStorage,
+        pick: ['debugTab', 'depth', 'storeSelected'],
+        // obfuscated with VITE_CODE_ENCRYPTION_KEY when it is set (plain JSON otherwise), see utils/utils.ts
         serializer: {
             serialize: serializeState,
             deserialize: deserializeState,
-        }
-    }
+        },
+    },
 });

@@ -2,6 +2,33 @@
 // Built from the git history; versions are 0.x until the first stable release.
 export const versionHistory: VersionEntry[] = [
     {
+        version: '0.12.0',
+        date: 'Prosinac 2026',
+        changes: [
+            { type: 'new', text: 'Pretraživanje (Ctrl+K ili gumb s povećalom u brzim akcijama): naredbe, teme i stranice na jednom mjestu, otporno na tipfelere i dijakritike' },
+            { type: 'new', text: 'Brzi račun u pretraživanju: upišite npr. 2*21 ili = sqrt(2), Enter kopira rezultat' },
+            { type: 'new', text: 'Nedavno korištene naredbe prikazuju se na vrhu praznog pretraživanja' },
+            { type: 'new', text: 'Stranice i komponente mogu dodati vlastite naredbe u pretraživanje (registerAppCommands)' },
+            { type: 'new', text: 'Nove stranice dokumentacije: brze akcije, postavke, teme, slike u pozadini, pretraživanje, prijava greške, pregled verzija, debugger i tooltip' },
+            { type: 'new', text: 'Debugger: konzola s naredbama za upravljanje aplikacijom (teme, postavke, vrijednosti storeova, popupi, navigacija, localStorage, JavaScript)', dev: true },
+            { type: 'new', text: 'Konzola: dovršavanje tipkom Tab s popisom prijedloga (strelice, Enter, Esc), povijest naredbi, ulančavanje s ; i vlastite naredbe (registerConsoleCommand)', dev: true },
+            { type: 'new', text: 'Pretraživanje pokreće naredbe konzole s prefiksom >', dev: true },
+            { type: 'new', text: 'Debugger: kopiranje stanja kao JSON, resetiranje storea, brisanje localStorage-a, veličina spremljenog stanja, filtriranje i brisanje povijesti poruka', dev: true },
+            { type: 'improvement', text: 'Resetiranje svih postavki traži potvrdu (korisničke teme se brišu)' },
+            { type: 'improvement', text: 'Tooltip i dalje prikazuje jednostavan HTML, ali ga čisti: nazivi uvezenih tema ne mogu ubaciti kôd' },
+            { type: 'improvement', text: 'Vodič kroz aplikaciju predstavlja i pretraživanje' },
+            { type: 'improvement', text: 'Tablica metoda u dokumentaciji može sakriti stupac Returns (showReturns)' },
+            { type: 'improvement', text: 'Debugger postoji samo u razvojnoj verziji i učitava se tek kad zatreba (manji paket za korisnike)', dev: true },
+            { type: 'improvement', text: 'Debugger: prečac Ctrl+Shift+D, Escape i klik izvan zatvaraju, otvara se iznad svih dijaloga, prati svijetlu i tamnu temu', dev: true },
+            { type: 'improvement', text: 'Debugger sam pronalazi sve storeove; uređivač polja prikazuje živu vrijednost (bez dubokih watchera)', dev: true },
+            { type: 'improvement', text: 'Unosi u povijesti verzija označeni s dev prikazuju se samo u razvojnoj verziji (umjesto isAdmin)', dev: true },
+            { type: 'improvement', text: 'Dodan .env.example s ključem za spremanje stanja i EmailJS postavkama', dev: true },
+            { type: 'fix', text: 'globalStore se ponovno sprema: bez ključa za šifriranje stanje se sprema kao običan JSON (prije se tiho nije spremalo)', dev: true },
+            { type: 'fix', text: 'Debugger se više ne prikazuje korisnicima u produkciji i ne sprema privremeno stanje (otvoren panel, reference elemenata)', dev: true },
+            { type: 'fix', text: 'Brojčana polja u debuggeru više ne spremaju 0 kad se polje isprazni, a null vrijednost ne mijenja tip pri prvom znaku', dev: true },
+        ],
+    },
+    {
         version: '0.11.0',
         date: 'Prosinac 2026',
         changes: [

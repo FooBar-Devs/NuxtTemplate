@@ -77,30 +77,31 @@ export function debouncedWatch<T>(
     );
 }
 
+// Persisted-state serializer (pinia-plugin-persistedstate): zipson-compressed, AES-encrypted with VITE_CODE_ENCRYPTION_KEY.
+// Without a key the state is stored as plain JSON. The key ships in the client bundle: this hides data from casual
+// inspection only, it is not protection.
+const STATE_KEY: string | undefined = import.meta.env.VITE_CODE_ENCRYPTION_KEY || undefined;
+
 export function serializeState(state: any): string {
-    const key = import.meta.env.VITE_CODE_ENCRYPTION_KEY;
+    if (!STATE_KEY) return JSON.stringify(state);
     try {
-        const stateString = zipson_stringify(state);
-        return CryptoJS.AES.encrypt(stateString, key).toString();
+        return CryptoJS.AES.encrypt(zipson_stringify(state), STATE_KEY).toString();
     } catch (error) {
         console.error('Serialization error:', error);
-        return '';
+        return JSON.stringify(state);
     }
 }
 
-export function deserializeState(encrypted: string): any {
-    const key = import.meta.env.VITE_CODE_ENCRYPTION_KEY;
+export function deserializeState(stored: string): any {
+    // plain JSON: no key, or saved before a key was set
+    try { return JSON.parse(stored); } catch { /* encrypted */ }
+    if (!STATE_KEY) return {};
     try {
-        const bytes = CryptoJS.AES.decrypt(encrypted, key);
-        const decrypted = bytes.toString(CryptoJS.enc.Utf8);
-        if (!decrypted) return null;
-        try {
-            return zipson_parse(decrypted);
-        } catch {
-            return JSON.parse(decrypted);
-        }
+        const decrypted = CryptoJS.AES.decrypt(stored, STATE_KEY).toString(CryptoJS.enc.Utf8);
+        if (!decrypted) return {};
+        try { return zipson_parse(decrypted); } catch { return JSON.parse(decrypted); }
     } catch (error) {
         console.error('Deserialization error:', error);
-        return null;
+        return {};
     }
 }

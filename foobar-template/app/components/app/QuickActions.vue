@@ -4,6 +4,7 @@
     const themeStore = useThemeStore();
     const versionHistory = useVersionHistory();
     const reportBug = useReportBug();
+    const runner = useRunner();
 
     // one round action button. pressed: on / off state (aria-pressed); undefined = plain action (stateless)
     type QuickAction = {
@@ -43,11 +44,17 @@
                 run: (event) => themeStore.toggleTheme(elementOrigin(event.currentTarget as Element | null)),
             },
             {
+                key: 'search', label: 'Pretraživanje', pressed: runner.visible.value, dialog: true,
+                tip: 'Pretraži naredbe, teme i stranice (Ctrl+K)',
+                onIcon: 'tabler:search', offIcon: 'tabler:search', alt: true,
+                run: () => runner.toggle(),
+            },
+            {
                 key: 'bug', label: 'Prijava greške', pressed: reportBug.visible.value, dialog: true,
                 tip: reportBug.visible.value ? 'Zatvori prijavu greške' : 'Prijavi grešku',
                 onIcon: 'tabler:bug-off', offIcon: 'tabler:bug', alt: true,
-                // second row: right-aligned under the first row (no theme button = the row is already full width)
-                class: showThemeButton ? 'col-span-2 place-self-end' : '',
+                // with the theme button the second row is search, bug, settings; without it bug and settings sit right-aligned
+                class: showThemeButton ? '' : 'col-start-2',
                 run: () => reportBug.toggle(),
             },
             {
@@ -68,7 +75,7 @@
 </script>
 
 <template>
-    <div class="fixed z-1500 flex flex-row-reverse top-4 right-2 pointer-events-none">
+    <div class="fixed z-5000 flex flex-row-reverse top-4 right-2 pointer-events-none">
         <div class="flex flex-row-reverse gap-2 overflow-hidden pointer-events-auto"
             @mouseenter="hovered = true" @mouseleave="hovered = false"
             @focusin="focusedWithin = true" @focusout="focusedWithin = false">

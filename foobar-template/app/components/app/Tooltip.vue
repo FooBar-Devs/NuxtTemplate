@@ -1,5 +1,8 @@
 <script setup lang="ts">
     const themeStore = useThemeStore();
+
+    // HTML is allowed in tooltips (formatting), but sanitised: names from imported themes or user input can not inject markup
+    const safeContent = computed(() => sanitizeHtml(tooltip.content));
     const mouseX = ref(0);
     const mouseY = ref(0);
 
@@ -118,7 +121,7 @@
                 items-left absolute w-fit border ring-1 dark:ring-TBD-bg-dark 
                 ring-TBD-bg-light dark:border-TBD-bg-light border-TBD-bg-dark 
                 font-bold dark:font-normal drop-shadow-lg transition-500 backdrop-blur-sm">
-                <div class="text-xs w-fit whitespace-nowrap" :innerHTML="tooltip.content"></div>
+                <div class="text-xs w-fit whitespace-nowrap" :innerHTML="safeContent"></div>
             </div>
             
         </div>

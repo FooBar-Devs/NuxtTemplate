@@ -2,6 +2,9 @@
     const globalStore = useThemeStore();
     const route = useRoute();
 
+    // the debugger (store editor, message history) exists only in development; lazy: its code loads on demand
+    const isDev = import.meta.dev;
+
     // the visual image editor's preview frame must never write the shared localStorage,
     // or its (older) store state would overwrite the editor's newer changes.
     // Patching this window's Storage prototype does not affect the main app.
@@ -45,11 +48,12 @@
     <div id="app-root" data-app-root class="fixed flex-center-full transition-1000 overflow-auto scroll-smooth" 
         :class="[globalStore.isDarkMode ? 'dark bg-dark-radial' : 'light bg-light-radial']">    
 
-        <AppDebugger/>
+        <LazyAppDebugger v-if="isDev"/>
         <AppQuickActions/>
         <AppSettings/>
 
         <AppTooltip/>
+        <AppRunner/>
         <AppPromptDialog/>
         <AppPreviewAlertPrompt/>
         <AppPopups/>

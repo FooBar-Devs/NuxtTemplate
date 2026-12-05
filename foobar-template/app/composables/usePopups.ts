@@ -113,6 +113,11 @@
         if (index !== -1) popups.splice(index, 1);
     }
 
+    // empties the debugger's message history
+    export function clearPopupHistory() {
+        popupHistory.splice(0);
+    }
+
     export function clearPopups() {
         timers.forEach((_, id) => stopTimer(id));
         popups.splice(0);

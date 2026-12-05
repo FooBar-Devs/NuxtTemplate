@@ -11,15 +11,14 @@
     import type { ComponentPublicInstance } from 'vue';
     import { versionHistory, APP_VERSION } from '~/utils/versionHistory';
 
-    const globalStore = useGlobalStore();
     const { visible, close } = useVersionHistory();
 
     const panelRef = useTemplateRef<HTMLElement>('panel');
     const closeRef = useTemplateRef<ComponentPublicInstance>('closeButton');
 
-    // releases with the changes this user may see (admin-only lines need globalStore.isAdmin); empty releases are dropped
+    // releases with the changes shown in this build (dev-only lines in development); empty releases are dropped
     const entries = computed(() => versionHistory
-        .map((entry) => ({ ...entry, changes: entry.changes.filter((change) => !change.admin || globalStore.isAdmin) }))
+        .map((entry) => ({ ...entry, changes: entry.changes.filter((change) => !change.dev || import.meta.dev) }))
         .filter((entry) => entry.changes.length));
 
     // focus in / back, Escape and the Tab trap (focus starts on the close button)
@@ -29,7 +28,7 @@
 <template>
     <Transition name="blur-fade">
         <!-- backdrop: a click on it (not on the panel) closes -->
-        <div v-if="visible" class="fixed inset-0 z-3000 flex-center p-4 backdrop-blur-sm bg-TBD-bg-dark/30 dark:bg-TBD-bg-dark/50"
+        <div v-if="visible" class="fixed inset-0 z-1000 flex-center p-4 backdrop-blur-sm bg-TBD-bg-dark/30 dark:bg-TBD-bg-dark/50"
             @click.self="close">
 
             <div ref="panel" role="dialog" aria-modal="true" aria-labelledby="version-history-title" class="w-full max-w-md">
@@ -60,11 +59,11 @@
 
                             <ul class="flex flex-col gap-1.5">
                                 <li v-for="change in entry.changes" :key="change.text" class="flex items-start gap-2 text-sm"
-                                    :class="{ 'rounded-md p-1 -mx-1 bg-TBD-primary-light/10 dark:bg-TBD-primary-dark/10': change.admin }">
+                                    :class="{ 'rounded-md p-1 -mx-1 bg-TBD-primary-light/10 dark:bg-TBD-primary-dark/10': change.dev }">
                                     <span class="flex-col-center gap-1 shrink-0 mt-px">
                                         <Icon :name="CHANGE_STYLE[change.type].icon" class="text-base"
                                             :class="CHANGE_STYLE[change.type].color" :aria-label="CHANGE_STYLE[change.type].label"/>
-                                        <Icon v-if="change.admin" name="tabler:user-shield" aria-label="Samo za administratore"
+                                        <Icon v-if="change.dev" name="tabler:code" aria-label="Samo u razvojnoj verziji"
                                             class="text-base text-TBD-primary-light dark:text-TBD-primary-dark"/>
                                     </span>
                                     <span class="opacity-80">{{ change.text }}</span>

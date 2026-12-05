@@ -126,6 +126,8 @@
         { layer: 'Settings panel', z: 'z-2000', note: 'Floating settings window.' },
         { layer: 'Tutorial', z: 'z-2500', note: 'Tour dim, highlight and step dialog: above the app chrome.' },
         { layer: 'Dialogs', z: 'z-3000 … z-3200', note: 'Version history and bug report 3000, bug preview 3100, confirm / prompt 3200 (always answerable).' },
+        { layer: 'Runner', z: 'z-3300', note: 'Ctrl+K search: above the dialogs (it closes before running an action that opens one).' },
+        { layer: 'Debugger (dev only)', z: 'z-9000', note: 'Store editor and message history (Ctrl+Shift+D): above every dialog, below popups and tooltips.' },
         { layer: 'Popups', z: 'z-10000', note: 'Toast messages, bottom left.' },
         { layer: 'Tooltip', z: 'z-20000', note: 'Always on top.' },
     ];

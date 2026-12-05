@@ -27,6 +27,17 @@
     // keep the name field in sync when the theme is renamed elsewhere (e.g. in the visual image editor)
     watch(() => themeStore.selectedTheme.name, (name) => { selectedThemeNewName.value = name; });
 
+    // resets the theme and every setting (custom themes are deleted too): asks first
+    async function confirmReset() {
+        const ok = await confirmDialog({
+            title: 'Resetirati postavke?',
+            message: 'Vraća [zadanu temu] i sve postavke, a [korisničke teme] se brišu. Ovo se ne može poništiti.',
+            confirmText: 'Resetiraj',
+            danger: true,
+        });
+        if (ok) themeStore.resetUISettings();
+    }
+
     function selectTheme(v: ColorTheme) {
         selectedThemeNewName.value = v.name;
         themeStore.selectTheme(v, 'random', 'fast'); // quick wipe while browsing themes
@@ -64,7 +75,7 @@
                 <div class="w-full px-4 py-2 flex gap-2">
                     <ButtonsButton class="grow" type="button" outline slim
                         :disabled="STRINGIFY(themeStore.uiSettings) == STRINGIFY(defaultUISettings) && themeStore.selectedTheme.name == themeStore.uiSettings.selectedTheme && STRINGIFY(themeStore.selectedTheme) == STRINGIFY(themeStore.defaultTheme)"
-                        color="error" @click="themeStore.resetUISettings()">
+                        color="error" @click="confirmReset">
                         Resetiraj na zadane postavke
                     </ButtonsButton>
                     <ButtonsButton id="tutorial-start" type="button" outline slim @click="startAppTour()">

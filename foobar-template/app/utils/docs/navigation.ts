@@ -183,6 +183,65 @@ export const docsSections: DocsNavSection[] = [
                 path: '/components/feedback/tutorial',
                 icon: 'tabler:route',
             },
+            {
+                title: 'Tooltip',
+                description: 'Hover hint that follows the pointer, added with the v-tip directive.',
+                path: '/components/feedback/tooltip',
+                icon: 'tabler:message-circle',
+            },
+        ]
+    },
+    {
+        title: 'App',
+        items: [
+            {
+                title: 'Quick Actions',
+                description: 'Top-right strip of toggle buttons: theme, images, dark mode, bug report, settings and version.',
+                path: '/components/app/quickactions',
+                icon: 'tabler:layout-grid',
+            },
+            {
+                title: 'Settings',
+                description: 'Floating settings window: quick actions, glass effect, radius, themes, colours and images.',
+                path: '/components/app/settings',
+                icon: 'tabler:settings',
+            },
+            {
+                title: 'Themes',
+                description: 'Colour themes with light and dark variants, animated switching, custom themes and import / export.',
+                path: '/components/app/themes',
+                icon: 'tabler:palette',
+            },
+            {
+                title: 'Background Images',
+                description: 'Decorative theme images behind the page, the visual editor and the Matrix rain.',
+                path: '/components/app/fun',
+                icon: 'tabler:photo',
+            },
+            {
+                title: 'Runner',
+                description: 'Ctrl+K search for actions, themes and pages, with a calculator (Spotlight / KRunner style).',
+                path: '/components/app/runner',
+                icon: 'tabler:search',
+            },
+            {
+                title: 'Report Bug',
+                description: 'Bug report with screenshot, e-mail preview and EmailJS sending.',
+                path: '/components/app/reportbug',
+                icon: 'tabler:bug',
+            },
+            {
+                title: 'Version History',
+                description: 'Release notes dialog and the single source of the app version.',
+                path: '/components/app/versionhistory',
+                icon: 'tabler:history',
+            },
+            {
+                title: 'Debugger',
+                description: 'Development-only store editor, command console and popup history.',
+                path: '/components/app/debugger',
+                icon: 'tabler:terminal-2',
+            },
         ]
     },
     {

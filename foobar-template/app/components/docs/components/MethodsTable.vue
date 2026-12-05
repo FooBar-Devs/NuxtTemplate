@@ -5,6 +5,7 @@
         description: string;
         parameters: Array<{ name: string; type: string; description: string, required: boolean, default: string }> | string;
         returns: Array<string> | string;
+        showReturns?: boolean; // if false, the "Returns" column is hidden for this row (default: true)
     }
 
     withDefaults(defineProps<{
@@ -24,7 +25,7 @@
             <div class="min-w-1/5 max-w-1/5">Method</div>
             <div class="grow">Description</div>
             <div class="min-w-1/5 max-w-1/5">Parameters</div>
-            <div class="min-w-1/5 max-w-1/5">Returns</div>
+            <div v-if="rows.some(row => row.showReturns !== false)" class="min-w-1/5 max-w-1/5">Returns</div>
 
         </div>
 
@@ -77,8 +78,7 @@
                     </span>
 
                 </div>
-
-                <div class="min-w-1/5 max-w-1/5 flex items-center h-full pb-0.5
+                <div v-if="rows.some(row => row.showReturns !== false)" class="min-w-1/5 max-w-1/5 flex items-center h-full pb-0.5
                     overflow-x-auto overflow-y-hidden scrollbar-size-1.25">
                     <div v-if="typeof row.returns === 'string'">
                         {{ row.returns }}

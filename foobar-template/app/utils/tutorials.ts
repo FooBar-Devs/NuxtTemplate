@@ -40,6 +40,11 @@ export function appTourSteps(): TutorialStep[] {
             text: 'Uključuje ili zaustavlja animirane slike u pozadini.',
         },
         {
+            target: '#quick-action-search', before: showQuickActions,
+            title: 'Pretraživanje',
+            text: 'Pronađite [naredbe, teme i stranice] na jednom mjestu, i s tipkovnice: Ctrl+K. Upišite = za brzi račun.',
+        },
+        {
             target: '#quick-action-bug', before: showQuickActions,
             title: 'Prijava greške',
             text: 'Snimite [zaslon ili dio zaslona], opišite problem i pregledajte poruku prije slanja.',

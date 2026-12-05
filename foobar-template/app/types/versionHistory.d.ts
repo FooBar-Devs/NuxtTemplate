@@ -3,7 +3,7 @@ declare global {
 	type VersionChange = {
 		type: 'new' | 'fix' | 'improvement';
 		text: string;
-		admin?: boolean; // only shown to admins (default false)
+		dev?: boolean;   // only shown in development builds (default false)
 	};
 
 	// a release: version number, month (as shown), changes
