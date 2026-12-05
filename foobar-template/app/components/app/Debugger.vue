@@ -96,7 +96,7 @@
         const messages = computed(() => messageFilter.value === 'all'
             ? popupHistory
             : popupHistory.filter((popup) => popup.type === messageFilter.value));
-        const time = (ms: number) => new Date(ms).toLocaleTimeString('hr-HR');
+        const time = (ms: number) => new Date(ms).toLocaleTimeString(intlLocale());
 
     // #endregion
 </script>

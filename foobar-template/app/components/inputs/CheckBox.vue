@@ -85,7 +85,15 @@
     }
 
     // Handles native change event
-    const handleInput = (event: Event) => update((event.target as HTMLInputElement).checked);
+    // live indeterminate state: follows the prop, and is cleared when the user clicks (the browser clears the DOM
+    // property then, while the prop stays true); drives the switch fill, which is not a sibling of the input (no peer-*)
+    const isIndeterminate = ref(props.indeterminate);
+    watch(() => props.indeterminate, (value) => { isIndeterminate.value = value; });
+
+    const handleInput = (event: Event) => {
+        isIndeterminate.value = false;
+        update((event.target as HTMLInputElement).checked);
+    };
 
     // readonly: stay focusable but block the toggle
     const onClick = (event: MouseEvent) => {
@@ -99,7 +107,7 @@
 
     // indeterminate is a DOM property only (no attribute)
     watchEffect(() => {
-        if (inputField.value) inputField.value.indeterminate = props.indeterminate;
+        if (inputField.value) inputField.value.indeterminate = isIndeterminate.value;
     });
 
     // ids used to link the description and error to the input
@@ -124,132 +132,147 @@
             :class="slim ? 'text-xs' : 'text-sm'">&nbsp;</div>
 
         <div :class="inlineAlign ? ['flex items-center', slim ? 'h-7' : 'h-12'] : 'contents'">
-        <label class="relative flex items-center" :for="inputId"
-            :class="[
-                // vertical sizing depending on input size variant
-                slim ? 'h-4 gap-1' : 'h-6 gap-2',
+            <label class="relative flex items-center" :for="inputId"
+                :class="[
+                    // vertical sizing depending on input size variant
+                    slim ? 'h-4 gap-1' : 'h-6 gap-2',
 
-                // cursor per state
-                disabled ? 'cursor-not-allowed *:cursor-not-allowed'
-                    : readonly ? 'cursor-default *:cursor-default'
-                    : 'cursor-pointer *:cursor-pointer',
-            ]">
+                    // cursor per state
+                    disabled ? 'cursor-not-allowed *:cursor-not-allowed'
+                        : readonly ? 'cursor-default *:cursor-default'
+                        : 'cursor-pointer *:cursor-pointer',
+                ]">
 
-            <!-- CONTROL (box or switch); opacity here so the tick/knob fades with it -->
-            <div class="relative flex-center shrink-0 pr-1"
-                :class="{ 'opacity-25' : disabled, 'opacity-50' : readonly && !disabled }">
+                <!-- CONTROL (box or switch); opacity here so the tick/knob fades with it -->
+                <div class="relative flex-center shrink-0 pr-1"
+                    :class="{ 'opacity-25' : disabled, 'opacity-50' : readonly && !disabled }">
 
-                <input v-bind="inputAttrs" ref="inputField" :id="inputId" :name="name" type="checkbox"
-                    :checked="checked" :value="isGroup ? STRINGIFY(value) : undefined"
-                    :disabled="disabled"
-                    :role="toggle ? 'switch' : undefined"
-                    :aria-readonly="readonly || undefined"
-                    :aria-required="required || undefined"
-                    :aria-invalid="!!errorMessage || undefined"
-                    :aria-describedby="describedBy"
-                    @change="handleInput" @click="onClick" @blur="handleBlur"
-                    class="relative peer appearance-none transition-300 outline-none
-                        focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark
-                        checked:ring-TBD-primary-light dark:checked:ring-TBD-primary-dark
-                        checked:bg-TBD-primary-light dark:checked:bg-TBD-primary-dark/75
-                        indeterminate:ring-TBD-primary-light dark:indeterminate:ring-TBD-primary-dark"
-                    :class="[
-                        // shape
-                        toggle
-                            ? ['rounded', slim ? 'h-4 w-7' : 'h-6 w-11']
-                            : ['rounded aspect-square', slim ? 'h-4' : 'h-6'],
+                    <input v-bind="inputAttrs" ref="inputField" :id="inputId" :name="name" type="checkbox"
+                        :checked="checked" :value="isGroup ? STRINGIFY(value) : undefined"
+                        :disabled="disabled"
+                        :role="toggle ? 'switch' : undefined"
+                        :aria-readonly="readonly || undefined"
+                        :aria-required="required || undefined"
+                        :aria-invalid="!!errorMessage || undefined"
+                        :aria-describedby="describedBy"
+                        @change="handleInput" @click="onClick" @blur="handleBlur"
+                        class="relative z-3 peer appearance-none transition-300 outline-none
+                            focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark
+                            checked:ring-TBD-primary-light dark:checked:ring-TBD-primary-dark
+                            indeterminate:ring-TBD-primary-light dark:indeterminate:ring-TBD-primary-dark"
+                        :class="[
+                            // shape
+                            toggle
+                                ? ['rounded', slim ? 'h-4 w-7' : 'h-6 w-11']
+                                : ['rounded aspect-square', slim ? 'h-4' : 'h-6'],
 
-                        // indeterminate fill: full box, or the track filled up to the centered knob
-                        toggle
-                            ? `indeterminate:bg-[linear-gradient(to_right,var(--color-TBD-primary-light)_50%,transparent_50%)]
-                                dark:indeterminate:bg-[linear-gradient(to_right,color-mix(in_srgb,var(--color-TBD-primary-dark)_75%,transparent)_50%,transparent_50%)]
-                                ${errorMessage
-                                    ? 'indeterminate:checked:bg-TBD-error-light/25 dark:indeterminate:checked:bg-TBD-error-light/10'
-                                    : 'indeterminate:checked:bg-TBD-bg-light dark:indeterminate:checked:bg-TBD-bg-dark/25'}`
-                            : 'indeterminate:bg-TBD-primary-light dark:indeterminate:bg-TBD-primary-dark/75',
+                            // checked / indeterminate fill: the whole box; a switch has its own fill that follows the knob
+                            toggle ? '' : 'checked:bg-TBD-primary-light dark:checked:bg-TBD-primary-dark indeterminate:bg-TBD-primary-light dark:indeterminate:bg-TBD-primary-dark',
 
-                        // hover ring only when it can change
-                        { 'checked:hover:ring-TBD-text-dark dark:checked:hover:ring-TBD-text-light' : !disabled && !readonly },
+                            // hover ring only when it can change
+                            { 'checked:hover:ring-TBD-text-dark dark:checked:hover:ring-TBD-text-light indeterminate:hover:ring-TBD-text-dark indeterminate:dark:checked:hover:ring-TBD-text-light' : !disabled && !readonly },
 
-                        // error vs normal styles
-                        errorMessage
-                            ? 'input-ring-error bg-TBD-error-light/25 dark:bg-TBD-error-light/10'
-                            : 'input-ring bg-TBD-bg-light dark:bg-TBD-bg-dark/25',
-                    ]"
-                />
+                            // error vs normal styles
+                            errorMessage
+                                ? 'input-ring-error'
+                                : 'input-ring',
+                        ]"
+                    />
 
-                <!-- SWITCH KNOB (indeterminate: centered, wins over checked) -->
-                <template v-if="toggle">
+                    <!-- BACKGROUND SWITCH FILL: default switch fill -->
                     <span aria-hidden="true"
-                        class="absolute left-0.5 rounded-2sm pointer-events-none transition-300 shadow 
-                            bg-TBD-text-dark dark:bg-TBD-text-light                            
+                        class="absolute overflow-hidden rounded-[5px] pointer-events-none backdrop-blur-sm
+                            transition-[width,opacity] duration-300 z-1"
+                            :class="[ 
+                                toggle
+                                    ? ['rounded', slim ? 'h-4 w-7' : 'h-6 w-11']
+                                    : ['rounded aspect-square', slim ? 'h-4' : 'h-6'],
+
+                                // error vs normal styles
+                                errorMessage
+                                    ? 'input-bg-error'
+                                    : 'input-bg'
+                            ]">
+
+                        <!-- BACKGROUND ACTIVE SWITCH FILL: primary from the track's left edge to 1px past the knob, so it grows and shrinks with
+                            the knob; on: the whole inner track (off: under the knob, faded out). Inset 1px: the ring stays visible -->
+                        <span v-if="toggle" aria-hidden="true"
+                            class="absolute h-full left-0 inset-y-0 pointer-events-none
+                                transition-[width,opacity] duration-300
+                                bg-TBD-primary-light dark:bg-TBD-primary-dark"
+                            :class="slim
+                                ? [isIndeterminate ? 'w-5.5' : checked ? 'w-6.75' : 'w-0 opacity-0', 'rounded-[6px]']
+                                : [isIndeterminate ? 'w-8.5' : checked ? 'w-10.75' : 'w-0 opacity-0', 'rounded-[5px]']"/>
+                    </span>
+
+                    <!-- SWITCH KNOB (indeterminate: centered with an outline, wins over checked). It sits 2px inside the
+                        track (left-0.5 + travel = track width - knob - 2px) -->
+                    <span v-if="toggle" aria-hidden="true"
+                        class="absolute z-4 flex-center rounded-2sm pointer-events-none transition-300 shadow
+                            bg-TBD-text-dark dark:bg-TBD-text-light
                             peer-checked:bg-TBD-text-light dark:peer-checked:bg-TBD-text-dark
-                            peer-indeterminate:outline-2
-                            peer-indeterminate:bg-TBD-text-light! dark:peer-indeterminate:bg-TBD-text-dark!"
+                            peer-indeterminate:bg-TBD-text-light! dark:peer-indeterminate:bg-TBD-text-dark!
+                            peer-indeterminate:*:scale-100 peer-indeterminate:*:opacity-100"
                         :class="[slim
-                            ? 'size-3 peer-checked:translate-x-3 peer-indeterminate:translate-x-1.5!'
-                            : 'size-5 peer-checked:translate-x-5 peer-indeterminate:translate-x-2.5!',
-                            errorMessage ? 'outline-TBD-error-light dark:outline-TBD-error-dark' : 
-                            'outline-TBD-primary-light dark:outline-TBD-primary-dark'
-                        ]"/>
+                            ? 'left-0.5 size-3 peer-checked:translate-x-3 peer-indeterminate:translate-x-1.5!'
+                            : 'left-0.75 size-4.5 peer-checked:translate-x-5 peer-indeterminate:translate-x-2.5!'
+                        ]">
+                        <!-- INDETERMINATE DASH: inside the knob, so it moves with it -->
+                        <Icon name="tabler:minus" aria-hidden="true"
+                            :class="slim ? 'text-xs' : 'text-base'"
+                            class="scale-0 opacity-0 transition-300 text-TBD-primary-light dark:text-TBD-primary-dark"/>
+                    </span>
 
-                    <!-- INDETERMINATE DASH (on the centered knob) -->
-                    <Icon name="tabler:minus" aria-hidden="true"
-                        :class="slim ? 'text-xs' : 'text-base'"
-                        class="peer-not-indeterminate:scale-0 peer-not-indeterminate:opacity-0
-                            transition-300 absolute pointer-events-none text-TBD-primary-light dark:text-TBD-primary-dark"/>
-                </template>
+                    <!-- CHECK / INDETERMINATE ICON -->
+                    <template v-if="!toggle">
+                        <Icon name="tabler:check" aria-hidden="true"
+                            :class="slim ? 'text-sm' : 'text-xl'"
+                            class="z-3 peer-not-checked:scale-0 peer-not-checked:opacity-0 peer-indeterminate:scale-0 peer-indeterminate:opacity-0
+                                transition-300 absolute pointer-events-none text-TBD-text-light dark:text-TBD-text-dark"/>
+                        <Icon name="tabler:minus" aria-hidden="true"
+                            :class="slim ? 'text-sm' : 'text-xl'"
+                            class="z-3 peer-not-indeterminate:scale-0 peer-not-indeterminate:opacity-0
+                                transition-300 absolute pointer-events-none text-TBD-text-light dark:text-TBD-text-dark"/>
+                    </template>
+                </div>
 
-                <!-- CHECK / INDETERMINATE ICON -->
-                <template v-else>
-                    <Icon name="tabler:check" aria-hidden="true"
-                        :class="slim ? 'text-lg' : 'text-2xl'"
-                        class="peer-not-checked:scale-0 peer-not-checked:opacity-0 peer-indeterminate:scale-0 peer-indeterminate:opacity-0
-                            transition-300 absolute pointer-events-none text-TBD-text-light dark:text-TBD-text-dark"/>
-                    <Icon name="tabler:minus" aria-hidden="true"
-                        :class="slim ? 'text-lg' : 'text-2xl'"
-                        class="peer-not-indeterminate:scale-0 peer-not-indeterminate:opacity-0
-                            transition-300 absolute pointer-events-none text-TBD-text-light dark:text-TBD-text-dark"/>
-                </template>
-            </div>
+                <div class="flex items-center" :class="slim ? 'gap-1 h-6' : 'gap-2 h-8'">
 
-            <div class="flex items-center" :class="slim ? 'gap-1 h-6' : 'gap-2 h-8'">
+                    <!-- SLOT BEFORE-->
+                    <slot name="before"/>
 
-                <!-- SLOT BEFORE-->
-                <slot name="before"/>
+                    <!-- span: the outer <label> already labels the input (no nested labels) -->
+                    <InputsHelpersLabel v-if="label || description || $slots.label || $slots.description" as="span" :input-id="inputId" :label="label"
+                        :description="description" :required="required" :slim="slim"
+                        :description-class="
+                            isNonEmptyString(description)
+                                ? slim ? 'text-2xs -top-0.25!' : 'text-xs -top-0!'
+                                : slim ? 'mt-0.5' : 'mt-2'
+                        "
+                        description-mark-class="-top-2!"
+                        class="font-normal"
+                        :class="[
+                            { 'text-TBD-error-light dark:text-TBD-error-dark' : errorMessage },
 
-                <!-- span: the outer <label> already labels the input (no nested labels) -->
-                <InputsHelpersLabel v-if="label || description || $slots.label || $slots.description" as="span" :input-id="inputId" :label="label"
-                    :description="description" :required="required" :slim="slim"
-                    :description-class="
-                        isNonEmptyString(description)
-                            ? slim ? 'text-2xs -top-0.25!' : 'text-xs -top-0!'
-                            : slim ? 'mt-0.5' : 'mt-2'
-                    "
-                    description-mark-class="-top-2!"
-                    class="font-normal"
-                    :class="[
-                        { 'text-TBD-error-light dark:text-TBD-error-dark' : errorMessage },
+                            // disabled state opacity
+                            { 'opacity-25' : disabled },
 
-                        // disabled state opacity
-                        { 'opacity-25' : disabled },
+                            // readonly visual state
+                            { 'opacity-50' : readonly && !disabled },
+                        ]">
 
-                        // readonly visual state
-                        { 'opacity-50' : readonly && !disabled },
-                    ]">
+                        <!-- LABEL SLOT -->
+                        <template v-if="$slots.label" #label> <slot name="label"/> </template>
+                        <template v-if="$slots.description" #description> <slot name="description"/> </template>
 
-                    <!-- LABEL SLOT -->
-                    <template v-if="$slots.label" #label> <slot name="label"/> </template>
-                    <template v-if="$slots.description" #description> <slot name="description"/> </template>
+                    </InputsHelpersLabel>
 
-                </InputsHelpersLabel>
+                    <!-- SLOT AFTER-->
+                    <slot name="after"/>
 
-                <!-- SLOT AFTER-->
-                <slot name="after"/>
+                </div>
 
-            </div>
-
-        </label>
+            </label>
         </div>
 
         <!-- HINT + ERROR MESSAGE (one line, opposite sides); #below slot = hint content -->

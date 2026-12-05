@@ -5,6 +5,10 @@
     const props = defineProps({
         error: Object as () => NuxtError,
     });
+
+    // 404 gets its own text; any other error shows its code and message
+    const status = computed(() => props.error?.statusCode ?? 500);
+    const notFound = computed(() => status.value === 404);
 </script>
 
 <template>
@@ -16,22 +20,22 @@
 
         <div class="flex-col-center gap-2">
             <h1 class="text-9xl font-extrabold tracking-tight text-TBD-primary-light">
-                404
+                {{ status }}
             </h1>
             <b class="text-3xl tracking-tight text-TBD-text-dark dark:text-TBD-text-light">
-                Stranica nije pronađena
+                {{ notFound ? $t('error.notFound') : $t('error.generic') }}
             </b>
             <p class="text-lg text-TBD-text-dark/75 dark:text-TBD-text-light/50">
-                Sorry, čini se da je stranica koju tražite uklonjena ili ne postoji.
+                {{ notFound ? $t('error.notFoundText') : $t('error.genericText') }}
             </p>
-            <b class="tracking-wide text-TBD-error-light dark:text-TBD-error-dark">
-                {{ error }}
+            <b v-if="!notFound && error?.message" class="tracking-wide text-TBD-error-light dark:text-TBD-error-dark">
+                {{ error.message }}
             </b>
             
             <TextLine class="w-full grow-0"/>
 
             <NuxtLink to="/" class="text-link">
-                Natrag na početnu
+                {{ $t('error.home') }}
             </NuxtLink>
         </div>
 

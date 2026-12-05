@@ -14,10 +14,10 @@
 
         const documentedCommand = [
             { property: 'id', description: 'Unique id; also "run <id>" in the console and the key of the recent list.', type: 'string', default: '', required: true },
-            { property: 'title', description: 'Shown and searched. A function for state-dependent titles.', type: 'string | () => string', default: '', required: true },
+            { property: 'title', description: 'Shown and searched. A function for translated or state-dependent titles (() => translate(\'…\')).', type: 'string | () => string', default: '', required: true },
             { property: 'subtitle', description: 'Second line, also searched.', type: 'string | () => string', default: 'undefined', required: false },
             { property: 'icon', description: 'Tabler icon.', type: 'string', default: '', required: true },
-            { property: 'group', description: 'Section in the results.', type: 'string', default: '', required: true },
+            { property: 'group', description: 'Section in the results; a function to follow the language.', type: 'string | () => string', default: '', required: true },
             { property: 'keywords', description: 'Extra search words: synonyms, English terms.', type: 'string[]', default: '[]', required: false },
             { property: 'shortcut', description: 'Hint on the right (e.g. Ctrl+Shift+D).', type: 'string', default: 'undefined', required: false },
             { property: 'when', description: 'Listed only while it returns true.', type: '() => boolean', default: 'undefined', required: false },

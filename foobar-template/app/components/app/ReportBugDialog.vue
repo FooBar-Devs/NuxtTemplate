@@ -10,6 +10,7 @@
 
     const themeStore = useThemeStore();
     const runtimeConfig = useRuntimeConfig();
+    const { t } = useI18n();
     const { visible, close } = useReportBug();
 
     const emailConfig = {
@@ -60,10 +61,10 @@
 
         const captureOptions = computed(() => [
             ...(canCaptureScreen() ? [
-                { key: 'area',   icon: 'tabler:crop',              title: 'Odaberi područje', text: 'Označi dio zaslona',       run: captureArea },
-                { key: 'screen', icon: 'tabler:screenshot',        title: 'Cijeli zaslon',    text: 'Snimi cijeli zaslon',      run: captureFullScreen },
+                { key: 'area',   icon: 'tabler:crop',       title: t('reportBug.capture.area'),   text: t('reportBug.capture.areaText'),   run: captureArea },
+                { key: 'screen', icon: 'tabler:screenshot', title: t('reportBug.capture.screen'), text: t('reportBug.capture.screenText'), run: captureFullScreen },
             ] : []),
-            { key: 'file',       icon: 'tabler:upload',            title: 'Učitaj sliku',     text: 'Odaberi sliku s računala', run: uploadImage },
+            { key: 'file',       icon: 'tabler:upload',     title: t('reportBug.capture.file'),   text: t('reportBug.capture.fileText'),   run: uploadImage },
         ]);
 
         // the user picks a source; returns null (back to choosing) when cancelled or failed
@@ -113,8 +114,8 @@
             if (!s) return '';
             const sent = `${s.width}×${s.height}, ${kb(s.bytes)}`;
             return s.compressed
-                ? `Slika je smanjena za slanje: ${s.sourceWidth}×${s.sourceHeight} ⇒ ${sent} (kvaliteta ${Math.round(s.quality * 100)} %). Povucite klizač za usporedbu s originalom.`
-                : `Šalje se ${sent}.`;
+                ? t('reportBug.compressed', { source: `${s.sourceWidth}×${s.sourceHeight}`, sent, quality: Math.round(s.quality * 100) })
+                : t('reportBug.sending', { sent });
         });
 
         async function captureFullScreen() {
@@ -129,7 +130,7 @@
             try {
                 await useScreenshot(await imageFileToCanvas(file));
             } catch {
-                error.value = 'Odabrana datoteka nije slika koju je moguće učitati.';
+                error.value = t('reportBug.notImage');
             }
         }
 
@@ -230,11 +231,12 @@
         const canPreview = computed(() => !!title.value.trim() && !emailInvalid.value && !compressing.value);
 
         // version, theme, window and language: what usually matters for reproducing a UI bug
+        // the e-mail goes to the developers: its template and these values stay in English, whatever the UI language
         const appContext = () => [
             `v${APP_VERSION}`,
-            `tema: ${themeStore.selectedTheme.name} (${themeStore.isDarkMode ? 'tamna' : 'svijetla'})`,
-            `prozor: ${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio}x`,
-            `jezik: ${navigator.language}`,
+            `theme: ${themeStore.selectedTheme.name} (${themeStore.isDarkMode ? 'dark' : 'light'})`,
+            `window: ${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio}x`,
+            `language: ${appLocale()} (browser ${navigator.language})`,
         ].join(' · ');
 
         function openPreview() {
@@ -243,8 +245,8 @@
             preview.value = {
                 app_name: BUG_REPORT_APP_NAME,
                 bug_title: title.value.trim(),
-                bug_description: description.value.trim() || 'Opis nije unesen.',
-                name: sender.value.name.trim() || 'Anonimno',
+                bug_description: description.value.trim() || 'No description provided.',
+                name: sender.value.name.trim() || 'Anonymous',
                 email: sender.value.email.trim(),
                 screenshot: screenshot.value,
                 page_url: window.location.href,
@@ -265,10 +267,10 @@
             try {
                 await sendBugReport(preview.value, emailConfig);
                 close();
-                pushPopup({ type: 'success', message: 'Prijava greške uspješno poslana!' });
+                pushPopup({ type: 'success', message: t('reportBug.sent') });
             } catch (err) {
                 const reason = (err as { text?: string })?.text || (err instanceof Error ? err.message : '');
-                error.value = `Slanje nije uspjelo${reason ? `: ${reason}` : '.'}`;
+                error.value = reason ? t('reportBug.failedReason', { reason }) : t('reportBug.failed');
                 closePreview();
             }
         }
@@ -279,7 +281,7 @@
     <!-- AREA SELECTION OVERLAY -->
     <Teleport to="body">
         <div v-if="visible && step === 'selecting'" ref="overlay" tabindex="-1" role="application"
-            aria-label="Odabir područja snimke: povucite za odabir, Enter za cijelu snimku, Escape za odustanak"
+            :aria-label="$t('reportBug.areaLabel')"
             class="fixed inset-0 z-9999 cursor-crosshair select-none touch-none outline-none bg-size-[100%_100%]"
             :style="{ backgroundImage: `url(${capturedUrl})` }"
             @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp" @pointercancel="drag.active = false">
@@ -289,8 +291,8 @@
 
             <div v-if="!drag.active" aria-hidden="true"
                 class="absolute top-4 left-1/2 -translate-x-1/2 bg-black/70 text-white text-sm px-4 py-2 rounded-md pointer-events-none">
-                Kliknite i povucite za odabir područja &nbsp;·&nbsp;
-                <span class="opacity-60">Enter za cijelu snimku · Esc za odustanak</span>
+                {{ $t('reportBug.areaHint') }} &nbsp;·&nbsp;
+                <span class="opacity-60">{{ $t('reportBug.areaKeys') }}</span>
             </div>
 
             <div v-else class="absolute pointer-events-none outline-2 outline-white shadow-[0_0_0_9999px_rgb(0_0_0/0.45)]"
@@ -310,12 +312,12 @@
                     <div class="flex items-center gap-2">
                         <Icon name="tabler:bug" aria-hidden="true"
                             class="text-2xl text-TBD-error-light dark:text-TBD-error-dark"/>
-                        <h2 id="report-bug-title" class="font-bold">Prijavi grešku</h2>
+                        <h2 id="report-bug-title" class="font-bold">{{ $t('reportBug.title') }}</h2>
                     </div>
 
                     <!-- STEP: CHOOSING -->
                     <div v-if="step === 'choosing'" class="flex flex-col gap-3">
-                        <p class="text-sm opacity-60">Priložite sliku uz prijavu ili nastavite bez nje.</p>
+                        <p class="text-sm opacity-60">{{ $t('reportBug.choose') }}</p>
 
                         <div class="flex gap-3">
                             <button v-for="option in captureOptions" :key="option.key" type="button" @click="option.run"
@@ -333,8 +335,8 @@
                         <p v-if="error" role="alert" class="text-xs text-TBD-error-light dark:text-TBD-error-dark">{{ error }}</p>
 
                         <div class="flex justify-between gap-3">
-                            <ButtonsButton slim outline color="error" @click="close">Odustani</ButtonsButton>
-                            <ButtonsButton slim outline color="neutral" @click="continueWithoutImage">Nastavi bez slike</ButtonsButton>
+                            <ButtonsButton slim outline color="error" @click="close">{{ $t('common.cancel') }}</ButtonsButton>
+                            <ButtonsButton slim outline color="neutral" @click="continueWithoutImage">{{ $t('reportBug.withoutImage') }}</ButtonsButton>
                         </div>
                     </div>
 
@@ -343,44 +345,44 @@
 
                         <div class="flex flex-col gap-1.5">
                             <div class="flex items-center justify-between gap-3">
-                                <span class="text-sm">Slika</span>
+                                <span class="text-sm">{{ $t('reportBug.image') }}</span>
                                 <div class="flex gap-3 text-xs">
                                     <button v-if="screenshot" type="button" class="cursor-pointer hover:underline opacity-70"
-                                        @click="clearScreenshot">Ukloni sliku</button>
+                                        @click="clearScreenshot">{{ $t('reportBug.removeImage') }}</button>
                                     <button type="button" class="cursor-pointer hover:underline text-TBD-primary-light dark:text-TBD-primary-dark"
-                                        @click="step = 'choosing'">{{ screenshot ? 'Ponovo snimi' : 'Dodaj sliku' }}</button>
+                                        @click="step = 'choosing'">{{ screenshot ? $t('reportBug.retake') : $t('reportBug.addImage') }}</button>
                                 </div>
                             </div>
                             <!-- inline zoom (wheel / double-click, drag to pan): the fullscreen lightbox would open under the dialog.
                                 A compressed image is shown next to its original (slider: original left, sent right). -->
                             <template v-if="shot">
                                 <ContainersImagePreview :image="originalUrl || shot.url" :compare="originalUrl ? shot.url : ''"
-                                    :compare-labels="['Original', 'Šalje se']" alt="Snimka zaslona priložena uz prijavu"
+                                    :compare-labels="[$t('reportBug.original'), $t('reportBug.sentLabel')]" :alt="$t('reportBug.screenshotAlt')"
                                     aspect="16/9" zoomable zoom-controls class="w-full"/>
                                 <p class="text-xs opacity-60">{{ shotInfo }}</p>
                             </template>
                             <div v-else-if="compressing" role="status"
                                 class="flex-center gap-2 w-full aspect-video rounded-md input-bg input-ring text-xs opacity-70 motion-safe:animate-pulse">
-                                <Icon name="tabler:loader-2" aria-hidden="true" class="text-lg animate-spin"/> Sažimanje slike…
+                                <Icon name="tabler:loader-2" aria-hidden="true" class="text-lg animate-spin"/> {{ $t('reportBug.compressing') }}
                             </div>
-                            <p v-else class="text-xs opacity-60">Prijava se šalje bez slike.</p>
+                            <p v-else class="text-xs opacity-60">{{ $t('reportBug.noImage') }}</p>
                         </div>
 
-                        <InputsText slim label="Naslov" required name="bug-title" :maxlength="120" v-model="title"/>
-                        <InputsTextArea slim label="Opis" name="bug-description" :height="96" :maxlength="1500" v-model="description"
-                            placeholder="Što se dogodilo i kako to ponoviti?"/>
+                        <InputsText slim :label="$t('reportBug.fieldTitle')" required name="bug-title" :maxlength="120" v-model="title"/>
+                        <InputsTextArea slim :label="$t('reportBug.fieldDescription')" name="bug-description" :height="96" :maxlength="1500" v-model="description"
+                            :placeholder="$t('reportBug.descriptionPlaceholder')"/>
 
                         <div class="flex gap-3">
-                            <InputsText slim label="Ime" name="bug-sender-name" autocomplete="name" class="flex-1" v-model="sender.name"/>
-                            <InputsText slim label="E-mail" name="bug-sender-email" type="email" autocomplete="email" class="flex-1"
+                            <InputsText slim :label="$t('reportBug.fieldName')" name="bug-sender-name" autocomplete="name" class="flex-1" v-model="sender.name"/>
+                            <InputsText slim :label="$t('reportBug.fieldEmail')" name="bug-sender-email" type="email" autocomplete="email" class="flex-1"
                                 v-model="sender.email"/>
                         </div>
 
                         <p v-if="error" role="alert" class="text-xs text-TBD-error-light dark:text-TBD-error-dark">{{ error }}</p>
 
                         <div class="flex justify-between gap-3 pt-1">
-                            <ButtonsButton slim outline color="error" @click="close">Odustani</ButtonsButton>
-                            <ButtonsButton slim type="submit" :disabled="!canPreview">Pregledaj prijavu</ButtonsButton>
+                            <ButtonsButton slim outline color="error" @click="close">{{ $t('common.cancel') }}</ButtonsButton>
+                            <ButtonsButton slim type="submit" :disabled="!canPreview">{{ $t('reportBug.review') }}</ButtonsButton>
                         </div>
                     </form>
 

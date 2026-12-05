@@ -38,6 +38,12 @@ export const docsSections: DocsNavSection[] = [
                 path: '/components/guidelines/code',
                 icon: 'tabler:code',
             },
+            {
+                title: 'Languages (i18n)',
+                description: 'Croatian and English: message files, translate(), plurals, adding keys and languages, the check script.',
+                path: '/components/guidelines/i18n',
+                icon: 'tabler:language',
+            },
         ],
     },
     {

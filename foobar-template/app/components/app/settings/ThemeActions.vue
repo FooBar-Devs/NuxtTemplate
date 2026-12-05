@@ -1,5 +1,6 @@
 <script setup lang="ts">
     const themeStore = useThemeStore();
+    const { t } = useI18n();
 
     interface Props {
         selectedTheme: ColorTheme;
@@ -19,9 +20,9 @@
     async function handleDeleteTheme() {
         const name = props.selectedTheme.name;
         const confirmed = await confirmDialog({
-            title: 'Izbrisati temu?',
-            message: `Tema [${name}] bit će trajno izbrisana.`,
-            confirmText: 'Izbriši',
+            title: t('settings.theme.deleteConfirm.title'),
+            message: t('settings.theme.deleteConfirm.message', { name }),
+            confirmText: t('common.delete'),
             danger: true,
             icon: 'tabler:trash',
         });
@@ -30,9 +31,9 @@
 
     async function handleResetTheme() {
         const confirmed = await confirmDialog({
-            title: 'Resetirati temu?',
-            message: `Nespremljene promjene teme [${props.selectedTheme.name}] bit će odbačene.`,
-            confirmText: 'Resetiraj',
+            title: t('settings.theme.resetConfirm.title'),
+            message: t('settings.theme.resetConfirm.message', { name: props.selectedTheme.name }),
+            confirmText: t('common.reset'),
             danger: true,
             icon: 'tabler:refresh',
         });
@@ -50,7 +51,7 @@
                 !themeStore.uiSettings.colorThemes.map(t=>t.name).includes(selectedTheme.name)"
                 outline slim @click="handleDeleteTheme">
             <div class="flex-center-full gap-1 whitespace-nowrap">
-                Izbriši temu
+                {{ $t('settings.theme.delete') }}
             </div>
         </ButtonsButton>
         
@@ -58,7 +59,7 @@
             :disabled="STRINGIFY(selectedTheme) == STRINGIFY(themeStore.defaultTheme)"
             outline slim @click="handleResetTheme">
             <div class="flex-center-full gap-1 whitespace-nowrap">
-                Resetiraj temu
+                {{ $t('settings.theme.reset') }}
             </div>
         </ButtonsButton>
         
@@ -69,7 +70,7 @@
                 themeStore.uiSettings.colorThemes.map(t=>t.name).includes(selectedThemeNewName))" 
             @click="themeStore.updateTheme(selectedThemeNewName)">
             <div class="flex-center-full gap-1 whitespace-nowrap">
-                Ažuriraj temu
+                {{ $t('settings.theme.update') }}
             </div>
         </ButtonsButton>
     </div>

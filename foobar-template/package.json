@@ -7,7 +7,8 @@
         "dev": "nuxt dev",
         "generate": "nuxt generate",
         "preview": "nuxt preview",
-        "postinstall": "nuxt prepare"
+        "postinstall": "nuxt prepare",
+        "i18n:check": "node scripts/i18n-check.mjs"
     },
     "dependencies": {
         "@cyhnkckali/vue3-color-picker": "git+https://github.com/azuzic/vue3-color-picker.git",
@@ -17,6 +18,7 @@
         "@jsquash/resize": "^2.1.1",
         "@nuxt/fonts": "^1.2.2",
         "@nuxt/icon": "^2.1.0",
+        "@nuxtjs/i18n": "^10.8.0",
         "@tailwindcss/vite": "^4.1.17",
         "@vueform/slider": "^2.1.10",
         "crypto-js": "^4.2.0",

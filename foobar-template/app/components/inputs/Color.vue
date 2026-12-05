@@ -193,7 +193,8 @@
 
     const { copy, copied, isSupported: canCopy } = useClipboard({ copiedDuring: 1500 });
 
-    const swatchLabel = computed(() => `${props.label || 'Boja'}: ${props.modelValue}`);
+    const { t } = useI18n();
+    const swatchLabel = computed(() => t('ui.color.swatch', { label: props.label || t('ui.color.color'), value: props.modelValue }));
 
     // Expose methods for parent components
     defineExpose({ open, close, update, calculateGadgetPosition });
@@ -262,7 +263,7 @@
 
             <!-- VALUE TEXT -->
             <input v-if="showValue && editable && !readonly && !disabled" type="text" spellcheck="false"
-                :value="draft ?? modelValue" :aria-label="`${label || 'Boja'} (vrijednost)`"
+                :value="draft ?? modelValue" :aria-label="$t('ui.color.value', { label: label || $t('ui.color.color') })"
                 class="min-w-0 flex-1 bg-transparent font-mono text-2xs opacity-75 outline-none rounded px-1 py-0.5
                     input-ring focus:ring-TBD-primary-light dark:focus:ring-TBD-primary-dark"
                 @input="draft = ($event.target as HTMLInputElement).value"
@@ -273,7 +274,7 @@
 
             <!-- COPY -->
             <button v-if="copyable && canCopy" type="button" class="flex-center shrink-0 opacity-50 hover:opacity-100 transition-150 cursor-pointer"
-                :aria-label="copied ? 'Kopirano' : 'Kopiraj vrijednost'" @click="copy(modelValue)">
+                :aria-label="copied ? $t('ui.color.copied') : $t('ui.color.copy')" @click="copy(modelValue)">
                 <Icon :name="copied ? 'tabler:check' : 'tabler:copy'" class="text-sm"/>
             </button>
         </div>
@@ -282,7 +283,7 @@
         <Teleport to="body">
             <Transition enter-active-class="transition-opacity duration-300 ease-in-out" enter-from-class="opacity-0"
                 leave-active-class="transition-opacity duration-300 ease-in-out" leave-to-class="opacity-0">
-                <div v-if="active" ref="pickerEl" role="dialog" :aria-label="`Odabir boje${label ? ': ' + label : ''}`"
+                <div v-if="active" ref="pickerEl" role="dialog" :aria-label="label ? $t('ui.color.pickerNamed', { label }) : $t('ui.color.picker')"
                     class="tbd-color-picker fixed z-10" :style="gadgetStyles">
 
                     <!-- theme variables inline on the picker root: they must beat the library's own [cp-theme] variables -->

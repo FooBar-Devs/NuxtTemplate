@@ -88,7 +88,7 @@ export function useEditorSelection(ctx: UseEditorSelectionDeps) {
     // File name shown in the image list
     const imageLabel = (image: ThemeImage, index: number) => {
         const name = image.url.split(/[?#]/)[0]?.split('/').pop();
-        return image.url && image.url !== 'transparent' && name ? decodeURIComponent(name) : `Slika ${index + 1}`;
+        return image.url && image.url !== 'transparent' && name ? decodeURIComponent(name) : translate('editor.list.image', { n: index + 1 });
     };
 
     return {

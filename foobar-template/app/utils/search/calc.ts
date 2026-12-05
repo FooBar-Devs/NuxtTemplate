@@ -100,4 +100,4 @@ export const looksLikeMath = (query: string) => {
     return /\d/.test(text) && (/[+\-*/%^×÷]/.test(text.replace(/^-/, '')) || /^[a-z]+\(/i.test(text)) && /^[\d\s.+\-*/%^()×÷,a-z]+$/i.test(text);
 };
 
-export const formatNumber = (value: number) => value.toLocaleString('hr-HR', { maximumFractionDigits: 10 });
+export const formatNumber = (value: number) => value.toLocaleString(intlLocale(), { maximumFractionDigits: 10 });

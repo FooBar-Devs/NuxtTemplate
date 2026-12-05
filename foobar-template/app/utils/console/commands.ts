@@ -1,7 +1,7 @@
 // Built-in console commands (engine.ts). Development tool: English, precise, everything scriptable.
 // "help" lists them, "help <command>" shows usage and subcommands.
 import { getActivePinia, type StoreGeneric } from 'pinia';
-import { versionHistory, APP_VERSION } from '~/utils/versionHistory';
+import { versionHistory, APP_VERSION, changeText, releaseDate } from '~/utils/versionHistory';
 
 // #region HELPERS
     const allStores = (): Map<string, StoreGeneric> =>
@@ -228,12 +228,12 @@ export function builtInConsoleCommands(): ConsoleCommand[] {
                             const store = useThemeStore();
                             const variant = variantFlag(flags);
                             const colors = store.selectedTheme.colors[variant];
-                            if (!positional.length) return table(colors.map((color) => [color.property, color.name, color.value]));
+                            if (!positional.length) return table(colors.map((color) => [color.property, colorLabel(color, variant), color.value]));
                             const query = positional[0]!;
-                            const color = colors.find((item) => item.property === query) ?? colors.find((item) => item.property.includes(query) || normalizeSearch(item.name) === normalizeSearch(query));
+                            const color = colors.find((item) => item.property === query) ?? colors.find((item) => item.property.includes(query) || [item.name, colorLabel(item, variant)].some((name) => normalizeSearch(name) === normalizeSearch(query)));
                             if (!color) throw new Error(`No colour like "${query}" in ${variant}. Try: theme color`);
                             if (flags.reset) { store.resetColor(variant, color.property); return `${color.property} reset: ${color.value}`; }
-                            if (positional.length === 1) return `${color.property} (${color.name}): ${color.value}`;
+                            if (positional.length === 1) return `${color.property} (${colorLabel(color, variant)}): ${color.value}`;
                             const value = positional.slice(1).join(' ');
                             const ok = /gradient\(/i.test(value) ? CSS.supports('background-image', value) : CSS.supports('color', value);
                             if (!ok) throw new Error(`Not a valid colour: ${value}`);
@@ -301,7 +301,7 @@ export function builtInConsoleCommands(): ConsoleCommand[] {
                 sub: [
                     { name: 'clear', description: 'Closes every visible popup.', run: () => { clearPopups(); } },
                     { name: 'history', description: 'The latest popups (default 10).', usage: '[count]', run: ({ positional }) =>
-                        popupHistory.slice(0, Number(positional[0] ?? 10)).map((popup) => `${new Date(popup.createdAt).toLocaleTimeString('hr-HR')}  ${popup.type.padEnd(7)}  ${popup.message}`).join('\n') || '(empty)' },
+                        popupHistory.slice(0, Number(positional[0] ?? 10)).map((popup) => `${new Date(popup.createdAt).toLocaleTimeString(intlLocale())}  ${popup.type.padEnd(7)}  ${popup.message}`).join('\n') || '(empty)' },
                 ],
             },
             {
@@ -368,10 +368,27 @@ export function builtInConsoleCommands(): ConsoleCommand[] {
                 name: 'routes', description: 'Lists the docs pages (and the current route).',
                 run: (_, ctx) => `current: ${ctx.router.currentRoute.value.fullPath}\n\n${table(docsItems.filter((item) => item.path).map((item) => [item.path!, item.title]))}`,
             },
+            {
+                name: 'lang', aliases: ['language'], description: 'Interface language: list, current, set.',
+                sub: [
+                    { name: 'list', description: 'All languages (* = current).', run: () =>
+                        appLocales().map((item) => `${item.code === appLocale() ? '*' : ' '} ${item.code.padEnd(4)} ${item.name.padEnd(10)} ${item.language}`).join('\n') },
+                    { name: 'current', description: 'Current language.', run: () => `${appLocale()} (${appLocaleInfo()?.name})` },
+                    {
+                        name: 'set', description: 'Switches the language (remembered in a cookie).', usage: '<code>',
+                        complete: (args) => args.length ? [] : appLocales().map((item) => item.code),
+                        run: async ({ positional }, ctx) => {
+                            const code = need(positional[0], 'lang set <code>');
+                            if (!await setAppLocale(code)) throw new Error(`Unknown language: ${code}. Try: lang list`);
+                            ctx.print(`Language: ${appLocaleInfo()?.name}`, 'success');
+                        },
+                    },
+                ],
+            },
             { name: 'reload', description: 'Reloads the page.', run: () => { location.reload(); } },
             {
                 name: 'version', description: 'App version and the latest release notes.',
-                run: () => `v${APP_VERSION} (${versionHistory[0]!.date})\n${versionHistory[0]!.changes.map((change) => `  ${change.type.padEnd(11)} ${change.text}`).join('\n')}`,
+                run: () => `v${APP_VERSION} (${releaseDate(versionHistory[0]!)})\n${versionHistory[0]!.changes.map((change) => `  ${change.type.padEnd(11)} ${changeText(change)}`).join('\n')}`,
             },
             {
                 name: 'commands', description: 'Lists the app commands (runner actions); filter with a query.', usage: '[query]',
@@ -380,7 +397,7 @@ export function builtInConsoleCommands(): ConsoleCommand[] {
                         .map((command) => ({ command, score: raw ? fuzzyScore(raw, [commandTitle(command), command.id, ...(command.keywords ?? [])]) : 0 }))
                         .filter((item) => item.score >= 0)
                         .sort((a, b) => b.score - a.score);
-                    return table(list.map(({ command }) => [command.id, command.group, commandTitle(command)])) || '(no match)';
+                    return table(list.map(({ command }) => [command.id, commandGroup(command), commandTitle(command)])) || '(no match)';
                 },
             },
             {

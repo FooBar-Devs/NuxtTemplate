@@ -2,14 +2,14 @@ declare global {
 	// one line of a release in the version history dialog
 	type VersionChange = {
 		type: 'new' | 'fix' | 'improvement';
-		text: string;
+		text: string | ({ hr: string } & Partial<Record<'en', string>>); // Croatian required, other languages fall back to it
 		dev?: boolean;   // only shown in development builds (default false)
 	};
 
-	// a release: version number, month (as shown), changes
+	// a release: version number, month, changes
 	type VersionEntry = {
 		version: string;
-		date: string;
+		date: string;       // 'YYYY-MM', formatted for the current language (releaseDate)
 		changes: VersionChange[];
 	};
 }

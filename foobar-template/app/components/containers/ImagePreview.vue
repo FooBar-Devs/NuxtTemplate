@@ -279,10 +279,11 @@
         handlers.onPointerUp(event);
     }
 
+    const { t } = useI18n();
     const ariaLabel = computed(() => {
         if (!isInteractive.value) return undefined;
-        const name = props.alt || 'Slika';
-        return props.fullscreen ? `${name} - otvori na cijelom zaslonu` : `${name} - zumiranje`;
+        const name = props.alt || t('ui.image.image');
+        return props.fullscreen ? t('ui.image.labelFullscreen', { name }) : t('ui.image.labelZoom', { name });
     });
 
     // Expose methods for parent components
@@ -363,7 +364,7 @@
             </span>
 
             <!-- slider handle -->
-            <div role="slider" tabindex="0" aria-label="Usporedba slika" aria-valuemin="0" aria-valuemax="100"
+            <div role="slider" tabindex="0" :aria-label="$t('ui.image.compare')" aria-valuemin="0" aria-valuemax="100"
                 :aria-valuenow="Math.round(comparePosition)" @keydown="onCompareKeydown"
                 class="absolute flex flex-col items-center h-full -translate-x-1/2 py-px
                     focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-offset-2 focus-visible:[&>span]:ring-TBD-primary-light dark:focus-visible:[&>span]:ring-TBD-primary-dark"
@@ -394,17 +395,17 @@
                 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
             @pointerdown.stop @dblclick.stop @click.stop>
             <template v-if="canZoom && zoomControls">
-                <ButtonsButton slim icon outline color="neutral" aria-label="Umanji" v-tip="'Umanji (-)'" :disabled="zoom <= minZoom" @click="zoomOut">
+                <ButtonsButton slim icon outline color="neutral" :aria-label="$t('ui.image.zoomOut')" v-tip="`${$t('ui.image.zoomOut')} (-)`" :disabled="zoom <= minZoom" @click="zoomOut">
                     <Icon name="tabler:minus" class="text-sm"/>
                 </ButtonsButton>
-                <ButtonsButton slim color="neutral" class="px-2! tabular-nums" aria-label="Vrati zoom" v-tip="'Vrati na prilagođeno (0)'" @click="reset">
+                <ButtonsButton slim color="neutral" class="px-2! tabular-nums" :aria-label="$t('ui.image.resetZoom')" v-tip="`${$t('ui.image.fit')} (0)`" @click="reset">
                     {{ Math.round(zoom * 100) }}%
                 </ButtonsButton>
-                <ButtonsButton slim icon outline color="neutral" aria-label="Uvećaj" v-tip="'Uvećaj (+)'" :disabled="zoom >= maxZoom" @click="zoomIn">
+                <ButtonsButton slim icon outline color="neutral" :aria-label="$t('ui.image.zoomIn')" v-tip="`${$t('ui.image.zoomIn')} (+)`" :disabled="zoom >= maxZoom" @click="zoomIn">
                     <Icon name="tabler:plus" class="text-sm"/>
                 </ButtonsButton>
             </template>
-            <ButtonsButton v-if="fullscreen" slim icon outline color="primary" aria-label="Cijeli zaslon" v-tip="'Otvori na cijelom zaslonu'" @click="openLightbox">
+            <ButtonsButton v-if="fullscreen" slim icon outline color="primary" :aria-label="$t('ui.image.fullscreen')" v-tip="$t('ui.image.openFullscreen')" @click="openLightbox">
                 <Icon name="tabler:arrows-maximize" class="text-sm"/>
             </ButtonsButton>
         </div>

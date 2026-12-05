@@ -47,11 +47,11 @@ export function useEditorLayers(ctx: UseEditorLayersDeps) {
         const rotateValue = getCssValue(d, 'rotate');
         const blurMatch = getCssValue(d, 'filter').match(/blur\(\s*([\d.]+px)\s*\)/);
         const blendValue = getCssValue(d, 'mix-blend-mode');
-        if (opacityValue) tags.push(`prozirnost ${opacityValue}`);
+        if (opacityValue) tags.push(translate('editor.list.opacityTag', { value: opacityValue }));
         if (rotateValue) tags.push(`↻ ${rotateValue}`);
         if (blurMatch) tags.push(`blur ${blurMatch[1]}`);
         if (blendValue) tags.push(blendValue);
-        if (image.url === 'transparent' || /url\(/.test(getCssValue(d, 'background'))) tags.push('pozadina');
+        if (image.url === 'transparent' || /url\(/.test(getCssValue(d, 'background'))) tags.push(translate('editor.list.backgroundTag'));
         return {
             z: getCssValue(d, 'z-index') || 'auto',
             size: `${getCssValue(d, 'width') || 'auto'} × ${getCssValue(d, 'height') || 'auto'}`,

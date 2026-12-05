@@ -281,7 +281,7 @@
                 <div ref="inputRef" @focusout="setShow(false)" @mousedown.prevent="toggleFromInput"
                     role="combobox" :aria-expanded="show" :aria-controls="`${name}-list`"
                     :style="{ height: rowHeight + 'px' }"
-                    class="relative px-2.5 flex-center-full overflow-hidden transition-300 cursor-pointer rounded-md"
+                    class="relative px-2.5 flex-center-full overflow-hidden transition-300 cursor-pointer rounded-md backdrop-blur-sm"
                     :class="[
                         inputClass,
                         slim ? 'gap-1 pl-2' : 'gap-3',

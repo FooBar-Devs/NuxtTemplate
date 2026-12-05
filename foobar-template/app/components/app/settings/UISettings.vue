@@ -1,5 +1,9 @@
 <script setup lang="ts">
     const themeStore = useThemeStore();
+    const { locale, locales, setLocale } = useI18n();
+
+    // one tab per language, each named in its own language
+    const languageTabs = computed(() => locales.value.map((item) => ({ value: item.code, label: item.name ?? item.code })));
 
     debouncedWatch(
         () => themeStore.uiSettings.radiusSize, async () => {
@@ -12,15 +16,29 @@
     <div class="px-4 flex">
 
         <div class="grow flex flex-col pr-1 gap-1">
-            <p class="font-bold text-lg">
-                BRZE AKCIJE:
-            </p>
 
-            <InputsCheckBox slim v-model="themeStore.uiSettings.showQuickActionsOnHover"
-                label="Prikaži brze akcije tek kad je miš iznad njih" name="showQuickActionsOnHover"/>
+            <div class="grid grid-cols-2">
+                <div class="grow flex flex-col pr-1 gap-1">
+                    <p class="font-bold text-lg uppercase">
+                        {{ $t('language.title') }}:
+                    </p>
 
-            <InputsCheckBox slim v-model="themeStore.uiSettings.showThemeButton"
-                label="Prikaži gumb za sljedeću temu" name="showThemeButton"/>
+                    <ButtonsTabs :model-value="locale" :tabs="languageTabs" slim :label="$t('language.title')" class="w-fit mb-1"
+                        @update:model-value="(code) => setLocale(code as typeof locale)"/>
+                </div>
+
+                <div class="grow flex flex-col pr-1 gap-1">
+                    <p class="font-bold text-lg mt-2">
+                        BRZE AKCIJE:
+                    </p>
+
+                    <InputsCheckBox slim v-model="themeStore.uiSettings.showQuickActionsOnHover"
+                        label="Prikaži brze akcije tek kad je miš iznad njih" name="showQuickActionsOnHover"/>
+
+                    <InputsCheckBox slim v-model="themeStore.uiSettings.showThemeButton"
+                        label="Prikaži gumb za sljedeću temu" name="showThemeButton"/>
+                </div>
+            </div>
 
             <p class="font-bold text-lg mt-2">
                 EFEKTI:

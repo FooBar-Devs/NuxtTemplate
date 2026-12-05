@@ -141,7 +141,7 @@
 
 <template>
     <Transition name="tutorial">
-        <div v-if="tutorial.active" class="tutorial-layer fixed inset-0 z-2500 pointer-events-none">
+        <div v-if="tutorial.active" class="tutorial-layer fixed inset-0 z-9000 pointer-events-none">
 
             <!-- click blocker (a hole over the target on interactive steps) -->
             <div class="absolute inset-0 pointer-events-auto" :style="{ clipPath: blockerClip }"/>
@@ -175,14 +175,14 @@
                 <!-- HEADER: step and progress, close -->
                 <div class="flex items-center gap-2 mb-2 pr-7">
                     <span class="text-xs font-semibold uppercase tracking-wider text-TBD-primary-light dark:text-TBD-primary-dark">
-                        Korak {{ tutorial.index + 1 }} od {{ tutorial.total }}
+                        {{ $t('tutorial.step', { n: tutorial.index + 1, total: tutorial.total }) }}
                     </span>
                     <span class="flex gap-1" aria-hidden="true">
                         <span v-for="i in tutorial.total" :key="i" class="h-1 rounded-full transition-all duration-300"
                             :class="i - 1 === tutorial.index ? 'w-3 bg-TBD-primary-light dark:bg-TBD-primary-dark' : 'w-1 bg-TBD-text-dark/25 dark:bg-TBD-text-light/25'"/>
                     </span>
                 </div>
-                <button type="button" aria-label="Završi obilazak" v-tip="'Završi obilazak (Esc)'"
+                <button type="button"   :aria-label="$t('tutorial.end')" v-tip="`${$t('tutorial.end')} (Esc)`"
                     class="absolute top-3 right-3 flex-center size-7 rounded-md cursor-pointer opacity-60 transition-300
                         hover:opacity-100 hover:bg-TBD-bg-dark/10 dark:hover:bg-TBD-bg-light/10
                         focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-TBD-primary-light dark:focus-visible:outline-TBD-primary-dark"
@@ -202,12 +202,12 @@
                 <!-- ACTIONS -->
                 <div class="flex items-center gap-2">
                     <button v-if="!isLast" type="button" class="text-xs opacity-60 hover:opacity-100 hover:underline cursor-pointer mr-auto"
-                        @click="endTutorial(false)">Preskoči</button>
+                        @click="endTutorial(false)">{{ $t('tutorial.skip') }}</button>
                     <ButtonsButton v-if="tutorial.index > 0" slim outline color="neutral" :class="isLast && 'mr-auto'" @click="prevStep">
-                        Natrag
+                        {{ $t('common.back') }}
                     </ButtonsButton>
                     <ButtonsButton ref="nextButton" slim :class="isLast && tutorial.index === 0 && 'ml-auto'" @click="nextStep">
-                        {{ isLast ? 'Završi' : 'Sljedeće' }}
+                        {{ isLast ? $t('tutorial.finish') : $t('tutorial.next') }}
                     </ButtonsButton>
                 </div>
             </div>

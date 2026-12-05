@@ -5,6 +5,8 @@ export const popupType = {
     info: 'info' as T_PopupTypes,
 };
 
+// a message ready to push: the text is read here (message getters translate into the current language)
 export function getMessage(messageType: T_MessageType, ...args: any[]): T_Message {
-    return typeof messageType === 'function' ? messageType(...args) : messageType;
+    const message = typeof messageType === 'function' ? messageType(...args) : messageType;
+    return { type: message.type, message: message.message };
 }

@@ -71,9 +71,10 @@
     const nearLimit = computed(() => props.maxlength > 0 && props.warnAt >= 0 && valueLength.value > props.maxlength * props.warnAt);
     const atLimit = computed(() => props.maxlength > 0 && valueLength.value >= props.maxlength);
 
+    const { t } = useI18n();
     // screen reader message, only changes when a threshold is crossed (not on every keystroke)
     const limitMessage = computed(() =>
-        atLimit.value ? 'Dosegnut je maksimalan broj znakova.' : nearLimit.value ? 'Blizu maksimalnog broja znakova.' : ''
+        atLimit.value ? t('ui.textarea.atLimit') : nearLimit.value ? t('ui.textarea.nearLimit') : ''
     );
 
     // Handles native textarea input event (also called on compositionend)
@@ -210,7 +211,7 @@
         <template #input>
             <div class="relative">
                 <div ref="boxRef" @click="inputField?.focus()"
-                    class="relative flex rounded-md rounded-br-none overflow-hidden outline-none transition-colors duration-300 scrollbar-none"
+                    class="relative flex rounded-md rounded-br-none overflow-hidden outline-none transition-colors duration-300 scrollbar-none backdrop-blur-sm"
                     :class="[
                         // manual resizing only without autoGrow
                         autoGrow ? 'resize-none' : 'resize-y',

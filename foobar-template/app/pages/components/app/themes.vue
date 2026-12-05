@@ -147,7 +147,7 @@ export const defaultColorThemes = [defaultColorTheme, ..., oceanTheme];`,
                     <div v-for="color in currentColors" :key="color.property" class="flex items-center gap-2 text-xs min-w-0">
                         <span class="size-6 shrink-0 rounded border border-TBD-bg-dark/20 dark:border-TBD-bg-light/20" :style="{ background: color.value }"/>
                         <span class="flex flex-col min-w-0">
-                            <span class="font-semibold truncate">{{ color.name }}</span>
+                            <span class="font-semibold truncate">{{ colorLabel(color, variant) }}</span>
                             <span class="font-mono opacity-60 truncate">{{ color.property }}</span>
                         </span>
                     </div>

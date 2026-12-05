@@ -1,15 +1,15 @@
 <script lang="ts">
     // icon and colour per change type (module-level: built once)
-    const CHANGE_STYLE: Record<VersionChange['type'], { icon: string; color: string; label: string }> = {
-        new:         { icon: 'tabler:circle-plus',       color: 'text-TBD-confirm-dark dark:text-TBD-confirm-light', label: 'Novo' },
-        fix:         { icon: 'tabler:bug',       color: 'text-TBD-error-dark dark:text-TBD-error-light',     label: 'Ispravak' },
-        improvement: { icon: 'tabler:circle-arrow-up',  color: 'text-TBD-primary-light dark:text-TBD-primary-dark', label: 'Poboljšanje' },
+    const CHANGE_STYLE: Record<VersionChange['type'], { icon: string; color: string }> = {
+        new:         { icon: 'tabler:circle-plus',       color: 'text-TBD-confirm-dark dark:text-TBD-confirm-light' },
+        fix:         { icon: 'tabler:bug',       color: 'text-TBD-error-dark dark:text-TBD-error-light' },
+        improvement: { icon: 'tabler:circle-arrow-up',  color: 'text-TBD-primary-light dark:text-TBD-primary-dark' },
     };
 </script>
 
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
-    import { versionHistory, APP_VERSION } from '~/utils/versionHistory';
+    import { versionHistory, APP_VERSION, changeText, releaseDate } from '~/utils/versionHistory';
 
     const { visible, close } = useVersionHistory();
 
@@ -39,9 +39,9 @@
                         <h2 id="version-history-title" class="flex items-center gap-2 font-bold">
                             <Icon name="tabler:history" aria-hidden="true"
                                 class="text-2xl text-TBD-primary-light dark:text-TBD-primary-dark"/>
-                            Pregled verzija
+                            {{ $t('versionHistory.title') }}
                         </h2>
-                        <ButtonsButton ref="closeButton" slim icon color="neutral" aria-label="Zatvori pregled verzija" @click="close">
+                        <ButtonsButton ref="closeButton" slim icon color="neutral" :aria-label="$t('actions.version.close')" @click="close">
                             <Icon name="tabler:x" class="text-lg"/>
                         </ButtonsButton>
                     </div>
@@ -53,20 +53,20 @@
 
                             <div class="flex items-center gap-2">
                                 <h3 :id="`version-${entry.version}`" class="font-bold text-sm">v{{ entry.version }}</h3>
-                                <TextMark v-if="entry.version === APP_VERSION" color="primary">trenutna</TextMark>
-                                <span class="ml-auto text-xs opacity-50">{{ entry.date }}</span>
+                                <TextMark v-if="entry.version === APP_VERSION" color="primary">{{ $t('common.current') }}</TextMark>
+                                <span class="ml-auto text-xs opacity-50">{{ releaseDate(entry) }}</span>
                             </div>
 
                             <ul class="flex flex-col gap-1.5">
-                                <li v-for="change in entry.changes" :key="change.text" class="flex items-start gap-2 text-sm"
+                                <li v-for="change in entry.changes" :key="changeText(change)" class="flex items-start gap-2 text-sm"
                                     :class="{ 'rounded-md p-1 -mx-1 bg-TBD-primary-light/10 dark:bg-TBD-primary-dark/10': change.dev }">
                                     <span class="flex-col-center gap-1 shrink-0 mt-px">
                                         <Icon :name="CHANGE_STYLE[change.type].icon" class="text-base"
-                                            :class="CHANGE_STYLE[change.type].color" :aria-label="CHANGE_STYLE[change.type].label"/>
-                                        <Icon v-if="change.dev" name="tabler:code" aria-label="Samo u razvojnoj verziji"
+                                            :class="CHANGE_STYLE[change.type].color" :aria-label="$t(`versionHistory.types.${change.type}`)"/>
+                                        <Icon v-if="change.dev" name="tabler:code" :aria-label="$t('versionHistory.devOnly')"
                                             class="text-base text-TBD-primary-light dark:text-TBD-primary-dark"/>
                                     </span>
-                                    <span class="opacity-80">{{ change.text }}</span>
+                                    <span class="opacity-80">{{ changeText(change) }}</span>
                                 </li>
                             </ul>
                         </section>

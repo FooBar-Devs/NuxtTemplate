@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { versionHistory, APP_VERSION } from '~/utils/versionHistory';
+    import { versionHistory, APP_VERSION, changeText, releaseDate } from '~/utils/versionHistory';
 
     const history = useVersionHistory();
     const latest = versionHistory[0]!;
@@ -12,19 +12,21 @@
 
         const documentedEntry = [
             { property: 'version', description: 'Semantic version; 0.x until the first stable release.', type: 'string', default: '', required: true },
-            { property: 'date', description: 'Month as shown, in Croatian (e.g. Prosinac 2026).', type: 'string', default: '', required: true },
+            { property: 'date', description: "Release month as 'YYYY-MM'; shown in the current language (Prosinac 2026 / December 2026).", type: 'string', default: '', required: true },
             { property: 'changes', description: 'The release notes.', type: 'VersionChange[]', default: '', required: true },
         ];
 
         const documentedChange = [
             { property: 'type', description: "'new' (Novo), 'improvement' (Poboljšanje) or 'fix' (Ispravak): icon and colour.", type: "'new' | 'improvement' | 'fix'", default: '', required: true },
-            { property: 'text', description: 'One line in Croatian, written for users.', type: 'string', default: '', required: true },
+            { property: 'text', description: 'One line written for users: { hr, en }, or a plain string (Croatian only). A missing language falls back to Croatian.', type: 'string | { hr: string; en?: string }', default: '', required: true },
             { property: 'dev', description: 'Shown only in development builds (marked with a code icon).', type: 'boolean', default: false, required: false },
         ];
 
         const documentedExports = [
             { property: 'versionHistory', description: 'All releases, newest first (utils/versionHistory.ts).', type: 'VersionEntry[]', default: '', required: false },
             { property: 'APP_VERSION', description: 'The current version: the newest entry. Shown in the quick actions and sent with bug reports.', type: 'string', default: `'${APP_VERSION}'`, required: false },
+            { property: 'changeText(change)', description: 'A change line in the current language (Croatian fallback).', type: 'string', default: '', required: false },
+            { property: 'releaseDate(entry)', description: 'The release month formatted for the current language.', type: 'string', default: '', required: false },
         ];
 
     // #endregion
@@ -43,18 +45,18 @@
         release: `// utils/versionHistory.ts: add the new release at the top
 export const versionHistory: VersionEntry[] = [
     {
-        version: '0.12.0',
-        date: 'Siječanj 2027',
+        version: '0.13.0',
+        date: '2027-01',
         changes: [
-            { type: 'new',         text: 'Višejezičnost: hrvatski i engleski' },
-            { type: 'improvement', text: 'Brže učitavanje tema' },
-            { type: 'fix',         text: 'Tamna tema koristi boju Pozadina' },
-            { type: 'fix',         text: 'Interni zapisnik grešaka', dev: true },   // development builds only
+            { type: 'new',         text: { hr: 'Višejezičnost: hrvatski i engleski', en: 'Multiple languages: Croatian and English' } },
+            { type: 'improvement', text: { hr: 'Brže učitavanje tema', en: 'Faster theme loading' } },
+            { type: 'fix',         text: 'Tamna tema koristi boju Pozadina' },          // Croatian only: shown in every language
+            { type: 'fix',         text: { hr: 'Interni zapisnik grešaka', en: 'Internal error log' }, dev: true },   // development builds only
         ],
     },
     // ...older releases
 ];
-// APP_VERSION is now '0.12.0' everywhere`,
+// APP_VERSION is now '0.13.0' everywhere`,
     };
 </script>
 
@@ -82,7 +84,7 @@ export const versionHistory: VersionEntry[] = [
                 <template #description>The notes are for users, not a commit log.</template>
                 <ul class="flex flex-col gap-1 text-xs list-disc pl-4">
                     <li>Say what changed for the user ("Brisanje teme traži potvrdu"), not how ("refactor ThemeActions").</li>
-                    <li>One change per line, in Croatian; group a release by type: new, improvements, fixes.</li>
+                    <li>One change per line, in Croatian and (optionally) English as <b>{ hr, en }</b>; group a release by type: new, improvements, fixes.</li>
                     <li>Developer-only notes get <b>dev: true</b> and stay out of production builds; releases with nothing visible are dropped.</li>
                     <li>Bump the minor version for features, the patch version for fixes only.</li>
                 </ul>
@@ -90,8 +92,8 @@ export const versionHistory: VersionEntry[] = [
 
             <DocsArticleSection id="latest" title="Latest Release">
                 <template #description>Read from the same list the dialog uses.</template>
-                <DocsPanel icon="tabler:tag" :eyebrow="latest.date" :title="`v${latest.version}`" body-class="flex flex-col gap-1 p-4 text-xs">
-                    <p v-for="change in latest.changes.filter((c) => !c.dev)" :key="change.text"><b>{{ change.type }}</b> · {{ change.text }}</p>
+                <DocsPanel icon="tabler:tag" :eyebrow="releaseDate(latest)" :title="`v${latest.version}`" body-class="flex flex-col gap-1 p-4 text-xs">
+                    <p v-for="change in latest.changes.filter((c) => !c.dev)" :key="changeText(change)"><b>{{ change.type }}</b> · {{ changeText(change) }}</p>
                 </DocsPanel>
             </DocsArticleSection>
 

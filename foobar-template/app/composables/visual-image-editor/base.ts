@@ -29,12 +29,12 @@ export function createEditorBase(props: Readonly<VisualImageEditorProps>, open: 
     // example image for the object-fit previews (portrait, so every mode looks different in a 4:3 frame)
     const FIT_PREVIEW_IMAGE = 'https://upload.wikimedia.org/wikipedia/sco/7/70/Bob_at_Easel.jpg?utm_source=sco.wikipedia.org&utm_campaign=imageinfo&utm_content=original';
 
-    // object-fit options shown as previews (fill is the browser default)
-    const FIT_MODES = [
-        { value: 'cover',      label: 'Pokrij' },
-        { value: 'contain',    label: 'Sadrži' },
-        { value: 'fill',       label: 'Rastegni' }
-    ];
+    // object-fit options shown as previews (fill is the browser default); label is a getter, so it is translated
+    // (and tracked) when the panel renders
+    const FIT_MODES = (['cover', 'contain', 'fill'] as const).map((value) => ({
+        value,
+        get label() { return translate(`editor.props.fitModes.${value}`); },
+    }));
 
     // view zoom & pan and the aspect lock (shared by selection, stage, dragging and the size inputs)
     const zoom = ref(1);

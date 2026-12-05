@@ -34,6 +34,29 @@ export const getThemeImagePreview = (image: ThemeImage): string => {
 // #endregion
 
 
+// #region COLOUR NAMES
+
+// a theme colour's name in the current language, from its CSS variable (the stored name is the fallback, e.g. for
+// unknown variables in imported themes). Text colours depend on the variant: in light mode text-dark is the text on
+// the background and text-light the text on primary; in dark mode the other way round.
+export function colorLabel(color: RootColor, variant: ThemeVariant): string {
+    const base = color.property.replace(/^--color-TBD-/, '');
+    const plain = base.replace(/-(light|dark)$/, '');
+    if (plain === 'text') {
+        const onBackground = (variant === 'light') === base.endsWith('-dark');
+        return translate(onBackground ? 'themes.colors.textOnBg' : 'themes.colors.textOnPrimary');
+    }
+    const names = {
+        'bg-gradient': 'background', bg: 'secondBackground', primary: 'primary', secondary: 'secondary', confirm: 'confirm',
+        warning: 'warning', error: 'error', thumb: 'scrollbar', thumbhover: 'scrollbarHover',
+    } as const;
+    const name = names[plain as keyof typeof names];
+    return name ? translate(`themes.colors.${name}`) : color.name;
+}
+
+// #endregion
+
+
 // #region APPLYING TO THE DOCUMENT
 
 // writes a variant's colours (incl. scrollbar thumb) and the radius scale to :root and sets the mode. The dark class

@@ -11,7 +11,7 @@
 </script>
 
 <template>
-    <section aria-label="Obavijesti"
+    <section :aria-label="$t('popups.region')"
         class="group/popups fixed bottom-4 left-4 z-10000 flex flex-col items-start max-w-[min(36rem,calc(100vw-2rem))] pointer-events-none"
         @mouseenter="hovered = true" @mouseleave="hovered = false" @focusin="focused = true" @focusout="onFocusOut">
 

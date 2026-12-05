@@ -1,5 +1,6 @@
 <!-- Shown until the app's JavaScript has loaded (ssr: false renders nothing before that). It applies the saved theme
-     (themeStore in localStorage) right away, so dark mode does not flash white and the app starts in its own colours. -->
+     (themeStore in localStorage) and language (foobar-locale cookie) right away, so dark mode does not flash white and
+     the app starts in its own colours. A new language needs a line in `labels` below. -->
 <div id="spa-loading" class="spa-loading" role="status" aria-label="Učitavanje">
     <div class="spa-loading-brand">
         <!-- same artwork as components/Logo.vue, coloured through --logo-primary / --logo-text -->
@@ -27,6 +28,15 @@
         root.style.colorScheme = dark ? 'dark' : 'light';
         // painted on the loader itself (removed when the app mounts), not on <html>, so later theme changes are not overridden
         document.getElementById('spa-loading').style.backgroundColor = bg;
+
+        // language: the cookie @nuxtjs/i18n keeps (foobar-locale), else the browser's, as the app will pick it
+        var labels = { hr: ['hr-HR', 'Učitavanje'], en: ['en-US', 'Loading'] };
+        var match = document.cookie.match(/(?:^|; )foobar-locale=([^;]*)/);
+        var code = match ? decodeURIComponent(match[1]) : (navigator.language || '').slice(0, 2).toLowerCase();
+        var language = labels[code] || labels.hr;
+        root.lang = language[0];
+        document.getElementById('spa-loading').setAttribute('aria-label', language[1]);
+
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', bg);
     })();

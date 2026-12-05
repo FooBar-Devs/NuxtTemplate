@@ -83,7 +83,7 @@
                 <iframe v-if="previewSrc" ref="previewFrame" :src="previewSrc"
                     class="absolute inset-0 z-0 wh-full border-0 bg-transparent pointer-events-none transition-opacity duration-500"
                     :class="previewReady ? 'opacity-100' : 'opacity-0'"
-                    tabindex="-1" aria-hidden="true" title="Pregled aplikacije"/>
+                    tabindex="-1" aria-hidden="true" :title="$t('editor.stage.preview')"/>
 
                 <!-- dims everything outside the screen -->
                 <div class="absolute inset-0 pointer-events-none ring-1 ring-TBD-primary-light/50 dark:ring-TBD-primary-dark/50"
@@ -120,7 +120,7 @@
                 <div class="absolute left-1/2 -top-7 h-7 w-px bg-TBD-primary-light dark:bg-TBD-primary-dark"/>
                 <div class="absolute left-1/2 -top-9 size-4 -translate-x-1/2 rounded-full pointer-events-auto cursor-grab
                     bg-TBD-bg-light dark:bg-TBD-bg-dark border-2 border-TBD-primary-light dark:border-TBD-primary-dark"
-                    v-tip="'Rotiraj (Shift = 15°)'"
+                    v-tip="$t('editor.stage.rotate')"
                     @pointerdown="startDrag($event, 'rotate')"/>
 
                 <!-- resize handles -->
@@ -138,7 +138,7 @@
         <div v-if="readout" class="absolute bottom-3 px-3 py-1 rounded-full text-xs font-mono whitespace-nowrap -translate-x-1/2
             bg-TBD-bg-light/90 dark:bg-TBD-bg-dark/90 shadow-dark dark:shadow-light pointer-events-none"
             :style="{ left: viewInsets.left + freeArea.width / 2 + 'px' }">
-            X {{ readout.x }}% · Y {{ readout.y }}% · Š {{ readout.w }}% · V {{ readout.h }}% · {{ rotation }}°
+            {{ $t('editor.stage.readout', { x: readout.x, y: readout.y, w: readout.w, h: readout.h, rotation }) }}
         </div>
     </div>
 </template>

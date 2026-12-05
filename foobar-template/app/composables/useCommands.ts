@@ -2,9 +2,10 @@
 // The built-ins are in utils/commands.ts; pages and components can add their own while they are mounted:
 //
 //     const unregister = registerAppCommands([
-//         { id: 'editor.save', title: 'Spremi', icon: 'tabler:device-floppy', group: 'Uređivač', run: save },
+//         { id: 'editor.save', title: () => t('editor.save'), icon: 'tabler:device-floppy', group: () => t('editor.title'), run: save },
 //     ]);
 //     onUnmounted(unregister);
+// User-facing texts are functions (title, subtitle, group), so they follow a language switch.
 type Router = ReturnType<typeof useRouter>;
 
 export interface AppCommandContext {
@@ -13,10 +14,10 @@ export interface AppCommandContext {
 
 export interface AppCommand {
     id: string;                         // unique, also for "run <id>" in the console
-    title: string | (() => string);     // a function for state-dependent titles ("Otvori" / "Zatvori postavke")
+    title: string | (() => string);     // a function for translated or state-dependent titles ("Otvori" / "Zatvori postavke")
     subtitle?: string | (() => string);
     icon: string;                       // tabler:*
-    group: string;                      // section in the runner
+    group: string | (() => string);     // section in the runner
     keywords?: string[];                // extra search words (synonyms, English)
     shortcut?: string;                  // shown as a hint, e.g. 'Ctrl+K'
     when?: () => boolean;               // only listed when this returns true
@@ -42,6 +43,7 @@ export function appCommandList(): AppCommand[] {
 
 export const commandTitle = (command: AppCommand) => typeof command.title === 'function' ? command.title() : command.title;
 export const commandSubtitle = (command: AppCommand) => typeof command.subtitle === 'function' ? command.subtitle() : command.subtitle;
+export const commandGroup = (command: AppCommand) => typeof command.group === 'function' ? command.group() : command.group;
 
 export async function runAppCommand(id: string, ctx: AppCommandContext) {
     const command = appCommandList().find((item) => item.id === id);

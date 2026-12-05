@@ -207,7 +207,7 @@
         <Transition enter-active-class="transition-opacity duration-200" enter-from-class="opacity-0"
             leave-active-class="transition-opacity duration-200" leave-to-class="opacity-0">
 
-            <div v-if="open" ref="overlayRef" role="dialog" aria-modal="true" :aria-label="alt || name || 'Slika'"
+            <div v-if="open" ref="overlayRef" role="dialog" aria-modal="true" :aria-label="alt || name || $t('ui.image.image')"
                 class="fixed inset-0 z-500 flex flex-col select-none backdrop-blur-md
                     bg-TBD-bg-light/90 dark:bg-TBD-bg-dark/90 text-TBD-text-dark dark:text-TBD-text-light"
                 @keydown="onKeydown">
@@ -223,29 +223,29 @@
                     <!-- TOOLBAR -->
                     <div class="flex flex-wrap grow justify-center items-center gap-1 px-3 py-2">
                         <!-- zoom -->
-                        <ButtonsButton slim icon outline color="neutral" :disabled="zoom <= minZoom" v-tip="'Umanji (−)'" @click="zoomOut">
+                        <ButtonsButton slim icon outline color="neutral" :disabled="zoom <= minZoom" :aria-label="$t('ui.image.zoomOut')" v-tip="`${$t('ui.image.zoomOut')} (−)`" @click="zoomOut">
                             <Icon name="tabler:zoom-out" class="text-base"/>
                         </ButtonsButton>
-                        <ButtonsButton slim outline color="neutral" class="tabular-nums w-14" v-tip="'Vrati na prilagođeno (0)'" @click="reset">
+                        <ButtonsButton slim outline color="neutral" class="tabular-nums w-14" :aria-label="$t('ui.image.fit')" v-tip="`${$t('ui.image.fit')} (0)`" @click="reset">
                             {{ Math.round(zoom * 100) }}%
                         </ButtonsButton>
-                        <ButtonsButton slim icon outline color="neutral" :disabled="zoom >= maxZoom" v-tip="'Uvećaj (+)'" @click="zoomIn">
+                        <ButtonsButton slim icon outline color="neutral" :disabled="zoom >= maxZoom" :aria-label="$t('ui.image.zoomIn')" v-tip="`${$t('ui.image.zoomIn')} (+)`" @click="zoomIn">
                             <Icon name="tabler:zoom-in" class="text-base"/>
                         </ButtonsButton>
 
                         <span class="w-px h-5 mx-1 bg-TBD-text-dark/20 dark:bg-TBD-text-light/20"/>
 
                         <!-- rotate / flip -->
-                        <ButtonsButton slim icon outline color="neutral" v-tip="'Rotiraj 90° ulijevo'" @click="rotation -= 90">
+                        <ButtonsButton slim icon outline color="neutral" :aria-label="$t('ui.image.rotateLeft')" v-tip="$t('ui.image.rotateLeft')" @click="rotation -= 90">
                             <Icon name="tabler:rotate" class="text-base"/>
                         </ButtonsButton>
-                        <ButtonsButton slim icon outline color="neutral" v-tip="'Rotiraj 90° udesno'" @click="rotation += 90">
+                        <ButtonsButton slim icon outline color="neutral" :aria-label="$t('ui.image.rotateRight')" v-tip="$t('ui.image.rotateRight')" @click="rotation += 90">
                             <Icon name="tabler:rotate-clockwise" class="text-base"/>
                         </ButtonsButton>
-                        <ButtonsButton slim icon :outline="!flipX" color="neutral" :aria-pressed="flipX" v-tip="'Zrcali vodoravno'" @click="flipX = !flipX">
+                        <ButtonsButton slim icon :outline="!flipX" color="neutral" :aria-pressed="flipX" :aria-label="$t('ui.image.flipX')" v-tip="$t('ui.image.flipX')" @click="flipX = !flipX">
                             <Icon name="tabler:flip-vertical" class="text-base"/>
                         </ButtonsButton>
-                        <ButtonsButton slim icon :outline="!flipY" color="neutral" :aria-pressed="flipY" v-tip="'Zrcali okomito'" @click="flipY = !flipY">
+                        <ButtonsButton slim icon :outline="!flipY" color="neutral" :aria-pressed="flipY" :aria-label="$t('ui.image.flipY')" v-tip="$t('ui.image.flipY')" @click="flipY = !flipY">
                             <Icon name="tabler:flip-horizontal" class="text-base"/>
                         </ButtonsButton>
 
@@ -253,13 +253,13 @@
 
                         <!-- view -->
                         <div class="flex items-center gap-3 px-1">
-                            <InputsCheckBox v-model="checkerboard" toggle slim name="lightboxCheckerboard" label="Pozadinska šahovnica"/>
+                            <InputsCheckBox v-model="checkerboard" toggle slim name="lightboxCheckerboard" :label="$t('ui.image.checkerboard')"/>
                         </div>
                         <div class="flex items-center gap-3 px-1">
-                            <InputsCheckBox v-model="sharpModel" toggle slim name="lightboxSharpPixels" label="Oštri pikseli"/>
+                            <InputsCheckBox v-model="sharpModel" toggle slim name="lightboxSharpPixels" :label="$t('ui.image.sharp')"/>
                         </div>
                         <div class="flex items-center gap-3 px-1">
-                            <InputsCheckBox v-model="gridModel" toggle slim name="lightboxPixelGrid" label="Mreža piksela"
+                            <InputsCheckBox v-model="gridModel" toggle slim name="lightboxPixelGrid" :label="$t('ui.image.grid')"
                                 :disabled="gridTooLarge" :indeterminate="gridTooLarge"/>
                         </div>
 
@@ -267,22 +267,22 @@
 
                         <!-- export -->
                         <ButtonsButton slim outline :color="copyState === 'fail' ? 'error' : copyState === 'done' ? 'confirm' : 'neutral'"
-                            v-tip="'Kopiraj sliku u međuspremnik'" @click="copy">
+                            v-tip="$t('ui.image.copyTip')" @click="copy">
                             <Icon :name="copyState === 'done' ? 'tabler:check' : copyState === 'fail' ? 'tabler:x' : 'tabler:copy'" class="text-base mr-1"/>
-                            {{ copyState === 'done' ? 'Kopirano' : copyState === 'fail' ? 'Neuspjelo' : 'Kopiraj' }}
+                            {{ copyState === 'done' ? $t('ui.image.copied') : copyState === 'fail' ? $t('ui.image.copyFailed') : $t('ui.image.copy') }}
                         </ButtonsButton>
                         <ButtonsButton slim outline color="neutral" :href="src" target="_blank" :underline="false" :download="name"
-                            rel="noopener" v-tip="'Preuzmi sliku'">
-                            <Icon name="tabler:download" class="text-base mr-1"/> Preuzmi
+                            rel="noopener" v-tip="$t('ui.image.downloadTip')">
+                            <Icon name="tabler:download" class="text-base mr-1"/> {{ $t('ui.image.download') }}
                         </ButtonsButton>
-                        <ButtonsButton v-if="fullscreenSupported" slim outline color="neutral" v-tip="'Preglednik preko cijelog zaslona'" @click="toggleFullscreen">
+                        <ButtonsButton v-if="fullscreenSupported" slim outline color="neutral" v-tip="$t('ui.image.fullscreenTip')" @click="toggleFullscreen">
                             <Icon :name="isFullscreen ? 'tabler:minimize' : 'tabler:maximize'" class="text-base mr-1"/>
-                            {{ isFullscreen ? 'Izađi' : 'Cijeli zaslon' }}
+                            {{ isFullscreen ? $t('ui.image.exitFullscreen') : $t('ui.image.fullscreen') }}
                         </ButtonsButton>
                     </div>
 
                     <ButtonsButton ref="closeRef" slim color="error" class="ml-auto" @click="close">
-                        <Icon name="tabler:x" class="text-base mr-1"/> Zatvori
+                        <Icon name="tabler:x" class="text-base mr-1"/> {{ $t('common.close') }}
                     </ButtonsButton>
                 </div>
 
@@ -311,19 +311,19 @@
                     </div>
 
                     <div v-if="failed" class="absolute inset-px flex-center flex-col gap-2 text-sm opacity-70 pointer-events-none">
-                        <Icon name="tabler:photo-off" class="text-4xl"/> Slika se ne može učitati
+                        <Icon name="tabler:photo-off" class="text-4xl"/> {{ $t('ui.image.loadFailed') }}
                     </div>
 
 
                     <!-- PREV / NEXT -->
                     <template v-if="count > 1">
                         <ButtonsButton icon outline color="neutral" class="absolute! left-3 top-1/2 -translate-y-1/2 backdrop-blur-sm"
-                            aria-label="Prethodna slika" @click.stop="go(-1)" @pointerdown.stop>
+                            :aria-label="$t('ui.image.prev')" @click.stop="go(-1)" @pointerdown.stop>
                             <Icon name="tabler:chevron-left" class="text-2xl"/>
                         </ButtonsButton>
                         <ButtonsButton icon outline color="neutral" 
                             class="absolute! right-3 top-1/2 -translate-y-1/2 backdrop-blur-sm bg-TBD-bg-light/75 dark:bg-TBD-bg-dark/75"
-                            aria-label="Sljedeća slika" @click.stop="go(1)" @pointerdown.stop>
+                            :aria-label="$t('ui.image.next')" @click.stop="go(1)" @pointerdown.stop>
                             <Icon name="tabler:chevron-right" class="text-2xl"/>
                         </ButtonsButton>
                     </template>
@@ -332,7 +332,7 @@
                 <!-- THUMBNAILS -->
                 <div v-if="count > 1" class="flex justify-center gap-2 p-3 overflow-x-auto">
                     <button v-for="(image, i) in images" :key="image + i" type="button"
-                        :aria-label="`Slika ${i + 1}`" :aria-current="i === current ? 'true' : undefined" v-tip="imageNameFromSrc(image)"
+                        :aria-label="$t('ui.image.imageN', { n: i + 1 })" :aria-current="i === current ? 'true' : undefined" v-tip="imageNameFromSrc(image)"
                         class="shrink-0 size-14 rounded-md overflow-hidden ring-2 transition-150 cursor-pointer outline-none
                             focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
                         :class="i === current

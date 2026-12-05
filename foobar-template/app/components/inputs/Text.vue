@@ -107,7 +107,7 @@
         <!-- INPUT SLOT -->
         <template #input>
             <div @click="inputField?.focus()"
-                class="relative flex-center pr-0.5 rounded-md overflow-hidden outline-none transition-300"
+                class="relative flex-center pr-0.5 rounded-md overflow-hidden outline-none transition-300 backdrop-blur-sm"
                 :class="[
                     slim ? 'h-7 gap-1.5 pl-1.5': 'h-12 gap-2 pl-3',
 
@@ -156,7 +156,7 @@
 
                 <!-- CLEAR BUTTON -->
                 <button v-if="clearable && hasValue && !disabled && !readonly" type="button" tabindex="-1"
-                    aria-label="Očisti" @click.stop="clear"
+                    :aria-label="$t('ui.text.clear')" @click.stop="clear"
                     class="flex-center shrink-0 opacity-50 hover:opacity-100 transition-300 cursor-pointer"
                     :class="slim ? 'text-base mr-1' : 'text-xl mr-2'">
                     <Icon name="tabler:x"/>

@@ -27,20 +27,20 @@
         <ContainersBlock class="absolute top-1.5 flex items-center gap-3 px-3 py-1.5
             bg-TBD-bg-light/75 dark:bg-TBD-bg-dark/75">
 
-            <p class="font-bold text-sm whitespace-nowrap">Vizualni uređivač</p>
+            <p class="font-bold text-sm whitespace-nowrap">{{ $t('editor.title') }}</p>
 
             <!-- variant tabs -->
             <ButtonsTabs :model-value="activeVariant" @update:model-value="(variant) => selectVariant(variant as 'light' | 'dark')"
-                slim name="visualEditorVariant" label="Varijanta teme"
+                slim name="visualEditorVariant" :label="$t('editor.variant')"
                 :tabs="[
-                    { value: 'light', label: 'Svijetla tema', icon: 'tabler:sun', tip: 'Uređuj slike svijetle teme' },
-                    { value: 'dark', label: 'Tamna tema', icon: 'tabler:moon', tip: 'Uređuj slike tamne teme' },
+                    { value: 'light', label: $t('common.lightTheme'), icon: 'tabler:sun', tip: $t('editor.editLight') },
+                    { value: 'dark', label: $t('common.darkTheme'), icon: 'tabler:moon', tip: $t('editor.editDark') },
                 ]"/>
 
             <!-- help popover -->
             <div ref="infoRef" class="relative">
                 <ButtonsButton slim icon :outline="!infoOpen" :color="infoOpen ? 'primary' : 'neutral'"
-                    aria-label="Upute i prečaci" :aria-expanded="infoOpen" v-tip="'Upute i prečaci'" @click="infoOpen = !infoOpen">
+                    :aria-label="$t('editor.help')" :aria-expanded="infoOpen" v-tip="$t('editor.help')" @click="infoOpen = !infoOpen">
                     <Icon class="text-lg" name="tabler:info-circle"/>
                 </ButtonsButton>
 
@@ -50,40 +50,40 @@
 
             <!-- snapping toggle -->
             <label class="flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
-                v-tip="snapping ? 'Privlačenje uključeno (Alt ga privremeno isključuje)' : 'Privlačenje isključeno'">
-                <ButtonsToggleButton class="rounded! size-7" v-model="snapping" slim alt-animation label="Privlačenje"
+                v-tip="snapping ? $t('editor.snappingOn') : $t('editor.snappingOff')">
+                <ButtonsToggleButton class="rounded! size-7" v-model="snapping" slim alt-animation :label="$t('editor.snapping')"
                     on-icon="tabler:magnet" off-icon="tabler:magnet-off"/>
-                Privlačenje
+                {{ $t('editor.snapping') }}
             </label>
 
             <!-- zoom -->
             <div class="flex items-center gap-1">
-                <ButtonsButton slim icon outline color="neutral" aria-label="Umanji" v-tip="'Umanji (-)'" @click="zoomBy(0.8)">
+                <ButtonsButton slim icon outline color="neutral" :aria-label="$t('editor.zoomOut')" v-tip="`${$t('editor.zoomOut')} (-)`" @click="zoomBy(0.8)">
                     <Icon class="text-base" name="tabler:minus"/>
                 </ButtonsButton>
-                <ButtonsButton slim outline color="neutral" class="min-w-14 px-2! font-mono" aria-label="Prilagodi prikaz" v-tip="'Prilagodi prikaz (0)'" @click="resetView">
+                <ButtonsButton slim outline color="neutral" class="min-w-14 px-2! font-mono" :aria-label="$t('editor.fit')" v-tip="`${$t('editor.fit')} (0)`" @click="resetView">
                     {{ zoomPercent }}%
                 </ButtonsButton>
-                <ButtonsButton slim icon outline color="neutral" aria-label="Uvećaj" v-tip="'Uvećaj (+)'" @click="zoomBy(1.25)">
+                <ButtonsButton slim icon outline color="neutral" :aria-label="$t('editor.zoomIn')" v-tip="`${$t('editor.zoomIn')} (+)`" @click="zoomBy(1.25)">
                     <Icon class="text-base" name="tabler:plus"/>
                 </ButtonsButton>
-                <ButtonsButton slim icon outline color="neutral" aria-label="Prilagodi prikaz" v-tip="'Prilagodi prikaz (0)'" @click="resetView">
+                <ButtonsButton slim icon outline color="neutral" :aria-label="$t('editor.fit')" v-tip="`${$t('editor.fit')} (0)`" @click="resetView">
                     <Icon class="text-base" name="tabler:focus-2"/>
                 </ButtonsButton>
             </div>
 
             <div class="flex gap-1.5 shrink-0">
-                <ButtonsButton slim outline class="h-7! px-3! text-xs!" :disabled="!canUndo" v-tip="'Poništi (Ctrl+Z)'" @click="undo">
-                    <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:arrow-back-up"/> Poništi</span>
+                <ButtonsButton slim outline class="h-7! px-3! text-xs!" :disabled="!canUndo" v-tip="`${$t('editor.undo')} (Ctrl+Z)`" @click="undo">
+                    <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:arrow-back-up"/> {{ $t('editor.undo') }}</span>
                 </ButtonsButton>
-                <ButtonsButton slim outline class="h-7! px-3! text-xs!" :disabled="!canRedo" v-tip="'Ponovi (Ctrl+Shift+Z / Ctrl+Y)'" @click="redo">
-                    <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:arrow-forward-up"/> Ponovi</span>
+                <ButtonsButton slim outline class="h-7! px-3! text-xs!" :disabled="!canRedo" v-tip="`${$t('editor.redo')} (Ctrl+Shift+Z / Ctrl+Y)`" @click="redo">
+                    <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:arrow-forward-up"/> {{ $t('editor.redo') }}</span>
                 </ButtonsButton>
-                <ButtonsButton slim outline color="error" class="h-7! px-4! text-xs!" v-tip="'Odbaci sve promjene i zatvori'" @click="cancel">
-                    <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:x"/> Odustani</span>
+                <ButtonsButton slim outline color="error" class="h-7! px-4! text-xs!" v-tip="$t('editor.cancelTip')" @click="cancel">
+                    <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:x"/> {{ $t('common.cancel') }}</span>
                 </ButtonsButton>
-                <ButtonsButton slim class="h-7! px-4! text-xs!" v-tip="'Spremi promjene i zatvori'" @click="open = false">
-                    <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:check"/> Gotovo</span>
+                <ButtonsButton slim class="h-7! px-4! text-xs!" v-tip="$t('editor.doneTip')" @click="open = false">
+                    <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:check"/> {{ $t('editor.done') }}</span>
                 </ButtonsButton>
             </div>
         </ContainersBlock>

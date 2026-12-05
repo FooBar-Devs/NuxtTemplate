@@ -43,9 +43,9 @@
             <!-- app content divider -->
             <div v-if="entry.kind === 'content'"
                 class="flex items-center gap-2 py-1.5 text-2xs font-bold uppercase opacity-60 select-none"
-                v-tip="'Iznad: ispred sadržaja (z > 0) · ispod: iza sadržaja (z < 0)'">
+                v-tip="$t('editor.list.contentTip')">
                 <div class="grow h-px bg-current"/>
-                <span class="whitespace-nowrap">Sadržaj aplikacije</span>
+                <span class="whitespace-nowrap">{{ $t('editor.list.content') }}</span>
                 <div class="grow h-px bg-current"/>
             </div>
 
@@ -82,13 +82,13 @@
                 <div class="flex flex-col shrink-0">
                     <button type="button" class="flex-center size-6 rounded cursor-pointer hover:bg-TBD-bg-dark/10 dark:hover:bg-TBD-bg-light/10"
                         :class="entry.image.hidden ? 'text-TBD-error-light dark:text-TBD-error-dark' : 'opacity-50 hover:opacity-100'"
-                        v-tip="entry.image.hidden ? 'Prikaži sliku' : 'Sakrij sliku'"
+                        v-tip="entry.image.hidden ? $t('editor.list.show') : $t('editor.list.hide')"
                         @click.stop="toggleFlag(entry.image, 'hidden')">
                         <Icon class="text-base" :name="entry.image.hidden ? 'tabler:eye-off' : 'tabler:eye'"/>
                     </button>
                     <button type="button" class="flex-center size-6 rounded cursor-pointer hover:bg-TBD-bg-dark/10 dark:hover:bg-TBD-bg-light/10"
                         :class="entry.image.locked ? 'text-TBD-primary-light dark:text-TBD-primary-dark' : 'opacity-50 hover:opacity-100'"
-                        v-tip="entry.image.locked ? 'Otključaj sliku' : 'Zaključaj sliku'"
+                        v-tip="entry.image.locked ? $t('editor.list.unlock') : $t('editor.list.lock')"
                         @click.stop="toggleFlag(entry.image, 'locked')">
                         <Icon class="text-base" :name="entry.image.locked ? 'tabler:lock' : 'tabler:lock-open'"/>
                     </button>
@@ -97,20 +97,20 @@
                 <!-- delete -->
                 <button type="button" class="flex-center size-6 shrink-0 rounded cursor-pointer opacity-50 transition-300
                     hover:opacity-100 hover:text-TBD-error-light dark:hover:text-TBD-error-dark hover:bg-TBD-error-light/10 dark:hover:bg-TBD-error-dark/10"
-                    v-tip="'Ukloni sliku'"
+                    v-tip="$t('editor.list.remove')"
                     @click.stop="deleteImageAt(entry.index)">
                     <Icon class="text-base" name="tabler:trash"/>
                 </button>
             </div>
         </div>
 
-        <p v-if="!images.length" class="text-xs opacity-60 py-4 text-center">Nema slika.</p>
+        <p v-if="!images.length" class="text-xs opacity-60 py-4 text-center">{{ $t('editor.list.empty') }}</p>
 
         <!-- empty space at the end is a drop target too -->
         <div class="min-h-4 grow"/>
     </div>
 
     <ButtonsButton slim class="mt-2 h-9! px-4! text-sm! shrink-0" :disabled="images.length >= MAX_IMAGES" @click="addImage">
-        <span class="flex-center gap-1.5 whitespace-nowrap"><Icon class="text-xl" name="tabler:plus"/> Dodaj sliku</span>
+        <span class="flex-center gap-1.5 whitespace-nowrap"><Icon class="text-xl" name="tabler:plus"/> {{ $t('editor.list.add') }}</span>
     </ButtonsButton>
 </template>

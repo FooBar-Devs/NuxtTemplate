@@ -1,0 +1,591 @@
+{
+    "app": {
+        "description": "FooBar: predložak Nuxt aplikacije s temama, komponentama i dokumentacijom."
+    },
+    "language": {
+        "title": "Jezik",
+        "switchTo": "Jezik: {name}",
+        "next": "Promijeni jezik"
+    },
+    "validation": {
+        "invalid": "Neispravna vrijednost",
+        "required": "Obavezno polje",
+        "oneOf": "Dopuštene vrijednosti: {values}",
+        "email": "Neispravna e-mail adresa",
+        "url": "Neispravna poveznica",
+        "string": {
+            "min": "Najmanje {min} znak | Najmanje {min} znaka | Najmanje {min} znakova",
+            "max": "Najviše {max} znak | Najviše {max} znaka | Najviše {max} znakova",
+            "length": "Točno {length} znak | Točno {length} znaka | Točno {length} znakova"
+        },
+        "number": {
+            "min": "Najmanja vrijednost je {min}",
+            "max": "Najveća vrijednost je {max}",
+            "moreThan": "Mora biti veće od {more}",
+            "lessThan": "Mora biti manje od {less}",
+            "integer": "Mora biti cijeli broj",
+            "positive": "Mora biti pozitivan broj",
+            "negative": "Mora biti negativan broj"
+        },
+        "array": {
+            "min": "Odaberite barem {min} stavku | Odaberite barem {min} stavke | Odaberite barem {min} stavki",
+            "max": "Odaberite najviše {max} stavku | Odaberite najviše {max} stavke | Odaberite najviše {max} stavki"
+        }
+    },
+    "common": {
+        "close": "Zatvori",
+        "cancel": "Odustani",
+        "confirm": "Potvrdi",
+        "reset": "Resetiraj",
+        "delete": "Izbriši",
+        "resetToDefault": "Resetiraj na zadanu vrijednost",
+        "lightTheme": "Svijetla tema",
+        "darkTheme": "Tamna tema",
+        "back": "Natrag",
+        "current": "trenutna"
+    },
+    "settings": {
+        "title": "Postavke",
+        "resetAll": "Resetiraj na zadane postavke",
+        "startTour": "Pokreni vodič",
+        "resetConfirm": {
+            "title": "Resetirati postavke?",
+            "message": "Vraća [zadanu temu] i sve postavke, a [korisničke teme] se brišu. Ovo se ne može poništiti."
+        },
+        "sections": {
+            "quickActions": "Brze akcije",
+            "effects": "Efekti",
+            "themes": "Teme",
+            "colors": "Boje",
+            "images": "Slike"
+        },
+        "ui": {
+            "showOnHover": "Prikaži brze akcije tek kad je miš iznad njih",
+            "showThemeButton": "Prikaži gumb za sljedeću temu",
+            "glass": "Uključi efekt stakla",
+            "glassStrength": "Jačina efekta stakla",
+            "cardOpacity": "Prozirnost elemenata",
+            "radius": "Zaobljenost elemenata"
+        },
+        "theme": {
+            "import": "Učitaj temu",
+            "newName": "Naziv nove teme",
+            "newNamePlaceholder": "Naziv nove teme...",
+            "create": "Izradi novu temu",
+            "createTip": "Izradi novu temu iz trenutne",
+            "createNameTaken": "<p class=\"text-center\">Izradi novu temu iz trenutne.<br><b>Nova tema mora imati različit naziv od postojećih tema!</b></p>",
+            "limit": "Dosegnut je maksimalan broj korisničkih tema ({max})",
+            "current": "Trenutna tema",
+            "custom": "Korisničke teme",
+            "builtIn": "Zadane teme",
+            "export": "Preuzmi trenutnu temu",
+            "delete": "Izbriši temu",
+            "reset": "Resetiraj temu",
+            "update": "Ažuriraj temu",
+            "deleteConfirm": {
+                "title": "Izbrisati temu?",
+                "message": "Tema [{name}] bit će trajno izbrisana."
+            },
+            "resetConfirm": {
+                "title": "Resetirati temu?",
+                "message": "Nespremljene promjene teme [{name}] bit će odbačene."
+            }
+        },
+        "colors": {
+            "reset": "Resetiraj boju"
+        },
+        "images": {
+            "editVisually": "Uredi vizualno",
+            "url": "URL slike...",
+            "remove": "Ukloni sliku",
+            "style": "Stil slike...",
+            "add": "Dodaj sliku",
+            "max": "Najviše {max} slika po temi"
+        }
+    },
+    "actions": {
+        "theme": {
+            "next": "Sljedeća tema",
+            "nextWithCurrent": "Sljedeća tema (trenutna: {name})",
+            "toDark": "Prebaci na tamnu temu",
+            "toLight": "Prebaci na svijetlu temu"
+        },
+        "fun": {
+            "label": "Slike u pozadini",
+            "on": "Pokreni slike u pozadini",
+            "off": "Makni slike u pozadini"
+        },
+        "search": {
+            "label": "Pretraživanje",
+            "tip": "Pretraži naredbe, teme i stranice (Ctrl+K)"
+        },
+        "bug": {
+            "label": "Prijava greške",
+            "open": "Prijavi grešku",
+            "close": "Zatvori prijavu greške"
+        },
+        "settings": {
+            "open": "Otvori postavke",
+            "close": "Zatvori postavke"
+        },
+        "quickActions": {
+            "label": "Brze akcije",
+            "show": "Prikaži brze akcije",
+            "hide": "Sakrij brze akcije"
+        },
+        "version": {
+            "label": "Pregled verzija, trenutna v{version}",
+            "open": "Otvori pregled verzija",
+            "close": "Zatvori pregled verzija"
+        }
+    },
+    "popups": {
+        "region": "Obavijesti",
+        "dismiss": "Zatvori obavijest"
+    },
+    "error": {
+        "notFound": "Stranica nije pronađena",
+        "notFoundText": "Čini se da je stranica koju tražite uklonjena ili ne postoji.",
+        "generic": "Nešto je pošlo po zlu",
+        "genericText": "Došlo je do neočekivane greške. Pokušajte ponovno ili se vratite na početnu.",
+        "home": "Natrag na početnu"
+    },
+    "editor": {
+        "title": "Vizualni uređivač",
+        "variant": "Varijanta teme",
+        "editLight": "Uređuj slike svijetle teme",
+        "editDark": "Uređuj slike tamne teme",
+        "help": "Upute i prečaci",
+        "snapping": "Privlačenje",
+        "snappingOn": "Privlačenje uključeno (Alt ga privremeno isključuje)",
+        "snappingOff": "Privlačenje isključeno",
+        "zoomOut": "Umanji",
+        "zoomIn": "Uvećaj",
+        "fit": "Prilagodi prikaz",
+        "undo": "Poništi",
+        "redo": "Ponovi",
+        "cancelTip": "Odbaci sve promjene i zatvori",
+        "done": "Gotovo",
+        "doneTip": "Spremi promjene i zatvori",
+        "helpItems": {
+            "select": {
+                "title": "Odabir",
+                "text": "Klik na sliku je odabire. Kad se slike preklapaju, klik zadržava već odabranu. Klik na prazno ili <kbd>Esc</kbd> poništava odabir (drugi <kbd>Esc</kbd> zatvara uređivač)."
+            },
+            "move": {
+                "title": "Pomicanje",
+                "text": "Povuci sliku. Strelice pomiču za 0,1 % zaslona, uz <kbd>Shift</kbd> za 1 %."
+            },
+            "size": {
+                "title": "Veličina",
+                "text": "Ručke na rubovima i kutovima. Lokot uz širinu/visinu zadržava omjer, <kbd>Shift</kbd> to privremeno mijenja."
+            },
+            "rotate": {
+                "title": "Rotacija",
+                "text": "Kružić iznad slike, uz <kbd>Shift</kbd> u koracima od 15°."
+            },
+            "snap": {
+                "title": "Poravnanje",
+                "text": "Rubovi i sredine se privlače na canvas i druge slike, i pri pomicanju i pri promjeni veličine. Gumb \"Privlačenje\" ga uključuje i isključuje, <kbd>Alt</kbd> ga privremeno isključuje."
+            },
+            "view": {
+                "title": "Pogled",
+                "text": "Kotačić ili dva prsta pomiču pogled, kao i povlačenje praznog prostora, <kbd>Razmak</kbd> + povlačenje ili srednja tipka miša. <kbd>Ctrl</kbd> + kotačić zumira, <kbd>+</kbd> / <kbd>−</kbd> zumiraju, <kbd>0</kbd> prilagođava prikaz."
+            },
+            "layers": {
+                "title": "Slojevi",
+                "text": "Povuci sliku u popisu za promjenu redoslijeda. Iznad \"Sadržaj aplikacije\" slike su ispred sadržaja (z-index &gt; 0), ispod su iza njega (z-index &lt; 0). Oko skriva sliku, lokot je zaključava na canvasu. Bočne ploče se sklapaju tipkom na njihovom rubu."
+            },
+            "history": {
+                "title": "Povijest",
+                "text": "<kbd>Ctrl</kbd> + <kbd>Z</kbd> poništava, <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> ili <kbd>Ctrl</kbd> + <kbd>Y</kbd> ponavlja (samo za slike). \"Odustani\" odbacuje nespremljene promjene slika, boja i naziva."
+            },
+            "theme": {
+                "title": "Tema",
+                "text": "Kartica \"Tema\" u lijevoj ploči: naziv, spremanje, nova tema, resetiranje i boje trenutne varijante (svijetla/tamna) s pregledom kako izgledaju na komponentama i u prozirnostima."
+            }
+        },
+        "sidePanel": "Bočna ploča",
+        "tabImages": "Slike",
+        "tabTheme": "Tema",
+        "list": {
+            "contentTip": "Iznad: ispred sadržaja (z > 0) · ispod: iza sadržaja (z < 0)",
+            "content": "Sadržaj aplikacije",
+            "show": "Prikaži sliku",
+            "hide": "Sakrij sliku",
+            "unlock": "Otključaj sliku",
+            "lock": "Zaključaj sliku",
+            "remove": "Ukloni sliku",
+            "empty": "Nema slika.",
+            "add": "Dodaj sliku",
+            "image": "Slika {n}",
+            "opacityTag": "prozirnost {value}",
+            "backgroundTag": "pozadina"
+        },
+        "props": {
+            "url": "URL slike",
+            "urlPlaceholder": "https://… ili /images/…",
+            "x": "X (središte) %",
+            "y": "Y (središte) %",
+            "width": "Širina %",
+            "height": "Visina %",
+            "aspectLocked": "Omjer je zaključan (Shift privremeno mijenja)",
+            "aspectUnlocked": "Omjer je otključan",
+            "centerTip": "Centriraj",
+            "center": "Sredina",
+            "fillTip": "Preko cijelog zaslona",
+            "fill": "Ispuni",
+            "naturalTip": "Izvorna veličina",
+            "natural": "Izvorno",
+            "flipXTip": "Zrcali vodoravno",
+            "flipX": "Zrcali X",
+            "flipYTip": "Zrcali okomito",
+            "flipY": "Zrcali Y",
+            "removeTip": "Ukloni sliku",
+            "remove": "Ukloni",
+            "opacity": "Prozirnost",
+            "blur": "Zamućenje",
+            "zIndex": "Sloj (z-index)",
+            "rotation": "Rotacija (°)",
+            "objectFit": "Prilagodba slike (object-fit)",
+            "fitHint": "Vidljivo tek kad su zadane i širina i visina (npr. \"Ispuni\" ili unos visine).",
+            "blend": "Način miješanja",
+            "pixelated": "Pikselizirano",
+            "selectHint": "Odaberi sliku na canvasu ili u popisu.",
+            "addHint": "Dodaj sliku kako bi je uređivao.",
+            "fitModes": {
+                "cover": "Pokrij",
+                "contain": "Sadrži",
+                "fill": "Rastegni"
+            }
+        },
+        "theme": {
+            "name": "Naziv teme",
+            "namePlaceholder": "Naziv teme…",
+            "userTheme": "Korisnička tema",
+            "defaultTheme": "Zadana tema – promjene spremi kao novu temu",
+            "save": "Spremi",
+            "create": "Nova tema",
+            "resetTip": "Vrati boje, slike i naziv na zadnju spremljenu verziju teme",
+            "colors": "Boje · {variant}",
+            "light": "svijetla tema",
+            "dark": "tamna tema",
+            "resetColor": "Vrati spremljenu boju",
+            "saveDefault": "Zadane teme se ne mogu mijenjati – spremi kao novu temu",
+            "nameTaken": "Tema s tim nazivom već postoji",
+            "saveTip": "Spremi promjene u ovu temu",
+            "enterName": "Upiši naziv nove teme",
+            "limit": "Najviše {max} korisničke teme",
+            "createTip": "Spremi trenutno stanje kao novu temu"
+        },
+        "stage": {
+            "preview": "Pregled aplikacije",
+            "rotate": "Rotiraj (Shift = 15°)",
+            "readout": "X {x}% · Y {y}% · Š {w}% · V {h}% · {rotation}°"
+        }
+    },
+    "preview": {
+        "bgText": "Pozadina i tekst",
+        "card": "Kartica na pozadini",
+        "cardText": "Običan tekst na prozirnoj kartici.",
+        "muted": "Prigušen tekst (60 %)",
+        "primaryText": "Primarna boja kao tekst",
+        "secondaryText": "Sekundarna boja kao tekst",
+        "secondBg": "Druga pozadina",
+        "secondBgText": "Tekst na punoj pozadini.",
+        "onPrimary": "Tekst na primarnoj",
+        "components": "Komponente",
+        "textField": "Tekstualno polje",
+        "textFieldHint": "Opis polja",
+        "sampleText": "Tekst u polju",
+        "checkbox": "Potvrdni okvir",
+        "disabled": "Onemogućeno",
+        "errorMessage": "Poruka o grešci",
+        "scrollRow": "Traka za pomicanje – red {n}",
+        "opacities": "Prozirnosti (na drugoj pozadini / na gradijentu)",
+        "swatch": {
+            "primary": "Primarna",
+            "secondary": "Sekundarna",
+            "confirm": "Potvrdi",
+            "warning": "Upozorenje",
+            "error": "Greška",
+            "textOnBg": "Tekst na pozadini",
+            "bg": "Druga pozadina"
+        }
+    },
+    "tutorial": {
+        "step": "Korak {n} od {total}",
+        "end": "Završi obilazak",
+        "skip": "Preskoči",
+        "finish": "Završi",
+        "next": "Sljedeće"
+    },
+    "runner": {
+        "groups": {
+            "themes": "Teme",
+            "pages": "Stranice",
+            "calc": "Račun",
+            "console": "Konzola",
+            "recent": "Nedavno"
+        },
+        "selectTheme": "Odaberi temu",
+        "opened": "otvoreno",
+        "home": "Početna",
+        "homeDescription": "Naslovna stranica",
+        "calcHint": "{expression} · Enter kopira rezultat",
+        "copied": "Rezultat [{value}] je kopiran.",
+        "consoleEmpty": "Upišite naredbu konzole (help)",
+        "consoleHint": "Pokreni u konzoli debuggera",
+        "consoleDone": "Izvršeno: [{line}]",
+        "placeholder": "Pretraži naredbe, teme, stranice… (= račun)",
+        "placeholderDev": "Pretraži naredbe, teme, stranice… (= račun, > konzola)",
+        "results": "Rezultati",
+        "noResults": "Nema rezultata za „{query}”.",
+        "keySelect": "odabir",
+        "keyRun": "pokreni",
+        "keyClose": "zatvori"
+    },
+    "versionHistory": {
+        "title": "Pregled verzija",
+        "types": {
+            "new": "Novo",
+            "fix": "Ispravak",
+            "improvement": "Poboljšanje"
+        },
+        "devOnly": "Samo u razvojnoj verziji"
+    },
+    "reportBug": {
+        "preview": {
+            "title": "Pregled prijave",
+            "frame": "Pregled e-maila prijave greške",
+            "canSend": "Ovako će izgledati e-mail s prijavom.",
+            "previewOnly": "Samo pregled: slanje (EmailJS) još nije podešeno.",
+            "send": "Pošalji"
+        },
+        "title": "Prijavi grešku",
+        "choose": "Priložite sliku uz prijavu ili nastavite bez nje.",
+        "capture": {
+            "area": "Odaberi područje",
+            "areaText": "Označi dio zaslona",
+            "screen": "Cijeli zaslon",
+            "screenText": "Snimi cijeli zaslon",
+            "file": "Učitaj sliku",
+            "fileText": "Odaberi sliku s računala"
+        },
+        "compressed": "Slika je smanjena za slanje: {source} ⇒ {sent} (kvaliteta {quality} %). Povucite klizač za usporedbu s originalom.",
+        "sending": "Šalje se {sent}.",
+        "notImage": "Odabrana datoteka nije slika koju je moguće učitati.",
+        "sent": "Prijava greške uspješno poslana!",
+        "failed": "Slanje nije uspjelo.",
+        "failedReason": "Slanje nije uspjelo: {reason}",
+        "areaLabel": "Odabir područja snimke: povucite za odabir, Enter za cijelu snimku, Escape za odustanak",
+        "areaHint": "Kliknite i povucite za odabir područja",
+        "areaKeys": "Enter za cijelu snimku · Esc za odustanak",
+        "withoutImage": "Nastavi bez slike",
+        "image": "Slika",
+        "removeImage": "Ukloni sliku",
+        "retake": "Ponovo snimi",
+        "addImage": "Dodaj sliku",
+        "original": "Original",
+        "sentLabel": "Šalje se",
+        "screenshotAlt": "Snimka zaslona priložena uz prijavu",
+        "compressing": "Sažimanje slike…",
+        "noImage": "Prijava se šalje bez slike.",
+        "fieldTitle": "Naslov",
+        "fieldDescription": "Opis",
+        "descriptionPlaceholder": "Što se dogodilo i kako to ponoviti?",
+        "fieldName": "Ime",
+        "fieldEmail": "E-mail",
+        "review": "Pregledaj prijavu"
+    },
+    "messages": {
+        "theme": {
+            "error": "Greška pri učitavanju teme!",
+            "nameExists": "Tema s istim nazivom već postoji!",
+            "invalidFormat": "Neispravan format teme!"
+        }
+    },
+    "themes": {
+        "colors": {
+            "background": "Pozadina",
+            "secondBackground": "Druga pozadina",
+            "textOnBg": "Tekst na pozadini",
+            "textOnPrimary": "Tekst na primarnoj",
+            "primary": "Primarna",
+            "secondary": "Sekundarna",
+            "confirm": "Potvrdi",
+            "warning": "Upozorenje",
+            "error": "Greška",
+            "scrollbar": "Traka",
+            "scrollbarHover": "Traka: hover"
+        }
+    },
+    "tour": {
+        "welcome": {
+            "title": "Dobrodošli u FooBar UI",
+            "text": "Kratki obilazak: [brze akcije], [postavke] i [dokumentacija]. Krećite se tipkama ⇐ i ⇒, a Escape prekida obilazak."
+        },
+        "quickActions": {
+            "title": "Brze akcije",
+            "text": "Najčešće radnje su uvijek pri ruci, u gornjem desnom kutu. Strelica pokraj njih ih sklapa."
+        },
+        "theme": {
+            "title": "Sljedeća tema",
+            "text": "Prebacuje na [sljedeću temu] uz animaciju preko cijelog zaslona."
+        },
+        "dark": {
+            "title": "Svijetla i tamna tema",
+            "text": "Prelazak između [svijetle] i [tamne] teme širi se iz samog gumba."
+        },
+        "fun": {
+            "title": "Slike u pozadini",
+            "text": "Uključuje ili zaustavlja animirane slike u pozadini."
+        },
+        "language": {
+            "title": "Jezik",
+            "text": "Prebacuje sučelje između [hrvatskog] i [engleskog]. Odabir se pamti."
+        },
+        "search": {
+            "title": "Pretraživanje",
+            "text": "Pronađite [naredbe, teme i stranice] na jednom mjestu, i s tipkovnice: Ctrl+K. Upišite = za brzi račun."
+        },
+        "bug": {
+            "title": "Prijava greške",
+            "text": "Snimite [zaslon ili dio zaslona], opišite problem i pregledajte poruku prije slanja."
+        },
+        "version": {
+            "title": "Pregled verzija",
+            "text": "Broj trenutne verzije; klik otvara [povijest promjena]."
+        },
+        "settings": {
+            "title": "Postavke",
+            "text": "Izgled sučelja, jezik, teme, boje i slike pozadine. Promjene se [spremaju automatski]."
+        },
+        "themes": {
+            "title": "Teme",
+            "text": "Odaberite temu, uvezite je ili izvezite kao datoteku. Brisanje i resetiranje teme traže [potvrdu]."
+        },
+        "editor": {
+            "title": "Vizualni uređivač",
+            "text": "Slaže [slike pozadine] teme izravno na pozornici, za svijetlu i tamnu varijantu."
+        },
+        "start": {
+            "title": "Vodič",
+            "text": "Ovaj obilazak možete [ponovno pokrenuti] ovdje."
+        },
+        "docs": {
+            "title": "Dokumentacija",
+            "text": "Svaka komponenta ima stranicu s primjerima, [živim primjerom] i tablicama svojstava."
+        },
+        "done": {
+            "title": "To je to!",
+            "text": "Sretno s radom. Grešku možete prijaviti u bilo kojem trenutku, gumbom s [bubom]."
+        },
+        "offer": {
+            "title": "Dobrodošli!",
+            "message": "Želite li kratki [obilazak] aplikacije? Možete ga pokrenuti i kasnije iz postavki.",
+            "later": "Ne sada"
+        }
+    },
+    "commands": {
+        "groups": {
+            "theme": "Tema",
+            "app": "Aplikacija",
+            "page": "Stranica",
+            "dev": "Razvoj"
+        },
+        "currentTheme": "Trenutna: {name}",
+        "themeReset": "Odbaci promjene teme",
+        "themeResetHint": "Vrati boje i slike na spremljeno stanje",
+        "themeExport": "Izvezi temu",
+        "themeExportHint": "Preuzmi trenutnu temu kao JSON",
+        "themeImport": "Uvezi temu",
+        "themeImportHint": "Dodaj temu iz JSON datoteke",
+        "settingsReset": "Resetiraj postavke",
+        "settingsResetHint": "Zadana tema i postavke (traži potvrdu)",
+        "bugHint": "Snimka zaslona i opis problema",
+        "versionHint": "Povijest promjena",
+        "tourHint": "Kratki obilazak aplikacije",
+        "pageTop": "Na vrh stranice",
+        "copyUrl": "Kopiraj poveznicu stranice",
+        "urlCopied": "Poveznica je [kopirana].",
+        "reload": "Ponovno učitaj stranicu",
+        "debugOpen": "Otvori debugger",
+        "debugOpenHint": "Storeovi i poruke",
+        "debugConsole": "Otvori konzolu",
+        "debugConsoleHint": "Naredbe za upravljanje aplikacijom"
+    },
+    "ui": {
+        "collapse": {
+            "expand": "Proširi",
+            "collapse": "Sažmi"
+        },
+        "tabs": {
+            "close": "Zatvori {name}",
+            "closeTip": "Zatvori (Delete)"
+        },
+        "mark": {
+            "remove": "Ukloni"
+        },
+        "text": {
+            "clear": "Očisti"
+        },
+        "textarea": {
+            "atLimit": "Dosegnut je maksimalan broj znakova.",
+            "nearLimit": "Blizu maksimalnog broja znakova."
+        },
+        "color": {
+            "color": "Boja",
+            "value": "{label} (vrijednost)",
+            "swatch": "{label}: {value}",
+            "copy": "Kopiraj vrijednost",
+            "copied": "Kopirano",
+            "picker": "Odabir boje",
+            "pickerNamed": "Odabir boje: {label}"
+        },
+        "resize": {
+            "handle": "Promijeni veličinu: {edge}",
+            "edges": {
+                "top": "gornji rub",
+                "bottom": "donji rub",
+                "left": "lijevi rub",
+                "right": "desni rub",
+                "top-left": "gornji lijevi kut",
+                "top-right": "gornji desni kut",
+                "bottom-left": "donji lijevi kut",
+                "bottom-right": "donji desni kut"
+            }
+        },
+        "image": {
+            "image": "Slika",
+            "imageN": "Slika {n}",
+            "zoomOut": "Umanji",
+            "zoomIn": "Uvećaj",
+            "fit": "Vrati na prilagođeno",
+            "resetZoom": "Vrati zoom",
+            "rotateLeft": "Rotiraj 90° ulijevo",
+            "rotateRight": "Rotiraj 90° udesno",
+            "flipX": "Zrcali vodoravno",
+            "flipY": "Zrcali okomito",
+            "checkerboard": "Pozadinska šahovnica",
+            "sharp": "Oštri pikseli",
+            "grid": "Mreža piksela",
+            "copyTip": "Kopiraj sliku u međuspremnik",
+            "copy": "Kopiraj",
+            "copied": "Kopirano",
+            "copyFailed": "Neuspjelo",
+            "downloadTip": "Preuzmi sliku",
+            "download": "Preuzmi",
+            "fullscreenTip": "Preglednik preko cijelog zaslona",
+            "fullscreen": "Cijeli zaslon",
+            "exitFullscreen": "Izađi",
+            "loadFailed": "Slika se ne može učitati",
+            "prev": "Prethodna slika",
+            "next": "Sljedeća slika",
+            "compare": "Usporedba slika",
+            "openFullscreen": "Otvori na cijelom zaslonu",
+            "labelFullscreen": "{name} - otvori na cijelom zaslonu",
+            "labelZoom": "{name} - zumiranje"
+        }
+    }
+}

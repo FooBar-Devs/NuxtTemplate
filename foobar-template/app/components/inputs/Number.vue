@@ -337,7 +337,7 @@
         <!-- INPUT SLOT -->
         <template #input>
             <div @click="inputField?.focus()" @wheel="onWheel"
-                class="relative flex-center rounded-md outline-none transition-300"
+                class="relative flex-center rounded-md outline-none transition-300 backdrop-blur-sm"
                 :class="[
                     slim ? 'h-7 gap-1.5' : 'h-12 gap-2',
                     sideArrows ? (slim ? 'px-0.5' : 'px-1') : (slim ? 'pl-1.5' : 'pl-3'),

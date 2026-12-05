@@ -55,7 +55,6 @@
         <AppTooltip/>
         <AppRunner/>
         <AppPromptDialog/>
-        <AppPreviewAlertPrompt/>
         <AppPopups/>
 
         <AppTutorial/>

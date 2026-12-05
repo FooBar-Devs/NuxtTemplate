@@ -65,12 +65,34 @@ export default defineNuxtConfig({
         },
     },
 
+    // languages: Croatian is the default and the reference (i18n/locales/hr.json); the language is not part of the URL
+    // (SPA, nothing to index per language). The choice is kept in a cookie, set before the app renders (no flash of the
+    // wrong language); the first visit follows the browser's language. Messages are loaded per language, on demand.
+    i18n: {
+        strategy: 'no_prefix',
+        defaultLocale: 'hr',
+        locales: [
+            { code: 'hr', language: 'hr-HR', name: 'Hrvatski', file: 'hr.json' },
+            { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
+        ],
+        detectBrowserLanguage: {
+            useCookie: true,
+            cookieKey: 'foobar-locale',
+            fallbackLocale: 'hr',
+        },
+        vueI18n: './i18n.config.ts',
+        // a few messages carry markup on purpose (tooltips, the editor help's <kbd>); they are rendered through
+        // sanitizeHtml, so the compiler may accept HTML in messages (strict mode would fail the build)
+        compilation: { strictMessage: false },
+        experimental: { typedOptionsAndMessages: 'default' }, // $t / useI18n keys typed from hr.json
+    },
+
     // schemas use yup directly (no toTypedSchema), so the @vee-validate/yup adapter is not needed
     veeValidate: {
         typedSchemaPackage: 'none',
     },
 
-    modules: ['@nuxt/icon', '@nuxt/fonts', '@pinia/nuxt', 'pinia-plugin-persistedstate', '@vee-validate/nuxt', '@vueuse/nuxt'],
+    modules: ['@nuxt/icon', '@nuxt/fonts', '@nuxtjs/i18n', '@pinia/nuxt', 'pinia-plugin-persistedstate', '@vee-validate/nuxt', '@vueuse/nuxt'],
     vite: {
         plugins: [
             tailwindcss(),

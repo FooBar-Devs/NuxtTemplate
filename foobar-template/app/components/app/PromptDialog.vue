@@ -49,7 +49,7 @@
 <template>
     <Transition name="blur-fade">
         <!-- backdrop: a click on it (not on the panel) cancels -->
-        <div v-if="request && options" class="fixed inset-0 z-3200 flex-center p-4 backdrop-blur-sm bg-TBD-bg-dark/30 dark:bg-TBD-bg-dark/50"
+        <div v-if="request && options" class="fixed inset-0 z-7500 flex-center p-4 backdrop-blur-sm bg-TBD-bg-dark/30 dark:bg-TBD-bg-dark/50"
             @click.self="cancel">
 
             <div ref="panel" :key="request.id" :role="danger ? 'alertdialog' : 'dialog'" aria-modal="true"
@@ -86,11 +86,11 @@
                         <!-- ACTIONS -->
                         <div class="flex justify-between gap-3">
                             <ButtonsButton ref="cancelButton" slim outline color="neutral" @click="cancel">
-                                {{ options.cancelText ?? 'Odustani' }}
+                                {{ options.cancelText ?? $t('common.cancel') }}
                             </ButtonsButton>
                             <ButtonsButton ref="confirmButton" slim type="submit" :color="danger ? 'error' : 'primary'"
                                 :disabled="!!error">
-                                {{ options.confirmText ?? 'Potvrdi' }}
+                                {{ options.confirmText ?? $t('common.confirm') }}
                             </ButtonsButton>
                         </div>
                     </form>

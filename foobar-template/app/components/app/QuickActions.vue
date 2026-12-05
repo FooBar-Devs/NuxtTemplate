@@ -5,6 +5,13 @@
     const versionHistory = useVersionHistory();
     const reportBug = useReportBug();
     const runner = useRunner();
+    const { t, locale, locales, setLocale } = useI18n();
+
+    // the language after the current one (with two languages: the other one); its name in its own language
+    const nextLocale = computed(() => {
+        const index = locales.value.findIndex((item) => item.code === locale.value);
+        return locales.value[(index + 1) % locales.value.length]!;
+    });
 
     // one round action button. pressed: on / off state (aria-pressed); undefined = plain action (stateless)
     type QuickAction = {
@@ -17,6 +24,7 @@
         alt?: boolean;          // cross-fade icons instead of sliding
         dialog?: boolean;       // opens a dialog (aria-haspopup)
         class?: string;
+        badge?: string;         // small label on the button's corner (e.g. the current language)
         run: (event: MouseEvent) => void;
     };
 
@@ -25,43 +33,49 @@
         const list: QuickAction[] = [];
 
         if (showThemeButton) list.push({
-            key: 'theme', label: 'Sljedeća tema', tip: `Sljedeća tema (trenutna: ${themeStore.selectedTheme.name})`,
+            key: 'theme', label: t('actions.theme.next'), tip: t('actions.theme.nextWithCurrent', { name: themeStore.selectedTheme.name }),
+            class: showThemeButton ? 'col-start-2' : '',
             onIcon: 'tabler:paint', offIcon: 'tabler:paint', alt: true,
             run: () => themeStore.cycleThemes(),
         });
 
         list.push(
             {
-                key: 'fun', label: 'Slike u pozadini', pressed: themeStore.fun,
-                tip: themeStore.fun ? 'Makni slike u pozadini' : 'Pokreni slike u pozadini',
+                key: 'fun', label: t('actions.fun.label'), pressed: themeStore.fun,
+                tip: themeStore.fun ? t('actions.fun.off') : t('actions.fun.on'),
                 onIcon: 'tabler:photo', offIcon: 'tabler:photo-off', alt: true,
                 run: () => { themeStore.fun = !themeStore.fun; },
             },
             {
-                // the light / dark reveal starts at the clicked button (default icons: sun / moon)
-                key: 'dark', label: 'Tamna tema', pressed: themeStore.isDarkMode,
-                tip: themeStore.isDarkMode ? 'Prebaci na svijetlu temu' : 'Prebaci na tamnu temu',
+                key: 'dark', label: t('common.darkTheme'), pressed: themeStore.isDarkMode,
+                tip: themeStore.isDarkMode ? t('actions.theme.toLight') : t('actions.theme.toDark'),
                 run: (event) => themeStore.toggleTheme(elementOrigin(event.currentTarget as Element | null)),
             },
             {
-                key: 'search', label: 'Pretraživanje', pressed: runner.visible.value, dialog: true,
-                tip: 'Pretraži naredbe, teme i stranice (Ctrl+K)',
+                key: 'language', label: t('language.next'), tip: t('language.switchTo', { name: nextLocale.value.name ?? nextLocale.value.code }),
+                class: showThemeButton ? 'col-start-3' : '',
+                badge: locale.value.toUpperCase(),
+                onIcon: 'tabler:language', offIcon: 'tabler:language', alt: true,
+                run: () => setLocale(nextLocale.value.code),
+            },
+            {
+                key: 'settings', label: t('settings.title'), pressed: themeStore.settingsOpen,
+                tip: themeStore.settingsOpen ? t('actions.settings.close') : t('actions.settings.open'),
+                onIcon: 'tabler:settings', offIcon: 'tabler:settings-off', alt: true,
+                run: () => { themeStore.settingsOpen = !themeStore.settingsOpen; },
+            },
+            {
+                key: 'search', label: t('actions.search.label'), pressed: runner.visible.value, dialog: true,
+                class: showThemeButton ? 'col-start-3' : '',
+                tip: t('actions.search.tip'),
                 onIcon: 'tabler:search', offIcon: 'tabler:search', alt: true,
                 run: () => runner.toggle(),
             },
             {
-                key: 'bug', label: 'Prijava greške', pressed: reportBug.visible.value, dialog: true,
-                tip: reportBug.visible.value ? 'Zatvori prijavu greške' : 'Prijavi grešku',
+                key: 'bug', label: t('actions.bug.label'), pressed: reportBug.visible.value, dialog: true,
+                tip: reportBug.visible.value ? t('actions.bug.close') : t('actions.bug.open'),
                 onIcon: 'tabler:bug-off', offIcon: 'tabler:bug', alt: true,
-                // with the theme button the second row is search, bug, settings; without it bug and settings sit right-aligned
-                class: showThemeButton ? '' : 'col-start-2',
                 run: () => reportBug.toggle(),
-            },
-            {
-                key: 'settings', label: 'Postavke', pressed: themeStore.settingsOpen,
-                tip: themeStore.settingsOpen ? 'Zatvori postavke' : 'Otvori postavke',
-                onIcon: 'tabler:settings', offIcon: 'tabler:settings-off', alt: true,
-                run: () => { themeStore.settingsOpen = !themeStore.settingsOpen; },
             },
         );
         return list;
@@ -75,7 +89,7 @@
 </script>
 
 <template>
-    <div class="fixed z-5000 flex flex-row-reverse top-4 right-2 pointer-events-none">
+    <div class="fixed z-5000 flex flex-row-reverse top-23 right-2 pointer-events-none">
         <div class="flex flex-row-reverse gap-2 overflow-hidden pointer-events-none"
             @mouseenter="hovered = true" @mouseleave="hovered = false"
             @focusin="focusedWithin = true" @focusout="focusedWithin = false">
@@ -83,25 +97,33 @@
             <!-- Collapse button (slides the actions away; the strip stays) -->
             <ButtonsCollapseButton v-model="themeStore.quickActionsCollapsed" flip class="z-10 pointer-events-auto"
                 controls="quick-actions"
-                :label="themeStore.quickActionsCollapsed ? 'Prikaži brze akcije' : 'Sakrij brze akcije'"
-                v-tip="themeStore.quickActionsCollapsed ? 'Prikaži brze akcije' : 'Sakrij brze akcije'"/>
+                :label="themeStore.quickActionsCollapsed ? $t('actions.quickActions.show') : $t('actions.quickActions.hide')"
+                v-tip="themeStore.quickActionsCollapsed ? $t('actions.quickActions.show') : $t('actions.quickActions.hide')"/>
 
             <!-- slides with translate (GPU, no layout per frame); inert while hidden: not tabbable, not read out -->
-            <div id="quick-actions" role="group" aria-label="Brze akcije" :inert="hidden"
+            <div id="quick-actions" role="group" :aria-label="$t('actions.quickActions.label')" :inert="hidden"
                 class="relative grid grid-cols-3 gap-2 transition-[translate,opacity] duration-500"
                 :class="hidden ? 'pointer-events-none translate-x-full opacity-0' : 'translate-x-0 pointer-events-auto'">
 
-                <ButtonsToggleButton v-for="action in actions" :key="action.key" :id="`quick-action-${action.key}`"
-                    :model-value="action.pressed ?? false" manualUpdate :stateless="action.pressed === undefined"
-                    :label="action.label" v-tip="action.tip" :aria-haspopup="action.dialog ? 'dialog' : undefined"
-                    :on-icon="action.onIcon" :off-icon="action.offIcon" :alt-animation="action.alt" :class="action.class"
-                    @toggle="(_value: boolean, event: MouseEvent) => action.run(event)"/>
+                <div v-for="action in actions" :key="action.key" class="relative" :class="action.class">
+                    <ButtonsToggleButton :id="`quick-action-${action.key}`"
+                        :model-value="action.pressed ?? false" manualUpdate :stateless="action.pressed === undefined"
+                        :label="action.label" v-tip="action.tip" :aria-haspopup="action.dialog ? 'dialog' : undefined"
+                        :on-icon="action.onIcon" :off-icon="action.offIcon" :alt-animation="action.alt"
+                        @toggle="(_value: boolean, event: MouseEvent) => action.run(event)"/>
+                    <!-- decorative: the accessible name and tooltip already say what the button does -->
+                    <span v-if="action.badge" aria-hidden="true"
+                        class="absolute -bottom-1 -right-1 px-1 rounded text-[0.55rem] font-bold leading-3.5 pointer-events-none
+                            bg-TBD-bg-light text-TBD-text-dark dark:bg-TBD-bg-dark dark:text-TBD-text-light ring-1 ring-TBD-text-dark/20 dark:ring-TBD-text-light/20">
+                        {{ action.badge }}
+                    </span>
+                </div>
 
                 <!-- Version history button (small pill with the current version) -->
-                <ButtonsButton id="quick-action-version" slim color="neutral" :underline="false" class="h-5! px-1.5! text-2xs! tabular-nums col-span-3"
+                <ButtonsButton id="quick-action-version" slim color="neutral" :underline="false" class="h-5! px-1.5! text-2xs! tabular-nums col-span-2 col-start-3"
                     :aria-pressed="versionHistory.visible.value" aria-haspopup="dialog"
-                    :aria-label="`Pregled verzija, trenutna v${APP_VERSION}`"
-                    v-tip="versionHistory.visible.value ? 'Zatvori pregled verzija' : 'Otvori pregled verzija'"
+                    :aria-label="$t('actions.version.label', { version: APP_VERSION })"
+                    v-tip="versionHistory.visible.value ? $t('actions.version.close') : $t('actions.version.open')"
                     @click="versionHistory.toggle()">
                     v{{ APP_VERSION }}
                 </ButtonsButton>

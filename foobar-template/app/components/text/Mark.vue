@@ -32,7 +32,7 @@
         // content
         icon:       { type: String,  default: '',    required: false },   // leading Iconify icon
         removable:  { type: Boolean, default: false, required: false },   // x button that emits remove (tags, filters)
-        removeLabel:{ type: String,  default: 'Ukloni', required: false }, // accessible name / tooltip of the x button
+        removeLabel:{ type: String,  default: '', required: false },       // accessible name / tooltip of the x button (default: "Remove", translated)
     });
 
     const emit = defineEmits<{ (e: 'remove'): void; }>();
@@ -63,7 +63,7 @@
         <slot/>
 
         <!-- remove -->
-        <button v-if="removable" type="button" :aria-label="removeLabel" v-tip="removeLabel"
+        <button v-if="removable" type="button" :aria-label="removeLabel || $t('ui.mark.remove')" v-tip="removeLabel || $t('ui.mark.remove')"
             class="flex-center shrink-0 -mr-1 text-xs rounded-full opacity-60 hover:opacity-100 cursor-pointer transition-opacity
                 outline-none focus-visible:ring-1 focus-visible:ring-current"
             @click.stop="emit('remove')">

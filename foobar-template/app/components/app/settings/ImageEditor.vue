@@ -25,12 +25,12 @@
 
 <template>
     <div class="flex flex-col gap-2">
-        <p class="font-bold text-lg mt-4 -mb-2"> SLIKE: </p>
+        <p class="font-bold text-lg uppercase mt-4 -mb-2">{{ $t('settings.sections.images') }}:</p>
 
         <!-- VISUAL EDITOR -->
         <ButtonsButton id="tutorial-visual-editor" slim class="h-9! px-4! text-sm!" type="button" @click="openEditor(themeStore.isDarkMode ? 'dark' : 'light')">
             <span class="flex-center gap-1.5">
-                <Icon name="tabler:photo-edit" class="text-xl"/> Uredi vizualno
+                <Icon name="tabler:photo-edit" class="text-xl"/> {{ $t('settings.images.editVisually') }}
             </span>
         </ButtonsButton>
 
@@ -39,7 +39,7 @@
                 class="flex flex-col w-1/2">
 
                 <p class="font-bold mb-2 sticky top-8 z-1 py-1 text-center bg-TBD-bg-light dark:bg-TBD-bg-dark rounded border border-TBD-bg-dark/25 dark:border-TBD-bg-light/25">
-                    {{ variant === 'light' ? 'Svijetla tema' : 'Tamna tema' }}
+                    {{ variant === 'light' ? $t('common.lightTheme') : $t('common.darkTheme') }}
                 </p>
 
                 <div v-for="image, i in selectedTheme.images[variant]"
@@ -48,9 +48,9 @@
                     <div class="flex w-full gap-1">
                         <InputsText class="w-full" v-model="image.url" slim
                             :name="themeStore.defaultTheme.name+'_'+variant+'_imageURL_'+i"
-                            placeholder="URL slike..." :maxlength="300"/>
+                            :placeholder="$t('settings.images.url')" :maxlength="300"/>
 
-                        <ButtonsButton @mouseenter="setTooltip('Uredi vizualno')" @mouseleave="setTooltip()"
+                        <ButtonsButton @mouseenter="setTooltip($t('settings.images.editVisually'))" @mouseleave="setTooltip()"
                             @click="openEditor(variant, i); setTooltip();"
                             slim class="px-0! min-w-7 aspect-square" outline type="button">
                             <div class="flex-center">
@@ -58,7 +58,7 @@
                             </div>
                         </ButtonsButton>
 
-                        <ButtonsButton @mouseenter="setTooltip('Ukloni sliku')" @mouseleave="setTooltip()"
+                        <ButtonsButton @mouseenter="setTooltip($t('settings.images.remove'))" @mouseleave="setTooltip()"
                             @click="themeStore.deleteImage(variant, i); setTooltip();"
                             slim class="px-0! min-w-7 aspect-square" outline color-outline="error" type="button">
                             <div class="flex-center">
@@ -71,15 +71,15 @@
                         <ContainersImagePreview class="aspect-square max-h-24 min-w-24 mb-2 cursor-pointer" :image="themeStore.getImagePreview(image)"
                             @click="openEditor(variant, i)"/>
                         <InputsTextArea class="grow w-0!" :height="96" v-model="image.style"
-                            slim name="imageStyle" placeholder="Stil slike..."/>
+                            slim name="imageStyle" :placeholder="$t('settings.images.style')"/>
                     </div>
                 </div>
 
                 <ButtonsButton slim class="min-h-fit py-1 mt-2" type="button"
                     :disabled="selectedTheme.images[variant].length >= 10"
                     @click="themeStore.addImage(variant)">
-                    <span v-if="selectedTheme.images[variant].length < 10">Dodaj sliku </span>
-                    <span v-else>Najviše 10 slika po temi</span>
+                    <span v-if="selectedTheme.images[variant].length < 10">{{ $t('settings.images.add') }}</span>
+                    <span v-else>{{ $t('settings.images.max', { max: 10 }) }}</span>
                 </ButtonsButton>
             </div>
         </div>

@@ -47,7 +47,8 @@
     });
 
     // demo state for the sample inputs
-    const sampleText = ref('Tekst u polju');
+    const { t } = useI18n();
+    const sampleText = ref(t('preview.sampleText'));
     const sampleChecked = ref(true);
 
     // semantic colors shown in the opacity table, mapped to the variant's CSS variable
@@ -55,13 +56,13 @@
         const dark = props.variant === 'dark';
         const suffix = dark ? 'dark' : 'light';
         return [
-            { label: 'Primarna',          variable: `--color-TBD-primary-${suffix}` },
-            { label: 'Sekundarna',        variable: `--color-TBD-secondary-${suffix}` },
-            { label: 'Potvrdi',           variable: `--color-TBD-confirm-${suffix}` },
-            { label: 'Upozorenje',        variable: `--color-TBD-warning-${suffix}` },
-            { label: 'Greška',            variable: `--color-TBD-error-${suffix}` },
-            { label: 'Tekst na pozadini', variable: dark ? '--color-TBD-text-light' : '--color-TBD-text-dark' },
-            { label: 'Druga pozadina',    variable: `--color-TBD-bg-${suffix}` },
+            { label: t('preview.swatch.primary'),   variable: `--color-TBD-primary-${suffix}` },
+            { label: t('preview.swatch.secondary'), variable: `--color-TBD-secondary-${suffix}` },
+            { label: t('preview.swatch.confirm'),   variable: `--color-TBD-confirm-${suffix}` },
+            { label: t('preview.swatch.warning'),   variable: `--color-TBD-warning-${suffix}` },
+            { label: t('preview.swatch.error'),     variable: `--color-TBD-error-${suffix}` },
+            { label: t('preview.swatch.textOnBg'),  variable: dark ? '--color-TBD-text-light' : '--color-TBD-text-dark' },
+            { label: t('preview.swatch.bg'),        variable: `--color-TBD-bg-${suffix}` },
         ];
     });
 
@@ -84,30 +85,30 @@
 
         <!-- BACKGROUND & TEXT -->
         <section class="flex flex-col gap-1.5">
-            <p class="font-bold uppercase opacity-60 text-xs">Pozadina i tekst</p>
+            <p class="font-bold uppercase opacity-60 text-xs">{{ $t('preview.bgText') }}</p>
 
             <div class="flex flex-col gap-2 p-3 rounded-lg ring-1 ring-black/10"
                 :class="variant === 'dark' ? 'bg-dark-radial' : 'bg-light-radial'">
 
                 <!-- glass card on the gradient -->
                 <div class="flex flex-col gap-1 p-2.5 rounded-lg text-TBD-text-dark dark:text-TBD-text-light" :style="cardStyle">
-                    <p class="font-bold text-sm">Kartica na pozadini</p>
-                    <p>Običan tekst na prozirnoj kartici.</p>
-                    <p class="opacity-60">Prigušen tekst (60 %)</p>
+                    <p class="font-bold text-sm">{{ $t('preview.card') }}</p>
+                    <p>{{ $t('preview.cardText') }}</p>
+                    <p class="opacity-60">{{ $t('preview.muted') }}</p>
                     <TextLine slim class="my-1"/>
-                    <p class="text-TBD-primary-light dark:text-TBD-primary-dark font-semibold">Primarna boja kao tekst</p>
-                    <p class="text-TBD-secondary-light dark:text-TBD-secondary-dark font-semibold">Sekundarna boja kao tekst</p>
+                    <p class="text-TBD-primary-light dark:text-TBD-primary-dark font-semibold">{{ $t('preview.primaryText') }}</p>
+                    <p class="text-TBD-secondary-light dark:text-TBD-secondary-dark font-semibold">{{ $t('preview.secondaryText') }}</p>
                 </div>
 
                 <!-- solid second background -->
                 <div class="flex flex-col gap-1 p-2.5 rounded-lg bg-TBD-bg-light dark:bg-TBD-bg-dark text-TBD-text-dark dark:text-TBD-text-light">
-                    <p class="font-bold">Druga pozadina</p>
-                    <p>Tekst na punoj pozadini.</p>
+                    <p class="font-bold">{{ $t('preview.secondBg') }}</p>
+                    <p>{{ $t('preview.secondBgText') }}</p>
                 </div>
 
                 <!-- text on primary -->
                 <div class="flex items-center justify-between p-2.5 rounded-lg bg-TBD-primary-light dark:bg-TBD-primary-dark text-TBD-text-light dark:text-TBD-text-dark">
-                    <p class="font-bold">Tekst na primarnoj</p>
+                    <p class="font-bold">{{ $t('preview.onPrimary') }}</p>
                     <Icon class="text-lg" name="tabler:check"/>
                 </div>
             </div>
@@ -115,7 +116,7 @@
 
         <!-- COMPONENTS -->
         <section class="flex flex-col gap-1.5">
-            <p class="font-bold uppercase opacity-60 text-xs">Komponente</p>
+            <p class="font-bold uppercase opacity-60 text-xs">{{ $t('preview.components') }}</p>
 
             <div class="flex flex-col gap-2 p-3 rounded-lg bg-TBD-bg-light dark:bg-TBD-bg-dark text-TBD-text-dark dark:text-TBD-text-light ring-1 ring-black/10">
                 <!-- filled buttons -->
@@ -139,24 +140,24 @@
                 </div>
 
                 <!-- inputs -->
-                <InputsText slim v-model="sampleText" :name="`themePreviewText_${variant}`" label="Tekstualno polje"
-                    description="Opis polja" icon="tabler:search"/>
+                <InputsText slim v-model="sampleText" :name="`themePreviewText_${variant}`" :label="$t('preview.textField')"
+                    :description="$t('preview.textFieldHint')" icon="tabler:search"/>
                 <div class="flex items-center gap-3">
-                    <InputsCheckBox slim v-model="sampleChecked" :name="`themePreviewCheck_${variant}`" label="Potvrdni okvir"/>
-                    <ButtonsButton slim disabled class="ml-auto">Onemogućeno</ButtonsButton>
+                    <InputsCheckBox slim v-model="sampleChecked" :name="`themePreviewCheck_${variant}`" :label="$t('preview.checkbox')"/>
+                    <ButtonsButton slim disabled class="ml-auto">{{ $t('preview.disabled') }}</ButtonsButton>
                 </div>
-                <InputsHelpersErrorMessage slim error-message="Poruka o grešci"/>
+                <InputsHelpersErrorMessage slim :error-message="$t('preview.errorMessage')"/>
 
                 <!-- scrollbar (thumb colors) -->
                 <div class="h-14 overflow-y-scroll rounded ring-1 ring-black/10 p-1.5">
-                    <p v-for="n in 6" :key="n" class="opacity-70">Traka za pomicanje – red {{ n }}</p>
+                    <p v-for="n in 6" :key="n" class="opacity-70">{{ $t('preview.scrollRow', { n }) }}</p>
                 </div>
             </div>
         </section>
 
         <!-- OPACITIES -->
         <section class="flex flex-col gap-1.5">
-            <p class="font-bold uppercase opacity-60 text-xs">Prozirnosti (na drugoj pozadini / na gradijentu)</p>
+            <p class="font-bold uppercase opacity-60 text-xs">{{ $t('preview.opacities') }}</p>
 
             <div class="flex flex-col gap-1 p-2 rounded-lg bg-TBD-bg-light dark:bg-TBD-bg-dark text-TBD-text-dark dark:text-TBD-text-light ring-1 ring-black/10">
                 <div class="grid grid-cols-[5.5rem_repeat(5,1fr)] gap-1 items-center text-xs opacity-60 font-mono">

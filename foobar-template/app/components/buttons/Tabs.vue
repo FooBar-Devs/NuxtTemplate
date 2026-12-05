@@ -533,7 +533,7 @@
 
                 <!-- close (Delete on the focused tab does the same; not in the tab order) -->
                 <button v-if="isClosable(tab)" type="button" tabindex="-1"
-                    :aria-label="`Zatvori ${displayLabel(tab) || tab.tip || tab.value}`" v-tip="'Zatvori (Delete)'"
+                    :aria-label="$t('ui.tabs.close', { name: displayLabel(tab) || tab.tip || tab.value })" v-tip="$t('ui.tabs.closeTip')"
                     class="relative flex-center shrink-0 rounded cursor-pointer transition-300 opacity-60 hover:opacity-100"
                     :class="[
                         slim ? 'size-4 mr-1 text-xs' : 'size-5 mr-2 text-sm',

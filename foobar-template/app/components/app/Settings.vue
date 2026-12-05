@@ -1,5 +1,6 @@
 <script setup lang="ts">
     const themeStore = useThemeStore();
+    const { t } = useI18n();
 
     debouncedWatch(
         () => themeStore.selectedTheme,
@@ -30,9 +31,9 @@
     // resets the theme and every setting (custom themes are deleted too): asks first
     async function confirmReset() {
         const ok = await confirmDialog({
-            title: 'Resetirati postavke?',
-            message: 'Vraća [zadanu temu] i sve postavke, a [korisničke teme] se brišu. Ovo se ne može poništiti.',
-            confirmText: 'Resetiraj',
+            title: t('settings.resetConfirm.title'),
+            message: t('settings.resetConfirm.message'),
+            confirmText: t('common.reset'),
             danger: true,
         });
         if (ok) themeStore.resetUISettings();
@@ -53,7 +54,7 @@
 </script>
 
 <template>
-    <div data-theme-editor-hide class="fixed z-2000 top-8 right-10 flex flex-col transition-300 ease-in px-6 pt-6 pb-6 pointer-events-none"
+    <div data-theme-editor-hide class="fixed z-5500 top-8 right-10 flex flex-col transition-300 ease-in px-6 pt-24.75 pb-6 pointer-events-none"
         :class="!themeStore.settingsOpen ? 'opacity-0 pointer-events-none blur-sm z-2000' : 'opacity-100'">
         <ContainersResizableDiv resize-bottom resize-left hide-edges
             :min-width="408" :min-height="328" :initial-height="816"
@@ -68,7 +69,7 @@
             <div class="overflow-y-auto overflow-x-hidden flex-col-full">
                 <div class="w-full min-w-102 min-h-8 flex overflow-hidden text-center text-sm">
                     <div class="flex-center grow px-2 bg-TBD-primary-light dark:bg-TBD-primary-dark text-TBD-text-light dark:text-TBD-text-dark">
-                        Postavke
+                        {{ $t('settings.title') }}
                     </div>
                 </div>
 
@@ -76,10 +77,10 @@
                     <ButtonsButton class="grow" type="button" outline slim
                         :disabled="STRINGIFY(themeStore.uiSettings) == STRINGIFY(defaultUISettings) && themeStore.selectedTheme.name == themeStore.uiSettings.selectedTheme && STRINGIFY(themeStore.selectedTheme) == STRINGIFY(themeStore.defaultTheme)"
                         color="error" @click="confirmReset">
-                        Resetiraj na zadane postavke
+                        {{ $t('settings.resetAll') }}
                     </ButtonsButton>
                     <ButtonsButton id="tutorial-start" type="button" outline slim @click="startAppTour()">
-                        <span class="flex-center gap-1"><Icon name="tabler:route" aria-hidden="true" class="text-base"/> Pokreni vodič</span>
+                        <span class="flex-center gap-1"><Icon name="tabler:route" aria-hidden="true" class="text-base"/> {{ $t('settings.startTour') }}</span>
                     </ButtonsButton>
                 </div>
 
@@ -93,7 +94,7 @@
                     <TextLine class="my-4"/>
 
                     <div class="px-4 pb-4">
-                        <p class="font-bold text-lg"> TEME: </p>
+                        <p class="font-bold text-lg uppercase">{{ $t('settings.sections.themes') }}:</p>
                         
                         <!-- Theme Selector -->
                         <AppSettingsThemeSelector

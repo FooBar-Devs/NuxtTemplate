@@ -1,0 +1,591 @@
+{
+    "app": {
+        "description": "FooBar: a Nuxt app template with themes, components and documentation."
+    },
+    "language": {
+        "title": "Language",
+        "switchTo": "Language: {name}",
+        "next": "Change language"
+    },
+    "validation": {
+        "invalid": "Invalid value",
+        "required": "Required field",
+        "oneOf": "Allowed values: {values}",
+        "email": "Invalid e-mail address",
+        "url": "Invalid link",
+        "string": {
+            "min": "At least {min} character | At least {min} characters",
+            "max": "At most {max} character | At most {max} characters",
+            "length": "Exactly {length} character | Exactly {length} characters"
+        },
+        "number": {
+            "min": "The smallest value is {min}",
+            "max": "The largest value is {max}",
+            "moreThan": "Must be greater than {more}",
+            "lessThan": "Must be less than {less}",
+            "integer": "Must be a whole number",
+            "positive": "Must be a positive number",
+            "negative": "Must be a negative number"
+        },
+        "array": {
+            "min": "Select at least {min} item | Select at least {min} items",
+            "max": "Select at most {max} item | Select at most {max} items"
+        }
+    },
+    "common": {
+        "close": "Close",
+        "cancel": "Cancel",
+        "confirm": "Confirm",
+        "reset": "Reset",
+        "delete": "Delete",
+        "resetToDefault": "Reset to the default value",
+        "lightTheme": "Light theme",
+        "darkTheme": "Dark theme",
+        "back": "Back",
+        "current": "current"
+    },
+    "settings": {
+        "title": "Settings",
+        "resetAll": "Reset to default settings",
+        "startTour": "Start the tour",
+        "resetConfirm": {
+            "title": "Reset settings?",
+            "message": "Restores the [default theme] and every setting, and deletes the [custom themes]. This cannot be undone."
+        },
+        "sections": {
+            "quickActions": "Quick actions",
+            "effects": "Effects",
+            "themes": "Themes",
+            "colors": "Colours",
+            "images": "Images"
+        },
+        "ui": {
+            "showOnHover": "Show the quick actions only while the pointer is over them",
+            "showThemeButton": "Show the next theme button",
+            "glass": "Glass effect",
+            "glassStrength": "Glass effect strength",
+            "cardOpacity": "Element opacity",
+            "radius": "Element roundness"
+        },
+        "theme": {
+            "import": "Load a theme",
+            "newName": "New theme name",
+            "newNamePlaceholder": "New theme name...",
+            "create": "Create a new theme",
+            "createTip": "Create a new theme from the current one",
+            "createNameTaken": "<p class=\"text-center\">Create a new theme from the current one.<br><b>The new theme needs a name no other theme has!</b></p>",
+            "limit": "The maximum number of custom themes ({max}) is reached",
+            "current": "Current theme",
+            "custom": "Custom themes",
+            "builtIn": "Default themes",
+            "export": "Download the current theme",
+            "delete": "Delete theme",
+            "reset": "Reset theme",
+            "update": "Update theme",
+            "deleteConfirm": {
+                "title": "Delete the theme?",
+                "message": "The theme [{name}] will be deleted for good."
+            },
+            "resetConfirm": {
+                "title": "Reset the theme?",
+                "message": "Unsaved changes to the theme [{name}] will be discarded."
+            }
+        },
+        "colors": {
+            "reset": "Reset colour"
+        },
+        "images": {
+            "editVisually": "Edit visually",
+            "url": "Image URL...",
+            "remove": "Remove image",
+            "style": "Image style...",
+            "add": "Add image",
+            "max": "At most {max} images per theme"
+        }
+    },
+    "actions": {
+        "theme": {
+            "next": "Next theme",
+            "nextWithCurrent": "Next theme (current: {name})",
+            "toDark": "Switch to the dark theme",
+            "toLight": "Switch to the light theme"
+        },
+        "fun": {
+            "label": "Background images",
+            "on": "Show background images",
+            "off": "Hide background images"
+        },
+        "search": {
+            "label": "Search",
+            "tip": "Search commands, themes and pages (Ctrl+K)"
+        },
+        "bug": {
+            "label": "Bug report",
+            "open": "Report a bug",
+            "close": "Close the bug report"
+        },
+        "settings": {
+            "open": "Open settings",
+            "close": "Close settings"
+        },
+        "quickActions": {
+            "label": "Quick actions",
+            "show": "Show quick actions",
+            "hide": "Hide quick actions"
+        },
+        "version": {
+            "label": "Version history, current v{version}",
+            "open": "Open version history",
+            "close": "Close version history"
+        }
+    },
+    "popups": {
+        "region": "Notifications",
+        "dismiss": "Close notification"
+    },
+    "error": {
+        "notFound": "Page not found",
+        "notFoundText": "The page you are looking for seems to have been removed or never existed.",
+        "generic": "Something went wrong",
+        "genericText": "An unexpected error occurred. Try again or go back to the home page.",
+        "home": "Back to the home page"
+    },
+    "editor": {
+        "title": "Visual editor",
+        "variant": "Theme variant",
+        "editLight": "Edit the light theme's images",
+        "editDark": "Edit the dark theme's images",
+        "help": "Help and shortcuts",
+        "snapping": "Snapping",
+        "snappingOn": "Snapping on (Alt turns it off for a moment)",
+        "snappingOff": "Snapping off",
+        "zoomOut": "Zoom out",
+        "zoomIn": "Zoom in",
+        "fit": "Fit to view",
+        "undo": "Undo",
+        "redo": "Redo",
+        "cancelTip": "Discard all changes and close",
+        "done": "Done",
+        "doneTip": "Save changes and close",
+        "helpItems": {
+            "select": {
+                "title": "Selecting",
+                "text": "Click an image to select it. Where images overlap, a click keeps the one already selected. A click on empty space or <kbd>Esc</kbd> clears the selection (a second <kbd>Esc</kbd> closes the editor)."
+            },
+            "move": {
+                "title": "Moving",
+                "text": "Drag an image. The arrow keys move it by 0.1 % of the screen, with <kbd>Shift</kbd> by 1 %."
+            },
+            "size": {
+                "title": "Size",
+                "text": "Handles on the edges and corners. The lock next to width/height keeps the aspect ratio, <kbd>Shift</kbd> flips it for a moment."
+            },
+            "rotate": {
+                "title": "Rotation",
+                "text": "The knob above the image, with <kbd>Shift</kbd> in steps of 15°."
+            },
+            "snap": {
+                "title": "Alignment",
+                "text": "Edges and centres snap to the canvas and other images, both when moving and when resizing. The \"Snapping\" button turns it on and off, <kbd>Alt</kbd> turns it off for a moment."
+            },
+            "view": {
+                "title": "View",
+                "text": "The wheel or two fingers pan the view, as does dragging empty space, <kbd>Space</kbd> + drag or the middle mouse button. <kbd>Ctrl</kbd> + wheel zooms, <kbd>+</kbd> / <kbd>−</kbd> zoom, <kbd>0</kbd> fits the view."
+            },
+            "layers": {
+                "title": "Layers",
+                "text": "Drag an image in the list to change the order. Above \"App content\" images are in front of the content (z-index &gt; 0), below it they are behind (z-index &lt; 0). The eye hides an image, the lock locks it on the canvas. The side panels fold with the button on their edge."
+            },
+            "history": {
+                "title": "History",
+                "text": "<kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes, <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> or <kbd>Ctrl</kbd> + <kbd>Y</kbd> redoes (images only). \"Cancel\" discards unsaved changes to images, colours and the name."
+            },
+            "theme": {
+                "title": "Theme",
+                "text": "The \"Theme\" tab in the left panel: name, saving, new theme, reset and the colours of the current variant (light/dark), with a preview of how they look on components and in opacities."
+            }
+        },
+        "sidePanel": "Side panel",
+        "tabImages": "Images",
+        "tabTheme": "Theme",
+        "list": {
+            "contentTip": "Above: in front of the content (z > 0) · below: behind the content (z < 0)",
+            "content": "App content",
+            "show": "Show image",
+            "hide": "Hide image",
+            "unlock": "Unlock image",
+            "lock": "Lock image",
+            "remove": "Remove image",
+            "empty": "No images.",
+            "add": "Add image",
+            "image": "Image {n}",
+            "opacityTag": "opacity {value}",
+            "backgroundTag": "background"
+        },
+        "props": {
+            "url": "Image URL",
+            "urlPlaceholder": "https://… or /images/…",
+            "x": "X (centre) %",
+            "y": "Y (centre) %",
+            "width": "Width %",
+            "height": "Height %",
+            "aspectLocked": "Aspect ratio locked (Shift flips it for a moment)",
+            "aspectUnlocked": "Aspect ratio unlocked",
+            "centerTip": "Centre",
+            "center": "Centre",
+            "fillTip": "Cover the whole screen",
+            "fill": "Fill",
+            "naturalTip": "Natural size",
+            "natural": "Natural",
+            "flipXTip": "Flip horizontally",
+            "flipX": "Flip X",
+            "flipYTip": "Flip vertically",
+            "flipY": "Flip Y",
+            "removeTip": "Remove image",
+            "remove": "Remove",
+            "opacity": "Opacity",
+            "blur": "Blur",
+            "zIndex": "Layer (z-index)",
+            "rotation": "Rotation (°)",
+            "objectFit": "Image fit (object-fit)",
+            "fitHint": "Only visible when both width and height are set (e.g. \"Fill\" or a height).",
+            "blend": "Blend mode",
+            "pixelated": "Pixelated",
+            "selectHint": "Select an image on the canvas or in the list.",
+            "addHint": "Add an image to edit it.",
+            "fitModes": {
+                "cover": "Cover",
+                "contain": "Contain",
+                "fill": "Stretch"
+            }
+        },
+        "theme": {
+            "name": "Theme name",
+            "namePlaceholder": "Theme name…",
+            "userTheme": "Custom theme",
+            "defaultTheme": "Default theme – save changes as a new theme",
+            "save": "Save",
+            "create": "New theme",
+            "resetTip": "Restore the colours, images and name of the last saved version",
+            "colors": "Colours · {variant}",
+            "light": "light theme",
+            "dark": "dark theme",
+            "resetColor": "Restore the saved colour",
+            "saveDefault": "Default themes cannot be changed – save as a new theme",
+            "nameTaken": "A theme with this name already exists",
+            "saveTip": "Save changes to this theme",
+            "enterName": "Enter a name for the new theme",
+            "limit": "At most {max} custom themes",
+            "createTip": "Save the current state as a new theme"
+        },
+        "stage": {
+            "preview": "App preview",
+            "rotate": "Rotate (Shift = 15°)",
+            "readout": "X {x}% · Y {y}% · W {w}% · H {h}% · {rotation}°"
+        }
+    },
+    "preview": {
+        "bgText": "Background and text",
+        "card": "Card on the background",
+        "cardText": "Regular text on a transparent card.",
+        "muted": "Muted text (60 %)",
+        "primaryText": "Primary colour as text",
+        "secondaryText": "Secondary colour as text",
+        "secondBg": "Second background",
+        "secondBgText": "Text on the solid background.",
+        "onPrimary": "Text on primary",
+        "components": "Components",
+        "textField": "Text field",
+        "textFieldHint": "Field description",
+        "sampleText": "Text in the field",
+        "checkbox": "Checkbox",
+        "disabled": "Disabled",
+        "errorMessage": "Error message",
+        "scrollRow": "Scrollbar – row {n}",
+        "opacities": "Opacities (on the second background / on the gradient)",
+        "swatch": {
+            "primary": "Primary",
+            "secondary": "Secondary",
+            "confirm": "Confirm",
+            "warning": "Warning",
+            "error": "Error",
+            "textOnBg": "Text on background",
+            "bg": "Second background"
+        }
+    },
+    "tutorial": {
+        "step": "Step {n} of {total}",
+        "end": "End the tour",
+        "skip": "Skip",
+        "finish": "Finish",
+        "next": "Next"
+    },
+    "runner": {
+        "groups": {
+            "themes": "Themes",
+            "pages": "Pages",
+            "calc": "Calculation",
+            "console": "Console",
+            "recent": "Recent"
+        },
+        "selectTheme": "Select theme",
+        "opened": "open",
+        "home": "Home",
+        "homeDescription": "Home page",
+        "calcHint": "{expression} · Enter copies the result",
+        "copied": "Result [{value}] copied.",
+        "consoleEmpty": "Type a console command (help)",
+        "consoleHint": "Run in the debugger console",
+        "consoleDone": "Done: [{line}]",
+        "placeholder": "Search commands, themes, pages… (= calculate)",
+        "placeholderDev": "Search commands, themes, pages… (= calculate, > console)",
+        "results": "Results",
+        "noResults": "No results for “{query}”.",
+        "keySelect": "select",
+        "keyRun": "run",
+        "keyClose": "close"
+    },
+    "versionHistory": {
+        "title": "Version history",
+        "types": {
+            "new": "New",
+            "fix": "Fix",
+            "improvement": "Improvement"
+        },
+        "devOnly": "Development builds only"
+    },
+    "reportBug": {
+        "preview": {
+            "title": "Report preview",
+            "frame": "Preview of the bug report e-mail",
+            "canSend": "This is how the report e-mail will look.",
+            "previewOnly": "Preview only: sending (EmailJS) is not set up yet.",
+            "send": "Send"
+        },
+        "title": "Report a bug",
+        "choose": "Attach an image to the report or continue without one.",
+        "capture": {
+            "area": "Select an area",
+            "areaText": "Mark a part of the screen",
+            "screen": "Whole screen",
+            "screenText": "Capture the whole screen",
+            "file": "Upload an image",
+            "fileText": "Pick an image from your computer"
+        },
+        "compressed": "The image was reduced for sending: {source} ⇒ {sent} (quality {quality} %). Drag the slider to compare with the original.",
+        "sending": "Sending {sent}.",
+        "notImage": "The selected file is not an image that can be loaded.",
+        "sent": "Bug report sent!",
+        "failed": "Sending failed.",
+        "failedReason": "Sending failed: {reason}",
+        "areaLabel": "Select a capture area: drag to select, Enter for the whole capture, Escape to cancel",
+        "areaHint": "Click and drag to select an area",
+        "areaKeys": "Enter for the whole capture · Esc to cancel",
+        "withoutImage": "Continue without an image",
+        "image": "Image",
+        "removeImage": "Remove image",
+        "retake": "Capture again",
+        "addImage": "Add image",
+        "original": "Original",
+        "sentLabel": "Sent",
+        "screenshotAlt": "Screenshot attached to the report",
+        "compressing": "Compressing the image…",
+        "noImage": "The report is sent without an image.",
+        "fieldTitle": "Title",
+        "fieldDescription": "Description",
+        "descriptionPlaceholder": "What happened and how can it be repeated?",
+        "fieldName": "Name",
+        "fieldEmail": "E-mail",
+        "review": "Review the report"
+    },
+    "messages": {
+        "theme": {
+            "error": "Error while loading the theme!",
+            "nameExists": "A theme with the same name already exists!",
+            "invalidFormat": "Invalid theme format!"
+        }
+    },
+    "themes": {
+        "colors": {
+            "background": "Background",
+            "secondBackground": "Second background",
+            "textOnBg": "Text on background",
+            "textOnPrimary": "Text on primary",
+            "primary": "Primary",
+            "secondary": "Secondary",
+            "confirm": "Confirm",
+            "warning": "Warning",
+            "error": "Error",
+            "scrollbar": "Scrollbar",
+            "scrollbarHover": "Scrollbar: hover"
+        }
+    },
+    "tour": {
+        "welcome": {
+            "title": "Welcome to FooBar UI",
+            "text": "A short tour: [quick actions], [settings] and [documentation]. Move with ⇐ and ⇒, Escape ends the tour."
+        },
+        "quickActions": {
+            "title": "Quick actions",
+            "text": "The most common actions are always at hand, in the top right corner. The arrow next to them folds them away."
+        },
+        "theme": {
+            "title": "Next theme",
+            "text": "Switches to the [next theme] with an animation across the whole screen."
+        },
+        "dark": {
+            "title": "Light and dark theme",
+            "text": "The change between the [light] and [dark] theme spreads from the button itself."
+        },
+        "fun": {
+            "title": "Background images",
+            "text": "Starts or stops the animated background images."
+        },
+        "language": {
+            "title": "Language",
+            "text": "Switches the interface between [Croatian] and [English]. The choice is remembered."
+        },
+        "search": {
+            "title": "Search",
+            "text": "Find [commands, themes and pages] in one place, also from the keyboard: Ctrl+K. Type = for a quick calculation."
+        },
+        "bug": {
+            "title": "Bug report",
+            "text": "Capture [the screen or a part of it], describe the problem and review the message before sending."
+        },
+        "version": {
+            "title": "Version history",
+            "text": "The current version number; a click opens the [change log]."
+        },
+        "settings": {
+            "title": "Settings",
+            "text": "Interface, language, themes, colours and background images. Changes are [saved automatically]."
+        },
+        "themes": {
+            "title": "Themes",
+            "text": "Select a theme, import it or export it as a file. Deleting and resetting a theme ask for [confirmation]."
+        },
+        "editor": {
+            "title": "Visual editor",
+            "text": "Arranges the theme's [background images] right on the stage, for the light and the dark variant."
+        },
+        "start": {
+            "title": "Tour",
+            "text": "You can [restart] this tour here."
+        },
+        "docs": {
+            "title": "Documentation",
+            "text": "Every component has a page with examples, a [live playground] and props tables."
+        },
+        "done": {
+            "title": "That's it!",
+            "text": "Enjoy. You can report a bug at any time with the [bug] button."
+        },
+        "offer": {
+            "title": "Welcome!",
+            "message": "Would you like a short [tour] of the app? You can also start it later from the settings.",
+            "later": "Not now"
+        }
+    },
+    "commands": {
+        "groups": {
+            "theme": "Theme",
+            "app": "App",
+            "page": "Page",
+            "dev": "Development"
+        },
+        "currentTheme": "Current: {name}",
+        "themeReset": "Discard theme changes",
+        "themeResetHint": "Restore the saved colours and images",
+        "themeExport": "Export theme",
+        "themeExportHint": "Download the current theme as JSON",
+        "themeImport": "Import theme",
+        "themeImportHint": "Add a theme from a JSON file",
+        "settingsReset": "Reset settings",
+        "settingsResetHint": "Default theme and settings (asks first)",
+        "bugHint": "Screenshot and a description of the problem",
+        "versionHint": "Change log",
+        "tourHint": "A short tour of the app",
+        "pageTop": "Back to the top",
+        "copyUrl": "Copy the page link",
+        "urlCopied": "Link [copied].",
+        "reload": "Reload the page",
+        "debugOpen": "Open the debugger",
+        "debugOpenHint": "Stores and messages",
+        "debugConsole": "Open the console",
+        "debugConsoleHint": "Commands to control the app"
+    },
+    "ui": {
+        "collapse": {
+            "expand": "Expand",
+            "collapse": "Collapse"
+        },
+        "tabs": {
+            "close": "Close {name}",
+            "closeTip": "Close (Delete)"
+        },
+        "mark": {
+            "remove": "Remove"
+        },
+        "text": {
+            "clear": "Clear"
+        },
+        "textarea": {
+            "atLimit": "The maximum number of characters is reached.",
+            "nearLimit": "Close to the maximum number of characters."
+        },
+        "color": {
+            "color": "Colour",
+            "value": "{label} (value)",
+            "swatch": "{label}: {value}",
+            "copy": "Copy value",
+            "copied": "Copied",
+            "picker": "Colour picker",
+            "pickerNamed": "Colour picker: {label}"
+        },
+        "resize": {
+            "handle": "Resize: {edge}",
+            "edges": {
+                "top": "top edge",
+                "bottom": "bottom edge",
+                "left": "left edge",
+                "right": "right edge",
+                "top-left": "top left corner",
+                "top-right": "top right corner",
+                "bottom-left": "bottom left corner",
+                "bottom-right": "bottom right corner"
+            }
+        },
+        "image": {
+            "image": "Image",
+            "imageN": "Image {n}",
+            "zoomOut": "Zoom out",
+            "zoomIn": "Zoom in",
+            "fit": "Back to fit",
+            "resetZoom": "Reset zoom",
+            "rotateLeft": "Rotate 90° left",
+            "rotateRight": "Rotate 90° right",
+            "flipX": "Flip horizontally",
+            "flipY": "Flip vertically",
+            "checkerboard": "Checkerboard background",
+            "sharp": "Sharp pixels",
+            "grid": "Pixel grid",
+            "copyTip": "Copy the image to the clipboard",
+            "copy": "Copy",
+            "copied": "Copied",
+            "copyFailed": "Failed",
+            "downloadTip": "Download the image",
+            "download": "Download",
+            "fullscreenTip": "Viewer in full screen",
+            "fullscreen": "Full screen",
+            "exitFullscreen": "Exit",
+            "loadFailed": "The image cannot be loaded",
+            "prev": "Previous image",
+            "next": "Next image",
+            "compare": "Image comparison",
+            "openFullscreen": "Open in full screen",
+            "labelFullscreen": "{name} - open in full screen",
+            "labelZoom": "{name} - zoom"
+        }
+    }
+}

@@ -4,6 +4,9 @@ export const APP_TOUR_ID = 'app-intro';
 
 const SETTINGS_SLIDE_S = 0.35; // settings panel fade-in (transition-300)
 
+type TourKey = 'welcome' | 'quickActions' | 'theme' | 'dark' | 'fun' | 'language' | 'search' | 'bug' | 'version'
+    | 'settings' | 'themes' | 'editor' | 'start' | 'docs' | 'done';
+
 export function appTourSteps(): TutorialStep[] {
     const themeStore = useThemeStore();
     const showQuickActions = () => { themeStore.settingsOpen = false; themeStore.quickActionsCollapsed = false; };
@@ -13,78 +16,29 @@ export function appTourSteps(): TutorialStep[] {
         await wait(SETTINGS_SLIDE_S);
     };
 
+    // title and text are getters (tour.<key> in the locale files): read while the step renders, so a language switch
+    // during the tour updates the open step too
+    const step = (key: TourKey, rest: Omit<TutorialStep, 'title' | 'text'> = {}): TutorialStep => Object.defineProperties(rest as TutorialStep, {
+        title: { get: () => translate(`tour.${key}.title`), enumerable: true },
+        text: { get: () => translate(`tour.${key}.text`), enumerable: true },
+    });
+
     return [
-        {
-            title: 'Dobrodošli u FooBar UI',
-            text: 'Kratki obilazak: [brze akcije], [postavke] i [dokumentacija]. Krećite se tipkama ⇐ i ⇒, a Escape prekida obilazak.',
-            before: showQuickActions,
-        },
-        {
-            target: '#quick-actions', placement: 'left', before: showQuickActions,
-            title: 'Brze akcije',
-            text: 'Najčešće radnje su uvijek pri ruci, u gornjem desnom kutu. Strelica pokraj njih ih sklapa.',
-        },
-        {
-            target: '#quick-action-theme', optional: true, before: showQuickActions,
-            title: 'Sljedeća tema',
-            text: 'Prebacuje na [sljedeću temu] uz animaciju preko cijelog zaslona.',
-        },
-        {
-            target: '#quick-action-dark', before: showQuickActions,
-            title: 'Svijetla i tamna tema',
-            text: 'Prelazak između [svijetle] i [tamne] teme širi se iz samog gumba.',
-        },
-        {
-            target: '#quick-action-fun', before: showQuickActions,
-            title: 'Slike u pozadini',
-            text: 'Uključuje ili zaustavlja animirane slike u pozadini.',
-        },
-        {
-            target: '#quick-action-search', before: showQuickActions,
-            title: 'Pretraživanje',
-            text: 'Pronađite [naredbe, teme i stranice] na jednom mjestu, i s tipkovnice: Ctrl+K. Upišite = za brzi račun.',
-        },
-        {
-            target: '#quick-action-bug', before: showQuickActions,
-            title: 'Prijava greške',
-            text: 'Snimite [zaslon ili dio zaslona], opišite problem i pregledajte poruku prije slanja.',
-        },
-        {
-            target: '#quick-action-version', before: showQuickActions,
-            title: 'Pregled verzija',
-            text: 'Broj trenutne verzije; klik otvara [povijest promjena].',
-        },
-        {
-            target: '#TUTORIAL_settings', placement: 'left', before: openSettings,
-            title: 'Postavke',
-            text: 'Izgled sučelja, teme, boje i slike pozadine. Promjene se [spremaju automatski].',
-        },
-        {
-            target: '#tutorial-theme-selector', optional: true, before: openSettings,
-            title: 'Teme',
-            text: 'Odaberite temu, uvezite je ili izvezite kao datoteku. Brisanje i resetiranje teme traže [potvrdu].',
-        },
-        {
-            target: '#tutorial-visual-editor', optional: true, before: openSettings,
-            title: 'Vizualni uređivač',
-            text: 'Slaže [slike pozadine] teme izravno na pozornici, za svijetlu i tamnu varijantu.',
-        },
-        {
-            target: '#tutorial-start', optional: true, before: openSettings,
-            title: 'Vodič',
-            text: 'Ovaj obilazak možete [ponovno pokrenuti] ovdje.',
-        },
-        {
-            target: '#docs-navigation', optional: true, placement: 'right',
-            before: () => { themeStore.settingsOpen = false; },
-            title: 'Dokumentacija',
-            text: 'Svaka komponenta ima stranicu s primjerima, [živim primjerom] i tablicama svojstava.',
-        },
-        {
-            title: 'To je to!',
-            text: 'Sretno s radom. Grešku možete prijaviti u bilo kojem trenutku, gumbom s [bubom].',
-            before: () => { themeStore.settingsOpen = false; },
-        },
+        step('welcome', { before: showQuickActions }),
+        step('quickActions', { target: '#quick-actions', placement: 'left', before: showQuickActions }),
+        step('theme', { target: '#quick-action-theme', optional: true, before: showQuickActions }),
+        step('dark', { target: '#quick-action-dark', before: showQuickActions }),
+        step('fun', { target: '#quick-action-fun', before: showQuickActions }),
+        step('language', { target: '#quick-action-language', before: showQuickActions }),
+        step('search', { target: '#quick-action-search', before: showQuickActions }),
+        step('bug', { target: '#quick-action-bug', before: showQuickActions }),
+        step('version', { target: '#quick-action-version', before: showQuickActions }),
+        step('settings', { target: '#TUTORIAL_settings', placement: 'left', before: openSettings }),
+        step('themes', { target: '#tutorial-theme-selector', optional: true, before: openSettings }),
+        step('editor', { target: '#tutorial-visual-editor', optional: true, before: openSettings }),
+        step('start', { target: '#tutorial-start', optional: true, before: openSettings }),
+        step('docs', { target: '#docs-navigation', optional: true, placement: 'right', before: () => { themeStore.settingsOpen = false; } }),
+        step('done', { before: () => { themeStore.settingsOpen = false; } }),
     ];
 }
 
@@ -95,10 +49,10 @@ export async function offerAppTour() {
     await wait(1.5);
     if (hasSeenTutorial(APP_TOUR_ID) || tutorial.active) return;
     const accepted = await confirmDialog({
-        title: 'Dobrodošli!',
-        message: 'Želite li kratki [obilazak] aplikacije? Možete ga pokrenuti i kasnije iz postavki.',
-        confirmText: 'Pokreni vodič',
-        cancelText: 'Ne sada',
+        title: translate('tour.offer.title'),
+        message: translate('tour.offer.message'),
+        confirmText: translate('settings.startTour'),
+        cancelText: translate('tour.offer.later'),
         icon: 'tabler:route',
     });
     if (accepted) void startAppTour();

@@ -40,24 +40,23 @@
                     <div class="flex items-center gap-2 px-6 pt-5 pb-4">
                         <Icon name="tabler:mail" aria-hidden="true"
                             class="text-2xl text-TBD-primary-light dark:text-TBD-primary-dark"/>
-                        <h2 id="report-bug-preview-title" class="font-bold">Pregled prijave</h2>
+                        <h2 id="report-bug-preview-title" class="font-bold">{{ $t('reportBug.preview.title') }}</h2>
                     </div>
 
                     <!-- E-MAIL -->
                     <div class="overflow-y-auto px-6 py-4 border-y border-TBD-bg-dark/15 dark:border-TBD-bg-light/15">
-                        <iframe :srcdoc="html" sandbox="allow-same-origin" title="Pregled e-maila prijave greške"
+                        <iframe :srcdoc="html" sandbox="allow-same-origin" :title="$t('reportBug.preview.frame')"
                             class="w-full rounded-md bg-white" :style="{ height: `${frameHeight}px` }" @load="fitFrame"/>
                     </div>
 
                     <!-- ACTIONS -->
                     <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
                         <p id="report-bug-preview-note" class="text-xs opacity-60">
-                            <template v-if="canSend">Ovako će izgledati e-mail s prijavom.</template>
-                            <template v-else>Samo pregled: slanje (EmailJS) još nije podešeno.</template>
+                            {{ canSend ? $t('reportBug.preview.canSend') : $t('reportBug.preview.previewOnly') }}
                         </p>
                         <div class="flex gap-3 ml-auto">
-                            <ButtonsButton slim outline color="neutral" :disabled="sending" @click="emit('back')">Natrag</ButtonsButton>
-                            <ButtonsButton slim :disabled="!canSend" :loading="sending" @click="emit('send')">Pošalji</ButtonsButton>
+                            <ButtonsButton slim outline color="neutral" :disabled="sending" @click="emit('back')">{{ $t('common.back') }}</ButtonsButton>
+                            <ButtonsButton slim :disabled="!canSend" :loading="sending" @click="emit('send')">{{ $t('reportBug.preview.send') }}</ButtonsButton>
                         </div>
                     </div>
 

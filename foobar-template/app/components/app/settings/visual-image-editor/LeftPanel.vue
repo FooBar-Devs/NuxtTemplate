@@ -15,8 +15,8 @@
             :expanded-class="(leftTab === 'theme' ? 'min-w-104' : 'min-w-72') + ' p-3! pl-5! bg-TBD-bg-light/75 dark:bg-TBD-bg-dark/75'">
 
             <!-- tabs with their panels -->
-            <ButtonsTabs v-model="leftTab" slim stretch name="visualEditorLeft" label="Bočna ploča" class="grow min-h-0"
-                :tabs="[{ value: 'images', label: 'Slike', icon: 'tabler:photo' }, { value: 'theme', label: 'Tema', icon: 'tabler:palette' }]">
+            <ButtonsTabs v-model="leftTab" slim stretch name="visualEditorLeft" :label="$t('editor.sidePanel')" class="grow min-h-0"
+                :tabs="[{ value: 'images', label: $t('editor.tabImages'), icon: 'tabler:photo' }, { value: 'theme', label: $t('editor.tabTheme'), icon: 'tabler:palette' }]">
                 <template #images>
                     <div class="flex flex-col grow min-h-0"><AppSettingsVisualImageEditorImageList/></div>
                 </template>

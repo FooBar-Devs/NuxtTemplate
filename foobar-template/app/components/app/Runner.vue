@@ -4,6 +4,7 @@
     const router = useRouter();
     const themeStore = useThemeStore();
     const { visible, close, toggle } = useRunner();
+    const { t } = useI18n();
 
     type RunnerResult = {
         id: string;             // stable: remembered in the recent list
@@ -47,8 +48,8 @@
                 const title = commandTitle(command);
                 const subtitle = commandSubtitle(command);
                 return {
-                    id: `command:${command.id}`, group: command.group, title, subtitle, icon: command.icon, hint: command.shortcut,
-                    score: text ? fuzzyScore(text, [title, subtitle, command.group, ...(command.keywords ?? []), command.id]) : 0,
+                    id: `command:${command.id}`, group: commandGroup(command), title, subtitle, icon: command.icon, hint: command.shortcut,
+                    score: text ? fuzzyScore(text, [title, subtitle, commandGroup(command), ...(command.keywords ?? []), command.id]) : 0,
                     run: () => command.run({ router }),
                 };
             });
@@ -56,19 +57,19 @@
 
         function themeResults(text: string): RunnerResult[] {
             return allColorThemes(themeStore.uiSettings.colorThemes).map((theme) => ({
-                id: `theme:${theme.name}`, group: 'Teme', title: theme.name, subtitle: 'Odaberi temu', icon: 'tabler:palette',
-                hint: theme.name === themeStore.selectedTheme.name ? 'trenutna' : undefined,
+                id: `theme:${theme.name}`, group: t('runner.groups.themes'), title: theme.name, subtitle: t('runner.selectTheme'), icon: 'tabler:palette',
+                hint: theme.name === themeStore.selectedTheme.name ? t('common.current') : undefined,
                 score: fuzzyScore(text, [theme.name, 'tema theme boje']) * 0.9,
                 run: () => themeStore.selectTheme(theme),
             }));
         }
 
         function pageResults(text: string): RunnerResult[] {
-            return [{ title: 'Početna', description: 'Naslovna stranica', path: '/', icon: 'tabler:home' }, ...docsItems]
+            return [{ title: t('runner.home'), description: t('runner.homeDescription'), path: '/', icon: 'tabler:home' }, ...docsItems]
                 .filter((item) => item.path)
                 .map((item) => ({
-                    id: `page:${item.path}`, group: 'Stranice', title: item.title, subtitle: item.path, icon: item.icon,
-                    hint: router.currentRoute.value.path === item.path ? 'otvoreno' : undefined,
+                    id: `page:${item.path}`, group: t('runner.groups.pages'), title: item.title, subtitle: item.path, icon: item.icon,
+                    hint: router.currentRoute.value.path === item.path ? t('runner.opened') : undefined,
                     score: fuzzyScore(text, [item.title, item.path, item.description, 'stranica dokumentacija docs page']) * 0.85,
                     run: () => router.push(item.path!),
                 }));
@@ -81,10 +82,10 @@
             if (value === null) return [];
             const formatted = formatNumber(value);
             return [{
-                id: 'calc', group: 'Račun', title: `= ${formatted}`, subtitle: `${expression.trim()} · Enter kopira rezultat`, icon: 'tabler:calculator', score: Infinity,
+                id: 'calc', group: t('runner.groups.calc'), title: `= ${formatted}`, subtitle: t('runner.calcHint', { expression: expression.trim() }), icon: 'tabler:calculator', score: Infinity,
                 run: async () => {
                     await navigator.clipboard.writeText(String(value));
-                    pushPopup({ type: 'success', message: `Rezultat [${formatted}] je kopiran.` });
+                    pushPopup({ type: 'success', message: t('runner.copied', { value: formatted }) });
                 },
             }];
         }
@@ -94,7 +95,7 @@
             if (!import.meta.dev || !text.startsWith('>')) return [];
             const line = text.slice(1).trim();
             return [{
-                id: 'console', group: 'Konzola', title: line ? `› ${line}` : 'Upišite naredbu konzole (help)', subtitle: 'Pokreni u konzoli debuggera',
+                id: 'console', group: t('runner.groups.console'), title: line ? `› ${line}` : t('runner.consoleEmpty'), subtitle: t('runner.consoleHint'),
                 icon: 'tabler:prompt', score: Infinity,
                 run: async () => {
                     if (!line) { useGlobalStore().debugTab = 'console'; useGlobalStore().debugOpen = true; return; }
@@ -104,7 +105,7 @@
                     const last = output.at(-1);
                     if (!ok && error) pushPopup({ type: 'error', message: error.text.slice(0, 200) });
                     else if (last) pushPopup({ type: 'info', message: last.text.split('\n').slice(0, 4).join(' · ').slice(0, 200) });
-                    else pushPopup({ type: 'success', message: `Izvršeno: [${line.slice(0, 80)}]` });
+                    else pushPopup({ type: 'success', message: t('runner.consoleDone', { line: line.slice(0, 80) }) });
                 },
             }];
         }
@@ -119,7 +120,7 @@
                 const recentResults = recent.value
                     .map((id) => everything.find((result) => result.id === id))
                     .filter((result): result is RunnerResult => !!result)
-                    .map((result) => ({ ...result, group: 'Nedavno' }));
+                    .map((result) => ({ ...result, group: t('runner.groups.recent') }));
                 const recentIds = new Set(recentResults.map((result) => result.id));
                 return [...recentResults, ...commands.filter((result) => !recentIds.has(result.id))];
             }
@@ -191,9 +192,7 @@
 
     // #endregion
 
-    const placeholder = import.meta.dev
-        ? 'Pretraži naredbe, teme, stranice… (= račun, > konzola)'
-        : 'Pretraži naredbe, teme, stranice… (= račun)';
+    const placeholder = computed(() => import.meta.dev ? t('runner.placeholderDev') : t('runner.placeholder'));
 </script>
 
 <template>
@@ -202,7 +201,7 @@
         <div v-if="visible" class="fixed inset-0 z-2000 flex justify-center items-start px-4 pt-[12vh] backdrop-blur-sm bg-TBD-bg-dark/30 dark:bg-TBD-bg-dark/50"
             @click.self="close">
 
-            <div ref="panel" role="dialog" aria-modal="true" aria-label="Pretraživanje"
+            <div ref="panel" role="dialog" aria-modal="true" :aria-label="$t('actions.search.label')"
                 class="flex flex-col w-full max-w-xl max-h-[70vh] rounded-xl overflow-hidden shadow-2xl border
                     bg-TBD-bg-light/90 dark:bg-TBD-bg-dark/90 backdrop-blur-md border-TBD-bg-dark/15 dark:border-TBD-bg-light/15
                     text-TBD-text-dark dark:text-TBD-text-light">
@@ -218,7 +217,7 @@
                 </div>
 
                 <!-- RESULTS -->
-                <div id="runner-results" role="listbox" aria-label="Rezultati" class="overflow-y-auto py-2">
+                <div id="runner-results" role="listbox" :aria-label="$t('runner.results')" class="overflow-y-auto py-2">
                     <template v-for="group in groups" :key="group.name">
                         <div role="presentation" class="px-4 pt-2 pb-1 text-2xs font-semibold uppercase tracking-wider opacity-50">{{ group.name }}</div>
                         <div v-for="item in group.items" :id="`runner-option-${item.index}`" :key="item.id" role="option" :aria-selected="item.index === active"
@@ -234,14 +233,14 @@
                             <Icon v-if="item.index === active" name="tabler:corner-down-left" aria-hidden="true" class="shrink-0 opacity-80"/>
                         </div>
                     </template>
-                    <p v-if="!results.length" class="px-4 py-6 text-sm text-center opacity-60">Nema rezultata za „{{ query }}”.</p>
+                    <p v-if="!results.length" class="px-4 py-6 text-sm text-center opacity-60">{{ $t('runner.noResults', { query }) }}</p>
                 </div>
 
                 <!-- FOOTER -->
                 <div class="flex items-center gap-4 px-4 py-2 text-2xs opacity-60 border-t border-TBD-bg-dark/10 dark:border-TBD-bg-light/10">
-                    <span><kbd>⇑</kbd> <kbd>⇓</kbd> odabir</span>
-                    <span><kbd>Enter</kbd> pokreni</span>
-                    <span><kbd>Esc</kbd> zatvori</span>
+                    <span><kbd>⇑</kbd> <kbd>⇓</kbd> {{ $t('runner.keySelect') }}</span>
+                    <span><kbd>Enter</kbd> {{ $t('runner.keyRun') }}</span>
+                    <span><kbd>Esc</kbd> {{ $t('runner.keyClose') }}</span>
                     <span class="ml-auto"><kbd>Ctrl</kbd>+<kbd>K</kbd></span>
                 </div>
             </div>

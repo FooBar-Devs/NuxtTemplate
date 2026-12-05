@@ -61,7 +61,7 @@
             </template>
         </p>
 
-        <button v-if="dismissible" type="button" aria-label="Zatvori obavijest" v-tip="'Zatvori'"
+        <button v-if="dismissible" type="button" :aria-label="$t('popups.dismiss')" v-tip="$t('common.close')"
             class="shrink-0 flex-center size-6 rounded cursor-pointer opacity-60 transition-300
                 hover:opacity-100 hover:bg-TBD-bg-dark/10 dark:hover:bg-TBD-bg-light/10
                 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-TBD-primary-light dark:focus-visible:outline-TBD-primary-dark"

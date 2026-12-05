@@ -4,17 +4,17 @@
     // Handle layout (module-level: the same for every instance). Handles sit inside the edges, so a container with
     // overflow-hidden does not clip them.
     const EDGE_HANDLES = [
-        { direction: 'top' as const,    label: 'gornji rub',  position: 'top-0',    axis: 'horizontal' as const, fullTarget: 'left-6 right-6', compactTarget: 'left-1/2 w-10 -translate-x-1/2' },
-        { direction: 'bottom' as const, label: 'donji rub',   position: 'bottom-0', axis: 'horizontal' as const, fullTarget: 'left-6 right-6', compactTarget: 'left-1/2 w-10 -translate-x-1/2' },
-        { direction: 'left' as const,   label: 'lijevi rub',  position: 'left-0',   axis: 'vertical' as const,   fullTarget: 'top-6 bottom-6', compactTarget: 'top-1/2 h-10 -translate-y-1/2' },
-        { direction: 'right' as const,  label: 'desni rub',   position: 'right-0',  axis: 'vertical' as const,   fullTarget: 'top-6 bottom-6', compactTarget: 'top-1/2 h-10 -translate-y-1/2' },
+        { direction: 'top' as const,    position: 'top-0',    axis: 'horizontal' as const, fullTarget: 'left-6 right-6', compactTarget: 'left-1/2 w-10 -translate-x-1/2' },
+        { direction: 'bottom' as const, position: 'bottom-0', axis: 'horizontal' as const, fullTarget: 'left-6 right-6', compactTarget: 'left-1/2 w-10 -translate-x-1/2' },
+        { direction: 'left' as const,   position: 'left-0',   axis: 'vertical' as const,   fullTarget: 'top-6 bottom-6', compactTarget: 'top-1/2 h-10 -translate-y-1/2' },
+        { direction: 'right' as const,  position: 'right-0',  axis: 'vertical' as const,   fullTarget: 'top-6 bottom-6', compactTarget: 'top-1/2 h-10 -translate-y-1/2' },
     ];
 
     const CORNER_HANDLES = [
-        { direction: 'top-left' as const,     label: 'gornji lijevi kut',  cursor: 'cursor-nwse-resize', position: 'top-0 left-0',     outerPosition: 'top-1 left-1',     innerBorder: 'rounded-tl-md border-l-2 border-t-2' },
-        { direction: 'top-right' as const,    label: 'gornji desni kut',   cursor: 'cursor-nesw-resize', position: 'top-0 right-0',    outerPosition: 'top-1 right-1',    innerBorder: 'rounded-tr-md border-r-2 border-t-2' },
-        { direction: 'bottom-left' as const,  label: 'donji lijevi kut',   cursor: 'cursor-nesw-resize', position: 'bottom-0 left-0',  outerPosition: 'bottom-1 left-1',  innerBorder: 'rounded-bl-md border-b-2 border-l-2' },
-        { direction: 'bottom-right' as const, label: 'donji desni kut',    cursor: 'cursor-nwse-resize', position: 'bottom-0 right-0', outerPosition: 'bottom-1 right-1', innerBorder: 'rounded-br-md border-b-2 border-r-2' },
+        { direction: 'top-left' as const,     cursor: 'cursor-nwse-resize', position: 'top-0 left-0',     outerPosition: 'top-1 left-1',     innerBorder: 'rounded-tl-md border-l-2 border-t-2' },
+        { direction: 'top-right' as const,    cursor: 'cursor-nesw-resize', position: 'top-0 right-0',    outerPosition: 'top-1 right-1',    innerBorder: 'rounded-tr-md border-r-2 border-t-2' },
+        { direction: 'bottom-left' as const,  cursor: 'cursor-nesw-resize', position: 'bottom-0 left-0',  outerPosition: 'bottom-1 left-1',  innerBorder: 'rounded-bl-md border-b-2 border-l-2' },
+        { direction: 'bottom-right' as const, cursor: 'cursor-nwse-resize', position: 'bottom-0 right-0', outerPosition: 'bottom-1 right-1', innerBorder: 'rounded-br-md border-b-2 border-r-2' },
     ];
 
     // Resize direction as axis multipliers (-1 = grows towards left/top, 1 = towards right/bottom)
@@ -519,7 +519,7 @@
         <!-- EDGE HANDLES (focusable separators: arrows resize, Home/End min/max, double-click resets) -->
         <template v-for="handle in EDGE_HANDLES" :key="handle.direction">
             <div v-if="edgeEnabled(handle.direction) && !hideEdges && canShowEdgeHandle(handle.axis)"
-                role="separator" tabindex="0" :aria-orientation="handle.axis" :aria-label="`Promijeni veličinu: ${handle.label}`"
+                role="separator" tabindex="0" :aria-orientation="handle.axis" :aria-label="$t('ui.resize.handle', { edge: $t(`ui.resize.edges.${handle.direction}`) })"
                 v-bind="handleAria(handle.axis)"
                 class="group absolute flex-center select-none touch-none z-5 transition-opacity opacity-70 hover:opacity-100 focus-visible:opacity-100
                     outline-none rounded-full focus-visible:ring-2 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"
@@ -552,7 +552,7 @@
         <!-- CORNER HANDLES (when both adjacent edges are enabled and the box is big enough) -->
         <template v-for="handle in CORNER_HANDLES" :key="handle.direction">
             <div v-if="cornerEnabled(handle.direction) && !hideCorners && cornersFit"
-                role="separator" tabindex="0" :aria-label="`Promijeni veličinu: ${handle.label}`"
+                role="separator" tabindex="0" :aria-label="$t('ui.resize.handle', { edge: $t(`ui.resize.edges.${handle.direction}`) })"
                 v-bind="handleAria('both')"
                 class="group absolute h-6 w-6 select-none touch-none z-5 opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100
                     outline-none rounded-md focus-visible:ring-2 focus-visible:ring-TBD-primary-light dark:focus-visible:ring-TBD-primary-dark"

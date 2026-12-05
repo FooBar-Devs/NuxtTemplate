@@ -12,7 +12,7 @@
         slim:       { type: Boolean, default: false, required: false }, // thinner strip (8px instead of 12px)
 
         // accessibility
-        label:      { type: String,  default: "",    required: false }, // aria-label (default: "Sažmi" / "Proširi")
+        label:      { type: String,  default: "",    required: false }, // aria-label (default: "Collapse" / "Expand", translated)
         controls:   { type: String,  default: "",    required: false }, // id of the collapsed element (aria-controls)
 
         // custom styling
@@ -33,7 +33,8 @@
     // vertical strips point the other way by default (top edge)
     const mirrored = computed(() => props.vertical ? !props.flip : props.flip);
 
-    const ariaLabel = computed(() => props.label || (props.modelValue ? 'Proširi' : 'Sažmi'));
+    const { t } = useI18n();
+    const ariaLabel = computed(() => props.label || (props.modelValue ? t('ui.collapse.expand') : t('ui.collapse.collapse')));
 </script>
 
 <template>

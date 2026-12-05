@@ -43,16 +43,16 @@ export function useEditorTheme(ctx: UseEditorThemeDeps) {
         && themeStore.uiSettings.colorThemes.length < MAX_USER_THEMES);
 
     const saveThemeTip = computed(() => {
-        if (!isUserTheme.value) return 'Zadane teme se ne mogu mijenjati – spremi kao novu temu';
-        if (trimmedThemeName.value !== themeStore.selectedTheme.name && nameTaken.value) return 'Tema s tim nazivom već postoji';
-        return 'Spremi promjene u ovu temu';
+        if (!isUserTheme.value) return translate('editor.theme.saveDefault');
+        if (trimmedThemeName.value !== themeStore.selectedTheme.name && nameTaken.value) return translate('editor.theme.nameTaken');
+        return translate('editor.theme.saveTip');
     });
 
     const createThemeTip = computed(() => {
-        if (!trimmedThemeName.value) return 'Upiši naziv nove teme';
-        if (nameTaken.value) return 'Tema s tim nazivom već postoji';
-        if (themeStore.uiSettings.colorThemes.length >= MAX_USER_THEMES) return `Najviše ${MAX_USER_THEMES} korisničke teme`;
-        return 'Spremi trenutno stanje kao novu temu';
+        if (!trimmedThemeName.value) return translate('editor.theme.enterName');
+        if (nameTaken.value) return translate('editor.theme.nameTaken');
+        if (themeStore.uiSettings.colorThemes.length >= MAX_USER_THEMES) return translate('editor.theme.limit', { max: MAX_USER_THEMES });
+        return translate('editor.theme.createTip');
     });
 
     // the editor's undo history only covers images, so it restarts after theme-wide changes;
