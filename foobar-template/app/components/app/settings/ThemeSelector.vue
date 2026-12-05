@@ -54,8 +54,8 @@
             :disabled="(!newTheme || selectedThemeNewName == '' || themeStore.uiSettings.colorThemes.concat(JSONIFY(defaultColorThemes)).map(t=>t.name).includes(selectedThemeNewName)) || themeStore.uiSettings.colorThemes.length >= 3">
             <Icon class="text-lg" name="mdi:paint-outline"/>
         </ButtonsButton>
-        <InputsDropdown slim label="Trenutna tema" name="colorTheme" class="w-auto! grow" :showSelectedHighlight="false"
-            v-model="themeStore.selectedTheme" :show-items-amount="5" @item-selected="(v : any) => emit('select', v as ColorTheme)" :item-height="48" :item-height-offset="32 + (themeStore.uiSettings.colorThemes.length > 0 ? 32 : 0)" ref="colorThemesDropdown" :list="JSONIFY(themes)" labelName="name"
+        <InputsDropdown :close-on-select="false" slim label="Trenutna tema" name="colorTheme" class="w-auto! grow" :showSelectedHighlight="false"
+            :model-value="themeStore.selectedTheme" :show-items-amount="5" @item-selected="(v : any) => emit('select', v as ColorTheme)" :item-height="48" :item-height-offset="32 + (themeStore.uiSettings.colorThemes.length > 0 ? 32 : 0)" ref="colorThemesDropdown" :list="JSONIFY(themes)" labelName="name"
             itemClass="h-fit! p-0!" hideDefaultItemLabel>
             <template #item="{ item, id, selected }">
                 <div class="flex flex-col w-full">

@@ -1,5 +1,10 @@
 declare global {
 	type ThemeVariant = 'light' | 'dark';
+	type ThemeWipeDirection = 'up' | 'down' | 'left' | 'right' | 'up-left' | 'up-right' | 'down-left' | 'down-right'; // where a theme wipe travels
+	type ThemeAnimationSpeed = 'normal' | 'fast'; // theme change animations: fast = quick switches inside settings / the image editor
+	// where the light / dark reveal starts (viewport px): a point, or an element's box (width, height, corner radius);
+	// a box with square-ish corners is revealed as a growing rounded rectangle, a point or a round box as a circle
+	type ThemeRevealOrigin = { x: number; y: number; width?: number; height?: number; radius?: number };
 	type ColorTheme = {
 		name: string;
 		colors: RootColors;

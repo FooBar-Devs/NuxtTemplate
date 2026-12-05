@@ -80,6 +80,26 @@ select:-webkit-autofill:focus {
     clip-path: circle(0px at var(--theme-reveal-x) var(--theme-reveal-y));
 }
 
+/* luma wipe for colour-theme changes (wipeThemeChange in utils/themes/theme.ts): the new theme's snapshot is revealed
+   by a soft-edged band travelling towards --theme-wipe-side ("to right", "to top left", …). The band is a mask
+   gradient whose stops move with --theme-wipe-p (0 → 1); "both" keeps the fully revealed end state. */
+@property --theme-wipe-p {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+.theme-wiping::view-transition-new(root) {
+    --theme-wipe-soft: 35; /* % of the gradient line the soft edge spans */
+    mask-image: linear-gradient(var(--theme-wipe-side, to right),
+        #000 calc((var(--theme-wipe-p) * (100 + var(--theme-wipe-soft)) - var(--theme-wipe-soft)) * 1%),
+        transparent calc(var(--theme-wipe-p) * (100 + var(--theme-wipe-soft)) * 1%));
+    animation: theme-wipe var(--theme-wipe-duration, 1000ms) cubic-bezier(0.65, 0, 0.25, 1) both;
+}
+@keyframes theme-wipe {
+    from { --theme-wipe-p: 0; }
+    to   { --theme-wipe-p: 1; }
+}
+
 /* PAGE TRANSITIONS (only the animated properties; off with reduced motion) */
 .page-enter-active, .page-leave-active {
     transition: opacity 0.4s, filter 0.4s;

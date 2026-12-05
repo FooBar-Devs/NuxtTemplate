@@ -12,8 +12,11 @@
     const editorVariant = ref<'light' | 'dark'>('light');
     const editorIndex = ref(0);
 
-    // Opens the visual editor for a theme variant, optionally with an image selected
+    // Opens the visual editor for a theme variant, optionally with an image selected.
+    // The settings panel and the quick actions get out of the way (the editor is teleported, so it stays open).
     const openEditor = (variant: 'light' | 'dark', index = 0) => {
+        themeStore.settingsOpen = false;
+        themeStore.quickActionsCollapsed = true;
         editorVariant.value = variant;
         editorIndex.value = index;
         editorOpen.value = true;

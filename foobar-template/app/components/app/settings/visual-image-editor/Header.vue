@@ -4,7 +4,7 @@
 
     const {
         activeVariant,
-        switchVariant,
+        selectVariant,
         infoOpen,
         snapping,
         zoomBy,
@@ -30,7 +30,7 @@
             <p class="font-bold text-sm whitespace-nowrap">Vizualni uređivač</p>
 
             <!-- variant tabs -->
-            <ButtonsTabs :model-value="activeVariant" @update:model-value="(variant) => switchVariant(variant as 'light' | 'dark')"
+            <ButtonsTabs :model-value="activeVariant" @update:model-value="(variant) => selectVariant(variant as 'light' | 'dark')"
                 slim name="visualEditorVariant" label="Varijanta teme"
                 :tabs="[
                     { value: 'light', label: 'Svijetla tema', icon: 'tabler:sun', tip: 'Uređuj slike svijetle teme' },

@@ -29,7 +29,7 @@
 
     function selectTheme(v: ColorTheme) {
         selectedThemeNewName.value = v.name;
-        themeStore.selectTheme(v);
+        themeStore.selectTheme(v, 'random', 'fast'); // quick wipe while browsing themes
     }
 
     watch(() => themeStore.settingsOpen, (newVal) => {

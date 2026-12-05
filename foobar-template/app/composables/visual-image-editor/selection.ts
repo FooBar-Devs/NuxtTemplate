@@ -53,11 +53,24 @@ export function useEditorSelection(ctx: UseEditorSelectionDeps) {
         formKey.value++;
     };
 
-    // the edited variant and the app's light/dark mode always match:
-    // switching the tab switches the whole app, and toggling the app mode elsewhere switches the tab
+    // variant tab click: while the editor is open the variant follows the app's mode, so this switches the mode
+    // (a quick reveal shaped like the clicked tab) and the isDarkMode watcher below switches the tab inside that
+    // transition, so the editor's images change with the animation instead of before it
+    const selectVariant = (variant: EditorVariant) => {
+        if (variant === activeVariant.value) return;
+        const dark = variant === 'dark';
+        if (!open.value || themeStore.isDarkMode === dark) return switchVariant(variant);
+
+        const tab = document.activeElement?.closest('[role="tab"]');
+        themeStore.setDarkMode(dark, elementOrigin(tab) ?? { x: innerWidth / 2, y: innerHeight / 2 }, 'fast');
+    };
+
+    // the edited variant and the app's light/dark mode always match: the mode switches the tab (below), and a variant set
+    // directly (not through selectVariant) switches the mode, revealed from the editor's centre
     watch(activeVariant, (variant) => {
         if (open.value && themeStore.isDarkMode !== (variant === 'dark')) {
-            themeStore.toggleTheme();
+            const tab = document.activeElement?.closest('[role="tab"]');
+            themeStore.toggleTheme(elementOrigin(tab) ?? { x: innerWidth / 2, y: innerHeight / 2 }, 'fast');
         }
     });
     watch(() => themeStore.isDarkMode, (dark) => {
@@ -90,6 +103,7 @@ export function useEditorSelection(ctx: UseEditorSelectionDeps) {
         selectImage,
         toggleSelect,
         switchVariant,
+        selectVariant,
         imageSrc,
         imageLabel,
     };

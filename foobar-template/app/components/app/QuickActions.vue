@@ -4,24 +4,20 @@
     const themeStore = useThemeStore();
     const cycleThemeToggle = ref(false);
 
-    const collapsed = ref(false);
 
     // the light / dark reveal circle starts at the toggle's centre
     const darkToggle = useTemplateRef<ComponentPublicInstance>('darkToggle');
-    const toggleDarkMode = () => {
-        const rect = (darkToggle.value?.$el as HTMLElement | undefined)?.getBoundingClientRect();
-        themeStore.toggleTheme(rect && { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-    };
+    const toggleDarkMode = () => themeStore.toggleTheme(elementOrigin(darkToggle.value?.$el as HTMLElement | undefined));
 </script>
 
 <template>
     <div class="fixed z-1500 flex flex-row-reverse top-4 right-2 pointer-events-none">
         <div class="flex flex-row-reverse items-center gap-2 overflow-hidden ">
                 
-            <ButtonsCollapseButton v-model="collapsed" flip class="pointer-events-auto z-10"/>
+            <ButtonsCollapseButton v-model="themeStore.quickActionsCollapsed" flip class="pointer-events-auto z-10"/>
 
             <div class="relative flex flex-col items-center gap-2 transition-500"
-                :class="collapsed ? 'pointer-events-none -right-16 opacity-0' : 'pointer-events-auto right-0'">
+                :class="themeStore.quickActionsCollapsed ? 'pointer-events-none -right-16 opacity-0' : 'pointer-events-auto right-0'">
             
                 <ButtonsToggleButton @toggle="themeStore.cycleThemes()" v-model="cycleThemeToggle" class="z-5" label="Sljedeća tema"
                     on-icon="material-symbols:format-paint-outline-rounded" off-icon="material-symbols:format-paint-outline-rounded" altAnimation/>
