@@ -1,5 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import tailwindcss from "@tailwindcss/vite";
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineNuxtConfig({
     compatibilityDate: '2026-08-19',
@@ -19,11 +19,12 @@ export default defineNuxtConfig({
 
     css: ['~/assets/css/main.css'],
     
+    // auto-import from subfolders too (composables/foo/bar.ts, utils/console/engine.ts …), at any depth
     imports: {
         dirs: [
-            'composables/*/*.ts',
-            'utils/*/*.ts'
-        ]
+            'composables/**/*.ts',
+            'utils/**/*.ts',
+        ],
     },
 
     components: [
@@ -32,29 +33,44 @@ export default defineNuxtConfig({
     ],
 
     app: {
-        baseURL: "/",
-        pageTransition: { name: "page", mode: "out-in" },
+        pageTransition: { name: 'page', mode: 'out-in' },
         layoutTransition: { name: 'layout', mode: 'out-in' },
         head: {
+            htmlAttrs: { lang: 'hr' },
+            title: 'FooBar',
             meta: [
-                { charset: "utf-8" },
-                { 
-                    name: "viewport", 
-                    content: "width=device-width, height=device-height, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" 
-                },
+                // pinch-zoom stays allowed (WCAG 1.4.4); viewport-fit lets the app use the notch area (env(safe-area-inset-*))
+                { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+                { name: 'description', content: 'FooBar: predložak Nuxt aplikacije s temama, komponentama i dokumentacijom.' },
+                // default theme's background (light is the default mode); spa-loading-template.html switches it to the saved theme
+                { name: 'theme-color', content: 'rgb(224,223,221)' },
             ],
-            link: [
-                { rel: "preconnect", href: "https://fonts.googleapis.com" },
-                { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "anonymous" },
-                { 
-                    rel: "stylesheet", 
-                    href: "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" 
-                },
-            ],
-        }
+        },
     },
 
-    modules: ['@nuxt/icon', '@pinia/nuxt', 'pinia-plugin-persistedstate', "@vee-validate/nuxt", "@vueuse/nuxt"],
+    // Poppins, downloaded at build time and served from the app itself (no request to Google, no render-blocking CSS);
+    // only the weights the UI uses
+    fonts: {
+        families: [
+            { name: 'Poppins', provider: 'google', weights: [400, 500, 600, 700, 800], styles: ['normal', 'italic'] },
+        ],
+    },
+
+    // icons are bundled into the app (SPA: there is no server bundle, so without this every icon is fetched from
+    // api.iconify.design at runtime). scan finds the names used in the source; one built at runtime still falls back to the API
+    icon: {
+        clientBundle: {
+            scan: true,
+            sizeLimitKb: 512,
+        },
+    },
+
+    // schemas use yup directly (no toTypedSchema), so the @vee-validate/yup adapter is not needed
+    veeValidate: {
+        typedSchemaPackage: 'none',
+    },
+
+    modules: ['@nuxt/icon', '@nuxt/fonts', '@pinia/nuxt', 'pinia-plugin-persistedstate', '@vee-validate/nuxt', '@vueuse/nuxt'],
     vite: {
         plugins: [
             tailwindcss(),
@@ -68,8 +84,6 @@ export default defineNuxtConfig({
             exclude: ['@jsquash/jpeg', '@jsquash/resize'],
             include: [
                 '@cyhnkckali/vue3-color-picker',
-                '@vue/devtools-core',
-                '@vue/devtools-kit',
                 '@vueform/slider',
             ]
         }

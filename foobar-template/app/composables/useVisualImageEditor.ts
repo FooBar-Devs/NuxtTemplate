@@ -17,8 +17,6 @@ import { useEditorTheme } from './visual-image-editor/theme';
 import { useEditorActions } from './visual-image-editor/actions';
 import { useEditorLifecycle } from './visual-image-editor/lifecycle';
 
-export type { EditorVariant, EditorDragMode, VisualImageEditorProps } from './visual-image-editor/base';
-
 export function createVisualImageEditor(props: Readonly<VisualImageEditorProps>, open: Ref<boolean>) {
     // each part gets everything defined before it and adds its own bindings
     const base = createEditorBase(props, open);

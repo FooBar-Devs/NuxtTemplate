@@ -1,7 +1,8 @@
 <script setup lang="ts">
     // Visual image editor: drag, resize and rotate theme images over a live, non-interactive copy of the app.
     // State and logic live in composables/useVisualImageEditor.ts (shared with the child components through provide / inject).
-    import { createVisualImageEditor, provideVisualImageEditor, type EditorVariant } from '~/composables/useVisualImageEditor';
+    import { createVisualImageEditor, provideVisualImageEditor } from '~/composables/useVisualImageEditor';
+    import type { EditorVariant } from '~/composables/visual-image-editor/base';
 
     const props = defineProps({
         // theme variant opened first
