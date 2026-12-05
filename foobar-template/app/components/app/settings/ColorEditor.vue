@@ -25,7 +25,7 @@
                     
                     <Icon name="material-symbols:refresh-rounded" @click="themeStore.resetColor(variant, color.property)"
                         class="text-lg cursor-pointer hover:rotate-15 hover:opacity-75 transition-150 active:hover:rotate-90" 
-                        :class="themeStore.getDefaultColorValue(variant, color.property).value == color.value ? 'opacity-25 pointer-events-none active:hover:rotate-0' : ''"
+                        :class="themeStore.getDefaultColorValue(variant, color.property)?.value == color.value ? 'opacity-25 pointer-events-none active:hover:rotate-0' : ''"
                         @mouseenter="setTooltip('Resetiraj boju')" @mouseleave="setTooltip()"/>
 
                     <InputsColor v-model="color.value" :name="`${color.property}_${i}_${j}`" :showPickerMode="false"

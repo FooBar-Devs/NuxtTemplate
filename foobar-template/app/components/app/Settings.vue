@@ -6,8 +6,6 @@
         async (theme) => {
             themeStore.updateStyle(theme, 'colors');
             themeStore.updateStyle(theme, 'images');
-            themeStore.toggleTheme();
-            themeStore.toggleTheme();
         }, 'theme'
     );
 

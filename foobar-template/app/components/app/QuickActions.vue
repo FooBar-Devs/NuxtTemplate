@@ -1,8 +1,17 @@
 <script setup lang="ts">
+    import type { ComponentPublicInstance } from 'vue';
+
     const themeStore = useThemeStore();
     const cycleThemeToggle = ref(false);
 
     const collapsed = ref(false);
+
+    // the light / dark reveal circle starts at the toggle's centre
+    const darkToggle = useTemplateRef<ComponentPublicInstance>('darkToggle');
+    const toggleDarkMode = () => {
+        const rect = (darkToggle.value?.$el as HTMLElement | undefined)?.getBoundingClientRect();
+        themeStore.toggleTheme(rect && { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+    };
 </script>
 
 <template>
@@ -23,11 +32,8 @@
                 <ButtonsToggleButton v-model="themeStore.fun" class="z-5" label="Animacije u pozadini"
                     altAnimation on-icon="material-symbols:stop-circle-outline-rounded" off-icon="material-symbols:play-circle-outline-rounded"/>
 
-                <ButtonsToggleButton @toggle="themeStore.toggleTheme()" v-model="themeStore.isDarkMode" manualUpdate class="z-5" label="Tamna tema"/>
-
-                <div class="bg-TBD-bg-dark fixed z-1 rounded-full aspect-square transition-1000 pointer-events-none"
-                    :class="!themeStore.isDarkMode ? 'opacity-0 w-full scale-[250%] -top-full -right-1/2' : 'opacity-100 w-8 top-4 right-6'">
-                </div>
+                <ButtonsToggleButton ref="darkToggle" @toggle="toggleDarkMode" v-model="themeStore.isDarkMode" 
+                    manualUpdate class="z-5" label="Tamna tema"/>
             </div>
 
         </div>

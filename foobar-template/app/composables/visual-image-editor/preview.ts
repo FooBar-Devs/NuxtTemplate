@@ -28,7 +28,6 @@ export function useEditorPreview(ctx: UseEditorPreviewDeps) {
         const vars: Record<string, string> = {};
         themeStore.selectedTheme.colors[activeVariant.value].forEach((color) => {
             vars[color.property] = color.value;
-            vars[`${color.property}-rgb`] = color.value.replace(/[^\d,]/g, '');
         });
         return vars;
     });
@@ -52,7 +51,6 @@ export function useEditorPreview(ctx: UseEditorPreviewDeps) {
         const vars: Record<string, string> = {};
         themeStore.selectedTheme.colors[other].forEach((color) => {
             vars[color.property] = color.value;
-            vars[`${color.property}-rgb`] = color.value.replace(/[^\d,]/g, '');
         });
         Object.assign(vars, variantColors.value);
 

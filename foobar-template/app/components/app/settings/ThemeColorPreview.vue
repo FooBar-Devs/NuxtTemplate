@@ -5,13 +5,13 @@
         // theme variant being previewed
         variant: { type: String as PropType<Variant>, required: true },
 
-        // the variant's colors as CSS variables (property -> value, incl. -rgb variants)
+        // the variant's colors as CSS variables (property -> value)
         colors:  { type: Object as PropType<Record<string, string>>, required: true },
     });
 
     const themeStore = useThemeStore();
 
-    // `dark:` classes follow the app's mode (body.dark), not this preview. When the previewed variant
+    // `dark:` classes follow the app's mode (html.dark), not this preview. When the previewed variant
     // differs from the app mode, the previewed colors are also written to the variable names the
     // active mode reads, so every component shows the previewed variant.
     const previewVars = computed(() => {
@@ -21,7 +21,6 @@
         const vars: Record<string, string> = {};
         themeStore.selectedTheme.colors[other].forEach((color) => {
             vars[color.property] = color.value;
-            vars[`${color.property}-rgb`] = color.value.replace(/[^\d,]/g, '');
         });
         Object.assign(vars, props.colors);
         const previewed = props.variant;
@@ -31,7 +30,6 @@
         const copy = (from: string, to: string) => {
             if (props.colors[from] === undefined) return;
             vars[to] = props.colors[from]!;
-            if (props.colors[`${from}-rgb`] !== undefined) vars[`${to}-rgb`] = props.colors[`${from}-rgb`]!;
         };
 
         ['bg', 'primary', 'secondary', 'confirm', 'warning', 'error'].forEach((base) =>
@@ -40,10 +38,10 @@
         // text on background / text on primary swap their variable names between modes
         const textOnBg = (mode: Variant) => mode === 'light' ? '--color-TBD-text-dark' : '--color-TBD-text-light';
         const textOnPrimary = (mode: Variant) => mode === 'light' ? '--color-TBD-text-light' : '--color-TBD-text-dark';
-        const onBg = { value: props.colors[textOnBg(previewed)], rgb: props.colors[`${textOnBg(previewed)}-rgb`] };
-        const onPrimary = { value: props.colors[textOnPrimary(previewed)], rgb: props.colors[`${textOnPrimary(previewed)}-rgb`] };
-        if (onBg.value) { vars[textOnBg(active)] = onBg.value; if (onBg.rgb) vars[`${textOnBg(active)}-rgb`] = onBg.rgb; }
-        if (onPrimary.value) { vars[textOnPrimary(active)] = onPrimary.value; if (onPrimary.rgb) vars[`${textOnPrimary(active)}-rgb`] = onPrimary.rgb; }
+        const onBg = props.colors[textOnBg(previewed)];
+        const onPrimary = props.colors[textOnPrimary(previewed)];
+        if (onBg) vars[textOnBg(active)] = onBg;
+        if (onPrimary) vars[textOnPrimary(active)] = onPrimary;
 
         return vars;
     });

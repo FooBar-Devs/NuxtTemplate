@@ -70,7 +70,7 @@
 
 <template>
     <!-- LINE WITH A LABEL: stroke, label, stroke -->
-    <div v-if="$slots.default" v-bind="a11y" class="flex items-center gap-3 transition-colors duration-300 rounded-full"
+    <div v-if="$slots.default" v-bind="a11y" class="flex items-center gap-3 transition-300 rounded-full"
         :class="vertical ? 'flex-col self-stretch' : 'w-full'" :style="insetStyle">
         <!-- the two strokes share the space along the labelled line (grow in this row / column) -->
         <span aria-hidden="true" class="grow" :class="strokeClass" :style="strokeStyle"/>
@@ -81,6 +81,6 @@
     </div>
 
     <!-- PLAIN LINE -->
-    <div v-else v-bind="a11y" class="transition-colors duration-300"
+    <div v-else v-bind="a11y" class="transition-300"
         :class="[strokeClass, plainClass]" :style="[strokeStyle, insetStyle]"/>
 </template>

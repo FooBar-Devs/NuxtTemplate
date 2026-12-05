@@ -1,18 +1,21 @@
 @import "tailwindcss";
-@import "./root.scss";
+@import "./root.css";
 @import "./atom-one-dark.scss";
 @import "./atom-one-light.scss";
 
 @plugin "tailwind-scrollbar";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
+/* Theme tokens. The colour values live in root.css (:root) and the theme store overrides them at runtime.
+   "reference": Tailwind only learns the names (generates bg-TBD-…, text-TBD-… utilities) and emits no :root variables, so
+   there is no --x: var(--x) self-reference in the output. "inline": utilities use the expressions directly, so colour /
+   radius-scale variables overridden on an element (e.g. the theme preview) apply there too. */
+@theme inline reference {
     --color-TBD-bg-light: var(--color-TBD-bg-light);
     --color-TBD-bg-dark: var(--color-TBD-bg-dark);
 
     --color-TBD-text-dark: var(--color-TBD-text-dark);
     --color-TBD-text-light: var(--color-TBD-text-light);
-
 
     --color-TBD-primary-light: var(--color-TBD-primary-light);
     --color-TBD-primary-dark: var(--color-TBD-primary-dark);
@@ -29,19 +32,19 @@
     --color-TBD-error-light: var(--color-TBD-error-light);
     --color-TBD-error-dark: var(--color-TBD-error-dark);
 
-    --shadow-dark: 0px 0px 1px 0px rgba(var(--color-TBD-bg-dark-rgb), 0.1), 0px 0px 8px 1px rgba(var(--color-TBD-bg-dark-rgb), 0.05);
-    --shadow-light: 0px 0px 1px 0px rgba(var(--color-TBD-bg-light-rgb), 0.2), 0px 0px 8px 1px rgba(var(--color-TBD-bg-light-rgb), 0.03);
-    --shadow-pixelated: 16px 0 0 0 rgb(var(--color-TBD-bg-dark-rgb) / 0.125);
+    --shadow-dark: 0px 0px 1px 0px color-mix(in srgb, var(--color-TBD-bg-dark) 10%, transparent), 0px 0px 8px 1px color-mix(in srgb, var(--color-TBD-bg-dark) 5%, transparent);
+    --shadow-light: 0px 0px 1px 0px color-mix(in srgb, var(--color-TBD-bg-light) 20%, transparent), 0px 0px 8px 1px color-mix(in srgb, var(--color-TBD-bg-light) 3%, transparent);
+    --shadow-pixelated: 16px 0 0 0 color-mix(in srgb, var(--color-TBD-bg-dark) 12.5%, transparent);
 
-    --drop-shadow-pixelated: 4px 0px 0px rgba(var(--color-TBD-bg-dark-rgb), 0.125);
-    --drop-shadow-strong-dark: 0px 0px .5px rgba(var(--color-TBD-bg-dark-rgb), 0.5);
-    --drop-shadow-strong-light: 0px 0px .5px rgba(var(--color-TBD-bg-light-rgb), 0.5);
+    --drop-shadow-pixelated: 4px 0px 0px color-mix(in srgb, var(--color-TBD-bg-dark) 12.5%, transparent);
+    --drop-shadow-strong-dark: 0px 0px .5px color-mix(in srgb, var(--color-TBD-bg-dark) 50%, transparent);
+    --drop-shadow-strong-light: 0px 0px .5px color-mix(in srgb, var(--color-TBD-bg-light) 50%, transparent);
 
-    --shadow-inner-dark: inset 0px 0px 2px rgba(var(--color-TBD-bg-dark-rgb), 0.25);
-    --shadow-inner-light: inset 0px 0px 1px rgba(var(--color-TBD-bg-light-rgb), 0.25);
+    --shadow-inner-dark: inset 0px 0px 2px color-mix(in srgb, var(--color-TBD-bg-dark) 25%, transparent);
+    --shadow-inner-light: inset 0px 0px 1px color-mix(in srgb, var(--color-TBD-bg-light) 25%, transparent);
 
-    --shadow-inner-strong-dark: inset 0px 0px 2px rgba(var(--color-TBD-bg-dark-rgb), 0.5);
-    --shadow-inner-strong-light: inset 0px 0px 2px rgba(var(--color-TBD-bg-light-rgb), 0.5);
+    --shadow-inner-strong-dark: inset 0px 0px 2px color-mix(in srgb, var(--color-TBD-bg-dark) 50%, transparent);
+    --shadow-inner-strong-light: inset 0px 0px 2px color-mix(in srgb, var(--color-TBD-bg-light) 50%, transparent);
 
     --text-2xs: 0.675rem;
 
@@ -55,14 +58,12 @@
 
     --breakpoint-3xl: 2240px;
 
-    --card-opacity: 25%;
-    --card-blur: 0px;
 
     --radius-xs: calc(0.0625rem * var(--color-TBD-radius-TBD-scale));
     --radius-sm: calc(0.125rem * var(--color-TBD-radius-TBD-scale));
     --radius-2sm: calc(0.25rem * var(--color-TBD-radius-TBD-scale));
-    --radius: calc(0.375rem * var(--color-TBD-radius-TBD-scale));
     --radius-md: calc(0.375rem * var(--color-TBD-radius-TBD-scale));
+    --radius: calc(0.375rem * var(--color-TBD-radius-TBD-scale)); /* plain "rounded" (same as md) */
     --radius-lg: calc(0.5rem * var(--color-TBD-radius-TBD-scale));
     --radius-xl: calc(0.75rem * var(--color-TBD-radius-TBD-scale));
     --radius-2xl: calc(1rem * var(--color-TBD-radius-TBD-scale));
@@ -70,43 +71,33 @@
     --radius-full: calc(9999px * var(--color-TBD-radius-TBD-scale));
 }
 
-.direction-rtl {
-    direction: rtl;
-}
+@utility direction-rtl { direction: rtl; }
+@utility direction-ltr { direction: ltr; }
 
-.direction-ltr {
-    direction: ltr;
-}
-
-@-moz-document url-prefix() {
-    * { scrollbar-color: var(--color-TBD-thumb) transparent; }
+/* Firefox (no ::-webkit-scrollbar): standard scrollbar properties; WebKit browsers use the ::-webkit-scrollbar rules in root.css */
+@supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-color: var(--color-TBD-thumb) transparent; scrollbar-width: thin; }
 }
 
 body {
-    font-family: "Poppins", serif;
+    font-family: "Poppins", sans-serif;
 }
 @font-face {
     font-family: 'BrioniTextLight';
     src: url("assets/fonts/BrioniTextLight.ttf") format('truetype');
 }
-.font-brioni {
-    font-family: 'BrioniTextLight', sans-serif;
-}
+@utility font-brioni { font-family: 'BrioniTextLight', sans-serif; }
 
-.transition-height_opacity {
-    transition: opacity 0.3s ease-in-out, height 0.3s ease-in-out;
-}
-.transition-scale {
-    transition: scale 0.3s ease-in-out;
-}
+@utility transition-height_opacity { transition: opacity 0.3s ease-in-out, height 0.3s ease-in-out; }
+@utility transition-scale { transition: scale 0.3s ease-in-out; }
 .vjs-tree-node:hover {
 	background: rgba(125, 125, 125, 0.1) !important;
 }
 
 /* IMAGE RENDERING */
-.smooth { image-rendering: smooth; }
-.pixelated { image-rendering: pixelated; }
-.crisp-edges { image-rendering: crisp-edges; }
+@utility smooth { image-rendering: smooth; }
+@utility pixelated { image-rendering: pixelated; }
+@utility crisp-edges { image-rendering: crisp-edges; }
 
 /* SCROLLBAR */
 @utility scrollbar-size-* {
@@ -115,8 +106,10 @@ body {
         height: --spacing(--value(number));
     }
 }
-.scrollbar-none::-webkit-scrollbar {
-    display: none;
+/* hides the scrollbar in every browser (Firefox: scrollbar-width, WebKit: ::-webkit-scrollbar) */
+@utility scrollbar-none {
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
 }
 
 /* TRANSITION */
@@ -163,7 +156,6 @@ body {
 /* STYLE */
 @utility bg-light-radial { background-color: white; background-image: var(--color-TBD-bg-gradient-light) }
 @utility bg-dark-radial { background-color: black; background-image: var(--color-TBD-bg-gradient-dark) }
-@utility text-link { @apply text-TBD-primary-light dark:text-TBD-primary-dark hover:underline }
 
 @utility input-bg { @apply bg-TBD-bg-light/50 dark:bg-TBD-bg-dark/25 shadow-dark dark:shadow-light }
 @utility input-ring { @apply ring-1 ring-inset ring-TBD-text-dark hover:ring-TBD-text-dark/75 dark:ring-TBD-text-light/60 dark:hover:ring-TBD-text-light/80 }
@@ -181,26 +173,22 @@ body {
 @utility focus-within-input-text-error { @apply focus-within:text-TBD-error-light hover:focus-within:text-TBD-error-light dark:focus-within:text-TBD-error-dark dark:hover:focus-within:text-TBD-error-dark }
 
 @utility tbd-slider {
+    /* shared by both themes */
     --slider-handle-ring-width: 4px;
-
-    --slider-handle-shadow: 0px 0px 0px 1px rgba(0,0,0,.75), 0px 0px 0px 2px rgba(255,255,255,.75);;
-
-	--slider-bg: rgba(var(--color-TBD-bg-dark-rgb), 0.25);
-	--slider-connect-bg: var(--color-TBD-primary-light);
-	--slider-tooltip-bg: var(--color-TBD-primary-light);
-    --slider-tooltip-color: var(--color-TBD-text-light);
-
+    --slider-handle-shadow: 0px 0px 0px 1px rgba(0,0,0,.75), 0px 0px 0px 2px rgba(255,255,255,.75);
     --slider-handle-bg: var(--color-TBD-text-light);
-    --slider-handle-ring-color: rgba(var(--color-TBD-primary-light-rgb), 0.5);
-    @variant dark {
-        --slider-handle-shadow: 0px 0px 0px 1px rgba(0,0,0,.75), 0px 0px 0px 2px rgba(255,255,255,.75);
 
-        --slider-bg: rgba(var(--color-TBD-bg-light-rgb), 0.25);
+    --slider-bg: color-mix(in srgb, var(--color-TBD-bg-dark) 25%, transparent);
+    --slider-connect-bg: var(--color-TBD-primary-light);
+    --slider-tooltip-bg: var(--color-TBD-primary-light);
+    --slider-tooltip-color: var(--color-TBD-text-light);
+    --slider-handle-ring-color: color-mix(in srgb, var(--color-TBD-primary-light) 50%, transparent);
+
+    @variant dark {
+        --slider-bg: color-mix(in srgb, var(--color-TBD-bg-light) 25%, transparent);
         --slider-connect-bg: var(--color-TBD-primary-dark);
         --slider-tooltip-bg: var(--color-TBD-primary-dark);
         --slider-tooltip-color: var(--color-TBD-text-dark);
-
-        --slider-handle-bg: var(--color-TBD-text-light);
-        --slider-handle-ring-color: rgba(var(--color-TBD-primary-dark-rgb), 0.5);
-    } 
+        --slider-handle-ring-color: color-mix(in srgb, var(--color-TBD-primary-dark) 50%, transparent);
+    }
 }

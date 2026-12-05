@@ -63,6 +63,23 @@ select:-webkit-autofill:focus {
     transition: background-color 10000000s, color 10000000s;
 }
 
+/* THEME SWITCH */
+/* while the theme changes, nothing transitions (otherwise every transition-all element would animate its colours) */
+.theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after {
+    transition: none !important;
+}
+/* light / dark circle reveal (themeStore.setDarkMode): the store animates the clip-path, the default cross-fade is off */
+::view-transition-old(root), ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+/* to light the old (dark) snapshot shrinks into the toggle, so it has to be on top; its resting state is "shrunk", so
+   it can not flash back for a frame between the end of the animation and the end of the transition */
+.theme-to-light::view-transition-old(root) {
+    z-index: 1;
+    clip-path: circle(0px at var(--theme-reveal-x) var(--theme-reveal-y));
+}
+
 /* PAGE TRANSITIONS (only the animated properties; off with reduced motion) */
 .page-enter-active, .page-leave-active {
     transition: opacity 0.4s, filter 0.4s;

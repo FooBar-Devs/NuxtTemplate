@@ -209,7 +209,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
             <!-- COLORS -->
             <DocsArticleSection id="colors" title="Color Tokens">
                 <template #description>
-                    Colors are CSS variables set by the active theme (<b>--color-TBD-*</b>, plus an <b>-rgb</b> variant).
+                    Colors are CSS variables set by the active theme (<b>--color-TBD-*</b>); for transparency use Tailwind's <b>/opacity</b> modifier or <b>color-mix()</b>.
                     Every token exists as a <b>-light</b> and a <b>-dark</b> value; always write both:
                     <b>bg-TBD-primary-light dark:bg-TBD-primary-dark</b>. Never use raw hex/rgb or Tailwind palette
                     colors (the only exception is black/white for overlays such as <b>bg-black/50</b>).
@@ -558,9 +558,9 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
 
                 <DocsPanel icon="tabler:sun-moon" eyebrow="rules" title="Theming rules">
                     <ul class="flex flex-col gap-1.5 text-xs list-disc pl-4">
-                        <li>Read the mode from <b>themeStore.isDarkMode</b>; switch it with <b>themeStore.toggleTheme()</b>.</li>
+                        <li>Read the mode from <b>themeStore.isDarkMode</b>; switch it with <b>themeStore.toggleTheme()</b> (pass <b>{ x, y }</b> in viewport px for the circle reveal from that point), set it with <b>themeStore.setDarkMode(dark)</b>.</li>
                         <li>Teleported elements (lists, pickers) are outside the app root — give them the <b>dark</b> class from the store when needed.</li>
-                        <li>Inline colors (<b>:style</b>) must use variables: <b>rgba(var(--color-TBD-primary-light-rgb), .5)</b> or <b>color-mix()</b>.</li>
+                        <li>Inline colors (<b>:style</b>) must use variables: <b>var(--color-TBD-primary-light)</b>, or <b>color-mix(in srgb, var(--color-TBD-primary-light) 50%, transparent)</b> for transparency.</li>
                         <li>Gradients and the page background come from <b>--color-TBD-bg-gradient-light/-dark</b>.</li>
                         <li>Theme images are positioned with plain CSS and edited in the visual image editor; keep decorative images behind content (negative z-index).</li>
                         <li>Test every new screen with at least two themes and both modes.</li>

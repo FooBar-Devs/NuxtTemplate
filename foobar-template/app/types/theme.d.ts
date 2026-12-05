@@ -1,4 +1,5 @@
 declare global {
+	type ThemeVariant = 'light' | 'dark';
 	type ColorTheme = {
 		name: string;
 		colors: RootColors;

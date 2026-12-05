@@ -9,10 +9,8 @@
         Storage.prototype.setItem = () => {};
     }
 
-    onBeforeMount(async () => { 
-        globalStore.toggleTheme();
-        globalStore.toggleTheme();
-    })
+    // apply the stored theme (colours, radius, dark class) once on start
+    onBeforeMount(() => globalStore.applyTheme());
 
     // loaded as the visual image editor's preview frame: follow the editor's light/dark mode and colors
     const onThemePreviewMessage = (event: MessageEvent) => {

@@ -23,7 +23,7 @@
 		padding: 1em;
 		margin: 0.5em 0;
 		overflow: auto;
-		background: rgba(var(--color-TBD-bg-dark-rgb), 0.50);
+		background: color-mix(in srgb, var(--color-TBD-bg-dark) 50%, transparent);
         border-radius: 4px;
     }
     

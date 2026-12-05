@@ -206,28 +206,27 @@
         const primary = dark ? 'primary-dark' : 'primary-light';
         return {
             '--cp-primary': `var(--color-TBD-${primary})`,
-            '--cp-container-bg': `rgba(var(--color-TBD-${bg}-rgb), ${dark ? .75 : .5})`,
-            '--cp-select-color': `rgba(var(--color-TBD-${primary}-rgb), .75)`,
+            '--cp-container-bg': `color-mix(in srgb, var(--color-TBD-${bg}) ${dark ? 75 : 50}%, transparent)`,
+            '--cp-select-color': `color-mix(in srgb, var(--color-TBD-${primary}) 75%, transparent)`,
             '--cp-range-border': dark ? 'var(--color-TBD-text-dark)' : 'var(--color-TBD-bg-light)',
             '--cp-range-shadow': `var(--color-TBD-${primary})`,
-            '--cp-container-shadow': `rgba(var(--color-TBD-${dark ? 'bg-light' : 'bg-dark'}-rgb), .25)`,
-            '--cp-gray-100': `rgba(var(--color-TBD-${text}-rgb), .25)`,
-            '--cp-gray-200': `rgba(var(--color-TBD-${text}-rgb), .25)`,
-            '--cp-gray-300': `rgba(var(--color-TBD-${text}-rgb), .5)`,
-            '--cp-gray-400': `rgba(var(--color-TBD-${text}-rgb), .5)`,
-            '--cp-gray-500': `rgba(var(--color-TBD-${text}-rgb), 1)`,
-            '--cp-gray-600': `rgba(var(--color-TBD-${text}-rgb), 1)`,
-            '--cp-gray-700': `rgba(var(--color-TBD-${text}-rgb), 1)`,
-            '--cp-gray-800': `rgba(var(--color-TBD-${text}-rgb), 1)`,
-            '--cp-gray-900': `rgba(var(--color-TBD-${text}-rgb), 1)`,
-            '--cp-inverse-dark': 'rgba(var(--color-TBD-text-light-rgb), .25)',
-            '--cp-inverse-white': 'rgba(var(--color-TBD-text-light-rgb), .5)',
+            '--cp-container-shadow': `color-mix(in srgb, var(--color-TBD-${dark ? 'bg-light' : 'bg-dark'}) 25%, transparent)`,
+            '--cp-gray-100': `color-mix(in srgb, var(--color-TBD-${text}) 25%, transparent)`,
+            '--cp-gray-200': `color-mix(in srgb, var(--color-TBD-${text}) 25%, transparent)`,
+            '--cp-gray-300': `color-mix(in srgb, var(--color-TBD-${text}) 50%, transparent)`,
+            '--cp-gray-400': `color-mix(in srgb, var(--color-TBD-${text}) 50%, transparent)`,
+            '--cp-gray-500': `var(--color-TBD-${text})`,
+            '--cp-gray-600': `var(--color-TBD-${text})`,
+            '--cp-gray-700': `var(--color-TBD-${text})`,
+            '--cp-gray-800': `var(--color-TBD-${text})`,
+            '--cp-gray-900': `var(--color-TBD-${text})`,
+            '--cp-inverse-dark': 'color-mix(in srgb, var(--color-TBD-text-light) 25%, transparent)',
+            '--cp-inverse-white': 'color-mix(in srgb, var(--color-TBD-text-light) 50%, transparent)',
 
             // own variables for the overrides below (one block for both modes)
             '--tbd-cp-text': `var(--color-TBD-${text})`,
-            '--tbd-cp-text-rgb': `var(--color-TBD-${text}-rgb)`,
-            '--tbd-cp-bg': `var(--color-TBD-${bg})`,
-            '--tbd-cp-border': `rgba(var(--color-TBD-${dark ? 'bg-light' : 'bg-dark'}-rgb), .25)`,
+                        '--tbd-cp-bg': `var(--color-TBD-${bg})`,
+            '--tbd-cp-border': `color-mix(in srgb, var(--color-TBD-${dark ? 'bg-light' : 'bg-dark'}) 25%, transparent)`,
             '--tbd-cp-primary': `var(--color-TBD-${primary})`,
             '--tbd-cp-on-primary': `var(--color-TBD-${dark ? 'text-dark' : 'text-light'})`,
         };
@@ -323,10 +322,10 @@
 
         .ck-cp-linear-angle-container input[type="range"] {
             background-color: var(--tbd-cp-bg);
-            outline: 1px solid rgba(var(--tbd-cp-text-rgb), 0.25);
+            outline: 1px solid color-mix(in srgb, var(--tbd-cp-text) 25%, transparent);
         }
         .opacity_slider, .picker-hue-range-slider {
-            outline: 1px solid rgba(var(--tbd-cp-text-rgb), 0.25);
+            outline: 1px solid color-mix(in srgb, var(--tbd-cp-text) 25%, transparent);
         }
 
         .ck-gradient-set-label span {
@@ -381,16 +380,16 @@
         .cp-btn {
             transition: all .1s ease-in-out;
             cursor: pointer;
-            &:hover { background-color: rgba(var(--tbd-cp-text-rgb), .1); }
+            &:hover { background-color: color-mix(in srgb, var(--tbd-cp-text) 10%, transparent); }
         }
 
         .ck-cp-color-item,
         .cp-btn-save-color {
             transition: all .1s ease-in-out;
-            border: 1px solid rgba(var(--tbd-cp-text-rgb), .5);
+            border: 1px solid color-mix(in srgb, var(--tbd-cp-text) 50%, transparent);
             &:hover {
                 scale: 1.1;
-                border-color: rgba(var(--tbd-cp-text-rgb), .75);
+                border-color: color-mix(in srgb, var(--tbd-cp-text) 75%, transparent);
             }
         }
         .cp-btn-save-color:hover {
