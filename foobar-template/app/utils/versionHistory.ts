@@ -47,6 +47,7 @@ export const versionHistory: VersionEntry[] = [
             { type: 'fix', text: { hr: 'Postavke sučelja (brze akcije, efekti) ponovno su prevedene na engleski', en: 'The UI settings (quick actions, effects) are translated into English again' } },
             { type: 'fix', text: { hr: 'Skrivanje scrollbara (scrollbar-none) ponovno radi u Firefoxu (npr. kod tabova koji se pomiču)', en: 'Hiding the scrollbar (scrollbar-none) works in Firefox again (e.g. on scrolling tabs)' } },
             { type: 'fix', text: { hr: 'Mreža piksela u pregledniku slika poravnata je s pikselima slike pri svakom zumu i rotaciji', en: 'The pixel grid in the image viewer lines up with the image\'s pixels at every zoom and rotation' } },
+            { type: 'fix', text: { hr: 'Efekt ptica (siinamota, svijetli mod) više ponekad ne baca grešku odmah po pokretanju', en: 'The birds effect (siinamota, light mode) no longer sometimes throws an error right after it starts' } },
         ],
     },
     {

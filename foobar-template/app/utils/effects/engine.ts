@@ -147,7 +147,9 @@ export interface ThemeEffect {
         // after a hidden tab, continue from where it was instead of jumping
         const dt = lastFrame ? Math.min((time - lastFrame) / 1000, 0.1) : 0;
         lastFrame = time;
-        instance.frame(env, dt, (time - startTime) / 1000);
+        // the rAF timestamp is when the frame started, which can be a moment before startTime (performance.now()):
+        // never pass a negative time
+        instance.frame(env, dt, Math.max(0, time - startTime) / 1000);
     };
 
     // starts `next` on the canvas, replacing whatever ran before (the canvas is cleared)

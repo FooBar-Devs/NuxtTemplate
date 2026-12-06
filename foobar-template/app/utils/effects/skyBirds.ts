@@ -80,7 +80,7 @@ const daySky = (env: EffectEnv): EffectInstance => {
             flocks = flocks.map((flock) => flock.every((bird) => bird.x > width + 30) ? spawnFlock(false) : flock);
             for (const bird of flocks.flat()) {
                 bird.x += bird.speed * dt;
-                const sprite = frames[Math.floor(time * bird.flap + bird.phase) % 2]!;
+                const sprite = frames[Math.abs(Math.floor(time * bird.flap + bird.phase)) % 2]!;   // abs: never index -1
                 ctx.drawImage(sprite, Math.round(bird.x), Math.round(bird.y + Math.sin(time + bird.phase) * 6));
             }
         },

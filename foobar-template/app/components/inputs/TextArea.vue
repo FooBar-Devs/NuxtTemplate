@@ -211,7 +211,7 @@
         <template #input>
             <div class="relative">
                 <div ref="boxRef" @click="inputField?.focus()"
-                    class="relative flex rounded-md rounded-br-none overflow-hidden outline-none transition-colors duration-300 scrollbar-none backdrop-blur-sm"
+                    class="relative flex z-1 rounded-md rounded-br-none overflow-hidden outline-none transition-colors duration-300 scrollbar-none backdrop-blur-sm"
                     :class="[
                         // manual resizing only without autoGrow
                         autoGrow ? 'resize-none' : 'resize-y',
@@ -265,9 +265,10 @@
 
                 </div>
 
-                <!-- MAX LENGTH COUNTER OUTSIDE -->
+                <!-- MAX LENGTH COUNTER OUTSIDE: hangs from the field's bottom edge (top-full), so it stays attached whatever
+                    its own height is (font, text size, browser zoom); -mt-px lays its top ring line over the field's bottom one -->
                 <div v-if="hasCounter && outsideCounter" ref="counterRef" aria-hidden="true"
-                    class="absolute text-2xs px-1.5 transition-300 right-0 -bottom-4.25 rounded-b-md"
+                    class="absolute text-2xs px-1.5 transition-300 right-0 top-full -mt-px rounded-b-md"
                     :class="[
                         slim ? 'pt-0.5 pb-0.5' : 'py-px',
 
