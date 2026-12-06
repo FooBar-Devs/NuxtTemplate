@@ -1,12 +1,22 @@
 import type { PropType } from "vue";
 
-// Props shared by the form inputs (Text, TextArea, Number, Dropdown, CheckBox, Color).
+// Props shared by the form inputs (Text, TextArea, Number, Dropdown, CheckBox, RadioGroup, Color).
 // Spread them into defineProps so every input has the same names, types, defaults and comments:
 //     const props = defineProps({ ...inputBaseProps, ...ownProps });
 // Import them explicitly (import { inputBaseProps } from '~/utils/inputs/props'), defineProps is hoisted.
 
 // side of the error message under a field (the hint takes the other side)
 export type ErrorPosition = 'left' | 'right';
+
+// InputsRadioGroup: the value of an option, and an option (a plain string / number is shown as its own label)
+export type RadioValue = string | number | boolean | Record<string, any>;
+export type RadioOption = {
+    value: RadioValue;
+    label: string;
+    description?: string;   // helper text under the option's label
+    icon?: string;          // Tabler icon before the label
+    disabled?: boolean;     // this option only
+};
 
 // interaction state
 export const inputStateProps = {

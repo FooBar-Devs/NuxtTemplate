@@ -28,6 +28,18 @@
             }));
         }
 
+        async function demoChoice() {
+            show('choiceDialog', await choiceDialog({
+                title: 'Izvoz teme', message: 'U kojem formatu izvesti temu [Ocean]?', icon: 'tabler:download',
+                choices: [
+                    { value: 'json', label: 'JSON', description: 'Cijela tema, za ponovni uvoz', icon: 'tabler:braces' },
+                    { value: 'css', label: 'CSS', description: 'Varijable boja za stylesheet', icon: 'tabler:file-type-css' },
+                    { value: 'scss', label: 'SCSS', description: 'Varijable za Sass projekt', icon: 'tabler:file-code' },
+                ],
+                defaultValue: 'json', confirmText: 'Izvezi',
+            }));
+        }
+
         async function demoQueue() {
             const first = confirmDialog({ title: 'Prvi upit', message: 'Drugi čeka dok ne odgovorite na [ovaj].' });
             const second = promptDialog({ title: 'Drugi upit', label: 'Bilo što', placeholder: 'Upišite tekst' });
@@ -35,7 +47,7 @@
         }
 
         // playground
-        const playKind = ref<'confirm' | 'prompt'>('confirm');
+        const playKind = ref<'confirm' | 'prompt' | 'choice'>('confirm');
         const playTitle = ref('Jeste li sigurni?');
         const playMessage = ref('Ova akcija se [ne može] poništiti.');
         const playDanger = ref(false);
@@ -44,8 +56,9 @@
         async function playOpen() {
             const options = { title: playTitle.value, message: playMessage.value, danger: playDanger.value,
                 confirmText: playConfirm.value || undefined, cancelText: playCancel.value || undefined };
-            show(playKind.value === 'prompt' ? 'promptDialog' : 'confirmDialog',
-                playKind.value === 'prompt' ? await promptDialog({ ...options, label: 'Vrijednost' }) : await confirmDialog(options));
+            if (playKind.value === 'prompt') show('promptDialog', await promptDialog({ ...options, label: 'Vrijednost' }));
+            else if (playKind.value === 'choice') show('choiceDialog', await choiceDialog({ ...options, choices: [{ value: 'a', label: 'Prvi' }, { value: 'b', label: 'Drugi' }] }));
+            else show('confirmDialog', await confirmDialog(options));
         }
 
     // #endregion
@@ -59,9 +72,12 @@
             { method: 'promptDialog', description: 'Asks for a text. Resolves the value when confirmed, null when cancelled.', parameters: [
                 { name: 'options', type: 'PromptOptions', description: 'ConfirmOptions plus the input options below.', required: true, default: '' },
             ], returns: 'Promise<string | null>' },
+            { method: 'choiceDialog', description: 'One of several answers: select one, then confirm. Resolves the selected value, null when cancelled (Odustani, Escape or backdrop).', parameters: [
+                { name: 'options', type: 'ChoiceOptions<T>', description: 'ConfirmOptions plus choices and defaultValue.', required: true, default: '' },
+            ], returns: 'Promise<T | null>' },
             { method: 'answerPrompt', description: 'Answers the open dialog (used by AppPromptDialog; rarely needed elsewhere).', parameters: [
                 { name: 'confirmed', type: 'boolean', description: 'Confirmed or cancelled.', required: true, default: '' },
-                { name: 'value', type: 'string', description: 'Input value of a prompt.', required: false, default: "''" },
+                { name: 'value', type: 'string', description: 'Input value of a prompt, or the chosen value of a choice.', required: false, default: "''" },
             ], returns: 'void' },
         ];
 
@@ -83,6 +99,11 @@
             { property: 'validate', description: 'Returns an error message or true. Confirm is disabled while invalid; the message shows once the value changed.', type: '(value: string) => string | true', default: 'undefined', required: false },
         ];
 
+        const documentedChoiceOptions = [
+            { property: 'choices', description: 'One radio option per answer, in this order. Each has a value, a label and optionally a description and a Tabler icon.', type: 'DialogChoice<T>[] ({ value, label, description?, icon? })', default: '', required: true },
+            { property: 'defaultValue', description: 'Preselects a choice (focused, Potvrdi works right away). Without it nothing is selected and Potvrdi stays disabled until the user picks one.', type: 'T', default: 'undefined', required: false },
+        ];
+
     // #endregion
 
     const pageSections = [
@@ -90,12 +111,14 @@
         { id: 'confirm', title: 'Confirm' },
         { id: 'danger', title: 'Destructive Actions' },
         { id: 'prompt', title: 'Prompt' },
+        { id: 'choice', title: 'Choice' },
         { id: 'queue', title: 'Queue' },
         { id: 'accessibility', title: 'Accessibility' },
         { id: 'live-example', title: 'Live Example' },
         { id: 'functions', title: 'Functions' },
         { id: 'confirm-options', title: 'Confirm Options' },
         { id: 'prompt-options', title: 'Prompt Options' },
+        { id: 'choice-options', title: 'Choice Options' },
     ];
 
     const code = {
@@ -122,6 +145,19 @@ if (confirmed) themeStore.deleteTheme();`,
     },
 });
 if (name !== null) renameTheme(name.trim());   // null = cancelled`,
+        choice: `const format = await choiceDialog({
+    title: 'Izvoz teme',
+    message: \`U kojem formatu izvesti temu [\${theme.name}]?\`,
+    icon: 'tabler:download',
+    choices: [
+        { value: 'json', label: 'JSON', description: 'Cijela tema, za ponovni uvoz', icon: 'tabler:braces' },
+        { value: 'css', label: 'CSS', description: 'Varijable boja za stylesheet', icon: 'tabler:file-type-css' },
+        { value: 'scss', label: 'SCSS', description: 'Varijable za Sass projekt', icon: 'tabler:file-code' },
+    ],
+    defaultValue: 'json',   // optional: preselected; leave out to make the user pick
+    confirmText: 'Izvezi',
+});
+if (format) exportTheme(format);   // 'json' | 'css' | 'scss'; null = cancelled`,
         queue: `// called back to back: the second dialog opens after the first is answered
 const [saved, note] = await Promise.all([
     confirmDialog({ title: 'Prvi upit' }),
@@ -134,8 +170,8 @@ const [saved, note] = await Promise.all([
     <div class="flex gap-4">
         <DocsArticle title="Dialogs">
             <template #header>
-                <b>confirmDialog</b> and <b>promptDialog</b> (usePrompt, auto-imported) ask the user before an action, or
-                for a short text. They return a promise, so the flow reads top to bottom with <b>await</b>.
+                <b>confirmDialog</b>, <b>promptDialog</b> and <b>choiceDialog</b> (usePrompt, auto-imported) ask the user
+                before an action, for a short text, or to pick one of several answers. They return a promise, so the flow reads top to bottom with <b>await</b>.
                 <b>AppPromptDialog</b> in app.vue renders them; use them instead of the native <b>confirm()</b> and
                 <b>prompt()</b>.
             </template>
@@ -178,6 +214,22 @@ const [saved, note] = await Promise.all([
                 </div>
             </DocsArticleSection>
 
+            <DocsArticleSection id="choice" title="Choice">
+                <template #description>
+                    One of several answers, like a select: the user picks an option from a radio list (label, optional
+                    description and icon; click or arrow keys), then confirms with <b>Potvrdi</b> or Enter. Resolves the
+                    selected <b>value</b> (typed from the choices), or <b>null</b> when cancelled with Odustani, Escape or a
+                    click on the backdrop. Potvrdi stays disabled until something is selected; <b>defaultValue</b> preselects
+                    an option. Name the confirm button after the action (<b>confirmText</b>). For a plain yes / no use
+                    confirmDialog.
+                </template>
+                <DocsCodeExample eyebrow="Example" title="choiceDialog" description="Pick an export format." language="typescript">{{ code.choice }}</DocsCodeExample>
+                <div class="flex items-center gap-3">
+                    <ButtonsButton slim outline @click="demoChoice">Export theme</ButtonsButton>
+                    <span class="text-xs font-mono opacity-60">{{ result }}</span>
+                </div>
+            </DocsArticleSection>
+
             <DocsArticleSection id="queue" title="Queue">
                 <template #description>
                     Only one dialog is shown at a time. Requests made while one is open wait in a queue and open one after
@@ -194,8 +246,8 @@ const [saved, note] = await Promise.all([
                 <template #description>What the dialog does for keyboard and screen-reader users.</template>
                 <ul class="flex flex-col gap-1 text-xs list-disc pl-4">
                     <li><b>role="dialog"</b> (<b>alertdialog</b> with danger), <b>aria-modal</b>, labelled by the title and described by the message.</li>
-                    <li>Focus moves in (input, Odustani for danger, else Potvrdi), Tab stays inside, and focus returns to the button that opened it.</li>
-                    <li>Escape cancels; Enter confirms (not while the input is invalid). Validation errors are announced (<b>role="alert"</b>).</li>
+                    <li>Focus moves in (input, the preselected choice or else the dialog itself, Odustani for danger, else Potvrdi), Tab stays inside, and focus returns to the button that opened it.</li>
+                    <li>Escape cancels; Enter confirms (not while the input is invalid); choices are a native radio group (arrow keys select). Validation errors are announced (<b>role="alert"</b>).</li>
                     <li>Messages are plain text with [highlights]; the type is shown by colour and icon.</li>
                 </ul>
             </DocsArticleSection>
@@ -206,7 +258,7 @@ const [saved, note] = await Promise.all([
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid grid-cols-2 gap-2">
                             <InputsHelpersInputWrapper slim label="Kind" class="col-span-2">
-                                <template #input><ButtonsTabs v-model="playKind" :tabs="['confirm', 'prompt']" slim/></template>
+                                <template #input><ButtonsTabs v-model="playKind" :tabs="['confirm', 'prompt', 'choice']" slim/></template>
                             </InputsHelpersInputWrapper>
                             <InputsText v-model="playTitle" slim name="dialogTitle" label="Title" class="col-span-2"/>
                             <InputsTextArea v-model="playMessage" slim name="dialogMessage" label="Message" :height="64" :maxlength="200" class="col-span-2"/>
@@ -236,6 +288,11 @@ const [saved, note] = await Promise.all([
             <DocsArticleSection id="prompt-options" title="Prompt Options">
                 <template #description>Extra options of promptDialog (PromptOptions).</template>
                 <DocsPropsTable :rows="documentedPromptOptions" title="PromptOptions"/>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="choice-options" title="Choice Options">
+                <template #description>Extra options of choiceDialog (ChoiceOptions); it takes the ConfirmOptions too.</template>
+                <DocsPropsTable :rows="documentedChoiceOptions" title="ChoiceOptions"/>
             </DocsArticleSection>
         </DocsArticle>
 

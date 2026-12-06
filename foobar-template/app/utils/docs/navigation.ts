@@ -82,6 +82,12 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:checkbox',
             },
             {
+                title: 'Radio Group',
+                description: 'One choice out of several: radio options in a column, a row or cards, with vee-validate integration.',
+                path: '/components/inputs/radiogroup',
+                icon: 'tabler:circle-dot',
+            },
+            {
                 title: 'Dropdown Input',
                 description: 'Selection list patterns, examples, and behavior notes.',
                 path: '/components/inputs/dropdown',
