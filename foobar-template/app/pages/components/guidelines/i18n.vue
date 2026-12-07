@@ -1,3 +1,4 @@
+<!-- @version 1.0.0 (GuideI18n, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const { t, locale, locales, setLocale } = useI18n();
 

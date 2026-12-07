@@ -100,9 +100,9 @@
                                 <Icon :name="item.icon" aria-hidden="true" class="shrink-0 size-4"
                                     :class="item.path === route.path ? '' : 'opacity-60'"/>
                                 <span class="truncate">{{ item.title }}</span>
-                                <span v-if="item.component" class="ml-auto shrink-0 text-xs font-mono font-normal tabular-nums opacity-50"
-                                    :aria-label="`v${componentVersions[item.component].version}`">
-                                    {{ componentVersions[item.component].version }}
+                                <span v-if="docsItemVersion(item)" class="ml-auto shrink-0 text-xs font-mono font-normal tabular-nums opacity-50"
+                                    :aria-label="`v${docsItemVersion(item)!.version}`">
+                                    {{ docsItemVersion(item)!.version }}
                                 </span>
                             </NuxtLink>
                         </li>

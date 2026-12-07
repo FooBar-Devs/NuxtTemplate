@@ -4,7 +4,14 @@ export interface DocsNavItem {
     path?: string;
     icon: string;
     component?: VersionedComponent; // shows its version (utils/componentVersions.ts) in the navigation and on the page
+    guide?: VersionedGuide;         // same for a guide page (guideVersions)
 }
+
+// Version entry of a docs page (component or guide), if it has one
+export const docsItemVersion = (item?: DocsNavItem): ComponentVersion | undefined =>
+    item?.component ? componentVersions[item.component]
+        : item?.guide ? guideVersions[item.guide]
+        : undefined;
 
 export interface DocsNavSection {
     title: string;
@@ -37,18 +44,21 @@ export const docsSections: DocsNavSection[] = [
                 title: 'UI Guidelines',
                 description: 'Colors, surfaces, typography, spacing, states, motion and layering rules for building screens.',
                 path: '/components/guidelines/ui',
+                guide: 'GuideUI',
                 icon: 'tabler:brush',
             },
             {
                 title: 'Code Guidelines',
                 description: 'Project structure, naming, component anatomy and coding conventions.',
                 path: '/components/guidelines/code',
+                guide: 'GuideCode',
                 icon: 'tabler:code',
             },
             {
                 title: 'Languages (i18n)',
                 description: 'Croatian and English: message files, translate(), plurals, adding keys and languages, the check script.',
                 path: '/components/guidelines/i18n',
+                guide: 'GuideI18n',
                 icon: 'tabler:language',
             },
         ],
@@ -106,6 +116,13 @@ export const docsSections: DocsNavSection[] = [
                 path: '/components/inputs/color',
                 component: 'InputsColor',
                 icon: 'tabler:palette',
+            },
+            {
+                title: 'File Input',
+                description: 'Dropzone and file picker with type, size and count limits and a list of chosen files.',
+                path: '/components/inputs/file',
+                component: 'InputsFile',
+                icon: 'tabler:file-upload',
             },
         ],
     },
@@ -314,6 +331,7 @@ export const docsSections: DocsNavSection[] = [
                 title: 'Themes',
                 description: 'Colour themes with light and dark variants, animated switching, custom themes and import / export.',
                 path: '/components/app/themes',
+                guide: 'GuideThemes',
                 icon: 'tabler:palette',
             },
             {

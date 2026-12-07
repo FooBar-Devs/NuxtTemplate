@@ -7,7 +7,7 @@
 //   patch   bug fix only
 //
 // since    the app version the component first appeared in
-// file     path relative to app/components
+// file     path relative to app/components (guides: relative to app/pages)
 //
 // Starting numbers come from the version history: 1.0.0 at introduction, +1 minor for every later release that improved
 // the component, +1 patch for a fix-only release, +1 major when it was moved or renamed.
@@ -32,6 +32,7 @@ export const componentVersions = {
     InputsRadioGroup:          { version: '1.0.0', since: '0.13.0', file: 'inputs/RadioGroup.vue'              },
     InputsDropdown:            { version: '1.6.0', since: '0.2.0',  file: 'inputs/Dropdown.vue'                },
     InputsColor:               { version: '1.4.0', since: '0.2.0',  file: 'inputs/Color.vue'                   },
+    InputsFile:                { version: '1.0.0', since: '0.13.0', file: 'inputs/File.vue'                    },
 
     // Input helpers
     InputsHelpersInputWrapper: { version: '2.2.0', since: '0.5.0',  file: 'inputs/helpers/InputWrapper.vue'    },
@@ -51,7 +52,7 @@ export const componentVersions = {
     TextLine:                  { version: '1.1.0', since: '0.4.0',  file: 'text/Line.vue'                      },
 
     // Containers
-    ContainersBlock:           { version: '3.0.0', since: '0.8.0',  file: 'containers/Block.vue'               },
+    ContainersBlock:           { version: '4.0.0', since: '0.8.0',  file: 'containers/Block.vue'               },
     ContainersCard:            { version: '1.0.0', since: '0.13.0', file: 'containers/Card.vue'                },
     ContainersBGEffect:        { version: '2.1.0', since: '0.4.0',  file: 'containers/BGEffect.vue'            },
     ContainersResizableDiv:    { version: '2.1.0', since: '0.5.0',  file: 'containers/ResizableDiv.vue'        },
@@ -75,4 +76,15 @@ export const componentVersions = {
     Logo:                      { version: '1.0.0', since: '0.6.0',  file: 'Logo.vue'                           },
 } as const satisfies Record<string, ComponentVersion>;
 
+// Guides: docs pages that describe rules or systems rather than one component. Versioned the same way
+// (major: a rule changes so existing code breaks it, minor: new rule or section, patch: correction);
+// `file` is relative to app/pages and carries the same `<!-- @version x.y.z -->` comment.
+export const guideVersions = {
+    GuideUI:                   { version: '1.1.0', since: '0.9.0',  file: 'components/guidelines/ui.vue'       },
+    GuideCode:                 { version: '1.1.0', since: '0.9.0',  file: 'components/guidelines/code.vue'     },
+    GuideI18n:                 { version: '1.0.0', since: '0.13.0', file: 'components/guidelines/i18n.vue'     },
+    GuideThemes:               { version: '1.1.0', since: '0.12.0', file: 'components/app/themes.vue'          },
+} as const satisfies Record<string, ComponentVersion>;
+
 export type VersionedComponent = keyof typeof componentVersions;
+export type VersionedGuide = keyof typeof guideVersions;

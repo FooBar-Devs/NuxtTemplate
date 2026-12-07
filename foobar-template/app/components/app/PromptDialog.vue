@@ -64,50 +64,52 @@
             <div ref="panel" :key="request.id" tabindex="-1" :role="danger ? 'alertdialog' : 'dialog'" aria-modal="true"
                 aria-labelledby="prompt-dialog-title" :aria-describedby="options.message ? 'prompt-dialog-message' : undefined"
                 class="w-full max-w-sm outline-none">
-                <ContainersBlock class="flex-col w-full gap-4! p-6! bg-UI-bg-light/90 dark:bg-UI-bg-dark/90">
+                <ContainersBlock class="w-full bg-UI-bg-light/90 dark:bg-UI-bg-dark/90">
+                    <div class="flex-col-full gap-4">
 
-                    <!-- HEADER -->
-                    <div class="flex items-center gap-2">
-                        <Icon :name="icon" aria-hidden="true" class="shrink-0 text-2xl"
-                            :class="danger ? 'text-UI-error-light dark:text-UI-error-dark' : 'text-UI-primary-light dark:text-UI-primary-dark'"/>
-                        <h2 id="prompt-dialog-title" class="font-bold">{{ options.title }}</h2>
+                        <!-- HEADER -->
+                        <div class="flex items-center gap-2">
+                            <Icon :name="icon" aria-hidden="true" class="shrink-0 text-2xl"
+                                :class="danger ? 'text-UI-error-light dark:text-UI-error-dark' : 'text-UI-primary-light dark:text-UI-primary-dark'"/>
+                            <h2 id="prompt-dialog-title" class="font-bold">{{ options.title }}</h2>
+                        </div>
+
+                        <!-- MESSAGE: text only, [highlights] become spans -->
+                        <p v-if="options.message" id="prompt-dialog-message" class="text-sm opacity-80 wrap-break-word">
+                            <template v-for="(part, index) in parts" :key="index">
+                                <span v-if="part.highlight" class="font-bold"
+                                    :class="danger ? 'text-UI-error-light dark:text-UI-error-dark' : 'text-UI-primary-light dark:text-UI-primary-dark'">{{ part.text }}</span>
+                                <template v-else>{{ part.text }}</template>
+                            </template>
+                        </p>
+
+                        <form class="flex flex-col gap-4" novalidate @submit.prevent="confirm">
+                            <!-- INPUT (prompt) -->
+                            <div v-if="isPrompt" class="flex flex-col gap-1">
+                                <InputsText v-model="value" slim name="prompt-dialog-input" :label="options.label" :type="options.type"
+                                    :placeholder="options.placeholder" :maxlength="options.maxlength ?? 64"
+                                    :aria-invalid="showError && !!error" :aria-describedby="showError && error ? 'prompt-dialog-error' : undefined"/>
+                                <p v-if="showError && error" id="prompt-dialog-error" role="alert"
+                                    class="text-xs text-UI-error-light dark:text-UI-error-dark">{{ error }}</p>
+                            </div>
+
+                            <!-- CHOICES: InputsRadioGroup as cards; a click (or the arrow keys) selects, Potvrdi / Enter confirms -->
+                            <InputsRadioGroup v-if="choices.length" slim cards name="prompt-dialog-choice" :aria-label="options.title"
+                                :options="choices" :model-value="value || null" @update:model-value="(choice) => value = String(choice ?? '')"/>
+
+                            <!-- ACTIONS -->
+                            <div class="flex justify-between gap-3">
+                                <ButtonsButton ref="cancelButton" slim outline color="neutral" @click="cancel">
+                                    {{ options.cancelText ?? $t('common.cancel') }}
+                                </ButtonsButton>
+                                <ButtonsButton ref="confirmButton" slim type="submit" :color="danger ? 'error' : 'primary'"
+                                    :disabled="!canConfirm">
+                                    {{ options.confirmText ?? $t('common.confirm') }}
+                                </ButtonsButton>
+                            </div>
+                        </form>
+
                     </div>
-
-                    <!-- MESSAGE: text only, [highlights] become spans -->
-                    <p v-if="options.message" id="prompt-dialog-message" class="text-sm opacity-80 wrap-break-word">
-                        <template v-for="(part, index) in parts" :key="index">
-                            <span v-if="part.highlight" class="font-bold"
-                                :class="danger ? 'text-UI-error-light dark:text-UI-error-dark' : 'text-UI-primary-light dark:text-UI-primary-dark'">{{ part.text }}</span>
-                            <template v-else>{{ part.text }}</template>
-                        </template>
-                    </p>
-
-                    <form class="flex flex-col gap-4" novalidate @submit.prevent="confirm">
-                        <!-- INPUT (prompt) -->
-                        <div v-if="isPrompt" class="flex flex-col gap-1">
-                            <InputsText v-model="value" slim name="prompt-dialog-input" :label="options.label" :type="options.type"
-                                :placeholder="options.placeholder" :maxlength="options.maxlength ?? 64"
-                                :aria-invalid="showError && !!error" :aria-describedby="showError && error ? 'prompt-dialog-error' : undefined"/>
-                            <p v-if="showError && error" id="prompt-dialog-error" role="alert"
-                                class="text-xs text-UI-error-light dark:text-UI-error-dark">{{ error }}</p>
-                        </div>
-
-                        <!-- CHOICES: InputsRadioGroup as cards; a click (or the arrow keys) selects, Potvrdi / Enter confirms -->
-                        <InputsRadioGroup v-if="choices.length" slim cards name="prompt-dialog-choice" :aria-label="options.title"
-                            :options="choices" :model-value="value || null" @update:model-value="(choice) => value = String(choice ?? '')"/>
-
-                        <!-- ACTIONS -->
-                        <div class="flex justify-between gap-3">
-                            <ButtonsButton ref="cancelButton" slim outline color="neutral" @click="cancel">
-                                {{ options.cancelText ?? $t('common.cancel') }}
-                            </ButtonsButton>
-                            <ButtonsButton ref="confirmButton" slim type="submit" :color="danger ? 'error' : 'primary'"
-                                :disabled="!canConfirm">
-                                {{ options.confirmText ?? $t('common.confirm') }}
-                            </ButtonsButton>
-                        </div>
-                    </form>
-
                 </ContainersBlock>
             </div>
         </div>

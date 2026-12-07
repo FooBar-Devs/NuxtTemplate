@@ -12,7 +12,7 @@
 <template>
     <!-- LEFT SIDEBAR: image list (layers, front to back) -->
     <div ref="leftPanelEl" class="absolute left-2 top-14 bottom-2 z-20 flex">
-        <ContainersBlock collapsable
+        <ContainersBlock collapsable no-padding
             :expanded-class="(leftTab === 'theme' ? 'min-w-104' : 'min-w-72') + ' p-3! pl-5! bg-UI-bg-light/75 dark:bg-UI-bg-dark/75'">
 
             <!-- tabs with their panels -->

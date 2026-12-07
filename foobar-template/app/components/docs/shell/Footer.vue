@@ -4,7 +4,7 @@
 
 <template>
     <footer class="w-full mt-auto">
-        <ContainersBlock class="w-full px-4! py-2.5! text-sm">
+        <ContainersBlock no-padding class="w-full px-4 py-2.5 text-sm">
             <!-- the Block lays its content out in a scrolling column, so the row lives here -->
             <div class="flex items-center justify-between gap-4">
             <div class="flex items-center gap-2">

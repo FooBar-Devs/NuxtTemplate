@@ -1,3 +1,4 @@
+<!-- @version 1.1.0 (GuideThemes, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const themeStore = useThemeStore();
 

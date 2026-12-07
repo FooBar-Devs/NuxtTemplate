@@ -1,3 +1,4 @@
+<!-- @version 1.1.0 (GuideUI, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const pageSections = [
         { id: 'principles', title: 'Principles' },
@@ -346,7 +347,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                 <template #description>
                     Spacing follows the 4px Tailwind scale. Use <b>gap</b> on flex/grid parents instead of margins on children.
                     Typical values: <b>gap-1 - gap-2</b> inside a control group, <b>gap-3 - gap-4</b> between groups and sections,
-                    <b>p-3 - p-4</b> inside panels, <b>p-8</b> for Blocks. Page content is limited to the layout width
+                    <b>p-3 - p-4</b> inside panels, <b>p-6</b> for Blocks (built in). Page content is limited to the layout width
                     (<b>max-w-5xl</b> by default).
                 </template>
 

@@ -35,7 +35,8 @@
 
             <div ref="panel" role="dialog" aria-modal="true" aria-labelledby="report-bug-preview-title"
                 aria-describedby="report-bug-preview-note" tabindex="-1" class="w-full max-w-2xl outline-none">
-                <ContainersBlock class="flex-col w-full gap-0! p-0! max-h-[85vh] bg-UI-bg-light/90 dark:bg-UI-bg-dark/90">
+                <ContainersBlock no-padding class="w-full max-h-[85vh] bg-UI-bg-light/90 dark:bg-UI-bg-dark/90">
+                <div class="flex flex-col">
 
                     <!-- HEADER -->
                     <div class="flex items-center gap-2 px-6 pt-5 pb-4">
@@ -61,6 +62,7 @@
                         </div>
                     </div>
 
+                </div>
                 </ContainersBlock>
             </div>
         </div>

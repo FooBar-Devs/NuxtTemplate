@@ -1,6 +1,6 @@
 <template>
     <header class="sticky top-4 z-50 w-full shrink-0">
-        <ContainersBlock class="w-full px-4! py-2!">
+        <ContainersBlock no-padding class="w-full px-4 py-2">
             <!-- the Block lays its content out in a scrolling column, so the row lives here -->
             <div class="flex items-center justify-between gap-4">
 

@@ -38,7 +38,7 @@
 <template>
     <!-- RIGHT SIDEBAR: properties -->
     <div ref="rightPanelEl" class="absolute right-2 top-14 bottom-2 z-20 flex">
-        <ContainersBlock collapsable flip expanded-class="min-w-76 p-3! pr-5! bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
+        <ContainersBlock collapsable flip no-padding expanded-class="min-w-76 p-3! pr-5! bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
             <div class="flex flex-col gap-3 grow min-h-0 min-w-64 overflow-y-auto overflow-x-hidden">
                 <template v-if="current">
                     <div :key="formKey" class="flex flex-col gap-3 grow">

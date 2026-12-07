@@ -1,3 +1,4 @@
+<!-- @version 1.1.0 (GuideCode, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const pageSections = [
         { id: 'stack', title: 'Stack' },
@@ -14,6 +15,7 @@
         { id: 'forms', title: 'Forms & Validation' },
         { id: 'feedback', title: 'Messages, Tooltips & Popups' },
         { id: 'docs-workflow', title: 'Documenting Components' },
+        { id: 'versioning', title: 'Component Versions' },
         { id: 'formatting', title: 'Formatting' },
         { id: 'checklist', title: 'Checklist' },
     ];
@@ -233,6 +235,39 @@ const pageSections = [
     { id: 'props', title: 'Props' },
 ];`;
 
+    // what each part of a component version means
+    const versionRules = [
+        { part: 'Major', when: 'Existing usages break', example: 'Renamed or moved (new tag name), a prop / slot / event removed or renamed, a changed layout (ContainersBlock 3.0.0: children no longer laid out by the block)' },
+        { part: 'Minor', when: 'New capability, old usages still work', example: 'A new prop, slot, variant or behaviour (ButtonsTabs: fill, menu)' },
+        { part: 'Patch', when: 'Bug fix only', example: 'A fix without any API change (AppTooltip 1.1.1: re-placed when its text changes)' },
+    ];
+
+    const versionRegistryExample = `
+// app/utils/componentVersions.ts
+export const componentVersions = {
+    InputsText:   { version: '1.4.0', since: '0.2.0',  file: 'inputs/Text.vue' },  // file: relative to app/components
+    InputsFile:   { version: '1.0.0', since: '0.13.0', file: 'inputs/File.vue' },
+    …
+};
+
+export const guideVersions = {
+    GuideCode:    { version: '1.1.0', since: '0.9.0',  file: 'components/guidelines/code.vue' },  // relative to app/pages
+    …
+};`;
+
+    const versionCommentExample = `
+<!-- first line of app/components/inputs/File.vue -->
+<!-- @version 1.0.0 (InputsFile, see utils/componentVersions.ts) -->
+<script setup lang="ts">
+    …
+
+<!-- a part of a bigger component (app/components/containers/panels/Group.vue) -->
+<!-- @version-of ContainersPanels (versioned with its parent, see utils/componentVersions.ts) -->
+
+<!-- app/utils/docs/navigation.ts: shows the version in the docs navigation and next to the page title -->
+{ title: 'File Input', path: '/components/inputs/file', component: 'InputsFile', icon: 'tabler:file-upload' },
+{ title: 'Code Guidelines', path: '/components/guidelines/code', guide: 'GuideCode', icon: 'tabler:code' },`;
+
     const formatting = [
         '4 spaces for indentation, also inside <script> and <template> (the script body is indented one level).',
         'Semicolons at the end of statements; trailing commas in multi-line objects and arrays.',
@@ -255,6 +290,7 @@ const pageSections = [
         'Floating UI is teleported and layered per the z-index table.',
         'UI text in Croatian, code and docs in English.',
         'Docs page added or updated, navigation entry with an icon.',
+        'Version bumped in utils/componentVersions.ts and in the file’s @version comment (npm run versions:check passes).',
     ];
 </script>
 
@@ -288,9 +324,7 @@ const pageSections = [
                     <b>helpers/</b> subfolder. A feature made of several components gets its own kebab-case folder; its
                     root file is named like the folder and its parts start with the folder name, so Nuxt does not repeat
                     it (<b>app/popups/Popups.vue</b> ⇒ &lt;AppPopups&gt;, <b>PopupsItem.vue</b> ⇒ &lt;AppPopupsItem&gt;).
-                    Every component has its own semver in <b>utils/componentVersions.ts</b> (major: renamed, moved or a
-                    removed prop; minor: new capability; patch: fix), repeated in a <b>&lt;!-- @version --&gt;</b> comment on
-                    the first line of its file; <b>npm run versions:check</b> keeps the two in sync.
+                    Every component carries its own version; see <a href="#versioning" class="text-link">Component Versions</a>.
                 </template>
 
                 <DocsCodeExample eyebrow="Tree" title="Folders" description="foobar-template/" language="typescript">
@@ -493,6 +527,49 @@ const pageSections = [
 
                 <DocsCodeExample eyebrow="Example" title="Docs page data" description="Rows for the tables and the On This Page list." language="typescript">
                     {{ docsExample }}
+                </DocsCodeExample>
+            </DocsArticleSection>
+
+            <!-- VERSIONING -->
+            <DocsArticleSection id="versioning" title="Component Versions">
+                <template #description>
+                    Every component has its own semantic version, independent of the app version in the version history.
+                    It tells whoever uses a component whether an update is safe: a new <b>major</b> needs their code
+                    checked, a <b>minor</b> or <b>patch</b> does not. Guide pages (these guidelines, Languages, Themes) are
+                    versioned the same way. Versions are shown in the docs navigation and as a badge next to the page title.
+                </template>
+
+                <DocsPanel icon="tabler:versions" eyebrow="semver" title="Which number to raise" body-class="p-0">
+                    <table class="w-full text-xs">
+                        <thead class="bg-UI-bg-light dark:bg-UI-bg-dark text-2xs uppercase tracking-ultrawide">
+                            <tr><th class="px-4 py-1.5 text-left">Part</th><th class="px-4 py-1.5 text-left">When</th><th class="px-4 py-1.5 text-left">Examples</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-UI-bg-dark/10 dark:divide-UI-bg-light/10">
+                            <tr v-for="r in versionRules" :key="r.part">
+                                <td class="px-4 py-2 font-bold whitespace-nowrap align-top">{{ r.part }}</td>
+                                <td class="px-4 py-2 whitespace-nowrap align-top">{{ r.when }}</td>
+                                <td class="px-4 py-2 opacity-80">{{ r.example }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </DocsPanel>
+
+                <ol class="flex flex-col gap-1 text-xs list-decimal pl-4">
+                    <li>When you change a component, raise its number in <b>app/utils/componentVersions.ts</b>. Only the highest part counts: a release with a fix and a new prop is a minor; reset the lower parts (1.3.1 ⇒ 1.4.0 ⇒ 2.0.0).</li>
+                    <li>Write the same number in the <b>&lt;!-- @version x.y.z --&gt;</b> comment on the first line of the component's file.</li>
+                    <li>Bump once per release: several changes before the next app version are one bump (the highest kind among them).</li>
+                    <li>A new component starts at <b>1.0.0</b> with <b>since</b> set to the current app version, gets the comment, and its nav entry gets <b>component</b> (guides: <b>guide</b>).</li>
+                    <li>Child parts of a component (<b>panels/Group.vue</b>, <b>ContextMenuList.vue</b>) are not versioned on their own; they carry <b>&lt;!-- @version-of Parent --&gt;</b> and a change in them bumps the parent.</li>
+                    <li>Mention the change and the new number in <b>app/utils/versionHistory.ts</b> (e.g. "ContainersBlock 3.0.0: …"), especially for a major.</li>
+                    <li>Run <b>npm run versions:check</b>: it fails when a comment and the registry disagree, a file is missing, or a component has no comment.</li>
+                </ol>
+
+                <DocsCodeExample eyebrow="Registry" title="componentVersions.ts" description="One line per component and guide." language="typescript">
+                    {{ versionRegistryExample }}
+                </DocsCodeExample>
+
+                <DocsCodeExample eyebrow="Files" title="Comment and navigation" description="The comment on the first line, and the nav entry that shows the badge.">
+                    {{ versionCommentExample }}
                 </DocsCodeExample>
             </DocsArticleSection>
 

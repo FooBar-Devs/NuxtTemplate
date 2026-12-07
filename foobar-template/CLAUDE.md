@@ -354,7 +354,7 @@ Use one filled primary button per view. Other actions are outline buttons.
   5. **Props**: one row per prop, matching the component's comments and defaults.
 - Keep the `pageSections` list (On This Page) in sync with the sections.
 - User-visible changes get a line in `app/utils/versionHistory.ts` (newest release first). Mark developer-only lines with `dev: true`.
-- Every component has its own semver in `app/utils/componentVersions.ts` (major: renamed/moved or a removed/renamed prop, slot or event; minor: new capability; patch: fix). When you change a component, bump it there and in the `<!-- @version x.y.z -->` comment on the first line of its file. Child components carry `<!-- @version-of Parent -->`. The nav entry's `component` field shows the version in the docs. Check with `npm run versions:check`.
+- Every component has its own semver in `app/utils/componentVersions.ts` (major: renamed/moved or a removed/renamed prop, slot or event; minor: new capability; patch: fix). When you change a component, bump it there and in the `<!-- @version x.y.z -->` comment on the first line of its file. Bump once per release (the highest kind of change wins), and name the new number in the version history line. Child components carry `<!-- @version-of Parent -->`, and a change in them bumps the parent. Guide pages (UI and Code Guidelines, Languages, Themes) are versioned the same way in `guideVersions` (files relative to `app/pages`). The nav entry's `component` (or `guide`) field shows the version in the docs. Check with `npm run versions:check`. Full rules: Code Guidelines ⇒ Component Versions.
 
 ## Formatting
 

@@ -582,6 +582,17 @@
         "text": {
             "clear": "Očisti"
         },
+        "file": {
+            "choose": "Odaberite ili ispustite datoteku",
+            "chooseMany": "Odaberite ili ispustite datoteke",
+            "dropHere": "Ispustite za dodavanje",
+            "chosen": "Odabrane datoteke",
+            "remove": "Ukloni {name}",
+            "maxSize": "do {max}",
+            "wrongType": "{name}: ova vrsta datoteke nije dopuštena",
+            "tooBig": "{name} je veća od {max}",
+            "tooMany": "Najviše {max} datoteka | Najviše {max} datoteke | Najviše {max} datoteka"
+        },
         "textarea": {
             "atLimit": "Dosegnut je maksimalan broj znakova.",
             "nearLimit": "Blizu maksimalnog broja znakova."

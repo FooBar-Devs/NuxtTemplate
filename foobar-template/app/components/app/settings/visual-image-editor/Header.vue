@@ -25,8 +25,8 @@
 <template>
     <!-- HEADER -->
     <div ref="headerEl" class="absolute top-0 w-full px-2.5 z-30">
-        <ContainersBlock class="absolute top-1.5 flex items-center gap-3 px-3 py-1.5
-            bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
+        <ContainersBlock no-padding class="absolute top-1.5 px-3 py-1.5 bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
+            <div class="flex items-center gap-3">
 
             <p class="font-bold text-sm whitespace-nowrap">{{ $t('editor.title') }}</p>
 
@@ -86,6 +86,7 @@
                 <ButtonsButton slim class="h-7! px-4! text-xs!" v-tip="$t('editor.doneTip')" @click="open = false">
                     <span class="flex-center gap-1 whitespace-nowrap"><Icon class="text-lg" name="tabler:check"/> {{ $t('editor.done') }}</span>
                 </ButtonsButton>
+            </div>
             </div>
         </ContainersBlock>
 

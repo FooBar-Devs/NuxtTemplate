@@ -5,6 +5,7 @@
     const fit = ref(false);
     const rounded = ref(true);
     const shadow = ref(true);
+    const noPadding = ref(false);
 
     const previewKey = computed(() => `${collapsable.value}-${vertical.value}-${flip.value}-${fit.value}`);
     const preview = ref<{ triggerCollapse: (value?: boolean) => void } | null>(null);
@@ -13,14 +14,15 @@
         { property: 'collapsable', description: 'Shows a collapse button and allows the block to be collapsed.', type: 'boolean', default: false, required: false },
         { property: 'vertical', description: 'Collapses the height instead of the width. The collapse button moves to the top edge.', type: 'boolean', default: false, required: false },
         { property: 'flip', description: 'Moves the collapse button to the opposite edge: right instead of left, or bottom instead of top.', type: 'boolean', default: false, required: false },
+        { property: 'fit', description: 'Sizes the block by its content: the height when vertical, the width otherwise. A collapsable block still animates, and a neighbour that grows cannot squash it.', type: 'boolean', default: false, required: false },
+        { property: 'noPadding', description: 'Removes the built-in content padding, for content that pads itself (or padding classes on the block).', type: 'boolean', default: false, required: false },
         { property: 'expandedClass', description: 'Utility classes applied while the block is expanded, e.g. a fixed width or height to expand to.', type: 'string', default: '', required: false },
         { property: 'rounded', description: 'Applies rounded corners.', type: 'boolean', default: true, required: false },
         { property: 'shadow', description: 'Applies a subtle drop shadow.', type: 'boolean', default: true, required: false },
-        { property: 'class="h-fit" / "w-fit"', description: 'Not a prop: add h-fit (vertical) or w-fit (horizontal) to size a collapsable block by its content. Collapsing still animates.', type: 'class', default: '', required: false },
     ];
 
     const documentedSlots = [
-        { name: 'default', description: 'Block content, rendered on top of the background effect.' },
+        { name: 'default', description: 'Block content, rendered on top of the background effect inside a padded area that scrolls vertically (normal flow, no flex or gap).' },
     ];
 
     const documentedMethods = [
@@ -29,6 +31,7 @@
 
     const pageSections = [
         { id: 'basic-usage', title: 'Basic Usage' },
+        { id: 'layout', title: 'Layout & Scrolling' },
         { id: 'collapsable', title: 'Collapsable' },
         { id: 'live-example', title: 'Live Example' },
         { id: 'slots', title: 'Slots' },
@@ -39,6 +42,29 @@
     const basicUsageExample = `
 <ContainersBlock>
     <p>Content inside a block.</p>
+</ContainersBlock>
+
+<!-- the content pads itself -->
+<ContainersBlock no-padding class="px-4 py-2">
+    <p>Compact block</p>
+</ContainersBlock>`;
+
+    const layoutExample = `
+<!-- children are in normal flow: add your own flex for spacing -->
+<ContainersBlock class="h-40">
+    <div class="flex flex-col gap-4">
+        <p>First paragraph</p>
+        <p>Second paragraph</p>
+        <!-- … taller than the block: the content scrolls, the background stays -->
+    </div>
+</ContainersBlock>
+
+<!-- a row -->
+<ContainersBlock>
+    <div class="flex items-center justify-between gap-4">
+        <span>Left</span>
+        <span>Right</span>
+    </div>
 </ContainersBlock>`;
 
     const collapsableExample = `
@@ -59,12 +85,12 @@
 
     const fitExample = `
 <!-- vertical: height follows the content -->
-<ContainersBlock collapsable vertical class="h-fit">
+<ContainersBlock collapsable vertical fit>
     <p>Any amount of content.</p>
 </ContainersBlock>
 
 <!-- horizontal: width follows the content -->
-<ContainersBlock collapsable class="w-fit">
+<ContainersBlock collapsable fit>
     <p>Any amount of content.</p>
 </ContainersBlock>`;
 
@@ -91,8 +117,10 @@
 
             <DocsArticleSection id="basic-usage" title="Basic Usage">
                 <template #description>
-                    Wrap content in <b>ContainersBlock</b> to group it on a themed surface.
-                    Children sit in a plain area (normal flow, no flex or gap) that scrolls when the content is taller than the block, while the glass background stays put. For a row, a column or spacing, wrap the children in your own flex element.
+                    Wrap content in <b>ContainersBlock</b> to group it on a themed surface. The content area has
+                    <b>p-6</b> padding (a collapsable block is narrower on the collapse button side, next to a strip for
+                    the button). Padding classes on the block add to it, so use <b>noPadding</b> when the content pads
+                    itself or the block needs its own padding.
                 </template>
 
                 <DocsCodeExample
@@ -102,9 +130,47 @@
                     {{ basicUsageExample }}
                 </DocsCodeExample>
 
-                <ContainersBlock>
-                    <p>Content inside a block.</p>
-                </ContainersBlock>
+                <div class="flex flex-col gap-4">
+                    <ContainersBlock>
+                        <p>Content inside a block.</p>
+                    </ContainersBlock>
+                    <ContainersBlock no-padding class="px-4 py-2">
+                        <p>Compact block</p>
+                    </ContainersBlock>
+                </div>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="layout" title="Layout & Scrolling">
+                <template #description>
+                    Children sit in a plain area (normal flow, no flex or gap). Layout classes on the block itself
+                    (<b>flex-col</b>, <b>gap-4</b>, <b>items-center</b>…) do not reach the children, so wrap them in your
+                    own flex element for a row, a column or spacing. When the content is taller than the block, the area
+                    scrolls while the glass background stays put; never put <b>overflow-auto</b> on the block itself.
+                </template>
+
+                <DocsCodeExample
+                    eyebrow="Example"
+                    title="Spacing, Rows and Scrolling"
+                    description="Your own flex wrapper lays the children out; a fixed height makes the content scroll.">
+                    {{ layoutExample }}
+                </DocsCodeExample>
+
+                <div class="grid grid-cols-2 gap-4 items-start">
+                    <ContainersBlock class="h-40">
+                        <div class="flex flex-col gap-4">
+                            <p>The block is h-40, so this content scrolls inside it.</p>
+                            <p>The glass background and the rounded corners stay in place while you scroll.</p>
+                            <p>Spacing between these paragraphs comes from the flex wrapper, not from the block.</p>
+                            <p>Last paragraph.</p>
+                        </div>
+                    </ContainersBlock>
+                    <ContainersBlock>
+                        <div class="flex items-center justify-between gap-4">
+                            <span>Left</span>
+                            <span>Right</span>
+                        </div>
+                    </ContainersBlock>
+                </div>
             </DocsArticleSection>
 
             <DocsArticleSection id="collapsable" title="Collapsable">
@@ -113,8 +179,8 @@
                     size and grows into its parent, so use <b>expandedClass</b> to give it a size while expanded.
                     Add <b>vertical</b> to collapse the height instead of the width, and <b>flip</b> to
                     move the collapse button to the right or bottom edge.
-                    To size the block by its content instead, add <b>h-fit</b> (vertical) or <b>w-fit</b>
-                    (horizontal) to its class. Collapsing and expanding animate smoothly in both modes.
+                    To size the block by its content instead, add <b>fit</b> (or <b>h-fit</b> / <b>w-fit</b> in its class).
+                    Collapsing and expanding animate smoothly in both modes, even when a neighbouring element pushes the block.
                 </template>
 
                 <DocsCodeExample
@@ -145,18 +211,18 @@
                 <DocsCodeExample
                     eyebrow="Example"
                     title="Fit to Content"
-                    description="Add h-fit or w-fit to let the content decide the expanded size.">
+                    description="Add fit to let the content decide the expanded size.">
                     {{ fitExample }}
                 </DocsCodeExample>
 
                 <div class="grid grid-cols-2 gap-4 items-start">
                     <div class="flex flex-col">
-                        <ContainersBlock collapsable vertical class="h-fit">
+                        <ContainersBlock collapsable vertical fit>
                             <p>The height of this block follows its content, and it still animates when collapsing.</p>
                         </ContainersBlock>
                     </div>
                     <div class="flex h-24">
-                        <ContainersBlock collapsable class="w-fit">
+                        <ContainersBlock collapsable fit>
                             <p class="whitespace-nowrap">Width follows the content</p>
                         </ContainersBlock>
                     </div>
@@ -178,6 +244,7 @@
                             <InputsCheckBox slim v-model="fit" label="Fit content" name="fit"/>
                             <InputsCheckBox slim v-model="rounded" label="Rounded" name="rounded"/>
                             <InputsCheckBox slim v-model="shadow" label="Shadow" name="shadow"/>
+                            <InputsCheckBox slim v-model="noPadding" label="No padding" name="no-padding"/>
                             <ButtonsButton slim class="col-span-2" v-if="collapsable"
                                 @click="preview?.triggerCollapse()">
                                 Toggle collapse
@@ -195,8 +262,9 @@
                             :flip="flip"
                             :rounded="rounded"
                             :shadow="shadow"
-                            :class="fit ? (vertical ? 'h-fit' : 'w-fit') : 'grow'"
-                            :expanded-class="fit ? '' : (vertical ? '' : '')">
+                            :fit="fit"
+                            :no-padding="noPadding"
+                            :class="fit ? '' : 'grow'">
                             <p class="whitespace-nowrap">Block content</p>
                         </ContainersBlock>
                     </DocsPanel>

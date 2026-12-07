@@ -308,7 +308,7 @@
             <div ref="panel" role="dialog" aria-modal="true" aria-labelledby="report-bug-title" tabindex="-1"
                 :inert="!!preview" class="w-full max-w-xl outline-none">
                 <!-- the Block stays overflow-hidden (its glass layer covers only the visible box); the inner div scrolls -->
-                <ContainersBlock class="flex-col w-full p-0! max-h-[calc(100dvh-2rem)] bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
+                <ContainersBlock no-padding class="w-full max-h-[calc(100dvh-2rem)] bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
                 <div class="flex flex-col gap-4 p-6 min-h-0 overflow-y-auto">
 
                     <!-- HEADER -->

@@ -1,6 +1,6 @@
 import type { PropType } from "vue";
 
-// Props shared by the form inputs (Text, TextArea, Number, Dropdown, CheckBox, RadioGroup, Color).
+// Props shared by the form inputs (Text, TextArea, Number, Dropdown, CheckBox, RadioGroup, Color, File).
 // Spread them into defineProps so every input has the same names, types, defaults and comments:
 //     const props = defineProps({ ...inputBaseProps, ...ownProps });
 // Import them explicitly (import { inputBaseProps } from '~/utils/inputs/props'), defineProps is hoisted.
@@ -20,6 +20,9 @@ export type RadioOption = {
     icon?: string;          // Tabler icon before the label
     disabled?: boolean;     // this option only
 };
+
+// InputsFile: a file that was not added (reject event), and why: not in accept, over maxSize, or over maxFiles
+export type FileRejection = { file: File; reason: 'type' | 'size' | 'count' };
 
 // interaction state
 export const inputStateProps = {

@@ -10,11 +10,9 @@
     // icon of the current page, taken from the docs navigation
     const route = useRoute();
     const icon = computed(() => findDocsItem(route.path)?.icon);
-    // version of the documented component (utils/componentVersions.ts), when the nav item names one
-    const version = computed(() => {
-        const component = findDocsItem(route.path)?.component;
-        return component ? componentVersions[component] : undefined;
-    });
+    // version of the documented component or guide (utils/componentVersions.ts), when the nav item names one
+    const version = computed(() => docsItemVersion(findDocsItem(route.path)));
+    const versionKind = computed(() => findDocsItem(route.path)?.guide ? 'Guide' : 'Component');
 </script>
 
 <template>
@@ -30,8 +28,8 @@
                     </span>
                 </TextMark>
                 <TextMark v-if="version" :uppercase="false" tabindex="0"
-                    :aria-label="`Component version ${version.version}, since app ${version.since}`"
-                    v-tip="`Component version · since app ${version.since}`">
+                    :aria-label="`${versionKind} version ${version.version}, since app ${version.since}`"
+                    v-tip="`${versionKind} version · since app ${version.since}`">
                     <span class="text-xs font-mono tabular-nums">v{{ version.version }}</span>
                 </TextMark>
             </div>

@@ -582,6 +582,17 @@
         "text": {
             "clear": "Clear"
         },
+        "file": {
+            "choose": "Choose or drop a file",
+            "chooseMany": "Choose or drop files",
+            "dropHere": "Drop to add",
+            "chosen": "Chosen files",
+            "remove": "Remove {name}",
+            "maxSize": "up to {max}",
+            "wrongType": "{name}: this file type is not allowed",
+            "tooBig": "{name} is larger than {max}",
+            "tooMany": "At most {max} file | At most {max} files"
+        },
         "textarea": {
             "atLimit": "The maximum number of characters is reached.",
             "nearLimit": "Close to the maximum number of characters."
