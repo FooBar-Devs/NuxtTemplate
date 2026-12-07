@@ -57,7 +57,7 @@
                 { name: 'messageType', type: 'T_Message | T_DynamicMessage', description: 'Constant from app/utils/messages.', required: true, default: '' },
                 { name: '...args', type: 'any[]', description: 'Arguments of a dynamic message.', required: false, default: '' },
             ], returns: 'T_Message' },
-            { method: 'parsePopupMessage', description: 'Splits a message into plain and [highlighted] parts (what AppPopup renders).', parameters: [
+            { method: 'parsePopupMessage', description: 'Splits a message into plain and [highlighted] parts (what AppPopupsItem renders).', parameters: [
                 { name: 'message', type: 'string', description: 'Message with [highlights].', required: true, default: '' },
             ], returns: 'PopupPart[]' },
             { method: 'popupDuration', description: 'Default time on screen: ~50 ms per character, 3-10 s; errors 1.5× longer.', parameters: [
@@ -103,7 +103,7 @@
         { id: 'functions', title: 'Functions' },
         { id: 'options', title: 'Options' },
         { id: 'state', title: 'State' },
-        { id: 'component', title: 'AppPopup' },
+        { id: 'component', title: 'AppPopupsItem' },
     ];
 
     const code = {
@@ -241,7 +241,7 @@ popupHistory[0];        // the newest popup (also the closed ones)`,
                     <ButtonsButton slim outline color="error" :disabled="!popups.length" @click="clearPopups">Clear all ({{ popups.length }})</ButtonsButton>
                 </div>
                 <DocsPanel icon="tabler:history" eyebrow="popupHistory" title="Latest popups" body-class="flex flex-col items-start gap-2 p-4">
-                    <AppPopup v-for="item in recentHistory" :key="item.id" :popup="item"/>
+                    <AppPopupsItem v-for="item in recentHistory" :key="item.id" :popup="item"/>
                     <p v-if="!recentHistory.length" class="text-xs opacity-60">Nothing yet: push a popup above.</p>
                 </DocsPanel>
             </DocsArticleSection>
@@ -271,7 +271,7 @@ popupHistory[0];        // the newest popup (also the closed ones)`,
                     </DocsPanel>
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="flex-center flex-col gap-3 grow">
-                        <AppPopup :popup="{ type: playType, message: playMessage || ' ' }"/>
+                        <AppPopupsItem :popup="{ type: playType, message: playMessage || ' ' }"/>
                         <ButtonsButton slim @click="playPush">Push popup</ButtonsButton>
                     </DocsPanel>
                 </div>
@@ -292,7 +292,7 @@ popupHistory[0];        // the newest popup (also the closed ones)`,
                 <DocsPropsTable :rows="documentedState" title="State"/>
             </DocsArticleSection>
 
-            <DocsArticleSection id="component" title="AppPopup">
+            <DocsArticleSection id="component" title="AppPopupsItem">
                 <template #description>
                     The single popup, also usable on its own (e.g. the history above or the debugger). AppPopups adds
                     <b>dismissible</b> for the live ones.

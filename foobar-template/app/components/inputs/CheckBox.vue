@@ -124,7 +124,9 @@
 
 <template>
     <div v-bind="rootAttrs" class="relative flex flex-col"
-        :class="[inlineAlign ? 'self-start gap-1' : 'justify-center ']">
+        :class="[inlineAlign ? 'self-start gap-1' : 'justify-center ',
+            slim ? 'text-xs' : 'text-sm'
+        ]">
 
         <!-- INLINE ALIGN: same layout as InputWrapper (label line + input-height box), aligned from the top,
              so hints/errors under the neighbouring inputs do not move the checkbox -->

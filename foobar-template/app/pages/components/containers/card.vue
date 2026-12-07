@@ -23,7 +23,7 @@
     ];
 
     const documentedProps = [
-        { property: 'variant', description: "Surface (see UI Guidelines → Surfaces): 'field' = translucent background + input ring, for small info cards; 'glass' = card background + border, like panels; 'solid' = second background, always readable.", type: "'field' | 'glass' | 'solid'", default: "'field'", required: false },
+        { property: 'variant', description: "Surface (see UI Guidelines ⇒ Surfaces): 'field' = translucent background + input ring, for small info cards; 'glass' = card background + border, like panels; 'solid' = second background, always readable.", type: "'field' | 'glass' | 'solid'", default: "'field'", required: false },
         { property: 'blur', description: "Glass layer (ContainersBGEffect) with the user's card opacity and blur. Off: only the variant's own surface. Not used by solid (opaque).", type: 'boolean', default: true, required: false },
         { property: 'shadow', description: "Drop shadow, for every variant. true = 'normal', false = 'none'. Not set: field and solid 'normal', glass 'none'. 'pixelated' is a hard 4px offset shadow.", type: "boolean | 'none' | 'normal' | 'strong' | 'pixelated'", default: 'by variant', required: false },
         { property: 'inner', description: "Inner shadow, drawn above the glass layer. true = 'normal'.", type: "boolean | 'none' | 'normal' | 'strong'", default: "'none'", required: false },

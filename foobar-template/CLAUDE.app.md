@@ -9,9 +9,9 @@ working in light and dark mode.
 
 ## Project specifics (fill in per project)
 
-- **Library components**: directly in `app/components/` (`buttons/`, `containers/`, `inputs/`, `text/`, `motion/`, `logos/`), the same folders as the template → `<ButtonsButton>`, `<InputsText>`, `<ContainersBlock>`.
-- **App shell components**: `app/components/app/` (settings, tooltip, popups, dialogs, debugger) → `<AppSettings>`, `<AppPromptDialog>`.
-- **Feature components**: `app/components/EC/pages/<feature>/` → `<ECPages<Feature>…>`.
+- **Library components**: directly in `app/components/` (`buttons/`, `containers/`, `inputs/`, `text/`, `motion/`, `logos/`), the same folders as the template ⇒ `<ButtonsButton>`, `<InputsText>`, `<ContainersBlock>`.
+- **App shell components**: `app/components/app/` (settings, tooltip, popups, dialogs, debugger) ⇒ `<AppSettings>`, `<AppPromptDialog>`.
+- **Feature components**: `app/components/EC/pages/<feature>/` ⇒ `<ECPages<Feature>…>`.
 - **Commands**:
   - type check: `npm run typecheck`
   - tests: `npm test` (`test:node` for plain `*.test.mjs`, `test:nuxt` for `*.nuxt.test.ts`)
@@ -67,7 +67,7 @@ Check `nuxt.config.ts` before relying on Nuxt defaults. Apps may switch some Nux
 | Glass background in a custom surface | Containers BGEffect |
 | Custom form control | Inputs Helpers InputWrapper (+ Label, Messages) |
 
-The names above are folder + file, so `Buttons Button` is `<ButtonsButton>`. If a project keeps the library in a subfolder, its path becomes a prefix (`components/ui/buttons/Button.vue` → `<UiButtonsButton>`).
+The names above are folder + file, so `Buttons Button` is `<ButtonsButton>`. If a project keeps the library in a subfolder, its path becomes a prefix (`components/ui/buttons/Button.vue` ⇒ `<UiButtonsButton>`).
 
 ## Code rules
 

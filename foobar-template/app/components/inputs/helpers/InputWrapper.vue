@@ -22,7 +22,8 @@
 </script>
 
 <template>
-    <div class="relative flex flex-col gap-1 transition-300">
+    <div class="relative flex flex-col gap-1 transition-300"
+        :class="slim ? 'text-xs' : 'text-sm'">
 
         <!-- LABEL -->
         <InputsHelpersLabel :input-id="inputId" :label="label" :description="description" :required="required" :slim="slim">

@@ -33,8 +33,14 @@ app/
 ├─ app.vue                  app shell: quick actions, settings, tooltip, popups, pages
 ├─ assets/css/main.css      Tailwind config, theme tokens, custom utilities
 ├─ components/
-│  ├─ app/                  app shell pieces (Settings, Tooltip, Popups, Fun…)
-│  │  └─ settings/          settings panels and editors
+│  ├─ app/                  app shell pieces; single files flat (Tooltip, Runner, Background…),
+│  │  │                     a feature with parts in its own folder, root file named like it
+│  │  ├─ context-menu/      ContextMenu, ContextMenuList
+│  │  ├─ debugger/          Debugger, DebuggerConsole, DebuggerStores, DebuggerStoreField
+│  │  ├─ popups/            Popups, PopupsItem
+│  │  ├─ report-bug/        ReportBugDialog, ReportBugPreview
+│  │  └─ settings/          Settings, SettingsUI, SettingsFont, SettingsEffects
+│  │     ├─ theme/          ThemeSelector, ThemeActions, ThemeColorPreview, ThemeColorEditor, ThemeImageEditor
 │  │     └─ visual-image-editor/  visual image editor split into parts (index, Stage, Header, panels)
 │  ├─ buttons/              buttons (Button, ToggleButton, CollapseButton, Tabs)
 │  ├─ inputs/               form controls (Text, Number, Dropdown, CheckBox, Color…)
@@ -279,7 +285,9 @@ const pageSections = [
                 <template #description>
                     Put a file where its kind lives. Components are grouped by what they are (inputs, text, containers),
                     not by the page that uses them. Helpers that only exist to build other components go into a
-                    <b>helpers/</b> subfolder.
+                    <b>helpers/</b> subfolder. A feature made of several components gets its own kebab-case folder; its
+                    root file is named like the folder and its parts start with the folder name, so Nuxt does not repeat
+                    it (<b>app/popups/Popups.vue</b> ⇒ &lt;AppPopups&gt;, <b>PopupsItem.vue</b> ⇒ &lt;AppPopupsItem&gt;).
                 </template>
 
                 <DocsCodeExample eyebrow="Tree" title="Folders" description="foobar-template/" language="typescript">

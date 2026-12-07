@@ -1,6 +1,6 @@
 // iyowa: pixel embers rising from the bottom. Each ember is a small pixel-art shape with a hot core and a faint halo;
-// as it rises it cools (theme warning → primary → darkened primary), shrinks to smaller shapes (flame → diamond →
-// spark → dot), flickers and burns out. A few fast sparks shoot up with a short trail, and the wind gusts now and then.
+// as it rises it cools (theme warning ⇒ primary ⇒ darkened primary), shrinks to smaller shapes (flame ⇒ diamond ⇒
+// spark ⇒ dot), flickers and burns out. A few fast sparks shoot up with a short trail, and the wind gusts now and then.
 // Colours come from the selected theme. Dark: the hottest stage is whitened, so it glows; light: softer halos.
 
 // pixel shapes, big to small: 'o' hot core, '#' body, '+' halo
@@ -14,7 +14,7 @@ const SHAPES = [
 ];
 const LAST_SHAPE = SHAPES.length - 1;
 
-// five colour stages, hot → cool, from the theme's warning and primary colours
+// five colour stages, hot ⇒ cool, from the theme's warning and primary colours
 const STAGE_COUNT = 5;
 const colorStages = (env: EffectEnv) => {
     const warning = fxColor(env, 'warning', '255, 180, 70');

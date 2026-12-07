@@ -166,7 +166,7 @@
                                 Changes apply to the live store immediately (and are saved if the store is persisted).
                             </p>
                             <div class="overflow-auto grow">
-                                <AppEditStoresEditTagStore :store="current"/>
+                                <AppDebuggerStores :store="current"/>
                             </div>
                         </div>
                     </div>
@@ -189,7 +189,7 @@
                     <ol v-if="messages.length" class="flex flex-col gap-2 overflow-y-auto grow min-h-0">
                         <li v-for="popup in messages" :key="popup.id" class="flex items-start gap-3">
                             <time class="text-xs font-mono opacity-60 pt-2 shrink-0" :datetime="new Date(popup.createdAt).toISOString()">{{ time(popup.createdAt) }}</time>
-                            <AppPopup :popup="popup" class="w-fit"/>
+                            <AppPopupsItem :popup="popup" class="w-fit"/>
                         </li>
                     </ol>
                     <p v-else class="text-sm opacity-60">No messages{{ messageFilter === 'all' ? '' : ` of type ${messageFilter}` }}.</p>

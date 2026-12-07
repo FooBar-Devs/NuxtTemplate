@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    // Settings → Themes: import / new name / create / export, then every theme as a card with a small preview of it
+    // Settings ⇒ Themes: import / new name / create / export, then every theme as a card with a small preview of it
     // in the current mode (background, text, primary, accents) and its animated effect. Custom themes come first.
     interface Props {
         themes: ColorTheme[];
@@ -64,7 +64,7 @@
         transform: `scale(${previewWidth.value / Math.max(1, windowWidth.value)})`,
     }));
 
-    // like AppFun: 'transparent' = an invisible pixel (the style draws a background), empty = a placeholder
+    // like AppBackground: 'transparent' = an invisible pixel (the style draws a background), empty = a placeholder
     const TRANSPARENT_PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
     const imageSrc = (image: ThemeImage) => image.url === 'transparent' ? TRANSPARENT_PIXEL : image.url || 'https://picsum.photos/200';
 </script>

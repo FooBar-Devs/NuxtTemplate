@@ -55,6 +55,7 @@
         <AppTooltip/>
         <AppRunner/>
         <AppPromptDialog/>
+        <AppContextMenu/>
         <AppPopups/>
 
         <AppTutorial/>
@@ -63,7 +64,7 @@
             <NuxtPage/>
         </NuxtLayout>
 
-        <AppFun/>
+        <AppBackground/>
         <AppReportBugDialog/>
         <AppVersionHistoryDialog/>
         

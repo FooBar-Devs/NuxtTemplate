@@ -23,7 +23,7 @@
             { property: 'i18n/locales/hr.json', description: 'Croatian messages: the reference. Every key starts here; the MessageKey type is built from it.', type: 'JSON', default: '', required: true },
             { property: 'i18n/locales/en.json', description: 'English messages: the same keys and {placeholders} as hr.json.', type: 'JSON', default: '', required: true },
             { property: 'i18n/i18n.config.ts', description: 'vue-i18n options: Croatian fallback, dev-only warnings, the Croatian plural rule.', type: 'TS', default: '', required: false },
-            { property: 'nuxt.config.ts → i18n', description: "The languages, the default ('hr'), the cookie (foobar-locale), lazy loading, typed keys.", type: 'TS', default: '', required: false },
+            { property: 'nuxt.config.ts ⇒ i18n', description: "The languages, the default ('hr'), the cookie (foobar-locale), lazy loading, typed keys.", type: 'TS', default: '', required: false },
             { property: 'utils/i18n/i18n.ts', description: 'translate() and the language helpers for code outside components.', type: 'TS', default: '', required: false },
             { property: 'plugins/i18n.ts', description: 'Hands the instance to translate(), translates the yup messages, keeps <html lang> and the description in sync.', type: 'TS', default: '', required: false },
             { property: 'scripts/i18n-check.mjs', description: 'npm run i18n:check: missing keys, mismatched placeholders, unknown and unused keys.', type: 'Node', default: '', required: false },
@@ -124,7 +124,7 @@ new Intl.DateTimeFormat(intlLocale(), { month: 'long', year: 'numeric' }).format
 
 // 4. check
 npm run i18n:check`,
-        addLanguage: `// 1. nuxt.config.ts → i18n.locales
+        addLanguage: `// 1. nuxt.config.ts ⇒ i18n.locales
 { code: 'de', language: 'de-DE', name: 'Deutsch', file: 'de.json' },
 
 // 2. i18n/locales/de.json: copy en.json and translate every value
@@ -176,12 +176,12 @@ Languages: en, hr (reference: hr, 419 keys)
                 <DocsPanel icon="tabler:language" eyebrow="current language" :title="`${locale} · ${intlLocale()}`" body-class="flex flex-col gap-3 p-4 text-xs">
                     <ButtonsTabs :model-value="locale" :tabs="locales.map((item) => ({ value: item.code, label: item.name ?? item.code }))"
                         @update:model-value="(code: string | number) => setLocale(code as typeof locale)"/>
-                    <p><b>$t('ui.image.rotateLeft')</b> → {{ $t('ui.image.rotateLeft') }}</p>
-                    <p><b>$t('ui.tabs.close', { name: 'Home' })</b> → {{ $t('ui.tabs.close', { name: 'Home' }) }}</p>
-                    <p><b>Intl.NumberFormat(intlLocale())</b> → {{ new Intl.NumberFormat(intlLocale()).format(1234567.891) }}</p>
+                    <p><b>$t('ui.image.rotateLeft')</b> ⇒ {{ $t('ui.image.rotateLeft') }}</p>
+                    <p><b>$t('ui.tabs.close', { name: 'Home' })</b> ⇒ {{ $t('ui.tabs.close', { name: 'Home' }) }}</p>
+                    <p><b>Intl.NumberFormat(intlLocale())</b> ⇒ {{ new Intl.NumberFormat(intlLocale()).format(1234567.891) }}</p>
                     <div class="flex flex-col gap-0.5">
                         <b>t('validation.string.min', { min: n }, n)</b>
-                        <span v-for="n in pluralCounts" :key="n" class="tabular-nums">{{ n }} → {{ t('validation.string.min', { min: n }, n) }}</span>
+                        <span v-for="n in pluralCounts" :key="n" class="tabular-nums">{{ n }} ⇒ {{ t('validation.string.min', { min: n }, n) }}</span>
                     </div>
                 </DocsPanel>
             </DocsArticleSection>

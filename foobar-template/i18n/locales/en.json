@@ -568,7 +568,13 @@
         },
         "tabs": {
             "close": "Close {name}",
-            "closeTip": "Close (Delete)"
+            "closeTip": "Close (Delete)",
+            "closeTab": "Close",
+            "closeOthers": "Close others",
+            "closeRight": "Close to the right",
+            "notClosable": "This tab cannot be closed",
+            "noOthers": "No other tab can be closed",
+            "noneRight": "No tab to the right can be closed"
         },
         "mark": {
             "remove": "Remove"
@@ -632,6 +638,23 @@
             "openFullscreen": "Open in full screen",
             "labelFullscreen": "{name} - open in full screen",
             "labelZoom": "{name} - zoom"
+        },
+        "panels": {
+            "empty": "No open panels",
+            "tabs": "Panels",
+            "resize": "Resize panels",
+            "expand": "Expand",
+            "collapse": "Collapse",
+            "splitRight": "Split right",
+            "splitDown": "Split down",
+            "splitNeedsTwo": "A group needs at least two tabs to split",
+            "maximize": "Maximize",
+            "restore": "Restore",
+            "more": "More actions",
+            "moveTo": "Move to group",
+            "noOtherGroups": "There is no other group",
+            "maximizeShort": "Maximize",
+            "restoreShort": "Restore"
         }
     }
 }

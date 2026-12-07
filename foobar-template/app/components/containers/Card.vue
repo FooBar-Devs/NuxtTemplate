@@ -76,7 +76,7 @@
             </span>
             <div class="flex flex-col gap-0.5 min-w-0">
                 <p v-if="eyebrow" class="text-2xs uppercase tracking-ultrawide font-bold opacity-75">{{ eyebrow }}</p>
-                <p v-if="title || $slots.title" class="font-bold"><slot name="title">{{ title }}</slot></p>
+                <p v-if="title || $slots.title" class="text-base font-bold"><slot name="title">{{ title }}</slot></p>
                 <p v-if="text" class="text-xs leading-5 opacity-80">{{ text }}</p>
                 <slot/>
             </div>
@@ -87,7 +87,7 @@
             <p v-if="eyebrow" class="text-2xs uppercase tracking-ultrawide font-bold opacity-75">{{ eyebrow }}</p>
             <div v-if="icon || title || $slots.title" class="flex items-center gap-2">
                 <Icon v-if="icon" :name="icon" aria-hidden="true" class="shrink-0 text-xl text-UI-primary-light dark:text-UI-primary-dark"/>
-                <p class="font-bold"><slot name="title">{{ title }}</slot></p>
+                <p class="text-base font-bold"><slot name="title">{{ title }}</slot></p>
             </div>
             <p v-if="text" class="text-xs opacity-80">{{ text }}</p>
             <slot/>

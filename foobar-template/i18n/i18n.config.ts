@@ -1,4 +1,4 @@
-// vue-i18n options (the locales themselves are set in nuxt.config.ts → i18n).
+// vue-i18n options (the locales themselves are set in nuxt.config.ts ⇒ i18n).
 
 // Croatian has three plural forms: 1, 21, 31… (jedan znak) · 2–4, 22–24… (dva znaka) · the rest (pet znakova).
 // A message with three choices ("{n} znak | {n} znaka | {n} znakova") picks by this rule; with two it acts like English.

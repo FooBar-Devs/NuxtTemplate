@@ -115,7 +115,7 @@ VITE_CODE_ENCRYPTION_KEY=some-key`,
                 <template #description>
                     The <b>Console</b> tab is a command line for the app: precise and scriptable where the
                     <NuxtLink to="/components/app/runner" class="underline">runner</NuxtLink> is quick. <b>Tab</b> completes
-                    commands, subcommands, theme names, store paths and routes (several candidates open a list: ↑ / ⇓ or Tab
+                    commands, subcommands, theme names, store paths and routes (several candidates open a list: ⇑ / ⇓ or Tab
                     put the highlighted one into the line, Enter keeps it, Esc undoes, typing goes on); <b>⇑ / ⇓</b> browse the history (kept
                     between sessions); <b>;</b> chains commands; quotes group words; <b>Ctrl+L</b> clears, <b>Ctrl+C</b>
                     drops the line. The runner runs the same commands with <b>&gt;</b>.

@@ -49,7 +49,10 @@
             bg-UI-bg-dark text-UI-bg-light dark:bg-UI-bg-light dark:text-UI-bg-dark
             not-disabled:hover:brightness-125 disabled:opacity-25 disabled:cursor-not-allowed
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-UI-primary-light dark:focus-visible:outline-UI-primary-dark"
-        :class="slim ? 'size-6 text-sm' : 'size-8'">
+        :class="[slim ? 'size-6 text-sm' : 
+            // exception for icon size: the button is 32px (size-8) but the icons are 24px (text-base)
+            'size-8 text-base'
+        ]">
 
         <!-- ON ICON (slides in from the left / fades in) -->
         <Icon :name="onIcon" aria-hidden="true"

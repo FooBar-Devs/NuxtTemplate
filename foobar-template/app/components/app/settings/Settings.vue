@@ -114,17 +114,17 @@
                 <div class="w-full min-w-102 h-fit py-2 overflow-x-hidden overflow-y-auto">
 
                     <!-- UI Postavke -->
-                    <AppSettingsUISettings/>
+                    <AppSettingsUI/>
 
                     <TextLine class="my-4"/>
 
                     <!-- Font Postavke -->
-                    <AppSettingsFontSettings/>
+                    <AppSettingsFont/>
 
                     <TextLine class="my-4"/>
 
                     <!-- Efekt -->
-                    <AppSettingsEffectSettings/>
+                    <AppSettingsEffects/>
 
                     <TextLine class="my-4"/>
 
@@ -144,10 +144,10 @@
                             v-model:selectedThemeNewName="selectedThemeNewName" />
                         
                         <!-- Color editor -->
-                        <AppSettingsColorEditor :selectedTheme="themeStore.selectedTheme"/>
+                        <AppSettingsThemeColorEditor :selectedTheme="themeStore.selectedTheme"/>
 
                         <!-- Image editor -->
-                        <AppSettingsImageEditor :selectedTheme="themeStore.selectedTheme"/>
+                        <AppSettingsThemeImageEditor :selectedTheme="themeStore.selectedTheme"/>
                     </div>
 
                 </div>

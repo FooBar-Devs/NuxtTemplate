@@ -124,7 +124,7 @@ export const lagtrainEffect: ThemeEffect = {
         const POLE_SPEED = 90;
         let poleOffset = fxRand(0, poleGap);
 
-        // lag: cruise → slow (almost stopped) → catch up (faster) → cruise; the speed eases towards the target
+        // lag: cruise ⇒ slow (almost stopped) ⇒ catch up (faster) ⇒ cruise; the speed eases towards the target
         const TARGET = { cruise: 1, slow: 0.1, catch: 2.2 } as const;
         let state: keyof typeof TARGET = 'cruise';
         let timer = fxRand(5, 9);

@@ -115,8 +115,8 @@
 
     // size classes
     const sizeClass = computed(() => {
-        if (props.icon) return props.slim ? 'min-w-7 min-h-7 p-0 text-xs' : 'min-w-12 min-h-12 p-0';
-        return props.slim ? 'h-7 px-3 text-xs' : 'h-12 px-6';
+        if (props.icon) return props.slim ? 'min-w-7 min-h-7 p-0 text-xs' : 'min-w-12 min-h-12 p-0 text-sm';
+        return props.slim ? 'h-7 px-3 text-xs' : 'h-12 px-6 text-sm';
     });
 </script>
 

@@ -19,7 +19,7 @@
         <TransitionGroup tag="div" name="popup" aria-live="polite" class="flex flex-col items-start max-w-full">
             <div v-for="popup in popups" :key="popup.id" class="popup-item grid max-w-full">
                 <div class="min-h-0 overflow-hidden p-1">
-                    <AppPopup :popup="popup" dismissible @dismiss="dismissPopup(popup.id)"/>
+                    <AppPopupsItem :popup="popup" dismissible @dismiss="dismissPopup(popup.id)"/>
                 </div>
             </div>
         </TransitionGroup>

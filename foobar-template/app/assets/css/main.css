@@ -58,7 +58,7 @@
     --inset-shadow-strong-dark: inset 0px 0px 6px color-mix(in srgb, var(--color-UI-bg-dark) 40%, transparent);
     --inset-shadow-strong-light: inset 0px 0px 6px color-mix(in srgb, var(--color-UI-bg-light) 30%, transparent);
 
-    /* text sizes follow the UI setting Font → size (--font-scale on <html>, utils/themes/fonts.ts); spacing does not */
+    /* text sizes follow the UI setting Font ⇒ size (--font-scale on <html>, utils/themes/fonts.ts); spacing does not */
     --text-2xs: calc(0.675rem * var(--font-scale, 1));
     --text-xs: calc(0.75rem * var(--font-scale, 1));
     --text-sm: calc(0.875rem * var(--font-scale, 1));

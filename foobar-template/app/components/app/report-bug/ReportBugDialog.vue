@@ -305,7 +305,7 @@
         <div v-if="panelOpen" class="fixed inset-0 z-3000 flex-center p-4 backdrop-blur-xs bg-UI-bg-dark/15 dark:bg-UI-bg-light/5">
 
             <div ref="panel" role="dialog" aria-modal="true" aria-labelledby="report-bug-title" tabindex="-1"
-                :inert="!!preview" class="w-full max-w-lg outline-none">
+                :inert="!!preview" class="w-full max-w-xl outline-none">
                 <ContainersBlock class="flex-col w-full gap-4! p-6! max-h-[calc(100dvh-2rem)] overflow-y-auto! bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
 
                     <!-- HEADER -->

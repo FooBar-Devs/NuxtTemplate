@@ -1,9 +1,10 @@
 <script setup lang="ts">
     // playground state
     const active = ref<string | number>('photos');
-    const variant = ref<'segmented' | 'underline'>('segmented');
+    const variant = ref<'segmented' | 'underline' | 'panel'>('segmented');
     const slim = ref(false);
     const stretch = ref(false);
+    const fill = ref(false);
     const vertical = ref(false);
     const disabled = ref(false);
     const withPanels = ref(true);
@@ -16,7 +17,7 @@
     const closable = ref(false);
     const manyTabs = ref(false);
 
-    const variants = ['segmented', 'underline'];
+    const variants = ['segmented', 'underline', 'panel'];
     // each colour as a dot in the colour it selects (icon-only: the name is the tooltip and accessible name)
     const colorOptions = (['primary', 'secondary', 'error', 'warning', 'confirm', 'neutral'] as const)
         .map((value) => ({ value, color: value, label: '', icon: 'tabler:circle-filled', tip: value }));
@@ -74,6 +75,7 @@
     const basic = ref('day');
     const size = ref('M');
     const underline = ref('overview');
+    const panelTab = ref('editor');
     const side = ref('general');
 
     // more examples
@@ -83,6 +85,8 @@
     const sizeSlim = ref('m');
     const view = ref('grid');
     const stretchTab = ref('login');
+    const fillTabs = ref(['main.ts', 'App.vue', 'README.md']);
+    const fillActive = ref<string | number>('main.ts');
     const disabledTab = ref('free');
     const manualTab = ref('chart');
     const formTab = ref('profile');
@@ -155,7 +159,10 @@
     { value: 'grid', label: '', icon: 'tabler:layout-grid', tip: 'Grid' },
     { value: 'list', label: '', icon: 'tabler:list', tip: 'List' },
 ]"/>`,
-        stretch: `<ButtonsTabs v-model="tab" stretch :tabs="['Log in', 'Sign up']"/>`,
+        stretch: `<ButtonsTabs v-model="tab" stretch :tabs="['Log in', 'Sign up']"/>
+
+<!-- fill: the list takes the free space, the tabs keep their size -->
+<ButtonsTabs v-model="file" v-model:tabs="files" variant="panel" slim draggable fill/>`,
         disabled: `<ButtonsTabs v-model="plan" :tabs="[
     { value: 'free', label: 'Free' },
     { value: 'pro', label: 'Pro', disabled: true, tip: 'Coming soon' },
@@ -197,9 +204,9 @@
     const documentedProps = [
         { property: 'v-model / modelValue', description: 'Value of the selected tab. Without it the first enabled tab is shown.', type: 'string | number', default: 'undefined', required: false },
         { property: 'tabs', description: "Tabs: TabItem objects { value, label?, icon?, tip?, disabled?, closable?, color? } or plain strings. label '' with an icon makes an icon-only tab (tip becomes its accessible name). Values should be unique (dev warning otherwise).", type: '(TabItem | string)[]', default: '[]', required: false },
-        { property: 'variant', description: 'Pill group (sliding highlight) or underlined tabs (sliding bar).', type: "'segmented' | 'underline'", default: "'segmented'", required: false },
+        { property: 'variant', description: 'Pill group (sliding highlight), underlined tabs (sliding bar) or panel tabs (square tabs with a line on top, like VS Code; used by ContainersPanels).', type: "'segmented' | 'underline' | 'panel'", default: "'segmented'", required: false },
         { property: 'slim', description: 'Compact size: 28px tall like slim inputs and buttons (otherwise 48px).', type: 'boolean', default: false, required: false },
-        { property: 'stretch', description: 'Tabs share the full width (or height when vertical).', type: 'boolean', default: false, required: false },
+        { property: 'stretch', description: 'Tabs share the full width (or height when vertical: each tab fills its share, its normal height is the minimum). Turning it on or off animates.', type: 'boolean', default: false, required: false },
         { property: 'vertical', description: 'Tabs stacked vertically, panels beside them.', type: 'boolean', default: false, required: false },
         { property: 'name', description: 'Id prefix for tabs and panels (aria-controls / aria-labelledby). Generated when empty.', type: 'string', default: "''", required: false },
         { property: 'label', description: 'aria-label of the tab list.', type: 'string', default: "''", required: false },
@@ -208,6 +215,8 @@
         { property: 'activation', description: "auto: arrow keys select tabs. manual: arrows only move focus, Enter / Space selects (for panels that are expensive to render).", type: "'auto' | 'manual'", default: "'auto'", required: false },
         { property: 'keepMounted', description: 'Panels stay mounted (hidden) once visited, so form input, scroll position etc. survive switching tabs.', type: 'boolean', default: false, required: false },
         { property: 'closable', description: 'Close (x) button on each tab (Delete / Backspace on a focused tab too). Emits close; remove the tab from tabs yourself. Per tab: TabItem.closable.', type: 'boolean', default: false, required: false },
+        { property: 'menu', description: 'Right click / Menu key on a tab opens the app context menu. true: Close, Close others, Close to the right (only when tabs can be closed); a function (tab, items) returns the menu (add to or replace those items); false keeps the browser menu.', type: 'boolean | ((tab: TabItem, items: ContextMenuItem[]) => ContextMenuItem[])', default: 'true', required: false },
+        { property: 'fill', description: 'The tab list takes the free space while the tabs keep their size; a tab dragged anywhere beside the tabs lands at the end (used by the ContainersPanels headers). Ignored with stretch.', type: 'boolean', default: false, required: false },
         { property: 'draggable', description: 'Tabs can be dragged to reorder them; bind v-model:tabs to receive the new order.', type: 'boolean', default: false, required: false },
         { property: 'group', description: 'Draggable bars with the same group exchange tabs; a moved tab keeps its panel, including its state (the panel is teleported, not re-created). Grouped panels stay mounted while their tab exists. Give each bar a unique name.', type: 'string', default: "''", required: false },
     ];
@@ -240,7 +249,7 @@
         { id: 'per-tab-colors', title: 'Per-tab Colours' },
         { id: 'sizes', title: 'Sizes' },
         { id: 'icon-only', title: 'Icon-only Tabs' },
-        { id: 'full-width', title: 'Full Width' },
+        { id: 'full-width', title: 'Full Width & Fill' },
         { id: 'disabled-tabs', title: 'Disabled Tabs' },
         { id: 'closable', title: 'Closable Tabs' },
         { id: 'drag-drop', title: 'Drag & Drop' },
@@ -264,6 +273,7 @@
 <ButtonsTabs v-model="size" :tabs="['S', 'M', 'L']" slim/>`;
 
     const variantsExample = `<ButtonsTabs v-model="tab" variant="underline" :tabs="tabs"/>
+<ButtonsTabs v-model="tab" variant="panel" slim closable draggable :tabs="tabs"/>
 <ButtonsTabs v-model="tab" vertical stretch :tabs="tabs">
     <template #default="{ tab }">{{ tab.label }} settings</template>
 </ButtonsTabs>`;
@@ -275,8 +285,8 @@
 
             <template #header>
                 <b>ButtonsTabs</b> is a tab bar with optional panels. Tabs come from data (<b>tabs</b>), the selection is a
-                <b>v-model</b>, and the active tab gets a sliding highlight (<b>segmented</b>) or a sliding bar
-                (<b>underline</b>). Panels are named slots per tab value. It follows the WAI-ARIA tabs pattern: arrow keys,
+                <b>v-model</b>, and the active tab gets a sliding highlight (<b>segmented</b>), a sliding bar
+                (<b>underline</b>) or a raised square tab with a line on top (<b>panel</b>). Panels are named slots per tab value. It follows the WAI-ARIA tabs pattern: arrow keys,
                 Home and End move between tabs, and only the selected tab is in the tab order.
             </template>
 
@@ -298,13 +308,23 @@
 
             <DocsArticleSection id="variants" title="Variants & Layout">
                 <template #description>
-                    <b>variant="underline"</b> draws a sliding bar instead of the pill. <b>vertical</b> stacks the tabs with the
+                    <b>variant="underline"</b> draws a sliding bar instead of the pill. <b>variant="panel"</b> is the editor
+                    look (VS Code): square tabs split by hairlines, the active one raised with a line on top; it is the tab bar
+                    of <NuxtLink to="/components/containers/panels" class="underline">ContainersPanels</NuxtLink>. <b>vertical</b> stacks the tabs with the
                     panel beside them, and <b>stretch</b> makes the tabs share the full width (or height).
                 </template>
-                <DocsCodeExample eyebrow="Example" title="Underline and vertical" description="Same data, different layouts.">{{ variantsExample }}</DocsCodeExample>
+                <DocsCodeExample eyebrow="Example" title="Underline, panel and vertical" description="Same data, different layouts.">{{ variantsExample }}</DocsCodeExample>
                 <div class="flex flex-col gap-6">
                     <ButtonsTabs v-model="underline" variant="underline" name="docsTabsUnderline"
                         :tabs="[{ value: 'overview', label: 'Overview' }, { value: 'specs', label: 'Specs' }, { value: 'reviews', label: 'Reviews' }]"/>
+                    <div class="rounded-md overflow-hidden bg-UI-bg-dark/5 dark:bg-UI-bg-light/5 border border-UI-text-dark/10 dark:border-UI-text-light/10">
+                        <ButtonsTabs v-model="panelTab" variant="panel" slim name="docsTabsPanel" label="Editor"
+                            :tabs="[{ value: 'editor', label: 'Editor', icon: 'tabler:file-code' }, { value: 'terminal', label: 'Terminal', icon: 'tabler:terminal-2' }, { value: 'output', label: 'Output', icon: 'tabler:list-details' }]">
+                            <template #default="{ tab }">
+                                <div class="p-3 text-sm bg-UI-bg-light/70 dark:bg-UI-bg-dark/70">{{ tab.label }} panel</div>
+                            </template>
+                        </ButtonsTabs>
+                    </div>
                     <ButtonsTabs v-model="side" vertical name="docsTabsVertical" class="h-40"
                         :tabs="[{ value: 'general', label: 'General', icon: 'tabler:settings' }, { value: 'privacy', label: 'Privacy', icon: 'tabler:lock' }, { value: 'about', label: 'About', icon: 'tabler:info-circle' }]">
                         <template #default="{ tab }">
@@ -363,13 +383,26 @@
                 </div>
             </DocsArticleSection>
 
-            <DocsArticleSection id="full-width" title="Full Width">
+            <DocsArticleSection id="full-width" title="Full Width & Fill">
                 <template #description>
-                    <b>stretch</b> makes the tabs share the full width, e.g. for a login / sign-up switch.
+                    <b>stretch</b> makes the tabs share the full width, e.g. for a login / sign-up switch; vertical tabs share
+                    the full height. Switching it on or off animates. <b>fill</b> makes only the tab list take the free space
+                    while the tabs keep their size, like an editor's tab bar: a tab dragged anywhere beside the tabs lands at
+                    the end, with the same drop line (the headers of
+                    <NuxtLink to="/components/containers/panels" class="underline">ContainersPanels</NuxtLink> use it).
                 </template>
-                <DocsCodeExample eyebrow="Example" title="Stretch" description="Two equal tabs.">{{ examplesCode.stretch }}</DocsCodeExample>
-                <ButtonsTabs v-model="stretchTab" stretch name="docsTabsStretch"
-                    :tabs="[{ value: 'login', label: 'Log in', icon: 'tabler:login' }, { value: 'signup', label: 'Sign up', icon: 'tabler:user-plus' }]"/>
+                <DocsCodeExample eyebrow="Example" title="Stretch and fill" description="Two equal tabs; an editor tab bar (drag a tab to the far right).">{{ examplesCode.stretch }}</DocsCodeExample>
+                <div class="flex flex-col gap-4">
+                    <ButtonsTabs v-model="stretchTab" stretch name="docsTabsStretch"
+                        :tabs="[{ value: 'login', label: 'Log in', icon: 'tabler:login' }, { value: 'signup', label: 'Sign up', icon: 'tabler:user-plus' }]"/>
+                    <div class="flex flex-col gap-1">
+                        <div class="rounded-md overflow-hidden bg-UI-bg-dark/5 dark:bg-UI-bg-light/5 border border-UI-text-dark/10 dark:border-UI-text-light/10">
+                            <ButtonsTabs v-model="fillActive" v-model:tabs="fillTabs" variant="panel" slim draggable fill
+                                name="docsTabsFill" label="Files"/>
+                        </div>
+                        <span class="text-xs opacity-60 font-mono">{{ fillTabs.join(', ') }}</span>
+                    </div>
+                </div>
             </DocsArticleSection>
 
             <DocsArticleSection id="disabled-tabs" title="Disabled Tabs">
@@ -414,7 +447,12 @@
                     bar, and its <b>panel moves with it, keeping its state</b>: the bar where a tab first appeared keeps rendering its
                     panel and teleports it into whichever bar holds the tab, so typed text, scroll position and component state
                     survive (try typing in a panel, then drag its tab across). A drop line shows where it will land; duplicate
-                    values are refused. Panels of grouped bars stay mounted while their tab exists.
+                    values are refused. Panels of grouped bars stay mounted while their tab exists. With <b>fill</b> the
+                    whole free space beside the tabs takes drops too (they land at the end).
+                    Drop targets outside the tab bars (for example the split zones of
+                    <NuxtLink to="/components/containers/panels" class="underline">ContainersPanels</NuxtLink>) read the dragged
+                    tab with <b>getTabDrag()</b> (<i>{ group, value }</i> or null) and call <b>endTabDrag()</b> after handling the
+                    drop; import both from <i>~/components/buttons/Tabs.vue</i>.
                 </template>
                 <DocsCodeExample eyebrow="Example" title="Reorder and move" description="Drag tabs within a bar or between the two mail bars.">{{ examplesCode.drag }}</DocsCodeExample>
                 <div class="flex flex-col gap-4">
@@ -483,6 +521,7 @@
                             </InputsHelpersInputWrapper>
                             <InputsCheckBox slim v-model="slim" name="tabsSlim" label="Slim"/>
                             <InputsCheckBox slim v-model="stretch" name="tabsStretch" label="Stretch"/>
+                            <InputsCheckBox slim v-model="fill" name="tabsFill" label="Fill"/>
                             <InputsCheckBox slim v-model="vertical" name="tabsVertical" label="Vertical"/>
                             <InputsCheckBox slim v-model="disabled" name="tabsDisabled" label="Disabled"/>
                             <InputsCheckBox slim v-model="disableSecond" name="tabsDisableSecond" label="Disable 'Albums'"/>
@@ -511,7 +550,7 @@
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 flex h-full flex-col gap-3" class="col-span-3">
                         <ButtonsTabs v-model="active" :name="listName" :label="listLabel" :tabs="playgroundTabs" class="h-full"
-                            :variant="variant" :slim="slim" :stretch="stretch" :vertical="vertical" :disabled="disabled"
+                            :variant="variant" :slim="slim" :stretch="stretch" :fill="fill" :vertical="vertical" :disabled="disabled"
                             :color="color" :activation="activation" :keep-mounted="keepMounted" :closable="closable"
                             :draggable="draggable" :group="secondBar ? 'docs-playground' : ''"
                             @update:tabs="(tabs) => { tabList = strip(tabs); lastChange = 'tabs changed'; }"

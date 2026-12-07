@@ -78,7 +78,7 @@
 
     const sizes = [
         { element: 'Input (text, number, dropdown…)', normal: 'h-12, text-sm, icon text-2xl', slim: 'h-7, text-xs, icon text-xl' },
-        { element: 'Button', normal: 'h-12 px-6', slim: 'h-7 px-3 text-xs (toolbars: h-8 px-3-4)' },
+        { element: 'Button', normal: 'h-12 px-6 text-sm', slim: 'h-7 px-3 text-xs (toolbars: h-8 px-3-4)' },
         { element: 'Icon in a button', normal: 'text-xl', slim: 'text-base - text-lg' },
         { element: 'Icon-only button', normal: 'size-8 - size-9', slim: 'size-6 - size-7' },
     ];

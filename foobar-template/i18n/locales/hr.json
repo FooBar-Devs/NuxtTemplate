@@ -568,7 +568,13 @@
         },
         "tabs": {
             "close": "Zatvori {name}",
-            "closeTip": "Zatvori (Delete)"
+            "closeTip": "Zatvori (Delete)",
+            "closeTab": "Zatvori",
+            "closeOthers": "Zatvori ostale",
+            "closeRight": "Zatvori desno",
+            "notClosable": "Ova kartica se ne može zatvoriti",
+            "noOthers": "Nema drugih kartica koje se mogu zatvoriti",
+            "noneRight": "Desno nema kartica koje se mogu zatvoriti"
         },
         "mark": {
             "remove": "Ukloni"
@@ -632,6 +638,23 @@
             "openFullscreen": "Otvori na cijelom zaslonu",
             "labelFullscreen": "{name} - otvori na cijelom zaslonu",
             "labelZoom": "{name} - zumiranje"
+        },
+        "panels": {
+            "empty": "Nema otvorenih panela",
+            "tabs": "Paneli",
+            "resize": "Promijeni veličinu panela",
+            "expand": "Rasklopi",
+            "collapse": "Sklopi",
+            "splitRight": "Podijeli desno",
+            "splitDown": "Podijeli dolje",
+            "splitNeedsTwo": "Za dijeljenje grupa treba barem dvije kartice",
+            "maximize": "Maksimiziraj",
+            "restore": "Vrati",
+            "more": "Više radnji",
+            "moveTo": "Premjesti u grupu",
+            "noOtherGroups": "Nema druge grupe",
+            "maximizeShort": "Maksimiziraj",
+            "restoreShort": "Vrati"
         }
     }
 }

@@ -338,7 +338,7 @@
                 bottom: -7px;
                 left: -22px;
                 font-weight: bold;
-                font-size: 24px;
+                font-size: 1.5rem; /* follows the user's text size */
                 color: var(--UI-cp-text);
             }
         }

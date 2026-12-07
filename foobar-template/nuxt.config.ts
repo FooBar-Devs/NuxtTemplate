@@ -48,7 +48,7 @@ export default defineNuxtConfig({
         },
     },
 
-    // interface fonts (UI settings → Font, utils/themes/fonts.ts), downloaded at build time and served from the app itself
+    // interface fonts (UI settings ⇒ Font, utils/themes/fonts.ts), downloaded at build time and served from the app itself
     // (no request to Google, no render-blocking CSS). The font is picked through a CSS variable, so the module cannot see
     // which one is used: global keeps every @font-face rule; the browser still downloads a font only when it is used.
     // Only Poppins (the default) is preloaded.

@@ -21,7 +21,8 @@ app/
 ├─ app.vue                 app shell: quick actions, settings, tooltip, popups, pages
 ├─ assets/css/main.css     Tailwind config, theme tokens, custom utilities
 ├─ components/
-│  ├─ app/                 app shell pieces (Settings, Tooltip, Popups, Fun…); settings/ holds the settings panels and editors
+│  ├─ app/                 app shell pieces: single files flat (Tooltip, Runner, Background…), features with parts in
+│  │                       their own folder (context-menu/, debugger/, popups/, report-bug/, settings/ with theme/)
 │  ├─ buttons/             Button, ToggleButton, CollapseButton, Tabs
 │  ├─ inputs/              form controls (Text, Number, Dropdown, CheckBox, Color…)
 │  │  └─ helpers/          building blocks for inputs (Label, Hint, ErrorMessage, Messages, InputWrapper)
@@ -38,6 +39,8 @@ scripts/docs_generator.py  GUI that generates a first docs page for a component
 ```
 
 Put a file where its kind lives. Group components by what they are, not by the page that uses them. Helpers that only exist to build other components go into a `helpers/` subfolder.
+
+A feature made of several components gets its own kebab-case folder. Its root file is named like the folder and its parts start with the folder name, so Nuxt does not repeat it: `app/popups/Popups.vue` ⇒ `<AppPopups>`, `app/popups/PopupsItem.vue` ⇒ `<AppPopupsItem>`. A feature that is a single file stays flat.
 
 ## Auto-imports: do not import these manually
 
@@ -57,12 +60,12 @@ Put a file where its kind lives. Group components by what they are, not by the p
 | Component files | PascalCase in lowercase folders | `containers/ResizableDiv.vue` |
 | Pages | lowercase, one word per route segment | `pages/components/inputs/textarea.vue` |
 | Composables | `useCamelCase.ts` | `composables/useTooltip.ts` |
-| Stores | `camelCaseStore.ts` exporting `useXStore` | `stores/themeStore.ts` → `useThemeStore` |
+| Stores | `camelCaseStore.ts` exporting `useXStore` | `stores/themeStore.ts` ⇒ `useThemeStore` |
 | Variables, functions | camelCase; functions start with a verb | `selectedTheme`, `applyColorsToRoot()` |
 | Constants | UPPER_SNAKE_CASE at the top of the script | `MAX_IMAGES`, `SNAP_DISTANCE` |
 | Message keys | `WHAT_HAPPENED__TYPE` inside a `*_MSGS` object | `THEME_NAME_ALREADY_EXISTS__WARNING` |
 | Global types | PascalCase; shared message types use the `T_` prefix | `ColorTheme`, `T_Message` |
-| Props, emits | camelCase in script, kebab-case in templates | `errorPosition` → `:error-position` |
+| Props, emits | camelCase in script, kebab-case in templates | `errorPosition` ⇒ `:error-position` |
 | Custom utilities | kebab-case, named by what they do | `flex-center`, `input-bg`, `transition-300` |
 
 ## Component anatomy
@@ -250,7 +253,7 @@ const { value: inputValue, errorMessage, handleBlur, handleChange } = useField(n
   | Element | Normal | Slim |
   |---|---|---|
   | Input | h-12, text-sm, icon text-2xl | h-7, text-xs, icon text-xl |
-  | Button | h-12 px-6 | h-7 px-3 text-xs |
+  | Button | h-12 px-6 text-sm | h-7 px-3 text-xs |
   | Icon in a button | text-xl | text-base–text-lg |
   | Icon-only button | size-8–size-9 | size-6–size-7 |
 
@@ -285,7 +288,7 @@ Use one filled primary button per view. Other actions are outline buttons.
 
 ### Interaction states
 
-- **Hover**: raise opacity (60–70 % → 100 %), add a `/5`–`/10` fill, or use the hover ring/text of the `input-*` utilities.
+- **Hover**: raise opacity (60–70 % ⇒ 100 %), add a `/5`–`/10` fill, or use the hover ring/text of the `input-*` utilities.
 - **Focus**: `focus-within-input-ring` / `-text`, a 2px primary ring. Never remove focus without a replacement. Use `focus-visible` rings on custom buttons and links.
 - **Selected / active**: primary border + `primary/10` background, or a filled primary tab with text-on-primary.
 - **Disabled**: `opacity-25 cursor-not-allowed`. Explain why in the tooltip.

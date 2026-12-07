@@ -12,8 +12,8 @@ export interface DocsNavSection {
     items: DocsNavItem[];
 }
 
-// The docs navigation, in reading order: guidelines first, then the components (inputs → helpers → buttons → text →
-// containers → feedback), then the app-wide features (theming, app tools). New pages go into the section that fits.
+// The docs navigation, in reading order: guidelines first, then the components (inputs ⇒ helpers ⇒ buttons ⇒ text ⇒
+// containers ⇒ feedback), then the app-wide features (theming, app tools). New pages go into the section that fits.
 export const docsSections: DocsNavSection[] = [
     {
         title: '',
@@ -218,6 +218,12 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:arrows-diagonal',
             },
             {
+                title: 'Panels',
+                description: 'Dockable panels like VS Code and Blender: tab groups that split, merge, move, resize, fold and maximize.',
+                path: '/components/containers/panels',
+                icon: 'tabler:layout-board-split',
+            },
+            {
                 title: 'Image Preview',
                 description: 'Image box with fit, zoom, lens, comparison slider and fullscreen.',
                 path: '/components/containers/imagepreview',
@@ -253,6 +259,12 @@ export const docsSections: DocsNavSection[] = [
                 description: 'Hover hint that follows the pointer, added with the v-tip directive.',
                 path: '/components/feedback/tooltip',
                 icon: 'tabler:message-circle',
+            },
+            {
+                title: 'Context Menu',
+                description: 'Right-click and "⋯" menus with icons, shortcuts, checkbox and radio items, submenus and full keyboard support.',
+                path: '/components/feedback/contextmenu',
+                icon: 'tabler:menu-2',
             },
             {
                 title: 'Tutorial',

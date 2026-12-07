@@ -1,6 +1,6 @@
-// Theme effects: one animated canvas behind the page (AppFun), a different effect per theme, drawn differently in
+// Theme effects: one animated canvas behind the page (AppBackground), a different effect per theme, drawn differently in
 // light and dark mode. This file is the shared runner: canvas size, a frame loop capped to the effect's fps, reduced
-// motion and clean up. The effects themselves live next to it, the theme → effect map is in index.ts.
+// motion and clean up. The effects themselves live next to it, the theme ⇒ effect map is in index.ts.
 //
 // Rules for an effect: draw on a transparent canvas (no opaque fills; trails fade with fxFade), keep the per-frame
 // work small (pre-render sprites once, scale particle counts with the screen area) and move by dt, not per frame.
@@ -41,7 +41,7 @@ export interface ThemeEffect {
         ctx.globalCompositeOperation = 'source-over';
     };
 
-    // theme colour roles → the CSS property per mode (in dark mode the "-light" text is the one on the background)
+    // theme colour roles ⇒ the CSS property per mode (in dark mode the "-light" text is the one on the background)
     const COLOR_PROPS = {
         primary:   ['--color-UI-primary-light', '--color-UI-primary-dark'],
         secondary: ['--color-UI-secondary-light', '--color-UI-secondary-dark'],
@@ -69,7 +69,7 @@ export interface ThemeEffect {
         return parsed.match(/[\d.]+/g)?.slice(0, 3).join(', ') ?? fallback;
     };
 
-    // mixes two 'r, g, b' colours: t = 0 → a, 1 → b
+    // mixes two 'r, g, b' colours: t = 0 ⇒ a, 1 ⇒ b
     export const fxMix = (a: string, b: string, t: number) => {
         const [from, to] = [a, b].map((rgb) => rgb.split(',').map(Number));
         return from!.map((value, i) => Math.round(value + ((to![i] ?? value) - value) * t)).join(', ');

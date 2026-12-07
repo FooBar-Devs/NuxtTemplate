@@ -38,7 +38,7 @@ compactMode: boolean;
 // 2. utils/themes/index.ts: defaultUISettings
 compactMode: false as boolean,
 
-// 3. components/app/settings/UISettings.vue
+// 3. components/app/settings/SettingsUI.vue
 <InputsCheckBox slim v-model="themeStore.uiSettings.compactMode"
     label="Kompaktni prikaz" name="compactMode"/>
 

@@ -201,7 +201,7 @@
                         { 'opacity-50' : readonly && !isDisabled(option) },
                     ]">
                     <slot name="option" :option="option" :checked="isChecked(option)">
-                        <Icon v-if="option.icon" :name="option.icon" aria-hidden="true" class="shrink-0" :class="slim ? 'text-xl' : 'text-xl'"/>
+                        <Icon v-if="option.icon" :name="option.icon" aria-hidden="true" class="shrink-0" :class="slim ? 'text-xl' : 'text-2xl'"/>
                         <span class="flex flex-col min-w-0">
                             <span :class="slim ? 'text-xs' : 'text-sm'">{{ option.label }}</span>
                             <span v-if="option.description" :id="`${optionId(index)}-description`" class="opacity-75"

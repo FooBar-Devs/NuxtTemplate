@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    // UI settings → Font: the interface font (cards, each previewed in its own font) and the text size.
+    // UI settings ⇒ Font: the interface font (cards, each previewed in its own font) and the text size.
     const themeStore = useThemeStore();
     const { t } = useI18n();
 

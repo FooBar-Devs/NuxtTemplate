@@ -1,5 +1,5 @@
-// Interface fonts (UI settings → Font). Every font covers the Croatian letters (č ć ž š đ: latin-ext).
-// The web fonts are declared in nuxt.config.ts → fonts.families (global: their @font-face rules are always present, but the
+// Interface fonts (UI settings ⇒ Font). Every font covers the Croatian letters (č ć ž š đ: latin-ext).
+// The web fonts are declared in nuxt.config.ts ⇒ fonts.families (global: their @font-face rules are always present, but the
 // browser downloads a font's files only once something uses it). When adding a font, add it there too.
 
 export type AppFontCategory = 'sans' | 'serif' | 'mono' | 'other';

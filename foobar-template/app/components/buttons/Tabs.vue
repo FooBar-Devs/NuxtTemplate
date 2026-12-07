@@ -24,6 +24,16 @@
     }
     let currentDrag: TabDrag | null = null;
 
+    // the tab being dragged (value and group), for drop targets outside the tab bars (ContainersPanels: split zones)
+    export function getTabDrag(): { group: string; value: string | number } | null {
+        return currentDrag ? { group: currentDrag.group, value: currentDrag.value } : null;
+    }
+
+    // ends the current drag after it was dropped outside a tab bar (the source may be gone before its dragend)
+    export function endTabDrag() {
+        currentDrag = null;
+    }
+
     // Panel ownership for grouped bars. The bar where a tab first appears owns its panel content and always
     // teleports it into the bar that currently holds the tab, so moving a tab only changes the teleport target:
     // the panel's components (and their state: typed text, scroll, ...) are moved, not re-created.
@@ -56,10 +66,11 @@
         tabs:       { type: Array as PropType<Array<TabItem | string>>, default: () => [], required: false },
 
         // look & layout
-        variant:    { type: String as PropType<'segmented' | 'underline'>, default: 'segmented', required: false }, // pill group or underlined tabs
+        variant:    { type: String as PropType<'segmented' | 'underline' | 'panel'>, default: 'segmented', required: false }, // pill group, underlined tabs, or editor-like panel tabs (VS Code)
         color:      { type: String as PropType<TabColor>, default: 'primary', required: false }, // indicator / active tab colour
         slim:       { type: Boolean, default: false, required: false }, // compact size (28px like slim inputs/buttons, otherwise 48px)
         stretch:    { type: Boolean, default: false, required: false }, // tabs share the full width (or height when vertical)
+        fill:       { type: Boolean, default: false, required: false }, // the tab list takes the free space, tabs keep their size (a drag dropped anywhere beside the tabs lands at the end)
         vertical:   { type: Boolean, default: false, required: false }, // tabs stacked vertically
 
         // behaviour
@@ -69,6 +80,9 @@
         disabled:   { type: Boolean, default: false, required: false }, // disables every tab
         draggable:  { type: Boolean, default: false, required: false }, // tabs can be reordered by dragging (v-model:tabs)
         group:      { type: String,  default: '',    required: false }, // draggable bars with the same group exchange tabs (panels move along)
+        // right click / Menu key on a tab: the app context menu. true = Close, Close others, Close to the right (when
+        // tabs can be closed); a function gets the tab and those items and returns the menu; false = the browser's menu
+        menu:       { type: [Boolean, Function] as PropType<boolean | ((tab: TabItem, items: ContextMenuItem[]) => ContextMenuItem[])>, default: true, required: false },
 
         // accessibility
         name:       { type: String,  default: '',    required: false }, // id prefix for tabs and panels (generated when empty)
@@ -83,6 +97,7 @@
     }>();
 
     const slots = useSlots();
+    const { t } = useI18n();
     const fallbackId = useId();
     const prefix = computed(() => props.name || `tabs-${fallbackId}`);
 
@@ -128,6 +143,31 @@
     function close(index: number) {
         const tab = items.value[index];
         if (tab && isClosable(tab)) emit('close', tab.value);
+    }
+
+    // ------------------------------------------------------------------ context menu
+
+    // the default items: close this one, the others, the ones to the right (only when some tab can be closed)
+    function closeItems(index: number): ContextMenuItem[] {
+        if (!items.value.some(isClosable)) return [];
+        const tab = items.value[index]!;
+        const others = items.value.filter((other, i) => i !== index && isClosable(other));
+        const right = items.value.filter((other, i) => i > index && isClosable(other));
+        const closeAll = (list: TabItem[]) => list.forEach((other) => emit('close', other.value));
+        return [
+            { label: t('ui.tabs.closeTab'), icon: 'tabler:x', shortcut: 'Delete', disabled: !isClosable(tab), reason: t('ui.tabs.notClosable'), action: () => close(index) },
+            { label: t('ui.tabs.closeOthers'), disabled: !others.length, reason: t('ui.tabs.noOthers'), action: () => closeAll(others) },
+            { label: t('ui.tabs.closeRight'), disabled: !right.length, reason: t('ui.tabs.noneRight'), action: () => closeAll(right) },
+        ];
+    }
+
+    // right click (or the Menu key / Shift+F10 on the focused tab); no items = the browser's own menu
+    function onContextMenu(event: MouseEvent, index: number) {
+        const tab = items.value[index];
+        if (!tab || !props.menu || isDisabled(tab)) return;
+        const defaults = closeItems(index);
+        const menu = typeof props.menu === 'function' ? props.menu(tab, defaults) : defaults;
+        if (visibleContextMenuItems(menu).length) openContextMenu(event, menu, { label: displayLabel(tab) || tab.tip || String(tab.value) });
     }
 
     // text shown in the tab ('' = icon-only) and the accessible name for icon-only tabs
@@ -215,11 +255,60 @@
         wrapperEls[activeIndex.value]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: animate.value ? 'smooth' : 'auto' });
     }
 
+    // stretch on / off: the list jumps between full and fit size (fit-content cannot be transitioned), so its size
+    // is animated between the measured px values; the tabs grow / shrink with it
+    let stopListResize: (() => void) | null = null;
+
+    // the list's size once the tabs' own transitions have ended (a tab's height animating from h-full would be
+    // measured against the not yet sized list): jump them to their end, measure, put them back in the same frame
+    function finalSize(el: HTMLElement, prop: 'width' | 'height') {
+        const running = el.getAnimations({ subtree: true });
+        const times = running.map((animation) => animation.currentTime);
+        for (const animation of running) {
+            const end = animation.effect?.getComputedTiming().endTime;
+            if (typeof end === 'number') animation.currentTime = end;
+        }
+        const size = el.getBoundingClientRect()[prop];
+        running.forEach((animation, i) => { animation.currentTime = times[i] ?? null; });
+        return size;
+    }
+    async function animateListSize() {
+        const el = listRef.value;
+        stopListResize?.();
+        if (!el || !animate.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const prop = props.vertical ? 'height' : 'width';
+        const from = el.getBoundingClientRect()[prop];
+        await nextTick();
+        const to = finalSize(el, prop);
+        if (Math.abs(from - to) < 1) return;
+
+        el.style.transition = 'none';
+        el.style[prop] = `${from}px`;
+        void el.offsetWidth; // apply the start size before the transition
+        el.style.transition = `${prop} 300ms ease-out`;
+        el.style[prop] = `${to}px`;
+
+        const stop = () => {
+            el.removeEventListener('transitionend', onEnd);
+            clearTimeout(timer);
+            el.style.transition = '';
+            el.style[prop] = '';
+            stopListResize = null;
+            scheduleMeasure();
+        };
+        const onEnd = (event: TransitionEvent) => { if (event.target === el && event.propertyName === prop) stop(); };
+        const timer = setTimeout(stop, 400); // in case transitionend does not fire
+        el.addEventListener('transitionend', onEnd);
+        stopListResize = stop;
+    }
+
+    watch(() => props.stretch, animateListSize);
     watch(activeIndex, () => nextTick(() => { scheduleMeasure(); revealActive(); }));
     watch([() => props.vertical, () => props.slim, () => props.stretch, () => props.variant], () => nextTick(scheduleMeasure));
     watch(signature, () => nextTick(observeTabs));
     onMounted(() => nextTick(() => { observeTabs(); revealActive(); }));
     onBeforeUnmount(() => {
+        stopListResize?.();
         resizeObserver?.disconnect();
         if (frame !== null) cancelAnimationFrame(frame);
     });
@@ -231,7 +320,7 @@
 
     const indicatorStyle = computed(() => {
         const { x, y, width, height } = indicator.value;
-        if (props.variant === 'underline')
+        if (props.variant === 'underline' || props.variant === 'panel')
             return props.vertical
                 ? { transform: `translateY(${y}px)`, height: `${height}px` }
                 : { transform: `translateX(${x}px)`, width: `${width}px` };
@@ -243,6 +332,22 @@
     const colors = computed(() => TabColors[activeColor.value] ?? TabColors.primary);
     // text on the segmented pill: light on colours, normal text on the neutral pill
     const onPillText = computed(() => activeColor.value === 'neutral' ? colors.value.text : 'text-UI-text-light dark:text-UI-text-dark');
+
+    // size of a tab button: same total height as inputs and buttons, 48px / 28px slim (segmented subtracts its 2px
+    // padding). With stretch the button fills its share: the full height when vertical (the height becomes a minimum),
+    // the full width when horizontal.
+    const TAB_SIZES = {
+        segmented: { height: ['h-11', 'h-6'], minHeight: ['min-h-11', 'min-h-6'], rest: ['px-4 text-sm', 'px-2.5 text-xs'] },
+        underline: { height: ['h-12', 'h-7'], minHeight: ['min-h-12', 'min-h-7'], rest: ['px-4 text-sm', 'px-2.5 text-xs'] },
+        panel:     { height: ['h-9', 'h-7'],  minHeight: ['min-h-9', 'min-h-7'],  rest: ['px-3 text-xs rounded-none', 'px-2.5 text-xs rounded-none'] },
+    } as const;
+    const tabSizeClass = computed(() => {
+        const size = TAB_SIZES[props.variant] ?? TAB_SIZES.segmented;
+        const at = props.slim ? 1 : 0;
+        // the minimum height stays on: a tab animating between h-full and its height never dips below it
+        if (!props.stretch) return [size.minHeight[at], size.height[at], size.rest[at]];
+        return props.vertical ? [size.minHeight[at], 'h-full', size.rest[at]] : [size.minHeight[at], size.height[at], 'w-full', size.rest[at]];
+    });
 
     // ------------------------------------------------------------------ panels
 
@@ -372,7 +477,7 @@
     const grouped = computed(() => !!props.group);
     const keyOf = (value: string | number) => registryKey(props.group, value);
 
-    // host element id inside the holder's panel, where the owner teleports the content
+    // host key of the holder's panel (its data-tab-host), where the owner teleports the content
     const hostId = (barId: string, value: string | number) => `${barId}-host-${String(value).replace(/[^\w-]/g, '_')}`;
 
     // last known tab objects of panels this bar owns (slot props after the tab moved elsewhere)
@@ -417,7 +522,7 @@
         if (!grouped.value) return [];
         return [...ownedTabs.value.values()]
             .filter((tab) => panelRegistry.owner.get(keyOf(tab.value)) === prefix.value && panelRegistry.location.has(keyOf(tab.value)))
-            .map((tab) => ({ tab, to: `#${hostId(panelRegistry.location.get(keyOf(tab.value))!, tab.value)}` }));
+            .map((tab) => ({ tab, to: `[data-tab-host="${hostId(panelRegistry.location.get(keyOf(tab.value))!, tab.value)}"]` }));
     });
 
     onBeforeUnmount(() => {
@@ -458,8 +563,12 @@
                 vertical ? 'flex-col overflow-y-auto' : 'flex-row overflow-x-auto',
                 variant === 'segmented'
                     ? 'gap-0.5 p-0.5 rounded-lg bg-UI-bg-dark/5 dark:bg-UI-bg-light/5'
-                    : [vertical ? 'border-l-2' : 'border-b-2', 'border-UI-text-dark/10 dark:border-UI-text-light/10'],
-                stretch ? (vertical ? 'h-full grow' : 'w-full grow') : (vertical ? 'h-fit max-h-full' : 'w-fit max-w-full'),
+                    : variant === 'panel'
+                        ? 'gap-0'
+                        : [vertical ? 'border-l-2' : 'border-b-2', 'border-UI-text-dark/10 dark:border-UI-text-light/10'],
+                stretch ? (vertical ? 'h-full grow' : 'w-full grow')
+                    : fill ? (vertical ? 'grow min-h-0' : 'grow min-w-0')
+                    : (vertical ? 'h-fit max-h-full' : 'w-fit max-w-full'),
 
                 // no tabs: keep the size of one tab (28px / 48px tall) and some width, so the bar stays visible
                 // and can still receive dragged tabs (vertical: one tab tall, a tab column wide)
@@ -482,6 +591,9 @@
                     colors.bg,
                     variant === 'segmented'
                         ? 'top-0 left-0 rounded-md'
+                        // panel: an accent line on the active tab's top edge (left edge when vertical), above its background
+                        : variant === 'panel'
+                            ? ['z-2', vertical ? 'left-0 top-0 w-0.5' : 'top-0 left-0 h-0.5']
                         // inside the edge: the scrolling list would clip anything outside its padding box
                         : (vertical ? 'left-0 top-0 w-0.5' : 'bottom-0 left-0 h-0.5'),
                 ]"
@@ -489,13 +601,19 @@
 
             <!-- TAB (+ close button) -->
             <div v-for="(tab, i) in items" :key="tab.value" :ref="(el) => { wrapperEls[i] = el as HTMLElement | null; }"
-                data-tab-wrapper class="relative z-1 flex items-center shrink-0 rounded-md transition-300"
+                data-tab-wrapper class="relative z-1 flex shrink-0 transition-300"
                 :draggable="isDraggable(tab) ? 'true' : undefined"
-                @dragstart="onDragStart($event, i)" @dragend="onDragEnd"
+                @dragstart="onDragStart($event, i)" @dragend="onDragEnd" @contextmenu="onContextMenu($event, i)"
                 :class="[
                     { 'opacity-40' : draggingIndex === i },
                     { 'cursor-grab active:cursor-grabbing' : isDraggable(tab) },
                     { 'grow' : stretch },
+                    stretch && vertical ? 'items-stretch' : 'items-center', // vertical stretch: the button fills the wrapper's height
+                    // panel tabs: square, separated by hairlines; the active one takes the panel's background
+                    variant === 'panel'
+                        ? [vertical ? 'border-b' : 'border-r', 'border-UI-text-dark/10 dark:border-UI-text-light/10',
+                            i === activeIndex ? 'bg-UI-bg-light/70 dark:bg-UI-bg-dark/70' : (isDisabled(tab) ? '' : 'hover:bg-UI-bg-dark/5 dark:hover:bg-UI-bg-light/5')]
+                        : 'rounded-md',
                     // hover background for inactive segmented tabs
                     variant === 'segmented' && i !== activeIndex && !isDisabled(tab) ? 'hover:bg-UI-bg-dark/5 dark:hover:bg-UI-bg-light/5' : '',
                 ]">
@@ -513,13 +631,11 @@
                         disabled:opacity-30 disabled:cursor-not-allowed not-disabled:cursor-pointer"
                     :class="[
                         // same total height as inputs and buttons: 48px / 28px slim (segmented subtracts its 2px padding)
-                        variant === 'segmented'
-                            ? (slim ? 'h-6 px-2.5 text-xs' : 'h-11 px-4 text-sm')
-                            : (slim ? 'h-7 px-2.5 text-xs' : 'h-12 px-4 text-sm'),
+                        tabSizeClass,
                         { 'pr-1!' : isClosable(tab) },
                         vertical ? 'items-center justify-start' : 'flex-center', // vertical tabs are left-aligned (also with stretch)
                         i === activeIndex
-                            ? (variant === 'segmented' ? onPillText : colors.text)
+                            ? (variant === 'segmented' ? onPillText : variant === 'panel' ? '' : colors.text)
                             : ['opacity-70 not-disabled:hover:opacity-100', tab.color ? TabColors[tab.color]?.text : ''],
                     ]"
                     @click="select(i)" @focus="focusIndex = i">
@@ -534,10 +650,10 @@
                 <!-- close (Delete on the focused tab does the same; not in the tab order) -->
                 <button v-if="isClosable(tab)" type="button" tabindex="-1"
                     :aria-label="$t('ui.tabs.close', { name: displayLabel(tab) || tab.tip || tab.value })" v-tip="$t('ui.tabs.closeTip')"
-                    class="relative flex-center shrink-0 rounded cursor-pointer transition-300 opacity-60 hover:opacity-100"
+                    class="relative flex-center self-center shrink-0 rounded cursor-pointer transition-300 opacity-60 hover:opacity-100"
                     :class="[
                         slim ? 'size-4 mr-1 text-xs' : 'size-5 mr-2 text-sm',
-                        i === activeIndex ? (variant === 'segmented' ? onPillText : colors.text) : '',
+                        i === activeIndex ? (variant === 'segmented' ? onPillText : variant === 'panel' ? '' : colors.text) : '',
                     ]"
                     @click.stop="close(i)">
                     <Icon name="tabler:x"/>
@@ -548,26 +664,22 @@
         <slot name="after"/>
         </div>
 
-        <!-- PANELS (only when panel slots are given); keepMounted keeps visited panels, hidden -->
-        <template v-if="hasPanels && !grouped">
+        <!-- PANELS (only when panel slots are given); keepMounted keeps visited panels, hidden.
+            Grouped bars: the panel is an (always mounted) host; the owning bar teleports the content into it -->
+        <template v-if="hasPanels">
             <template v-for="(tab, i) in items" :key="tab.value">
-                <div v-if="isPanelRendered(tab, i)" v-show="i === activeIndex"
+                <div v-if="grouped || isPanelRendered(tab, i)" v-show="i === activeIndex"
                     role="tabpanel" :id="panelId(i)" :aria-labelledby="tabId(i)"
+                    :data-tab-host="grouped ? hostId(prefix, tab.value) : undefined"
                     :tabindex="0" class="flex flex-col outline-none min-w-0 min-h-0 grow">
-                    <slot v-if="$slots[String(tab.value)]" :name="String(tab.value)" :tab="tab"/>
-                    <slot v-else :active="activeValue" :tab="tab"/>
+                    <template v-if="!grouped">
+                        <slot v-if="$slots[String(tab.value)]" :name="String(tab.value)" :tab="tab"/>
+                        <slot v-else :active="activeValue" :tab="tab"/>
+                    </template>
                 </div>
             </template>
         </template>
 
-        <!-- GROUPED PANELS: an (always mounted) host per held tab; the owning bar teleports the content into it -->
-        <template v-if="hasPanels && grouped">
-            <div v-for="(tab, i) in items" :key="tab.value" v-show="i === activeIndex"
-                role="tabpanel" :id="panelId(i)" :aria-labelledby="tabId(i)"
-                :tabindex="0" class="flex flex-col outline-none min-w-0 min-h-0 grow">
-                <div :id="hostId(prefix, tab.value)" class="flex flex-col grow min-h-0"/>
-            </div>
-        </template>
         <Teleport v-for="panel in ownedPanels" :key="panel.tab.value" :to="panel.to" defer>
             <slot v-if="$slots[String(panel.tab.value)]" :name="String(panel.tab.value)" :tab="panel.tab"/>
             <slot v-else :active="activeValue" :tab="panel.tab"/>

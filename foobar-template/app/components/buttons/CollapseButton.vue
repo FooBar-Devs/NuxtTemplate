@@ -59,7 +59,8 @@
             shadow-inner-dark dark:shadow-inner-light drop-shadow-dark dark:drop-shadow-light
             bg-UI-bg-light dark:bg-UI-bg-dark text-UI-text-dark dark:text-UI-text-light
             not-group-disabled:group-hover:bg-UI-primary-light dark:not-group-disabled:group-hover:bg-UI-primary-dark
-            not-group-disabled:group-hover:text-UI-text-light dark:not-group-disabled:group-hover:text-UI-text-dark"
+            not-group-disabled:group-hover:text-UI-text-light dark:not-group-disabled:group-hover:text-UI-text-dark
+            border-UI-bg-dark/50 dark:border-UI-bg-light/25"
             :class="[
                 buttonClass,
                 // flat side: same rule in both orientations (vertical rotated = horizontal)
@@ -69,17 +70,14 @@
                 // border on the flat side (same rule in both orientations)
                 vertical
                     ? (mirrored ? 'border-b' : 'border-t')
-                    : (mirrored ? 'border-l' : 'border-r'),
-                // border colour on the flat side (same rule in both orientations)
-                vertical
-                    ? (mirrored ? 'border-UI-border-dark dark:border-UI-border-light' : 'border-UI-border-light dark:border-UI-border-dark')
-                    : (mirrored ? 'border-UI-border-dark dark:border-UI-border-light' : 'border-UI-border-light dark:border-UI-border-dark'),
+                    : (mirrored ? 'border-l' : 'border-r')
             ]">
 
             <!-- ARROW ICON -->
             <Icon name="tabler:chevron-right" aria-hidden="true"
                 class="shrink-0 transition-500 ease-out pointer-events-none"
                 :class="[
+                    slim ? 'text-xs' : 'text-sm',
                     modelValue ? '-scale-x-100' : '',
 
                     // orientation
