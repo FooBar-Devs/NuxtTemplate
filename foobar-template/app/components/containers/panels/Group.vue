@@ -1,3 +1,4 @@
+<!-- @version-of ContainersPanels (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { getTabDrag, endTabDrag } from '~/components/buttons/Tabs.vue';
     import type { TabItem } from '~/components/buttons/Tabs.vue';

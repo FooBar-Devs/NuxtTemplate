@@ -1,3 +1,4 @@
+<!-- @version-of AppSettings (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Images tab: layer list (front to back) with drag reorder, hide/lock/delete, and "add image".
     import { useVisualImageEditor } from '~/composables/useVisualImageEditor';

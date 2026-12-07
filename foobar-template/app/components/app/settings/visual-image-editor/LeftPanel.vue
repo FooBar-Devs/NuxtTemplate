@@ -1,3 +1,4 @@
+<!-- @version-of AppSettings (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Left sidebar: tabs between the image list and the theme panel.
     import { useVisualImageEditor } from '~/composables/useVisualImageEditor';

@@ -1,3 +1,4 @@
+<!-- @version 1.0.0 (Logo, see utils/componentVersions.ts) -->
 <script lang="ts" setup>
     const themeStore = useThemeStore();
     

@@ -1,3 +1,4 @@
+<!-- @version 2.0.0 (InputsHelpersErrorMessage, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const props = defineProps({
         errorMessage:  { type: String,  default: "",    required: false }, // validation/error text to display

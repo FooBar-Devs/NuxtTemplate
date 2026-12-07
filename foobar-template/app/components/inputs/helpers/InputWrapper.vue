@@ -1,3 +1,4 @@
+<!-- @version 2.2.0 (InputsHelpersInputWrapper, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const props = defineProps({
         required:      { type: Boolean, default: false, required: false }, // marks field as required

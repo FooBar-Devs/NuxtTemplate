@@ -1,3 +1,4 @@
+<!-- @version 1.1.0 (TextLine, see utils/componentVersions.ts) -->
 <script lang="ts">
     // Line colours as text colour; solid strokes paint bg-current, dashed / dotted ones border-current
     // (module-level: built once). [normal, slim]

@@ -1,3 +1,4 @@
+<!-- @version-of AppDebugger (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Debugger: editor for one store property, chosen by the value's type. Every edit is emitted as save;
     // the field shows the live value (no local copy, no deep watchers).

@@ -1,3 +1,4 @@
+<!-- @version-of AppPopups (versioned with its parent, see utils/componentVersions.ts) -->
 <script lang="ts">
     // icon and colours per popup type (module-level: built once)
     const POPUP_STYLE: Record<T_PopupTypes, { icon: string; accent: string; border: string; bar: string }> = {

@@ -1,3 +1,4 @@
+<!-- @version-of AppSettings (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // UI settings ⇒ Effect: on / off (also a quick action) and which animated effect runs behind the page:
     // "auto" = the selected theme's own effect, or one effect for every theme.

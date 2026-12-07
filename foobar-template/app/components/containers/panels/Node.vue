@@ -1,3 +1,4 @@
+<!-- @version-of ContainersPanels (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // A node of the ContainersPanels layout: a group, or a split of nodes side by side (row) or stacked (column) with a
     // resize handle (sash) between each pair. Recursive.

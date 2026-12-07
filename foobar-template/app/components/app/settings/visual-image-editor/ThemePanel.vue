@@ -1,3 +1,4 @@
+<!-- @version-of AppSettings (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Theme tab: theme name, save / new / reset, colours of the edited variant and the colour preview.
     import { useVisualImageEditor } from '~/composables/useVisualImageEditor';

@@ -1,3 +1,4 @@
+<!-- @version 1.0.0 (ContainersCard, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Small info card: an optional eyebrow, icon, title and text on one of the three surfaces of the UI guidelines.
     // Anything else goes in the default slot (below the text), or replaces the whole content when no header props are set.

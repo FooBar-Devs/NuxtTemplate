@@ -288,6 +288,9 @@ const pageSections = [
                     <b>helpers/</b> subfolder. A feature made of several components gets its own kebab-case folder; its
                     root file is named like the folder and its parts start with the folder name, so Nuxt does not repeat
                     it (<b>app/popups/Popups.vue</b> ⇒ &lt;AppPopups&gt;, <b>PopupsItem.vue</b> ⇒ &lt;AppPopupsItem&gt;).
+                    Every component has its own semver in <b>utils/componentVersions.ts</b> (major: renamed, moved or a
+                    removed prop; minor: new capability; patch: fix), repeated in a <b>&lt;!-- @version --&gt;</b> comment on
+                    the first line of its file; <b>npm run versions:check</b> keeps the two in sync.
                 </template>
 
                 <DocsCodeExample eyebrow="Tree" title="Folders" description="foobar-template/" language="typescript">

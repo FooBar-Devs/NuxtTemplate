@@ -1,3 +1,4 @@
+<!-- @version-of AppSettings (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Visual image editor: drag, resize and rotate theme images over a live, non-interactive copy of the app.
     // State and logic live in composables/useVisualImageEditor.ts (shared with the child components through provide / inject).

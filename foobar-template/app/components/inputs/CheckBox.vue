@@ -1,17 +1,20 @@
-<script setup lang="ts">
+<!-- @version 1.3.1 (InputsCheckBox, see utils/componentVersions.ts) -->
+<script setup lang="ts" generic="T extends boolean | CheckBoxGroupValue[] = boolean">
+    // T: the v-model type, boolean for a single checkbox or an array in group mode (so a boolean v-model stays boolean)
     import { inputBaseProps } from '~/utils/inputs/props';
+    import type { CheckBoxGroupValue } from '~/utils/inputs/props';
 
     // attributes (aria-*, data-*, @focus, ...) go to the <input>; class/style stay on the root
     defineOptions({ inheritAttrs: false });
 
-    type GroupValue = string | number | boolean | Record<string, any>;
+    type GroupValue = CheckBoxGroupValue;
 
     const props = defineProps({
         // disabled, readonly, required, label, description, hint, hintAbsolute, errorAbsolute, messagesAbsolute, errorPosition, errorStyle, slim
         ...inputBaseProps,
 
         // v-model value: boolean, or an array when `value` is set (checkbox group)
-        modelValue: { type: [Boolean, Array] as PropType<boolean | GroupValue[]>,      default: false,     required: false },
+        modelValue: { type: [Boolean, Array] as PropType<T>,                          default: false,     required: false },
         // group mode: added to / removed from the v-model array    
         value:      { type: [String, Number, Boolean, Object] as PropType<GroupValue>, default: undefined, required: false }, 
 
@@ -68,7 +71,7 @@
     );
 
     // Vue v-model emit definition
-    const emit = defineEmits<{ (e: 'update:modelValue', value: boolean | GroupValue[]): void; }>();
+    const emit = defineEmits<{ (e: 'update:modelValue', value: T): void; }>();
 
     // Central update function: checked state in, field + v-model updated (validates once)
     const update = function (state: boolean) {
@@ -81,7 +84,7 @@
         }
 
         setValue(newValue);
-        emit('update:modelValue', newValue);
+        emit('update:modelValue', newValue as T);
     }
 
     // Handles native change event

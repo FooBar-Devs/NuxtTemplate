@@ -1,3 +1,4 @@
+<!-- @version-of AppSettings (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const themeStore = useThemeStore();
     const { locale, locales, setLocale } = useI18n();

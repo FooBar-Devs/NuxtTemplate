@@ -1,3 +1,4 @@
+<!-- @version 2.2.0 (ButtonsToggleButton, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const props = defineProps({
         // v-model value

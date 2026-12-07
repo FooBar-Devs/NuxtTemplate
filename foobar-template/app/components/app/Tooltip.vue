@@ -1,3 +1,4 @@
+<!-- @version 1.1.1 (AppTooltip, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const themeStore = useThemeStore();
 
@@ -107,6 +108,11 @@
 
     onBeforeUnmount(() => {
         window.removeEventListener("mousemove", handleMouseMove);
+    });
+
+    // new text has a new size: place it again at the last pointer position (without waiting for the mouse to move)
+    watch(() => tooltip.content, () => {
+        nextTick(() => handleMouseMove(new MouseEvent('mousemove', { clientX: mouseX.value, clientY: mouseY.value })));
     });
 </script>
 

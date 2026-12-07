@@ -1,3 +1,4 @@
+<!-- @version-of AppDebugger (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Debugger console: type commands to drive the app (engine: utils/console, state: useConsole).
     // Enter runs · Tab completes (several candidates: a list, ⇑/⇓ or Tab picks, Enter keeps, Esc undoes) ·

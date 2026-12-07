@@ -1,3 +1,4 @@
+<!-- @version-of AppSettings (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Canvas: pan/zoom stage with the scaled app preview, images, snap guides, selection box and readout.
     import { useVisualImageEditor } from '~/composables/useVisualImageEditor';

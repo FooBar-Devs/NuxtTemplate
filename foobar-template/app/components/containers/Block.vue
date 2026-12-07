@@ -1,3 +1,4 @@
+<!-- @version 3.0.0 (ContainersBlock, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { normalizeClass } from 'vue';
 
@@ -99,7 +100,7 @@
             { 'shadow-dark dark:shadow-light' : shadow },
 
             // spacing
-            collapsable ? 'relative gap-0!' : 'gap-8',
+            collapsable ? 'gap-0!' : 'gap-8',
 
             // collapsable layout
             { 'flex-col' : collapsable },
@@ -136,6 +137,8 @@
                 // horizontal: left or right edge
                 : ['top-0 h-full', flip ? 'right-0' : 'left-0']"/>
 
-        <slot/>
+        <div class="relative wh-full overflow-y-auto overflow-x-hidden">
+            <slot/>
+        </div>
     </div>
 </template>

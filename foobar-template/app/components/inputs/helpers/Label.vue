@@ -1,3 +1,4 @@
+<!-- @version 2.0.0 (InputsHelpersLabel, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const props = defineProps({
         // label content

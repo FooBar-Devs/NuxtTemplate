@@ -92,7 +92,7 @@
             <DocsArticleSection id="basic-usage" title="Basic Usage">
                 <template #description>
                     Wrap content in <b>ContainersBlock</b> to group it on a themed surface.
-                    Children are laid out in a row with a gap.
+                    Children sit in a plain area (normal flow, no flex or gap) that scrolls when the content is taller than the block, while the glass background stays put. For a row, a column or spacing, wrap the children in your own flex element.
                 </template>
 
                 <DocsCodeExample

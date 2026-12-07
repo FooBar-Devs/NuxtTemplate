@@ -1,3 +1,4 @@
+<!-- @version 1.1.1 (InputsHelpersMessages, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const props = defineProps({
         inputId:       { type: String,  default: "",    required: false }, // id of the input: hint gets <inputId>-hint, error <inputId>-error

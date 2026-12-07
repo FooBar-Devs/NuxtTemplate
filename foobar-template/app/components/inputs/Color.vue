@@ -1,3 +1,4 @@
+<!-- @version 1.4.0 (InputsColor, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputStateProps } from '~/utils/inputs/props';
 

@@ -10,19 +10,31 @@
     // icon of the current page, taken from the docs navigation
     const route = useRoute();
     const icon = computed(() => findDocsItem(route.path)?.icon);
+    // version of the documented component (utils/componentVersions.ts), when the nav item names one
+    const version = computed(() => {
+        const component = findDocsItem(route.path)?.component;
+        return component ? componentVersions[component] : undefined;
+    });
 </script>
 
 <template>
     <article class="flex flex-col gap-4 text-sm">
 
         <header id="overview" class="flex flex-col gap-2">
-            <TextMark color="primary" outline :uppercase="false">
-                <Icon v-if="icon" :name="icon" class="text-base"/>
-                <span class="text-xs">
-                    <template v-if="tag">&lt;{{ title }}&gt;</template>
-                    <template v-else>{{ title }}</template>
-                </span>
-            </TextMark>
+            <div class="flex flex-wrap items-center gap-2">
+                <TextMark color="primary" outline :uppercase="false">
+                    <Icon v-if="icon" :name="icon" class="text-base"/>
+                    <span class="text-xs">
+                        <template v-if="tag">&lt;{{ title }}&gt;</template>
+                        <template v-else>{{ title }}</template>
+                    </span>
+                </TextMark>
+                <TextMark v-if="version" :uppercase="false" tabindex="0"
+                    :aria-label="`Component version ${version.version}, since app ${version.since}`"
+                    v-tip="`Component version · since app ${version.since}`">
+                    <span class="text-xs font-mono tabular-nums">v{{ version.version }}</span>
+                </TextMark>
+            </div>
             <p class="text-justify">
                 <slot name="header"/>
             </p>

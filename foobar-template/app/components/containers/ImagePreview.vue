@@ -1,3 +1,4 @@
+<!-- @version 1.2.0 (ContainersImagePreview, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { ImageFit } from '~/utils/images/image';
 

@@ -1,3 +1,4 @@
+<!-- @version 2.1.0 (ContainersResizableDiv, see utils/componentVersions.ts) -->
 <script lang="ts">
     type ResizeDir = 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 

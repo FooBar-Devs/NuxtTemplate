@@ -1,3 +1,4 @@
+<!-- @version 1.1.0 (ButtonsTabs, see utils/componentVersions.ts) -->
 <script lang="ts">
     import type { VNode } from 'vue';
     import { reactive } from 'vue';

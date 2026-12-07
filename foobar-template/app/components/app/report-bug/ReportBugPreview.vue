@@ -1,3 +1,4 @@
+<!-- @version-of AppReportBugDialog (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { renderBugReportEmail, type BugReportParams } from '~/utils/reportBug';
 

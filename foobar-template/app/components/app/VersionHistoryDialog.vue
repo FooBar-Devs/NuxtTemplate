@@ -1,3 +1,4 @@
+<!-- @version 1.1.0 (AppVersionHistoryDialog, see utils/componentVersions.ts) -->
 <script lang="ts">
     // icon and colour per change type (module-level: built once)
     const CHANGE_STYLE: Record<VersionChange['type'], { icon: string; color: string }> = {

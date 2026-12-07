@@ -1,3 +1,4 @@
+<!-- @version 2.0.0 (AppBackground, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const themeStore = useThemeStore();
     const route = useRoute();

@@ -1,3 +1,4 @@
+<!-- @version 1.1.0 (TextMark, see utils/componentVersions.ts) -->
 <script lang="ts">
     // Mark colours (module-level: built once for all instances)
     const MarkColors = {

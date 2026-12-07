@@ -1,3 +1,4 @@
+<!-- @version 1.5.0 (AppQuickActions, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { APP_VERSION } from '~/utils/versionHistory';
 

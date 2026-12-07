@@ -1,3 +1,4 @@
+<!-- @version-of AppDebugger (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Debugger: one editor field per state property of a store
     import type { StoreGeneric } from 'pinia';

@@ -8,8 +8,11 @@ import type { PropType } from "vue";
 // side of the error message under a field (the hint takes the other side)
 export type ErrorPosition = 'left' | 'right';
 
+// InputsCheckBox in a group (v-model is an array): the value one checkbox adds to the array
+export type CheckBoxGroupValue = string | number | boolean | Record<string, unknown>;
+
 // InputsRadioGroup: the value of an option, and an option (a plain string / number is shown as its own label)
-export type RadioValue = string | number | boolean | Record<string, any>;
+export type RadioValue = string | number | boolean | Record<string, unknown>;
 export type RadioOption = {
     value: RadioValue;
     label: string;

@@ -1,3 +1,4 @@
+<!-- @version 1.0.1 (AppReportBugDialog, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { APP_VERSION } from '~/utils/versionHistory';
     import {
@@ -306,7 +307,9 @@
 
             <div ref="panel" role="dialog" aria-modal="true" aria-labelledby="report-bug-title" tabindex="-1"
                 :inert="!!preview" class="w-full max-w-xl outline-none">
-                <ContainersBlock class="flex-col w-full gap-4! p-6! max-h-[calc(100dvh-2rem)] overflow-y-auto! bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
+                <!-- the Block stays overflow-hidden (its glass layer covers only the visible box); the inner div scrolls -->
+                <ContainersBlock class="flex-col w-full p-0! max-h-[calc(100dvh-2rem)] bg-UI-bg-light/75 dark:bg-UI-bg-dark/75">
+                <div class="flex flex-col gap-4 p-6 min-h-0 overflow-y-auto">
 
                     <!-- HEADER -->
                     <div class="flex items-center gap-2">
@@ -386,6 +389,7 @@
                         </div>
                     </form>
 
+                </div>
                 </ContainersBlock>
             </div>
         </div>

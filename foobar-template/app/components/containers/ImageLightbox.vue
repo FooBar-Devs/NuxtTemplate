@@ -1,3 +1,4 @@
+<!-- @version 1.1.0 (ContainersImageLightbox, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const props = defineProps({
         // visibility (v-model:open)

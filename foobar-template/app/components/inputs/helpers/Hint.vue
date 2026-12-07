@@ -1,3 +1,4 @@
+<!-- @version 1.1.0 (InputsHelpersHint, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const props = defineProps({
         hint:         { type: String,  default: "",     required: false },               // helper text under the input

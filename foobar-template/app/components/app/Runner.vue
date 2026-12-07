@@ -1,3 +1,4 @@
+<!-- @version 1.1.0 (AppRunner, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Runner (Spotlight / KRunner style): Ctrl+K or the search quick action. Finds app commands, themes and docs pages,
     // calculates ("= 2*21" or just "2*21"), and in development runs console commands ("> theme set Matrix").

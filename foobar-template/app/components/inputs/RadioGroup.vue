@@ -1,3 +1,4 @@
+<!-- @version 1.0.0 (InputsRadioGroup, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputBaseProps } from '~/utils/inputs/props';
     import type { RadioOption, RadioValue } from '~/utils/inputs/props';

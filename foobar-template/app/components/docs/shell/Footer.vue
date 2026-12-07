@@ -4,7 +4,9 @@
 
 <template>
     <footer class="w-full mt-auto">
-        <ContainersBlock class="w-full items-center justify-between gap-4! px-4! py-2.5! text-sm">
+        <ContainersBlock class="w-full px-4! py-2.5! text-sm">
+            <!-- the Block lays its content out in a scrolling column, so the row lives here -->
+            <div class="flex items-center justify-between gap-4">
             <div class="flex items-center gap-2">
                 <Logo class="size-9"/>
                 <span class="font-semibold">FooBar</span>
@@ -20,6 +22,7 @@
             <span class="flex items-center gap-1">
                 Made with <Icon name="tabler:coffee" class="text-xl mb-1"/> by <b>FooBar</b>
             </span>
+            </div>
         </ContainersBlock>
     </footer>
 </template>

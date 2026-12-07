@@ -1,3 +1,4 @@
+<!-- @version-of AppSettings (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Settings ⇒ Themes: import / new name / create / export, then every theme as a card with a small preview of it
     // in the current mode (background, text, primary, accents) and its animated effect. Custom themes come first.

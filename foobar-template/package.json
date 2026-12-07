@@ -8,7 +8,9 @@
         "generate": "nuxt generate",
         "preview": "nuxt preview",
         "postinstall": "nuxt prepare",
-        "i18n:check": "node scripts/i18n-check.mjs"
+        "i18n:check": "node scripts/i18n-check.mjs",
+        "versions:check": "node scripts/component-versions-check.mjs",
+        "typecheck": "vue-tsc --noEmit -p .nuxt/tsconfig.app.json"
     },
     "dependencies": {
         "@cyhnkckali/vue3-color-picker": "git+https://github.com/azuzic/vue3-color-picker.git",
@@ -39,7 +41,9 @@
         "@vee-validate/nuxt": "^4.15.1",
         "@vueuse/nuxt": "^14.2.0",
         "pinia-plugin-persistedstate": "^4.7.1",
-        "sass-embedded": "^1.93.3"
+        "sass-embedded": "^1.93.3",
+        "typescript": "^5.9.3",
+        "vue-tsc": "^3.4.1"
     },
     "engines": {
         "node": "^24.20.0",

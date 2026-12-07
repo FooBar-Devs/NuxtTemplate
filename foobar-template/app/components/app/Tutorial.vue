@@ -1,3 +1,4 @@
+<!-- @version 1.1.0 (AppTutorial, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
 

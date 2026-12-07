@@ -354,6 +354,7 @@ Use one filled primary button per view. Other actions are outline buttons.
   5. **Props**: one row per prop, matching the component's comments and defaults.
 - Keep the `pageSections` list (On This Page) in sync with the sections.
 - User-visible changes get a line in `app/utils/versionHistory.ts` (newest release first). Mark developer-only lines with `dev: true`.
+- Every component has its own semver in `app/utils/componentVersions.ts` (major: renamed/moved or a removed/renamed prop, slot or event; minor: new capability; patch: fix). When you change a component, bump it there and in the `<!-- @version x.y.z -->` comment on the first line of its file. Child components carry `<!-- @version-of Parent -->`. The nav entry's `component` field shows the version in the docs. Check with `npm run versions:check`.
 
 ## Formatting
 
@@ -368,7 +369,8 @@ Use one filled primary button per view. Other actions are outline buttons.
 
 ## Verify before you finish
 
-- Type check: `npx -y -p vue-tsc@3 -p typescript@5 vue-tsc --noEmit -p .nuxt/tsconfig.app.json`
+- Type check: `npm run typecheck` (vue-tsc on .nuxt/tsconfig.app.json; the vue-router/volar "Resolve plugin path failed" line is a harmless warning)
+- Component versions: `npm run versions:check`
 - Look at UI changes in the running app (`npm run dev`, http://localhost:3000) in light and dark mode.
 
 ## Definition of done
@@ -382,4 +384,5 @@ Use one filled primary button per view. Other actions are outline buttons.
 - [ ] Listeners, timers and observers are removed in `onBeforeUnmount`.
 - [ ] Floating UI is teleported and layered correctly.
 - [ ] The docs page is added or updated, with a navigation entry and an icon.
+- [ ] The component's version is bumped (registry and file comment).
 - [ ] The type check passes.

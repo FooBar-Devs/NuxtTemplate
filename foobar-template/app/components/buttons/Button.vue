@@ -1,3 +1,4 @@
+<!-- @version 2.1.0 (ButtonsButton, see utils/componentVersions.ts) -->
 <script lang="ts">
     // Colour maps are module-level: built once, shared by every button instance
 

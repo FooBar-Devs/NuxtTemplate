@@ -1,6 +1,8 @@
 <template>
     <header class="sticky top-4 z-50 w-full shrink-0">
-        <ContainersBlock class="w-full items-center justify-between gap-4! px-4! py-2!">
+        <ContainersBlock class="w-full px-4! py-2!">
+            <!-- the Block lays its content out in a scrolling column, so the row lives here -->
+            <div class="flex items-center justify-between gap-4">
 
             <NuxtLink to="/" class="flex items-center gap-3 transition-300 hover:opacity-85">
                 <Logo class="size-11"/>
@@ -11,6 +13,7 @@
             </NuxtLink>
 
             <p class="opacity-75 text-xs!">FooBar UI Components</p>
+            </div>
         </ContainersBlock>
     </header>
 </template>

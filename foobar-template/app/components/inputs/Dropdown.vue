@@ -1,3 +1,4 @@
+<!-- @version 1.6.0 (InputsDropdown, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputBaseProps } from '~/utils/inputs/props';
 

@@ -1,3 +1,4 @@
+<!-- @version 2.1.0 (ButtonsCollapseButton, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const props = defineProps({
         // v-model value (true = collapsed)

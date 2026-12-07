@@ -1,3 +1,4 @@
+<!-- @version-of AppContextMenu (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // One level of the app context menu (AppContextMenu): a WAI-ARIA menu with actions, checkbox / radio items,
     // separators, headings and submenus. A submenu is the same component, rendered next to this one (not inside:

@@ -1,3 +1,4 @@
+<!-- @version-of AppSettings (versioned with its parent, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Floating header: title, variant tabs, help, snapping, zoom, undo/redo, cancel/close.
     import { useVisualImageEditor } from '~/composables/useVisualImageEditor';
