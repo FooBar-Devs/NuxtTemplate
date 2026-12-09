@@ -117,7 +117,7 @@ const liveExample =`
                     Advanced usage can be achieved by combining vertical and flip to create unique visual effects.
                 </template>
 
-                <div class="grid gap-4 grid-cols-3">
+                <div class="grid gap-4 grid-cols-1 @2xl/article:grid-cols-3">
 
                     <DocsCodeExample class="col-span-3" eyebrow="Example" title="Advanced Template" description="Adjust the controls to see how the component behaves with different props.">
                         {{ liveExample }}

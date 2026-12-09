@@ -201,7 +201,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
 
             <!-- PRINCIPLES -->
             <DocsArticleSection id="principles" title="Principles">
-                <div class="grid grid-cols-2 xl:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 @lg/article:grid-cols-2 @3xl/article:grid-cols-3 gap-3">
                     <ContainersCard v-for="p in principles" :key="p.title" :icon="p.icon" :title="p.title" :text="p.text"/>
                 </div>
             </DocsArticleSection>
@@ -273,7 +273,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                     and blur. Use <b>ContainersCard</b>, <b>ContainersBlock</b> or <b>DocsPanel</b> instead of building surfaces by hand.
                 </template>
 
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 @lg/article:grid-cols-2 @3xl/article:grid-cols-3 gap-3">
                     <ContainersCard variant="glass" shadow title="Glass" text='ContainersBGEffect + border + shadow. Default for panels (ContainersCard variant="glass").'/>
                     <ContainersCard variant="solid" title="Solid" text='Second background. Popovers and lists that must stay readable (variant="solid").'/>
                     <ContainersCard :blur="false" title="Field" text="input-bg + input-ring. Inputs and small info cards (the default variant)."/>
@@ -326,7 +326,7 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                     </table>
                 </DocsPanel>
 
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 @lg/article:grid-cols-2 @3xl/article:grid-cols-3 gap-3">
                     <ContainersCard>
                         <p class="text-2xs uppercase tracking-ultrawide opacity-75">Eyebrow</p>
                         <p class="text-xs opacity-70 font-mono">text-2xs uppercase tracking-ultrawide opacity-75</p>
@@ -347,8 +347,10 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                 <template #description>
                     Spacing follows the 4px Tailwind scale. Use <b>gap</b> on flex/grid parents instead of margins on children.
                     Typical values: <b>gap-1 - gap-2</b> inside a control group, <b>gap-3 - gap-4</b> between groups and sections,
-                    <b>p-3 - p-4</b> inside panels, <b>p-6</b> for Blocks (built in). Page content is limited to the layout width
-                    (<b>max-w-5xl</b> by default).
+                    <b>p-3 - p-4</b> inside panels, <b>p-6</b> for Blocks (built in). The docs page is fluid up to <b>max-w-400</b>
+                    (100rem), then centred. Layouts inside an article (Controls / Preview, card grids) stack by the article's width
+                    with container queries: <b>grid-cols-1 @3xl/article:grid-cols-2</b>, not by the viewport, because the
+                    sidebars take part of the screen. Wide content (code, tables) scrolls inside its own box.
                 </template>
 
                 <DocsPanel icon="tabler:layout-grid" eyebrow="utilities" title="Layout shortcuts (main.css)" body-class="p-0">
@@ -431,13 +433,13 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                     </table>
                 </DocsPanel>
 
-                <div class="grid grid-cols-3 gap-3 items-end">
+                <div class="grid grid-cols-1 @lg/article:grid-cols-3 gap-3 items-end">
                     <InputsText v-model="demoText" name="uiGuideStateNormal" label="Normal / focus" placeholder="Klikni…"/>
                     <InputsText v-model="demoText" name="uiGuideStateDisabled" label="Disabled" placeholder="Onemogućeno" disabled/>
                     <InputsCheckBox v-model="demoChecked" name="uiGuideStateCheck" label="Checked" inlineAlign/>
                 </div>
 
-                <div class="grid grid-cols-3 gap-3 items-end">
+                <div class="grid grid-cols-1 @lg/article:grid-cols-3 gap-3 items-end">
                     <InputsText slim v-model="demoText" name="uiGuideStateNormal" label="Normal / focus" placeholder="Klikni…"/>
                     <InputsText slim v-model="demoText" name="uiGuideStateDisabled" label="Disabled" placeholder="Onemogućeno" disabled/>
                     <InputsCheckBox slim v-model="demoChecked" name="uiGuideStateCheck" label="Checked" inlineAlign/>

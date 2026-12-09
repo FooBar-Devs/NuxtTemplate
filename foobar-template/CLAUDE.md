@@ -246,7 +246,7 @@ const { value: inputValue, errorMessage, handleBlur, handleChange } = useField(n
   - `gap-1`–`gap-2` inside a control group.
   - `gap-3`–`gap-4` between groups.
   - `p-3`–`p-4` inside panels, `p-8` for Blocks.
-  - Page content is limited to `max-w-5xl`.
+  - The docs page is fluid up to `max-w-400` (100rem). Grids inside a `DocsArticle` stack by the article's width with container queries (`grid-cols-1 @3xl/article:grid-cols-2`), not viewport breakpoints. Below `lg` the docs navigation moves to a drawer, below `xl` On This Page moves to a header menu (`DocsShellPageMenu`, fed by `DocsOnThisPage` through shared state).
 - Layout shortcuts in main.css: `flex-center`, `flex-col-center`, `flex-col-full`, `flex-center-full`, `wh-full`, `absolute-center`, `translate-center`, `tl-0`/`tr-0`/`bl-0`/`br-0`, `px-window`.
 - Most components have a normal and a `slim` size. Use normal for primary forms and landing content, and slim for panels, toolbars, settings and editors. Don't mix sizes in one row.
 

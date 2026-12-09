@@ -89,7 +89,7 @@
                     Change the options to preview the component.
                 </template>
 
-                <div class="grid gap-4 grid-cols-2">
+                <div class="grid gap-4 grid-cols-1 @3xl/article:grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid grid-cols-2 gap-2">
                             <InputsCheckBox slim name="toggleAltAnimation" v-model="altAnimation" label="Alt Animation"/>

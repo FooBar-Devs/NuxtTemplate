@@ -193,7 +193,7 @@
             <DocsArticleSection id="live-example" title="Live Example">
                 <template #description>Change the props below to preview the component. Submit without files to see the error.</template>
 
-                <div class="grid gap-4 grid-cols-2">
+                <div class="grid gap-4 grid-cols-1 @3xl/article:grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">
                             <InputsText :maxlength="60" slim label="Label" v-model="label" name="fileLabel"/>

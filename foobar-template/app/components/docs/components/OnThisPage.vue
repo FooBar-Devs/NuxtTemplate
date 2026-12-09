@@ -1,4 +1,6 @@
 <script setup lang="ts">
+    import type { ComponentPublicInstance } from 'vue';
+
     interface DocsSectionLink {
         id: string;
         title: string;
@@ -12,7 +14,53 @@
         new Set(props.sections[0]?.id ? [props.sections[0].id] : [])
     );
 
+    // shared with the header's page menu (DocsShellPageMenu), which shows these links below xl, where this panel is hidden
+    const pageSections = useState<DocsSectionLink[]>('docs-page-sections', () => []);
+    const pageActiveIds = useState<string[]>('docs-page-active', () => []);
+    watch(activeSectionIds, (ids) => pageActiveIds.value = [...ids], { immediate: true });
+    onMounted(() => pageSections.value = props.sections);
+    // the next page may already have registered its own sections, so clear only ours
+    onUnmounted(() => {
+        if (toRaw(pageSections.value) === toRaw(props.sections)) pageSections.value = [];
+    });
+
+    // The fixed quick actions (app.vue) sit at the top right, where this sticky panel also sits on most screens.
+    // While they are shown and overlap it, the panel sticks below them instead of under them.
+    const STICKY_TOP = 92;  // px, same as top-23
+    const panel = useTemplateRef<ComponentPublicInstance>('panel');
+    const stickyTop = ref(STICKY_TOP);
+    const panelStyle = computed(() => ({
+        top: `${stickyTop.value}px`,
+        maxHeight: `calc(100dvh - ${stickyTop.value + 16}px)`,
+    }));
+
+    // measures the quick actions against the panel and moves the panel's sticky top below them when they overlap
+    const clearQuickActions = () => {
+        const actions = document.getElementById('quick-actions');
+        const strip = actions?.parentElement?.parentElement;
+        const box = (panel.value?.$el as HTMLElement | undefined)?.getBoundingClientRect();
+        if (!actions || !strip || !box?.width) return void (stickyTop.value = STICKY_TOP);
+        const stripBox = strip.getBoundingClientRect();
+        const overlaps = !actions.hasAttribute('inert') && stripBox.left < box.right && stripBox.right > box.left;
+        stickyTop.value = overlaps ? Math.round(stripBox.bottom) + 16 : STICKY_TOP;
+    };
+
+    useEventListener(window, 'resize', useThrottleFn(clearQuickActions, 100, true));
+
     onMounted(() => {
+        // re-measure when the actions are shown / hidden or change size (text size, language)
+        const actions = document.getElementById('quick-actions');
+        const strip = actions?.parentElement?.parentElement;
+        const mutations = new MutationObserver(clearQuickActions);
+        if (actions) mutations.observe(actions, { attributes: true, attributeFilter: ['inert'] });
+        const resizes = new ResizeObserver(clearQuickActions);
+        if (strip) resizes.observe(strip);
+        clearQuickActions();
+        onUnmounted(() => {
+            mutations.disconnect();
+            resizes.disconnect();
+        });
+
         const observer = new IntersectionObserver(
             (entries) => {
                 const visibleSections = new Set(activeSectionIds.value);
@@ -60,7 +108,8 @@
 </script>
 
 <template>
-    <DocsPanel eyebrow="Page" title="On This Page" tone="primary" bodyClass="p-2" class="min-w-48 w-48 top-23! max-h-[calc(100dvh-108px)] overflow-y-auto scrollbar-size-1.5" sticky>
+    <DocsPanel eyebrow="Page" title="On This Page" tone="primary" bodyClass="p-2" ref="panel" :style="panelStyle"
+        class="max-xl:hidden! min-w-48 w-48 shrink-0 overflow-y-auto scrollbar-size-1.5 transition-[top] duration-300" sticky>
         <div class="flex flex-col gap-1">
             <NuxtLink to="/components">
                 <ButtonsButton slim class="w-full" color="neutral">

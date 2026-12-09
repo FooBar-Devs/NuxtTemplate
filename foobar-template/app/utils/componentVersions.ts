@@ -29,7 +29,7 @@ export const componentVersions = {
     InputsTextArea:            { version: '1.4.0', since: '0.4.0',  file: 'inputs/TextArea.vue'                },
     InputsNumber:              { version: '1.4.0', since: '0.5.0',  file: 'inputs/Number.vue'                  },
     InputsCheckBox:            { version: '1.3.1', since: '0.4.0',  file: 'inputs/CheckBox.vue'                },
-    InputsRadioGroup:          { version: '1.0.0', since: '0.13.0', file: 'inputs/RadioGroup.vue'              },
+    InputsRadioGroup:          { version: '1.0.1', since: '0.13.0', file: 'inputs/RadioGroup.vue'              },
     InputsDropdown:            { version: '1.6.0', since: '0.2.0',  file: 'inputs/Dropdown.vue'                },
     InputsColor:               { version: '1.4.0', since: '0.2.0',  file: 'inputs/Color.vue'                   },
     InputsFile:                { version: '1.0.0', since: '0.13.0', file: 'inputs/File.vue'                    },

@@ -62,7 +62,7 @@
                     Change the texts and positions to see how the hint and error share the line.
                 </template>
 
-                <div class="grid gap-4 grid-cols-2">
+                <div class="grid gap-4 grid-cols-1 @3xl/article:grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">
                             <InputsText v-model="hint" :maxlength="200" slim label="Hint" name="messagesDocsHint" class="col-span-2"/>

@@ -254,7 +254,7 @@ const [saved, note] = await Promise.all([
 
             <DocsArticleSection id="live-example" title="Live Example">
                 <template #description>Compose a dialog and open it.</template>
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 @2xl/article:grid-cols-3 gap-4">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid grid-cols-2 gap-2">
                             <InputsHelpersInputWrapper slim label="Kind" class="col-span-2">

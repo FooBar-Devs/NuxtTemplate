@@ -61,7 +61,7 @@
                     Change the props and see how the hint is rendered.
                 </template>
 
-                <div class="grid gap-4 grid-cols-3">
+                <div class="grid gap-4 grid-cols-1 @2xl/article:grid-cols-3">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">
                             <InputsText v-model="hint" :maxlength="200" slim label="Hint" name="hintDocsText" class="col-span-2"/>

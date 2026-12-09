@@ -7,29 +7,26 @@
 </script>
 
 <template>
+    <!-- takes the space next to the navigation and may shrink below its content (min-w-0), so wide content
+         scrolls inside its own box instead of widening the page -->
+    <main class="flex flex-col flex-1 min-w-0 gap-4 **:[[id]]:scroll-mt-24">
 
-    <div class="flex justify-center w-full">
-    
-        <main class="flex flex-col gap-4 max-w-5xl [&_[id]]:scroll-mt-24">
+        <!-- PAGE TITLE -->
+        <div class="flex flex-col gap-2">
+            <p class="text-2xs font-semibold uppercase tracking-wider opacity-50">
+                {{ eyebrow }}
+            </p>
 
-            <div class="flex flex-col gap-2">
-                <p class="text-2xs font-semibold uppercase tracking-wider opacity-50">
-                    {{ eyebrow }}
-                </p>
-                
-                <h1 class="text-3xl font-bold">
-                    {{ title }}
-                </h1>
+            <h1 class="text-2xl sm:text-3xl font-bold">
+                {{ title }}
+            </h1>
 
-                <p v-if="summary" class="text-base">
-                    {{ summary }}
-                </p>
-            </div>
+            <p v-if="summary" class="text-sm sm:text-base">
+                {{ summary }}
+            </p>
+        </div>
 
-            <slot/>
+        <slot/>
 
-        </main>
-        
-    </div>
-
+    </main>
 </template>

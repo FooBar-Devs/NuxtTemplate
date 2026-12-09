@@ -59,7 +59,9 @@
     export function findTutorialTarget(target?: string): HTMLElement | null {
         if (!target) return null;
         try {
-            return /^[#.[]/.test(target) ? document.querySelector<HTMLElement>(target) : document.getElementById(target);
+            const element = /^[#.[]/.test(target) ? document.querySelector<HTMLElement>(target) : document.getElementById(target);
+            // a target that is not rendered (display: none, e.g. the docs sidebar on small screens) counts as missing
+            return element?.getClientRects().length ? element : null;
         } catch {
             return null;
         }

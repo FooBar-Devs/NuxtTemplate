@@ -352,7 +352,7 @@
                     Change the checkbox properties below to preview the component interactively.
                 </template>
 
-                <div class="grid gap-4 grid-cols-2">
+                <div class="grid gap-4 grid-cols-1 @3xl/article:grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">
                             <InputsText :maxlength="60" slim label="Label" v-model="label" name="checkboxLabel"/>
@@ -462,7 +462,7 @@
                     {{ switchExample }}
                 </DocsCodeExample>
 
-                <div class="grid grid-cols-2 gap-4 items-start">
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4 items-start">
                     <div class="flex flex-col h-full gap-3 p-3 rounded-md text-xs input-bg input-ring">
                         <InputsCheckBox v-model="notifications" name="exampleNotifications" label="Notifications" toggle/>
 
@@ -522,7 +522,7 @@
                     {{ groupExample }}
                 </DocsCodeExample>
 
-                <div class="grid grid-cols-2 gap-4 items-start">
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4 items-start">
                     <div class="flex flex-col h-full gap-3 p-3 rounded-md text-xs input-bg input-ring">
                         <InputsCheckBox v-for="fruit in fruitOptions" :key="fruit.value"
                             v-model="fruits" name="exampleFruits" :value="fruit.value" :label="fruit.label"/>

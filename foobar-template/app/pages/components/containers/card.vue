@@ -98,7 +98,7 @@
             <DocsArticleSection id="basic-usage" title="Basic Usage">
                 <template #description>Set <b>title</b>, <b>text</b> and optionally <b>icon</b> or <b>eyebrow</b>.</template>
                 <DocsCodeExample eyebrow="Example" title="Basic Template" description="Inline icon, badge icon and eyebrow.">{{ code.basic }}</DocsCodeExample>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 @lg/article:grid-cols-2 @3xl/article:grid-cols-3 gap-3">
                     <ContainersCard icon="tabler:accessible" title="Accessible" text="Keyboard support and focus rings in every component."/>
                     <ContainersCard badge icon="tabler:palette" title="Themeable" text="Colours come from the theme."/>
                     <ContainersCard eyebrow="Overview" text="A brief description of the component."/>
@@ -111,7 +111,7 @@
                     over busy backgrounds. <b>shadow</b>, <b>inner</b>, <b>blur</b> and <b>rounded</b> work on every variant.
                 </template>
                 <DocsCodeExample eyebrow="Example" title="Surfaces" description="The three variants.">{{ code.variants }}</DocsCodeExample>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 @lg/article:grid-cols-2 @3xl/article:grid-cols-3 gap-3">
                     <ContainersCard title="Field" text="Info cards (default)."/>
                     <ContainersCard variant="glass" shadow rounded="xl" title="Glass" text="Like a panel."/>
                     <ContainersCard variant="solid" title="Solid" text="Always readable."/>
@@ -128,7 +128,7 @@
                     them, the slot goes under the text, and <b>#title</b> replaces the title.
                 </template>
                 <DocsCodeExample eyebrow="Example" title="Slots" description="A swatch row and a card with extra content.">{{ code.custom }}</DocsCodeExample>
-                <div class="grid grid-cols-3 gap-3 items-start">
+                <div class="grid grid-cols-1 @lg/article:grid-cols-2 @3xl/article:grid-cols-3 gap-3 items-start">
                     <ContainersCard v-for="s in swatches" :key="s.name" row padding="sm">
                         <div class="size-10 shrink-0 rounded-md" :class="s.swatch"/>
                         <span class="font-bold text-xs">{{ s.name }}</span>
@@ -142,7 +142,7 @@
 
             <DocsArticleSection id="live-example" title="Live Example">
                 <template #description>Change the controls to preview the card.</template>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4 grid grid-cols-2 gap-2">
                         <div class="flex flex-col gap-1"><p class="text-xs font-bold">Variant</p><ButtonsTabs v-model="variant" :tabs="variantTabs" slim/></div>
                         <div class="flex flex-col gap-1"><p class="text-xs font-bold">Inner shadow</p><ButtonsTabs v-model="inner" :tabs="innerTabs" slim/></div>

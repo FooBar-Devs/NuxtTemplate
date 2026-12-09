@@ -27,12 +27,12 @@
                 </p>
             </div>
 
-            <div class="grid gap-4 grid-cols-3 text-sm">
+            <div class="grid gap-4 grid-cols-1 md:grid-cols-3 text-sm">
                 <ContainersCard v-for="section in pageParts" :key="section.title" rounded="md" :eyebrow="section.title" :text="section.text"/>
             </div>
 
             <DocsPanel icon="tabler:components" eyebrow="Available Pages" title="Current Docs Pages">
-                <div class="grid gap-3 grid-cols-3">
+                <div class="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                     <NuxtLink v-for="item in featuredItems" :key="item.title" :to="item.path">
                         <DocsCard :item="item" class="h-full"/>
                     </NuxtLink>

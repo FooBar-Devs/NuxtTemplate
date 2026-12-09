@@ -16,7 +16,8 @@
 </script>
 
 <template>
-    <article class="flex flex-col gap-4 text-sm">
+    <!-- a size container: page grids stack by the article width (@3xl/article:…), not the viewport -->
+    <article class="@container/article flex flex-col flex-1 min-w-0 gap-4 text-sm">
 
         <header id="overview" class="flex flex-col gap-2">
             <div class="flex flex-wrap items-center gap-2">

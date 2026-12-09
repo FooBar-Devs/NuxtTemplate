@@ -194,7 +194,7 @@
             <DocsArticleSection id="live-example" title="Live Example">
                 <template #description>Change the props below to preview the component. Clear the selection and submit to see the error.</template>
 
-                <div class="grid gap-4 grid-cols-2">
+                <div class="grid gap-4 grid-cols-1 @3xl/article:grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">
                             <InputsText :maxlength="60" slim label="Label" v-model="label" name="radioLabel"/>
@@ -246,7 +246,7 @@
                     {{ looksExample }}
                 </DocsCodeExample>
 
-                <div class="grid grid-cols-2 gap-4 items-start">
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4 items-start">
                     <InputsRadioGroup v-model="sizeValue" name="radioSizes" label="Size" :options="['S', 'M', 'L', 'XL']" inline slim/>
                     <InputsRadioGroup v-model="formatValue" name="radioFormats" label="Format" :options="formats" cards/>
                 </div>

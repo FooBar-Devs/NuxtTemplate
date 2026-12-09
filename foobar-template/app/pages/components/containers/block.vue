@@ -155,7 +155,7 @@
                     {{ layoutExample }}
                 </DocsCodeExample>
 
-                <div class="grid grid-cols-2 gap-4 items-start">
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4 items-start">
                     <ContainersBlock class="h-40">
                         <div class="flex flex-col gap-4">
                             <p>The block is h-40, so this content scrolls inside it.</p>
@@ -190,7 +190,7 @@
                     {{ collapsableExample }}
                 </DocsCodeExample>
 
-                <div class="grid grid-cols-3 gap-4 h-48">
+                <div class="grid grid-cols-1 auto-rows-[12rem] @2xl/article:grid-cols-3 gap-4">
                     <div class="flex h-full">
                         <ContainersBlock collapsable expanded-class="min-w-64">
                             <p>Collapsable content</p>
@@ -215,7 +215,7 @@
                     {{ fitExample }}
                 </DocsCodeExample>
 
-                <div class="grid grid-cols-2 gap-4 items-start">
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4 items-start">
                     <div class="flex flex-col">
                         <ContainersBlock collapsable vertical fit>
                             <p>The height of this block follows its content, and it still animates when collapsing.</p>
@@ -234,7 +234,7 @@
                     Change the controls to preview the block configuration.
                 </template>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls"
                         body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">

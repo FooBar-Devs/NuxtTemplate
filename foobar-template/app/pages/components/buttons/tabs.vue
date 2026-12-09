@@ -460,7 +460,7 @@
                         <ButtonsTabs v-model="reorderActive" v-model:tabs="reorderTabs" draggable name="docsTabsReorder" label="Reorder"/>
                         <span class="text-xs opacity-60 font-mono">{{ reorderTabs.join(', ') }}</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4">
                         <ButtonsTabs v-model="leftActive" v-model:tabs="leftTabs" draggable group="docs-mail" slim stretch
                             name="docsTabsMailLeft" label="Mail (left)" class="min-h-32">
                             <template #inbox><div class="h-full p-3 rounded-md input-bg input-ring text-sm flex flex-col gap-2">📥 Inbox panel (24 unread)<InputsText slim name="docsTabsMailInboxNote" placeholder="Type here, then drag Inbox across" :maxlength="-1"/></div></template>
@@ -513,8 +513,8 @@
             <DocsArticleSection id="live-example" title="Live Example">
                 <template #description>Try every option.</template>
 
-                <div class="grid grid-cols-5 gap-4">
-                    <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4" class="col-span-2">
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-5 gap-4">
+                    <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4" class="@3xl/article:col-span-2">
                         <div class="grid grid-cols-2 gap-2">
                             <InputsHelpersInputWrapper slim label="Variant" class="col-span-2">
                                 <template #input><ButtonsTabs v-model="variant" :tabs="variants" slim/></template>
@@ -548,7 +548,7 @@
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 flex h-full flex-col gap-3" class="col-span-3">
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 flex h-full flex-col gap-3" class="@3xl/article:col-span-3">
                         <ButtonsTabs v-model="active" :name="listName" :label="listLabel" :tabs="playgroundTabs" class="h-full"
                             :variant="variant" :slim="slim" :stretch="stretch" :fill="fill" :vertical="vertical" :disabled="disabled"
                             :color="color" :activation="activation" :keep-mounted="keepMounted" :closable="closable"

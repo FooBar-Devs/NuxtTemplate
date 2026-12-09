@@ -140,7 +140,7 @@
                     and immediately see how the label is rendered.
                 </template>
 
-                <div class="grid gap-4 grid-cols-3">
+                <div class="grid gap-4 grid-cols-1 @2xl/article:grid-cols-3">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid gap-2 grid-cols-2">
                             <InputsText :maxlength="100" slim label="Label" v-model="label" name="label" class="col-span-2" >

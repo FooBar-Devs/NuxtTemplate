@@ -1,7 +1,17 @@
 <script setup lang="ts">
     // Docs navigation: a filter on top, then the sections (utils/docs/navigation.ts) as collapsible groups with an
     // icon and a page count. The section with the current page is always open, and the current page scrolls into view.
+    // From lg up it is a sticky sidebar; below lg the shell shows the same list in a drawer (drawer prop).
+    withDefaults(defineProps<{
+        // renders the list for the small-screen drawer: full height, not sticky, with a close button
+        drawer?: boolean;
+    }>(), {
+        drawer: false,
+    });
+
     const route = useRoute();
+    // drawer state, shared with the header's menu button and the shell
+    const navOpen = useState<boolean>('docs-nav-open', () => false);
 
     // filter: title or description, case and diacritics ignored; while filtering every section is open
     const query = ref('');
@@ -15,6 +25,12 @@
             }))
             .filter((section) => section.items.length);
     });
+    // Escape clears a non-empty filter first; only an empty one lets Escape through (to close the drawer)
+    const clearFilter = (event: KeyboardEvent) => {
+        if (!query.value) return;
+        event.stopPropagation();
+        query.value = '';
+    };
     const resultCount = computed(() => sections.value.reduce((sum, section) => sum + section.items.length, 0));
 
     // collapsed sections, remembered between visits
@@ -42,33 +58,37 @@
 </script>
 
 <template>
-    <DocsPanel id="docs-navigation" sticky icon="tabler:books" eyebrow="Documentation"
-        title="UI Components" tone="primary" body-class="p-0"
-        class="min-w-64 w-64 top-23! max-h-[calc(100dvh-108px)]">
+    <DocsPanel :id="drawer ? 'docs-navigation-drawer' : 'docs-navigation'" :sticky="!drawer" icon="tabler:books"
+        eyebrow="Documentation" title="UI Components" tone="primary" body-class="p-0 flex flex-col min-h-0 grow"
+        :class="drawer
+            ? 'w-72 max-w-[calc(100vw-1rem)] max-h-full bg-UI-bg-light/75 dark:bg-UI-bg-dark/75 backdrop-blur-[2px] shadow-dark dark:shadow-light'
+            : 'max-lg:hidden! min-w-64 w-64 shrink-0 top-23! max-h-[calc(100dvh-108px)]'">
+
+        <!-- CLOSE (drawer only) -->
+        <template v-if="drawer" #header-right>
+            <!-- filled primary on the primary header: an outline button's text would be dark on dark -->
+            <ButtonsButton slim icon color="primary" aria-label="Close the navigation" v-tip="'Close the navigation'"
+                class="ring-1 ring-UI-text-light/30 dark:ring-UI-text-dark/30"
+                @click="navOpen = false">
+                <Icon name="tabler:x" class="text-base"/>
+            </ButtonsButton>
+        </template>
 
         <TextLine slim/>
 
         <!-- filter -->
         <div class="px-2 pt-2">
-            <label class="relative flex items-center">
-                <span class="sr-only">Filter pages</span>
-                <Icon name="tabler:search" aria-hidden="true" class="absolute left-2 size-4 opacity-50 pointer-events-none"/>
-                <input v-model="query" type="search" placeholder="Filter pages…" autocomplete="off"
-                    class="w-full h-8 pl-7.5 pr-7 rounded-md text-sm outline-none transition-300 bg-UI-bg-light/40 dark:bg-UI-bg-dark/40
-                        border border-UI-bg-dark/10 dark:border-UI-bg-light/10 placeholder:opacity-60
-                        focus:border-UI-primary-light dark:focus:border-UI-primary-dark [&::-webkit-search-cancel-button]:hidden"
-                    @keydown.esc="query = ''">
-                <button v-if="query" type="button" aria-label="Clear the filter" class="absolute right-1.5 flex-center size-5 rounded cursor-pointer opacity-60 hover:opacity-100"
-                    @click="query = ''">
-                    <Icon name="tabler:x" class="size-3.5"/>
-                </button>
-            </label>
+            <!-- the sidebar and the drawer can both be mounted, so each gets its own field name -->
+            <InputsText v-model="query" :name="drawer ? 'docsNavFilterDrawer' : 'docsNavFilter'" type="search" slim clearable
+                icon="tabler:search" placeholder="Filter pages…" aria-label="Filter pages" autocomplete="off"
+                @keydown.esc="clearFilter"/>
             <p v-if="query.trim()" class="px-1 pt-1 text-2xs opacity-60" aria-live="polite">
                 {{ resultCount }} {{ resultCount === 1 ? 'page' : 'pages' }}
             </p>
         </div>
 
-        <nav ref="list" aria-label="Documentation" class="grow p-2 max-h-[calc(100dvh-208px)] overflow-y-auto scrollbar-size-1.5">
+        <nav ref="list" aria-label="Documentation" class="grow min-h-0 p-2 overflow-y-auto scrollbar-size-1.5"
+            :class="drawer ? '' : 'max-h-[calc(100dvh-208px)]'">
             <div v-for="section in sections" :key="section.title" class="mb-1 last:mb-0">
 
                 <!-- section header: opens / closes the group -->

@@ -1,4 +1,4 @@
-<!-- @version 1.0.0 (InputsRadioGroup, see utils/componentVersions.ts) -->
+<!-- @version 1.0.1 (InputsRadioGroup, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputBaseProps } from '~/utils/inputs/props';
     import type { RadioOption, RadioValue } from '~/utils/inputs/props';
@@ -147,7 +147,7 @@
                         : 'cursor-pointer *:cursor-pointer',
 
                     // card look: bordered, tinted when selected, primary border on hover / keyboard focus
-                    cards ? ['rounded-lg border', slim ? 'px-2.5 py-1.5' : 'px-3 py-2', inline ? 'grow basis-40' : ''] : '',
+                    cards ? ['rounded-lg border backdrop-blur-sm', slim ? 'px-2.5 py-1.5' : 'px-3 py-2', inline ? 'grow basis-40' : ''] : '',
                     cards && isChecked(option)
                         ? 'border-UI-primary-light dark:border-UI-primary-dark bg-UI-primary-light/10 dark:bg-UI-primary-dark/10'
                         : cards ? 'border-UI-bg-dark/15 dark:border-UI-bg-light/15' : '',

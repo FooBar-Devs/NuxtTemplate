@@ -121,7 +121,7 @@ export const defaultColorThemes = [defaultColorTheme, ..., oceanTheme];`,
                 <div class="flex flex-col gap-3">
                     <ButtonsTabs v-model="direction" :tabs="directions" variant="underline" slim label="Wipe direction"/>
                     <!-- theme cards: light | dark half with each variant's background, text, primary and accent colours -->
-                    <div class="grid grid-cols-4 gap-3">
+                    <div class="grid grid-cols-2 @2xl/article:grid-cols-4 gap-3">
                         <button v-for="card in themeCards" :key="card.theme.name" type="button"
                             :aria-pressed="card.selected" :aria-label="card.theme.name"
                             class="group relative isolate flex flex-col rounded-lg overflow-hidden text-left cursor-pointer transition-300 outline-none

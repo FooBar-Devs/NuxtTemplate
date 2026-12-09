@@ -259,7 +259,7 @@ popupHistory[0];        // the newest popup (also the closed ones)`,
 
             <DocsArticleSection id="live-example" title="Live Example">
                 <template #description>Compose a popup and push it.</template>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid grid-cols-2 gap-2">
                             <InputsTextArea v-model="playMessage" slim name="popupMessage" label="Message" :height="64" :maxlength="200" class="col-span-2"/>

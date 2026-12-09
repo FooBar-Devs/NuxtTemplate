@@ -102,7 +102,7 @@
                     Adjust every prop to preview the mark.
                 </template>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid grid-cols-2 gap-2">
                             <InputsText v-model="text" slim name="markText" label="Text" :maxlength="40" class="col-span-2"/>

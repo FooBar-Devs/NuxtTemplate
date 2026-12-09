@@ -347,7 +347,7 @@ const allowedExample =
                     component and see how the textarea behaves.
                 </template>
 
-                <div class="grid gap-4 grid-cols-2">
+                <div class="grid gap-4 grid-cols-1 @3xl/article:grid-cols-2">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
 
                         <div class="space-y-4">

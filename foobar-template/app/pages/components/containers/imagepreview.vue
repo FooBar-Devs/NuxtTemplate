@@ -183,7 +183,7 @@
                     and + / - / 0 / arrows while focused. <b>lens</b> shows a magnifier, handy for pixel art.
                 </template>
                 <DocsCodeExample eyebrow="Example" title="Zoom and lens" description="Zoom with controls, and a 4x lens on pixel art.">{{ zoomExample }}</DocsCodeExample>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4">
                     <ContainersImagePreview :image="photo" alt="Bob Ross painting in front of an audience" zoomable zoom-controls :max-zoom="10" aspect="4/3"/>
                     <ContainersImagePreview :image="spriteSheet" alt="Kenney monochrome RPG sprite sheet" pixelated lens :lens-zoom="4" aspect="4/3"/>
                 </div>
