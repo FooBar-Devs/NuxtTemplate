@@ -696,5 +696,8 @@
             "maximizeShort": "Maksimiziraj",
             "restoreShort": "Vrati"
         }
+    },
+    "dialog": {
+        "dontAskAgain": "Ne pitaj ponovno"
     }
 }

@@ -37,7 +37,7 @@
                     <div class="flex-col-full gap-0">
 
                         <!-- HEADER -->
-                        <div class="flex items-center justify-between gap-3 px-6 pt-5 pb-4">
+                        <div class="flex items-center justify-between shrink-0 gap-3 px-6 pt-5 pb-4">
                             <h2 id="version-history-title" class="flex items-center gap-2 font-bold">
                                 <Icon name="tabler:history" aria-hidden="true"
                                     class="text-2xl text-UI-primary-light dark:text-UI-primary-dark"/>
@@ -49,7 +49,7 @@
                         </div>
 
                         <!-- RELEASES -->
-                        <div class="flex flex-col overflow-y-auto px-6 pb-4 border-t border-UI-bg-dark/15 dark:border-UI-bg-light/15">
+                        <div class="flex flex-col min-h-0 overflow-y-auto px-6 pb-4 border-t border-UI-bg-dark/15 dark:border-UI-bg-light/15">
                             <section v-for="entry in entries" :key="entry.version" :aria-labelledby="`version-${entry.version}`"
                                 class="flex flex-col gap-2 py-4 not-last:border-b border-UI-bg-dark/15 dark:border-UI-bg-light/15">
 

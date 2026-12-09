@@ -70,7 +70,7 @@
             const ok = await confirmDialog({
                 title: `Reset ${store.$id}?`,
                 message: 'Its [saved copy] is removed and the page reloads, so every value starts from its initial state.',
-                confirmText: 'Reset and reload', danger: true,
+                confirmText: 'Reset and reload', color: 'error',
             });
             if (!ok) return;
             localStorage.removeItem(store.$id);
@@ -81,7 +81,7 @@
             const ok = await confirmDialog({
                 title: 'Clear localStorage?',
                 message: 'Every saved store, theme and setting (and the [seen tours]) is removed, then the page reloads.',
-                confirmText: 'Clear and reload', danger: true,
+                confirmText: 'Clear and reload', color: 'error',
             });
             if (!ok) return;
             localStorage.clear();

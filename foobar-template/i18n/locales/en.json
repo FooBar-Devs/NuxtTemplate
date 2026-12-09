@@ -696,5 +696,8 @@
             "maximizeShort": "Maximize",
             "restoreShort": "Restore"
         }
+    },
+    "dialog": {
+        "dontAskAgain": "Don't ask again"
     }
 }

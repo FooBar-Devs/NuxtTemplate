@@ -66,7 +66,7 @@ export function builtInAppCommands(): AppCommand[] {
                 const ok = await confirmDialog({
                     title: translate('settings.resetConfirm.title'),
                     message: translate('settings.resetConfirm.message'),
-                    confirmText: translate('common.reset'), danger: true,
+                    confirmText: translate('common.reset'), color: 'error',
                 });
                 if (ok) themeStore.resetUISettings();
             },

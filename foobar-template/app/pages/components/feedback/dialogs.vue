@@ -9,9 +9,9 @@
         }
 
         async function demoDanger() {
-            show('confirmDialog (danger)', await confirmDialog({
+            show("confirmDialog (color: 'error')", await confirmDialog({
                 title: 'Izbrisati temu?', message: 'Tema [Ocean] bit će trajno izbrisana.',
-                confirmText: 'Izbriši', danger: true, icon: 'tabler:trash',
+                confirmText: 'Izbriši', color: 'error', icon: 'tabler:trash',
             }));
         }
 
@@ -40,6 +40,48 @@
             }));
         }
 
+        // every colour: the icon, the [highlights] and the confirm button follow it
+        const dialogColors: DialogColor[] = ['primary', 'secondary', 'confirm', 'warning', 'error', 'neutral'];
+        async function demoColor(color: DialogColor) {
+            show(`confirmDialog (${color})`, await confirmDialog({
+                title: 'Primijeniti temu?', message: `Dijalog u boji [${color}].`, color, confirmText: 'Primijeni',
+            }));
+        }
+
+        async function demoBackdrop() {
+            show('confirmDialog (closeOnBackdrop: false)', await confirmDialog({
+                title: 'Odbaciti izmjene?', message: 'Klik izvan dijaloga ga [ne zatvara]; odgovorite gumbom ili Escapeom.',
+                color: 'warning', confirmText: 'Odbaci', closeOnBackdrop: false,
+            }));
+        }
+
+        const notifyFollowers = ref(false);
+        async function demoChecks() {
+            const published = await confirmDialog({
+                title: 'Objaviti temu?', message: 'Tema [Ocean] bit će javno vidljiva.', color: 'confirm', confirmText: 'Objavi',
+                checks: [
+                    { label: 'Pročitao sam pravila objave', required: true },
+                    { label: 'Obavijesti pratitelje', description: 'Pošalji obavijest svima koji te prate', model: notifyFollowers },
+                ],
+            });
+            show('confirmDialog (checks)', { published, notifyFollowers: notifyFollowers.value });
+        }
+
+        const rememberedIds = ref<string[]>([]);
+        const refreshRemembered = () => rememberedIds.value = rememberedDialogs();
+        onMounted(refreshRemembered);
+        async function demoRemember() {
+            show('confirmDialog (remember)', await confirmDialog({
+                title: 'Zatvoriti uređivač?', message: 'Otvorene datoteke ostaju spremljene.', remember: 'docs-demo-close-editor',
+            }));
+            refreshRemembered();
+        }
+        function demoForget() {
+            forgetDialog('docs-demo-close-editor');
+            refreshRemembered();
+            show('forgetDialog', 'docs-demo-close-editor');
+        }
+
         async function demoQueue() {
             const first = confirmDialog({ title: 'Prvi upit', message: 'Drugi čeka dok ne odgovorite na [ovaj].' });
             const second = promptDialog({ title: 'Drugi upit', label: 'Bilo što', placeholder: 'Upišite tekst' });
@@ -50,15 +92,22 @@
         const playKind = ref<'confirm' | 'prompt' | 'choice'>('confirm');
         const playTitle = ref('Jeste li sigurni?');
         const playMessage = ref('Ova akcija se [ne može] poništiti.');
-        const playDanger = ref(false);
         const playConfirm = ref('Potvrdi');
         const playCancel = ref('Odustani');
+        const playColor = ref<DialogColor>('primary');
+        const playBackdrop = ref(true);
+        const playRequired = ref(false);
+        const playRemember = ref(false);
         async function playOpen() {
-            const options = { title: playTitle.value, message: playMessage.value, danger: playDanger.value,
-                confirmText: playConfirm.value || undefined, cancelText: playCancel.value || undefined };
+            const options: ConfirmOptions = { title: playTitle.value, message: playMessage.value,
+                confirmText: playConfirm.value || undefined, cancelText: playCancel.value || undefined,
+                color: playColor.value, closeOnBackdrop: playBackdrop.value,
+                checks: playRequired.value ? [{ label: 'Razumijem posljedice', required: true }] : undefined,
+                remember: playRemember.value ? 'docs-demo-playground' : undefined };
             if (playKind.value === 'prompt') show('promptDialog', await promptDialog({ ...options, label: 'Vrijednost' }));
             else if (playKind.value === 'choice') show('choiceDialog', await choiceDialog({ ...options, choices: [{ value: 'a', label: 'Prvi' }, { value: 'b', label: 'Drugi' }] }));
             else show('confirmDialog', await confirmDialog(options));
+            refreshRemembered();
         }
 
     // #endregion
@@ -67,7 +116,7 @@
 
         const documentedFunctions = [
             { method: 'confirmDialog', description: 'Yes / no question. Resolves true when confirmed, false when cancelled (button, Escape or backdrop).', parameters: [
-                { name: 'options', type: 'ConfirmOptions', description: 'title, message, confirmText, cancelText, danger, icon.', required: true, default: '' },
+                { name: 'options', type: 'ConfirmOptions', description: 'title, message, confirmText, cancelText, color, icon, closeOnBackdrop, checks, remember.', required: true, default: '' },
             ], returns: 'Promise<boolean>' },
             { method: 'promptDialog', description: 'Asks for a text. Resolves the value when confirmed, null when cancelled.', parameters: [
                 { name: 'options', type: 'PromptOptions', description: 'ConfirmOptions plus the input options below.', required: true, default: '' },
@@ -75,9 +124,14 @@
             { method: 'choiceDialog', description: 'One of several answers: select one, then confirm. Resolves the selected value, null when cancelled (Odustani, Escape or backdrop).', parameters: [
                 { name: 'options', type: 'ChoiceOptions<T>', description: 'ConfirmOptions plus choices and defaultValue.', required: true, default: '' },
             ], returns: 'Promise<T | null>' },
+            { method: 'forgetDialog', description: 'Forgets answers saved with "Ne pitaj ponovno", so those dialogs show again.', parameters: [
+                { name: 'id', type: 'string', description: 'The remember id to forget; leave out to forget all.', required: false, default: 'undefined' },
+            ], returns: 'void' },
+            { method: 'rememberedDialogs', description: 'The remember ids that have a saved answer (e.g. to list them in the settings).', parameters: [], returns: 'string[]' },
             { method: 'answerPrompt', description: 'Answers the open dialog (used by AppPromptDialog; rarely needed elsewhere).', parameters: [
                 { name: 'confirmed', type: 'boolean', description: 'Confirmed or cancelled.', required: true, default: '' },
                 { name: 'value', type: 'string', description: 'Input value of a prompt, or the chosen value of a choice.', required: false, default: "''" },
+                { name: 'extras', type: 'PromptAnswerExtras', description: '{ checks?: boolean[], remember?: boolean }: the checkbox states. Models are written and the answer is remembered only when confirmed.', required: false, default: '{}' },
             ], returns: 'void' },
         ];
 
@@ -86,8 +140,12 @@
             { property: 'message', description: 'Explanation under the title; [text] is highlighted. Rendered as text, never HTML.', type: 'string', default: "''", required: false },
             { property: 'confirmText', description: 'Confirm button. Prefer the action verb (Izbriši, Spremi).', type: 'string', default: "'Potvrdi'", required: false },
             { property: 'cancelText', description: 'Cancel button.', type: 'string', default: "'Odustani'", required: false },
-            { property: 'danger', description: 'Destructive action: error colours, warning icon, alertdialog role and focus on cancel.', type: 'boolean', default: false, required: false },
-            { property: 'icon', description: 'Tabler icon in the header.', type: 'string', default: 'tabler:help-circle / tabler:pencil / tabler:alert-triangle', required: false },
+            { property: 'color', description: 'Colour of the icon, the [highlights] and the confirm button. error is destructive: alertdialog role and focus on cancel.', type: "'primary' | 'secondary' | 'confirm' | 'warning' | 'error' | 'neutral'", default: "'primary'", required: false },
+            { property: 'icon', description: 'Tabler icon in the header.', type: 'string', default: 'tabler:help-circle / tabler:pencil / tabler:alert-triangle (error, warning) / tabler:circle-check (confirm)', required: false },
+            { property: 'closeOnBackdrop', description: 'A click outside cancels. false: the dialog only shakes, the user answers with a button or Escape.', type: 'boolean', default: true, required: false },
+            { property: 'checks', description: 'Extra checkboxes above the buttons (see Checkbox Options).', type: 'DialogCheck[]', default: 'undefined', required: false },
+            { property: 'remember', description: 'An id: adds "Ne pitaj ponovno". When it is checked and the dialog confirmed, the answer is saved (localStorage) and later calls with this id resolve it at once without showing. Cancelling saves nothing.', type: 'string', default: 'undefined', required: false },
+            { property: 'rememberText', description: 'Label of the "Ne pitaj ponovno" checkbox.', type: 'string', default: "'Ne pitaj ponovno' / \"Don't ask again\"", required: false },
         ];
 
         const documentedPromptOptions = [
@@ -104,6 +162,14 @@
             { property: 'defaultValue', description: 'Preselects a choice (focused, Potvrdi works right away). Without it nothing is selected and Potvrdi stays disabled until the user picks one.', type: 'T', default: 'undefined', required: false },
         ];
 
+        const documentedCheckOptions = [
+            { property: 'label', description: 'Checkbox label.', type: 'string', default: '', required: true },
+            { property: 'description', description: 'A short line under the label.', type: 'string', default: 'undefined', required: false },
+            { property: 'value', description: 'Initially checked.', type: 'boolean', default: false, required: false },
+            { property: 'required', description: 'Potvrdi stays disabled until it is checked (e.g. "I understand this can not be undone").', type: 'boolean', default: false, required: false },
+            { property: 'model', description: 'Receives the final state when the dialog is confirmed; unchanged when it is cancelled.', type: 'Ref<boolean>', default: 'undefined', required: false },
+        ];
+
     // #endregion
 
     const pageSections = [
@@ -112,6 +178,10 @@
         { id: 'danger', title: 'Destructive Actions' },
         { id: 'prompt', title: 'Prompt' },
         { id: 'choice', title: 'Choice' },
+        { id: 'colors', title: 'Colours' },
+        { id: 'backdrop', title: 'Click Outside' },
+        { id: 'checks', title: 'Checkboxes' },
+        { id: 'remember', title: "Don't Ask Again" },
         { id: 'queue', title: 'Queue' },
         { id: 'accessibility', title: 'Accessibility' },
         { id: 'live-example', title: 'Live Example' },
@@ -119,6 +189,7 @@
         { id: 'confirm-options', title: 'Confirm Options' },
         { id: 'prompt-options', title: 'Prompt Options' },
         { id: 'choice-options', title: 'Choice Options' },
+        { id: 'check-options', title: 'Checkbox Options' },
     ];
 
     const code = {
@@ -129,7 +200,7 @@
     title: 'Izbrisati temu?',
     message: \`Tema [\${theme.name}] bit će trajno izbrisana.\`,
     confirmText: 'Izbriši',
-    danger: true,
+    color: 'error',   // destructive: alertdialog, focus starts on Odustani
     icon: 'tabler:trash',
 });
 if (confirmed) themeStore.deleteTheme();`,
@@ -158,6 +229,31 @@ if (name !== null) renameTheme(name.trim());   // null = cancelled`,
     confirmText: 'Izvezi',
 });
 if (format) exportTheme(format);   // 'json' | 'css' | 'scss'; null = cancelled`,
+        colors: `await confirmDialog({ title: 'Primijeniti temu?', color: 'confirm', confirmText: 'Primijeni' });
+// 'primary' (default) | 'secondary' | 'confirm' | 'warning' | 'error' | 'neutral'`,
+        backdrop: `await confirmDialog({
+    title: 'Odbaciti izmjene?',
+    color: 'warning',
+    confirmText: 'Odbaci',
+    closeOnBackdrop: false,   // a click outside only shakes the dialog; Escape still cancels
+});`,
+        checks: `const notify = ref(false);
+const published = await confirmDialog({
+    title: 'Objaviti temu?',
+    color: 'confirm',
+    checks: [
+        { label: 'Pročitao sam pravila objave', required: true },        // Potvrdi waits for it
+        { label: 'Obavijesti pratitelje', model: notify },               // written when confirmed
+    ],
+});
+if (published) publishTheme({ notify: notify.value });`,
+        remember: `// "Ne pitaj ponovno" under the id; once confirmed with it checked, later calls resolve true at once
+if (await confirmDialog({ title: 'Zatvoriti uređivač?', remember: 'close-editor' })) closeEditor();
+
+// choice and prompt remember the chosen value / text
+const format = await choiceDialog({ title: 'Izvoz teme', choices, remember: 'export-format' });
+
+forgetDialog('close-editor');   // ask again (forgetDialog() forgets all)`,
         queue: `// called back to back: the second dialog opens after the first is answered
 const [saved, note] = await Promise.all([
     confirmDialog({ title: 'Prvi upit' }),
@@ -190,11 +286,11 @@ const [saved, note] = await Promise.all([
 
             <DocsArticleSection id="danger" title="Destructive Actions">
                 <template #description>
-                    <b>danger</b> marks an action that can not be undone: error colours, a warning icon and the
+                    <b>color: 'error'</b> marks an action that can not be undone: error colours, a warning icon and the
                     <b>alertdialog</b> role. Focus starts on <b>Odustani</b>, so pressing Enter by habit deletes nothing.
                     The settings use it for deleting and resetting a theme.
                 </template>
-                <DocsCodeExample eyebrow="Example" title="danger" description="The confirm used by Izbriši temu." language="typescript">{{ code.danger }}</DocsCodeExample>
+                <DocsCodeExample eyebrow="Example" title="color: 'error'" description="The confirm used by Izbriši temu." language="typescript">{{ code.danger }}</DocsCodeExample>
                 <div class="flex items-center gap-3">
                     <ButtonsButton slim outline color="error" @click="demoDanger">Delete theme</ButtonsButton>
                     <span class="text-xs font-mono opacity-60">{{ result }}</span>
@@ -230,6 +326,64 @@ const [saved, note] = await Promise.all([
                 </div>
             </DocsArticleSection>
 
+            <DocsArticleSection id="colors" title="Colours">
+                <template #description>
+                    <b>color</b> takes any button colour; the header icon, the [highlights] and the confirm button follow it.
+                    The default is <b>primary</b>. <b>error</b> is also destructive (alertdialog, focus on Odustani, see
+                    Destructive Actions). Error and warning get a warning icon, confirm a check icon.
+                </template>
+                <DocsCodeExample eyebrow="Example" title="color" description="One dialog per colour." language="typescript">{{ code.colors }}</DocsCodeExample>
+                <div class="flex flex-wrap items-center gap-2">
+                    <ButtonsButton v-for="dialogColor in dialogColors" :key="dialogColor" slim outline :color="dialogColor" @click="demoColor(dialogColor)">
+                        {{ dialogColor }}
+                    </ButtonsButton>
+                    <span class="text-xs font-mono opacity-60">{{ result }}</span>
+                </div>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="backdrop" title="Click Outside">
+                <template #description>
+                    A click on the backdrop cancels by default. With <b>closeOnBackdrop: false</b> the dialog only shakes, so
+                    a stray click does not throw away the user's answer; Odustani and Escape still cancel.
+                </template>
+                <DocsCodeExample eyebrow="Example" title="closeOnBackdrop" description="Click outside the dialog." language="typescript">{{ code.backdrop }}</DocsCodeExample>
+                <div class="flex items-center gap-3">
+                    <ButtonsButton slim outline color="warning" @click="demoBackdrop">Discard changes</ButtonsButton>
+                    <span class="text-xs font-mono opacity-60">{{ result }}</span>
+                </div>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="checks" title="Checkboxes">
+                <template #description>
+                    <b>checks</b> adds checkboxes above the buttons. A <b>required</b> one keeps Potvrdi disabled until it is
+                    checked (a confirmation such as "I understand"). A <b>model</b> ref receives the final state when the
+                    dialog is confirmed, so the answer stays a plain boolean / value.
+                </template>
+                <DocsCodeExample eyebrow="Example" title="checks" description="A required confirmation and an optional setting." language="typescript">{{ code.checks }}</DocsCodeExample>
+                <div class="flex items-center gap-3">
+                    <ButtonsButton slim outline color="confirm" @click="demoChecks">Publish theme</ButtonsButton>
+                    <span class="text-xs font-mono opacity-60">{{ result }}</span>
+                </div>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="remember" title="Don't Ask Again">
+                <template #description>
+                    <b>remember</b> takes an id and adds a <b>Ne pitaj ponovno</b> checkbox. When the user checks it and
+                    confirms, the answer is saved in localStorage under that id (true for confirm, the value for choice and
+                    prompt); later calls with the same id resolve it at once without showing the dialog. Cancelling saves
+                    nothing. <b>forgetDialog(id)</b> asks again, <b>rememberedDialogs()</b> lists the saved ids.
+                </template>
+                <DocsCodeExample eyebrow="Example" title="remember" description="Confirm with the box checked, then open it again." language="typescript">{{ code.remember }}</DocsCodeExample>
+                <div class="flex flex-wrap items-center gap-3">
+                    <ButtonsButton slim outline @click="demoRemember">Close editor</ButtonsButton>
+                    <ButtonsButton slim outline color="neutral" :disabled="!rememberedIds.includes('docs-demo-close-editor')" @click="demoForget">
+                        Forget answer
+                    </ButtonsButton>
+                    <span class="text-xs font-mono opacity-60">{{ result }}</span>
+                </div>
+                <p class="text-xs opacity-60">Saved ids: {{ rememberedIds.length ? rememberedIds.join(', ') : 'none' }}</p>
+            </DocsArticleSection>
+
             <DocsArticleSection id="queue" title="Queue">
                 <template #description>
                     Only one dialog is shown at a time. Requests made while one is open wait in a queue and open one after
@@ -245,16 +399,17 @@ const [saved, note] = await Promise.all([
             <DocsArticleSection id="accessibility" title="Accessibility">
                 <template #description>What the dialog does for keyboard and screen-reader users.</template>
                 <ul class="flex flex-col gap-1 text-xs list-disc pl-4">
-                    <li><b>role="dialog"</b> (<b>alertdialog</b> with danger), <b>aria-modal</b>, labelled by the title and described by the message.</li>
-                    <li>Focus moves in (input, the preselected choice or else the dialog itself, Odustani for danger, else Potvrdi), Tab stays inside, and focus returns to the button that opened it.</li>
+                    <li><b>role="dialog"</b> (<b>alertdialog</b> with color error), <b>aria-modal</b>, labelled by the title and described by the message.</li>
+                    <li>Focus moves in (input, the preselected choice or else the dialog itself, Odustani for color error, else Potvrdi), Tab stays inside, and focus returns to the button that opened it.</li>
                     <li>Escape cancels; Enter confirms (not while the input is invalid); choices are a native radio group (arrow keys select). Validation errors are announced (<b>role="alert"</b>).</li>
                     <li>Messages are plain text with [highlights]; the type is shown by colour and icon.</li>
+                    <li>Extra checkboxes are native checkboxes in the tab order; a required one is marked as required.</li>
                 </ul>
             </DocsArticleSection>
 
             <DocsArticleSection id="live-example" title="Live Example">
                 <template #description>Compose a dialog and open it.</template>
-                <div class="grid grid-cols-1 @2xl/article:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4">
                     <DocsPanel icon="tabler:adjustments-horizontal" eyebrow="Playground" title="Controls" body-class="p-4">
                         <div class="grid grid-cols-2 gap-2">
                             <InputsHelpersInputWrapper slim label="Kind" class="col-span-2">
@@ -264,12 +419,22 @@ const [saved, note] = await Promise.all([
                             <InputsTextArea v-model="playMessage" slim name="dialogMessage" label="Message" :height="64" :maxlength="200" class="col-span-2"/>
                             <InputsText v-model="playConfirm" slim name="dialogConfirm" label="Confirm text"/>
                             <InputsText v-model="playCancel" slim name="dialogCancel" label="Cancel text"/>
-                            <InputsCheckBox v-model="playDanger" slim name="dialogDanger" label="Danger"/>
+                            <InputsHelpersInputWrapper slim label="Color" class="col-span-2">
+                                <template #input><ButtonsTabs v-model="playColor" :tabs="dialogColors" slim/></template>
+                            </InputsHelpersInputWrapper>
+                            <InputsCheckBox v-model="playBackdrop" slim name="dialogBackdrop" label="Close on backdrop"/>
+                            <InputsCheckBox v-model="playRequired" slim name="dialogRequired" label="Required check"/>
+                            <InputsCheckBox v-model="playRemember" slim name="dialogRemember" label="Don't ask again"/>
+                            <ButtonsButton slim outline color="neutral" class="col-span-2"
+                                :disabled="!rememberedIds.includes('docs-demo-playground')"
+                                @click="forgetDialog('docs-demo-playground'); refreshRemembered()">
+                                Forget playground answer
+                            </ButtonsButton>
                         </div>
                     </DocsPanel>
 
-                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Result" body-class="flex-center flex-col gap-3 grow" class="col-span-2">
-                        <ButtonsButton slim :color="playDanger ? 'error' : 'primary'" @click="playOpen">Open dialog</ButtonsButton>
+                    <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Result" body-class="flex-center flex-col gap-3 grow">
+                        <ButtonsButton slim :color="playColor" @click="playOpen">Open dialog</ButtonsButton>
                         <span class="text-xs font-mono opacity-60">{{ result }}</span>
                     </DocsPanel>
                 </div>
@@ -293,6 +458,11 @@ const [saved, note] = await Promise.all([
             <DocsArticleSection id="choice-options" title="Choice Options">
                 <template #description>Extra options of choiceDialog (ChoiceOptions); it takes the ConfirmOptions too.</template>
                 <DocsPropsTable :rows="documentedChoiceOptions" title="ChoiceOptions"/>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="check-options" title="Checkbox Options">
+                <template #description>One entry of checks (DialogCheck).</template>
+                <DocsPropsTable :rows="documentedCheckOptions" title="DialogCheck"/>
             </DocsArticleSection>
         </DocsArticle>
 

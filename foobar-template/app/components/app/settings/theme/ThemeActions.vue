@@ -24,7 +24,7 @@
             title: t('settings.theme.deleteConfirm.title'),
             message: t('settings.theme.deleteConfirm.message', { name }),
             confirmText: t('common.delete'),
-            danger: true,
+            color: 'error',
             icon: 'tabler:trash',
         });
         if (confirmed) themeStore.deleteTheme();
@@ -35,7 +35,7 @@
             title: t('settings.theme.resetConfirm.title'),
             message: t('settings.theme.resetConfirm.message', { name: props.selectedTheme.name }),
             confirmText: t('common.reset'),
-            danger: true,
+            color: 'error',
             icon: 'tabler:refresh',
         });
         if (!confirmed) return;

@@ -1,4 +1,4 @@
-<!-- @version 4.0.0 (ContainersBlock, see utils/componentVersions.ts) -->
+<!-- @version 4.0.1 (ContainersBlock, see utils/componentVersions.ts) -->
 
 <script setup lang="ts">
     import { normalizeClass } from 'vue';
@@ -156,7 +156,9 @@
 
         <div class="relative overflow-y-auto overflow-x-hidden"
             :class="[
-                fit ? [vertical ? 'h-fit w-full' : 'w-fit h-full'] : 'wh-full',
+                // fills the block by stretching (row) / growing (column), not h-full: a block limited only by max-h has
+                // no definite height, so h-full would grow with the content and the overflow would be clipped, not scrolled
+                fit ? [vertical ? 'h-fit w-full' : 'w-fit h-full'] : ['w-full min-h-0', collapsable ? 'flex-1' : 'self-stretch'],
 
                 // padding: the collapse button side is smaller (the wrapper adds the button strip there)
                 noPadding ? '' :

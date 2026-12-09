@@ -35,7 +35,7 @@
             title: t('settings.resetConfirm.title'),
             message: t('settings.resetConfirm.message'),
             confirmText: t('common.reset'),
-            danger: true,
+            color: 'error',
         });
         if (ok) themeStore.resetUISettings();
     }

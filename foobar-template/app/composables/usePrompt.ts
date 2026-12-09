@@ -1,23 +1,43 @@
 // Confirm, prompt and choice dialogs (AppPromptDialog in app.vue). Exports are global (auto-imported).
 //
-//     if (await confirmDialog({ title: 'Izbrisati temu?', message: 'Tema [Ocean] bit će trajno izbrisana.', danger: true })) ...
+//     if (await confirmDialog({ title: 'Izbrisati temu?', message: 'Tema [Ocean] bit će trajno izbrisana.', color: 'error' })) ...
 //     const name = await promptDialog({ title: 'Preimenuj temu', defaultValue: theme.name, validate: (v) => !!v.trim() || 'Naziv je obavezan' });
 //     if (name !== null) ...
 //     const format = await choiceDialog({ title: 'Izvoz teme', choices: [{ value: 'json', label: 'JSON', description: 'Za ponovni uvoz' }, { value: 'css', label: 'CSS' }] });
 //     if (format) ...   (select one, then Potvrdi; null when cancelled: Escape, Odustani or a click outside)
+//     await confirmDialog({ title: 'Objaviti temu?', color: 'confirm', closeOnBackdrop: false,
+//         checks: [{ label: 'Pročitao sam pravila', required: true }, { label: 'Obavijesti pratitelje', model: notify }],
+//         remember: 'publish-theme' });   // "Ne pitaj ponovno": the confirmed answer is saved under this id
 //
 // [text] in a message is highlighted; messages are rendered as text, never as HTML.
 // Requests are queued: a second dialog waits until the first one is answered.
 
 // #region TYPES
 
+    // the button colours (ButtonsButton): icon, [highlights] and the confirm button use it
+    export type DialogColor = 'primary' | 'secondary' | 'confirm' | 'warning' | 'error' | 'neutral';
+
+    // an extra checkbox above the buttons
+    export type DialogCheck = {
+        label: string;
+        description?: string;       // a short line under the label
+        value?: boolean;            // initially checked (default false)
+        required?: boolean;         // must be checked before confirming (e.g. "I understand this can not be undone")
+        model?: Ref<boolean>;       // receives the final state when the dialog is confirmed (unchanged when cancelled)
+    };
+
     export type ConfirmOptions = {
         title: string;
         message?: string;           // supports [highlights]
         confirmText?: string;       // default 'Potvrdi'
         cancelText?: string;        // default 'Odustani'
-        danger?: boolean;           // destructive: error colours, warning icon, focus starts on cancel
-        icon?: string;              // Tabler icon in the header (default per kind)
+        color?: DialogColor;        // default 'primary'; 'error' is destructive: warning icon, alertdialog, focus starts on cancel
+        icon?: string;              // Tabler icon in the header (default per kind and colour)
+        closeOnBackdrop?: boolean;  // a click outside cancels (default true); false: the dialog only nudges
+        checks?: DialogCheck[];     // extra checkboxes, in this order
+        remember?: string;          // id: adds "Ne pitaj ponovno"; when it is checked and the dialog confirmed, the answer
+                                    // is saved under this id and later calls resolve it at once without showing (forgetDialog)
+        rememberText?: string;      // label of that checkbox (default 'Ne pitaj ponovno' / "Don't ask again")
     };
 
     export type PromptOptions = ConfirmOptions & {
@@ -39,6 +59,12 @@
     export type ChoiceOptions<T extends string = string> = ConfirmOptions & {
         choices: DialogChoice<T>[];  // one radio option each, in this order; select one, then confirm
         defaultValue?: T;            // optional: preselected (Potvrdi works right away); none by default
+    };
+
+    // extra state of an answered dialog (AppPromptDialog ⇒ answerPrompt)
+    export type PromptAnswerExtras = {
+        checks?: boolean[];         // final state of options.checks, same order
+        remember?: boolean;         // "Ne pitaj ponovno" was checked
     };
 
     export type PromptRequest = {
@@ -65,8 +91,24 @@
         current.value = queue.shift()!;
     }
 
+    // answers saved with "Ne pitaj ponovno", by remember id (created on first use; persisted in localStorage)
+    let rememberedAnswers: Ref<Record<string, boolean | string>> | null = null;
+    const remembered = () => rememberedAnswers ??= useLocalStorage<Record<string, boolean | string>>('dialog-remembered', {});
+
+    // the saved answer for a request, when it is still a valid answer (a removed choice is asked again)
+    function rememberedAnswer(kind: PromptRequest['kind'], options: PromptRequest['options']) {
+        if (!options.remember || !(options.remember in remembered().value)) return undefined;
+        const answer = remembered().value[options.remember]!;
+        if (kind === 'confirm') return answer === true ? true : undefined;
+        if (typeof answer !== 'string') return undefined;
+        if (kind === 'choice' && !options.choices?.some((choice) => choice.value === answer)) return undefined;
+        return answer;
+    }
+
     function enqueue(kind: PromptRequest['kind'], options: PromptRequest['options']) {
         return new Promise<boolean | string | null>((resolve) => {
+            const saved = rememberedAnswer(kind, options);
+            if (saved !== undefined) return resolve(saved);
             queue.push({ id: nextId++, kind, options, resolve });
             showNext();
         });
@@ -94,11 +136,32 @@
         return enqueue('choice', options) as Promise<T | null>;
     }
 
-    // AppPromptDialog: confirmed (with the input value for a prompt, the chosen value for a choice) or cancelled
-    export function answerPrompt(confirmed: boolean, value = '') {
+    // forgets the answers saved with "Ne pitaj ponovno": one id, or all of them
+    export function forgetDialog(id?: string) {
+        if (id === undefined) return void (remembered().value = {});
+        const { [id]: _forgotten, ...rest } = remembered().value;
+        remembered().value = rest;
+    }
+
+    // ids that have a saved answer (e.g. to list them in the settings)
+    export function rememberedDialogs(): string[] {
+        return Object.keys(remembered().value);
+    }
+
+    // AppPromptDialog: confirmed (with the input value for a prompt, the chosen value for a choice) or cancelled;
+    // extras carry the checkboxes: the models are written and the answer is remembered only when confirmed
+    export function answerPrompt(confirmed: boolean, value = '', extras: PromptAnswerExtras = {}) {
         const request = current.value;
         if (!request) return;
         current.value = null;
+        if (confirmed) {
+            request.options.checks?.forEach((check, index) => {
+                if (check.model) check.model.value = extras.checks?.[index] ?? !!check.value;
+            });
+            if (request.options.remember && extras.remember) {
+                remembered().value = { ...remembered().value, [request.options.remember]: request.kind === 'confirm' ? true : value };
+            }
+        }
         request.resolve(request.kind === 'confirm' ? confirmed : (confirmed ? value : null));
         if (queue.length) setTimeout(showNext, GAP_MS);
     }

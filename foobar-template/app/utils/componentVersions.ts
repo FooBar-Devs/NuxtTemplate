@@ -53,7 +53,7 @@ export const componentVersions = {
     TextLine:                  { version: '1.1.0', since: '0.4.0',  file: 'text/Line.vue'                      },
 
     // Containers
-    ContainersBlock:           { version: '4.0.0', since: '0.8.0',  file: 'containers/Block.vue'               },
+    ContainersBlock:           { version: '4.0.1', since: '0.8.0',  file: 'containers/Block.vue'               },
     ContainersCard:            { version: '1.0.0', since: '0.13.0', file: 'containers/Card.vue'                },
     ContainersBGEffect:        { version: '2.1.0', since: '0.4.0',  file: 'containers/BGEffect.vue'            },
     ContainersResizableDiv:    { version: '2.1.0', since: '0.5.0',  file: 'containers/ResizableDiv.vue'        },
@@ -63,7 +63,7 @@ export const componentVersions = {
 
     // App (feedback, theming, app features)
     AppPopups:                 { version: '1.1.0', since: '0.4.0',  file: 'app/popups/Popups.vue'              },
-    AppPromptDialog:           { version: '1.1.0', since: '0.11.0', file: 'app/PromptDialog.vue'               },
+    AppPromptDialog:           { version: '2.0.0', since: '0.11.0', file: 'app/PromptDialog.vue'               },
     AppTooltip:                { version: '1.1.1', since: '0.4.0',  file: 'app/Tooltip.vue'                    },
     AppContextMenu:            { version: '1.0.0', since: '0.13.0', file: 'app/context-menu/ContextMenu.vue'   },
     AppTutorial:               { version: '1.1.0', since: '0.11.0', file: 'app/Tutorial.vue'                   },

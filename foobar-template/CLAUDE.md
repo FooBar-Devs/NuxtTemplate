@@ -176,8 +176,8 @@ const { value: inputValue, errorMessage, handleBlur, handleChange } = useField(n
 - Tooltips use the app tooltip: `v-tip="text"`, or `setTooltip(text)` / `setTooltip()` on mouseenter/mouseleave. Never use the native `title` attribute.
 - Icon-only buttons always get a tooltip and an `aria-label`.
 - Results and errors use popups: `pushPopup(getMessage(...))`. Message constants live in `app/utils/messages/*_msgs.ts`, one file per area, typed with `satisfies Record<string, T_MessageType>`. Dynamic messages are functions.
-- Questions use `confirmDialog` (yes/no), `promptDialog` (a text) or `choiceDialog` (one of several answers). Never use `alert()`, `confirm()` or `prompt()`.
-- Destructive actions that cannot be undone ask for confirmation.
+- Questions use `confirmDialog` (yes/no), `promptDialog` (a text) or `choiceDialog` (one of several answers). Never use `alert()`, `confirm()` or `prompt()`. Options: `color` (any button colour, default `primary`; `'error'` is the destructive variant, there is no `danger` option), `closeOnBackdrop: false` for answers a stray click must not cancel, `checks` (a `required` confirmation or a `model` ref), and `remember: 'id'` for "Don't ask again" (`forgetDialog(id)` clears it).
+- Destructive actions that cannot be undone ask for confirmation (`confirmDialog({ ..., color: 'error' })`).
 - Inside a popup, highlight a value with square brackets: `Tema [Ime] je spremljena`.
 
 ## UI design rules
