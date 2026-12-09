@@ -593,6 +593,35 @@
             "tooBig": "{name} is larger than {max}",
             "tooMany": "At most {max} file | At most {max} files"
         },
+        "listPicker": {
+            "list": "Items",
+            "item": "Item {n}: {label}",
+            "add": "Add item",
+            "addTip": "Add item (Insert)",
+            "remove": "Remove selected item",
+            "removeTip": "Remove the selected item (Delete)",
+            "duplicate": "Duplicate",
+            "moveLeft": "Move left",
+            "moveRight": "Move right",
+            "moveStart": "Move to the start",
+            "moveEnd": "Move to the end",
+            "menu": "Item {n} actions",
+            "announce": {
+                "added": "Item {n} added",
+                "duplicated": "Item {n} duplicated as item {to}",
+                "removed": "Item {n} removed",
+                "moved": "Item moved from position {from} to {to}"
+            },
+            "reason": {
+                "disabled": "The list is disabled",
+                "readonly": "The list is read-only",
+                "noSort": "Reordering is turned off",
+                "first": "Already the first item",
+                "last": "Already the last item",
+                "atMin": "At least {min} item is needed | At least {min} items are needed",
+                "atMax": "At most {max} item | At most {max} items"
+            }
+        },
         "textarea": {
             "atLimit": "The maximum number of characters is reached.",
             "nearLimit": "Close to the maximum number of characters."

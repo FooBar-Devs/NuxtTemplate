@@ -593,6 +593,35 @@
             "tooBig": "{name} je veća od {max}",
             "tooMany": "Najviše {max} datoteka | Najviše {max} datoteke | Najviše {max} datoteka"
         },
+        "listPicker": {
+            "list": "Stavke",
+            "item": "Stavka {n}: {label}",
+            "add": "Dodaj stavku",
+            "addTip": "Dodaj stavku (Insert)",
+            "remove": "Ukloni odabranu stavku",
+            "removeTip": "Ukloni odabranu stavku (Delete)",
+            "duplicate": "Udvostruči",
+            "moveLeft": "Pomakni lijevo",
+            "moveRight": "Pomakni desno",
+            "moveStart": "Pomakni na početak",
+            "moveEnd": "Pomakni na kraj",
+            "menu": "Radnje za stavku {n}",
+            "announce": {
+                "added": "Dodana stavka {n}",
+                "duplicated": "Stavka {n} udvostručena kao stavka {to}",
+                "removed": "Uklonjena stavka {n}",
+                "moved": "Stavka pomaknuta s mjesta {from} na mjesto {to}"
+            },
+            "reason": {
+                "disabled": "Popis je onemogućen",
+                "readonly": "Popis je samo za čitanje",
+                "noSort": "Preslagivanje je isključeno",
+                "first": "Već je prva stavka",
+                "last": "Već je zadnja stavka",
+                "atMin": "Potrebna je barem {min} stavka | Potrebne su barem {min} stavke | Potrebno je barem {min} stavki",
+                "atMax": "Najviše {max} stavka | Najviše {max} stavke | Najviše {max} stavki"
+            }
+        },
         "textarea": {
             "atLimit": "Dosegnut je maksimalan broj znakova.",
             "nearLimit": "Blizu maksimalnog broja znakova."

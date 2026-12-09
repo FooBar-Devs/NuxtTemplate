@@ -14,13 +14,18 @@
     const isRow = computed(() => split.value?.direction === 'row');
 
     // a folded group in a column keeps only its header (tab height + its 1px border, in rem so it follows the text
-    // size); the others share the space by their sizes (scaled: flex grow factors that sum to less than 1, as when a
-    // neighbour is folded, would leave part of the space empty). Both are animatable, so folding slides.
+    // size); the unfolded ones share the space by their sizes. Their grow factors are normalised to sum to exactly 1:
+    // a sum below 1 would leave space empty, and a large sum (sizes × 1000) makes the fold of the last unfolded group
+    // look like a snap, since the free space only starts to change once its grow drops below 1. With a sum of 1 the
+    // grow and basis transitions stay proportional, so folding and unfolding always slide.
     const isCollapsed = (child: PanelsNode) => child.type === 'group' && !!child.collapsed && split.value?.direction === 'column';
     const headerSize = computed(() => ctx.slim.value ? 'calc(1.75rem + 1px)' : 'calc(2.25rem + 1px)');
+    const unfoldedTotal = computed(() => split.value
+        ? split.value.children.reduce((sum, child, index) => isCollapsed(child) ? sum : sum + (split.value!.sizes[index] ?? 1), 0)
+        : 0);
     const childStyle = (child: PanelsNode, index: number) => isCollapsed(child)
         ? { flex: `0 0 ${headerSize.value}` }
-        : { flex: `${(split.value!.sizes[index] ?? 1) * 1000} 1 0px` };
+        : { flex: `${unfoldedTotal.value ? (split.value!.sizes[index] ?? 1) / unfoldedTotal.value : 1} 1 0px` };
 
     // #region RESIZE (sash between child i and i + 1)
 

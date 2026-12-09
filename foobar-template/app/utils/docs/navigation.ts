@@ -124,6 +124,13 @@ export const docsSections: DocsNavSection[] = [
                 component: 'InputsFile',
                 icon: 'tabler:file-upload',
             },
+            {
+                title: 'List Picker',
+                description: 'Numbered chips to select, add, remove and drag-reorder the items of a list (questions, groups, slides).',
+                path: '/components/inputs/listpicker',
+                component: 'InputsListPicker',
+                icon: 'tabler:list-numbers',
+            },
         ],
     },
     {

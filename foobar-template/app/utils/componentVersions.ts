@@ -33,6 +33,7 @@ export const componentVersions = {
     InputsDropdown:            { version: '1.6.0', since: '0.2.0',  file: 'inputs/Dropdown.vue'                },
     InputsColor:               { version: '1.4.0', since: '0.2.0',  file: 'inputs/Color.vue'                   },
     InputsFile:                { version: '1.0.0', since: '0.13.0', file: 'inputs/File.vue'                    },
+    InputsListPicker:          { version: '1.1.0', since: '0.13.0', file: 'inputs/ListPicker.vue'              },
 
     // Input helpers
     InputsHelpersInputWrapper: { version: '2.2.0', since: '0.5.0',  file: 'inputs/helpers/InputWrapper.vue'    },
@@ -56,7 +57,7 @@ export const componentVersions = {
     ContainersCard:            { version: '1.0.0', since: '0.13.0', file: 'containers/Card.vue'                },
     ContainersBGEffect:        { version: '2.1.0', since: '0.4.0',  file: 'containers/BGEffect.vue'            },
     ContainersResizableDiv:    { version: '2.1.0', since: '0.5.0',  file: 'containers/ResizableDiv.vue'        },
-    ContainersPanels:          { version: '1.0.0', since: '0.13.0', file: 'containers/Panels.vue'              },
+    ContainersPanels:          { version: '1.0.1', since: '0.13.0', file: 'containers/Panels.vue'              },
     ContainersImagePreview:    { version: '1.2.0', since: '0.4.0',  file: 'containers/ImagePreview.vue'        },
     ContainersImageLightbox:   { version: '1.1.0', since: '0.9.0',  file: 'containers/ImageLightbox.vue'       },
 

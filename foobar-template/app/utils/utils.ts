@@ -1,3 +1,4 @@
+import { toRaw } from 'vue';
 import CryptoJS from 'crypto-js';
 import { stringify as zipson_stringify, parse as zipson_parse } from 'zipson';
 
@@ -13,6 +14,23 @@ export function isNotEmptyObject(obj: Record<string, any> | null | undefined): b
 
 export function JSONIFY(object: any): any {
     return JSON.parse(JSON.stringify(object));
+}
+
+// Unique id: crypto.randomUUID where available (it only exists on HTTPS / localhost), otherwise a random fallback
+export function uid(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    const random = () => Math.random().toString(36).slice(2, 10);
+    return `${Date.now().toString(36)}-${random()}-${random()}`;
+}
+
+// Deep copy that keeps Dates, Maps, Sets, Files and undefined (structuredClone); reactive proxies are unwrapped first,
+// and values structuredClone cannot copy (functions, DOM nodes) fall back to a JSON copy
+export function cloneDeep<T>(value: T): T {
+    try {
+        return structuredClone(toRaw(value));
+    } catch {
+        return JSON.parse(JSON.stringify(value)) as T;
+    }
 }
 
 export function STRINGIFY(object: any): any {
