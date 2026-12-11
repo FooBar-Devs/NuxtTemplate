@@ -24,9 +24,10 @@
 </script>
 
 <template>
-    <!-- the page is fluid up to 100rem, then centred; padding shrinks on phones; the extra right padding on xl
-         keeps the On This Page panel clear of the quick actions' collapse tab -->
     <div class="flex flex-col w-full max-w-400 min-h-dvh self-start mx-auto p-2 sm:p-4 xl:pr-7 gap-2 sm:gap-4 text-UI-text-dark dark:text-UI-text-light">
+        <!-- (inside the root: a comment before it would make the template a fragment, and the page lose its single root)
+             the page is fluid up to 100rem, then centred; padding shrinks on phones; the extra right padding on xl
+             keeps the On This Page panel clear of the quick actions' collapse tab -->
 
         <DocsShellHeader/>
 

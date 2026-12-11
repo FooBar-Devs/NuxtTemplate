@@ -176,7 +176,7 @@ const { value: inputValue, errorMessage, handleBlur, handleChange } = useField(n
 - Tooltips use the app tooltip: `v-tip="text"`, or `setTooltip(text)` / `setTooltip()` on mouseenter/mouseleave. Never use the native `title` attribute.
 - Icon-only buttons always get a tooltip and an `aria-label`.
 - Results and errors use popups: `pushPopup(getMessage(...))`. Message constants live in `app/utils/messages/*_msgs.ts`, one file per area, typed with `satisfies Record<string, T_MessageType>`. Dynamic messages are functions.
-- Questions use `confirmDialog` (yes/no), `promptDialog` (a text) or `choiceDialog` (one of several answers). Never use `alert()`, `confirm()` or `prompt()`. Options: `color` (any button colour, default `primary`; `'error'` is the destructive variant, there is no `danger` option), `closeOnBackdrop: false` for answers a stray click must not cancel, `checks` (a `required` confirmation or a `model` ref), and `remember: 'id'` for "Don't ask again" (`forgetDialog(id)` clears it).
+- Questions use `confirmDialog` (yes/no), `promptDialog` (a text), `choiceDialog` (one of several answers) or `formDialog` (several fields: text, choice cards or any v-model component, imported from `#components`; `size` widens the panel). Never use `alert()`, `confirm()` or `prompt()`. Options: `color` (any button colour, default `primary`; `'error'` is the destructive variant, there is no `danger` option), `closeOnBackdrop: false` for answers a stray click must not cancel, `checks` (a `required` confirmation or a `model` ref), and `remember: 'id'` for "Don't ask again" (`forgetDialog(id)` clears it).
 - Destructive actions that cannot be undone ask for confirmation (`confirmDialog({ ..., color: 'error' })`).
 - Inside a popup, highlight a value with square brackets: `Tema [Ime] je spremljena`.
 
@@ -330,7 +330,7 @@ Use one filled primary button per view. Other actions are outline buttons.
 
 ### Theming and dark mode
 
-- Themes live in `themeStore`. Each theme has a `light` and a `dark` colour list and optional background images. The active list is written to `<html>` as CSS variables, and the `dark` class enables the `dark:` variant.
+- Themes live in `themeStore`. Each theme has a `light` and a `dark` colour list and optional background images. Both lists are written to `<html>` as CSS variables (the other mode's first, the active one last, as they share the `text-*` and scrollbar names), so a token of the other mode such as `bg-UI-bg-dark` in light mode is the current theme's too. The `dark` class enables the `dark:` variant.
 - Read the mode from `themeStore.isDarkMode`. Toggle it with `themeStore.toggleTheme()`, passing `{ x, y }` in viewport px for the circle reveal. Set it with `themeStore.setDarkMode(dark)`.
 - Teleported elements are outside the app root. Give them the `dark` class from the store when needed.
 - Keep decorative theme images behind content.
@@ -345,6 +345,7 @@ Use one filled primary button per view. Other actions are outline buttons.
 ## Documenting components
 
 - Every reusable component has a page in `app/pages/components/…` and an entry with an icon in `app/utils/docs/navigation.ts`.
+- Every navigation section gets its own page automatically (`/components/section/<slug>`, the slug made from the title by `docsSectionSlug`), so section titles must stay unique.
 - Generate a first version with `python3 scripts/docs_generator.py`, then refine it.
 - Page order:
   1. A header: what the component is for, in one or two sentences.
@@ -353,8 +354,8 @@ Use one filled primary button per view. Other actions are outline buttons.
   4. **Slots**, **Events** and **Methods**, when the component has them.
   5. **Props**: one row per prop, matching the component's comments and defaults.
 - Keep the `pageSections` list (On This Page) in sync with the sections.
-- User-visible changes get a line in `app/utils/versionHistory.ts` (newest release first). Mark developer-only lines with `dev: true`.
-- Every component has its own semver in `app/utils/componentVersions.ts` (major: renamed/moved or a removed/renamed prop, slot or event; minor: new capability; patch: fix). When you change a component, bump it there and in the `<!-- @version x.y.z -->` comment on the first line of its file. Bump once per release (the highest kind of change wins), and name the new number in the version history line. Child components carry `<!-- @version-of Parent -->`, and a change in them bumps the parent. Guide pages (UI and Code Guidelines, Languages, Themes) are versioned the same way in `guideVersions` (files relative to `app/pages`). The nav entry's `component` (or `guide`) field shows the version in the docs. Check with `npm run versions:check`. Full rules: Code Guidelines ⇒ Component Versions.
+- User-visible changes get a line in `app/utils/versionHistory.ts` (newest release first). Mark developer-only lines with `dev: true`. There is one release per day with commits (a new feature or an improvement bumps the minor, a day of fixes only the patch; uncommitted work sits in the newest release, dated today). A release lists that day's commits oldest first as `{ hash, date: 'YYYY-MM-DD', message }` taken from git (`git show -s --format='%h %ad %s' --date=short <hash>`).
+- Every component has its own semver in `app/utils/componentVersions.ts` (major: renamed/moved or a removed/renamed prop, slot or event; minor: new capability; patch: any other change, a fix or a small visual tweak). When you change a component, bump it there and in the `<!-- @version x.y.z -->` comment on the first line of its file. Every change bumps, at least the patch, even a one-class style tweak. Changes made together are one bump (the highest kind wins); a later change bumps again, also within the same app release. Name the new number in the version history line. Child components carry `<!-- @version-of Parent -->`, and a change in them bumps the parent. Guide pages (UI and Code Guidelines, Languages, Themes) are versioned the same way in `guideVersions` (files relative to `app/pages`). The nav entry's `component` (or `guide`) field shows the version in the docs. Check with `npm run versions:check`. Full rules: Code Guidelines ⇒ Component Versions.
 
 ## Formatting
 

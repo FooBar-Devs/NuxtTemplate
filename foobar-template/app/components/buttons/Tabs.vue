@@ -1,4 +1,4 @@
-<!-- @version 1.1.0 (ButtonsTabs, see utils/componentVersions.ts) -->
+<!-- @version 1.4.1 (ButtonsTabs, see utils/componentVersions.ts) -->
 <script lang="ts">
     import type { VNode } from 'vue';
     import { reactive } from 'vue';
@@ -73,6 +73,8 @@
         stretch:    { type: Boolean, default: false, required: false }, // tabs share the full width (or height when vertical)
         fill:       { type: Boolean, default: false, required: false }, // the tab list takes the free space, tabs keep their size (a drag dropped anywhere beside the tabs lands at the end)
         vertical:   { type: Boolean, default: false, required: false }, // tabs stacked vertically
+        wrap:       { type: Boolean, default: false, required: false }, // horizontal: tabs that do not fit wrap onto more rows instead of scrolling
+        evenly:     { type: Boolean, default: false, required: false }, // with wrap: the tabs are spread evenly over the rows they need (6 tabs: 3 + 3 instead of 4 + 2; 7: 4 + 3)
 
         // behaviour
         activation: { type: String as PropType<'auto' | 'manual'>, default: 'auto', required: false }, // arrows select (auto) or only move focus (manual: Enter/Space selects)
@@ -218,6 +220,8 @@
     // ------------------------------------------------------------------ sliding indicator
 
     const listRef = ref<HTMLElement | null>(null);
+    // wrap only applies to a horizontal bar
+    const isWrapping = computed(() => props.wrap && !props.vertical);
     const indicator = ref({ x: 0, y: 0, width: 0, height: 0, ready: false });
     const animate = ref(false); // off for the first placement, so it does not grow in from the corner
 
@@ -237,7 +241,118 @@
     // at most one measurement per frame (resize callbacks fire continuously while tabs animate)
     function scheduleMeasure() {
         if (frame !== null) return;
-        frame = requestAnimationFrame(() => { frame = null; measure(); });
+        frame = requestAnimationFrame(() => { frame = null; measure(); updateOverflow(); });
+    }
+
+    // ------------------------------------------------------------------ overflow hint (not wrapping)
+
+    // more tabs hidden before / after the visible part of a scrolling list: that edge fades out
+    const overflow = ref({ start: false, end: false });
+    const FADE_PX = 32;
+
+    // reads the scroll position of the list (1px tolerance for fractional sizes)
+    function updateOverflow() {
+        const el = listRef.value;
+        if (el && el.clientWidth !== balancedWidth) balanceRows();
+        if (!el || isWrapping.value) return void (overflow.value = { start: false, end: false });
+        const [pos, size, total] = props.vertical
+            ? [el.scrollTop, el.clientHeight, el.scrollHeight]
+            : [el.scrollLeft, el.clientWidth, el.scrollWidth];
+        const next = { start: pos > 1, end: pos + size < total - 1 };
+        if (next.start !== overflow.value.start || next.end !== overflow.value.end) overflow.value = next;
+        const box = { x: el.offsetLeft, y: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight };
+        const cur = listBox.value;
+        if (box.x !== cur.x || box.y !== cur.y || box.width !== cur.width || box.height !== cur.height) listBox.value = box;
+    }
+
+    // ------------------------------------------------------------------ even rows (wrap + evenly)
+
+    // evenly: indexes of the tabs a line break follows (empty: natural wrapping), and the list's row gap, which the
+    // break carries instead (an empty flex line would add a second gap)
+    const breaks = ref<number[]>([]);
+    const rowGap = ref('0px');
+    const measuringRows = ref(false); // stretch and transitions are off while the natural tab widths are measured
+    let balancedWidth = -1; // list width of the last balance, so only a width change balances again
+
+    // row ends when every row takes up to perRow tabs that still fit the width (perRow = tab count: natural wrapping)
+    function fillRows(widths: number[], perRow: number, available: number, gap: number): number[] {
+        const ends: number[] = [];
+        let used = 0, count = 0;
+        widths.forEach((w, i) => {
+            if (count > 0 && (count === perRow || used + gap + w > available + 0.5)) { ends.push(i - 1); used = 0; count = 0; }
+            used += (count > 0 ? gap : 0) + w;
+            count++;
+        });
+        return ends;
+    }
+
+    // keeps the rows the tabs take when they wrap naturally and fills them evenly: ceil(tabs / rows) per row
+    // (10 tabs as 5 + 4 + 1 become 4 + 4 + 2); never more rows than natural wrapping
+    async function balanceRows() {
+        const el = listRef.value;
+        balancedWidth = el?.clientWidth ?? -1;
+        if (!el || !isWrapping.value || !props.evenly || items.value.length < 2) return void (breaks.value = []);
+
+        // natural layout without stretch and transitions, so the tabs are measured at their own, final width
+        breaks.value = [];
+        measuringRows.value = true;
+        await nextTick();
+        const tabs = wrapperEls.slice(0, items.value.length).filter((tab): tab is HTMLElement => !!tab);
+        const rows = new Set(tabs.map((tab) => Math.round(tab.offsetTop))).size;
+        const style = getComputedStyle(el);
+        const available = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const gap = parseFloat(style.columnGap) || 0;
+        const widths = tabs.map((tab) => tab.getBoundingClientRect().width);
+        rowGap.value = style.rowGap === 'normal' ? '0px' : style.rowGap;
+        measuringRows.value = false;
+        if (rows < 2) return;
+
+        // the smallest per-row count that still fits in the natural number of rows
+        for (let perRow = Math.ceil(widths.length / rows); perRow <= widths.length; perRow++) {
+            const ends = fillRows(widths, perRow, available, gap);
+            if (ends.length + 1 > rows) continue;
+            breaks.value = ends;
+            await nextTick();
+            // safety net: rounding made a row overflow, so fall back to natural wrapping
+            if (new Set(tabs.map((tab) => Math.round(tab.offsetTop))).size > rows) breaks.value = [];
+            return;
+        }
+    }
+
+    // fade mask on the edges that have more tabs behind them
+    const overflowStyle = computed(() => {
+        const { start, end } = overflow.value;
+        if (!start && !end) return undefined;
+        const side = props.vertical ? 'to bottom' : 'to right';
+        const mask = `linear-gradient(${side}, ${start ? 'transparent' : 'black'} 0, black ${start ? FADE_PX : 0}px, black calc(100% - ${end ? FADE_PX : 0}px), ${end ? 'transparent' : 'black'} 100%)`;
+        return { maskImage: mask, WebkitMaskImage: mask };
+    });
+
+    // scroll arrows over the list's edges (absolute, so the list keeps its size): one per side that hides more tabs.
+    // Placed from the list's box inside the tab bar (the list scrolls, so they can not live inside it)
+    const listBox = ref({ x: 0, y: 0, width: 0, height: 0 });
+    const arrowStyle = (side: 'start' | 'end') => {
+        const { x, y, width, height } = listBox.value;
+        if (props.vertical) return { left: `${x}px`, width: `${width}px`, top: side === 'start' ? `${y}px` : `${y + height}px`, transform: side === 'end' ? 'translateY(-100%)' : undefined };
+        return { top: `${y}px`, height: `${height}px`, left: side === 'start' ? `${x}px` : `${x + width}px`, transform: side === 'end' ? 'translateX(-100%)' : undefined };
+    };
+
+    // scrolls the list by most of its visible size (step: a small nudge, e.g. while a dragged tab hovers an arrow)
+    function scrollList(direction: -1 | 1, step?: number) {
+        const el = listRef.value;
+        if (!el) return;
+        const amount = step ?? Math.round((props.vertical ? el.clientHeight : el.clientWidth) * 0.8);
+        el.scrollBy({ [props.vertical ? 'top' : 'left']: direction * amount, behavior: step ? 'auto' : 'smooth' });
+    }
+
+    // a vertical wheel scrolls a horizontal list that overflows (no Shift needed); the page scrolls once it is at its end
+    function onWheel(event: WheelEvent) {
+        const el = listRef.value;
+        if (!el || props.vertical || isWrapping.value || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+        const canScroll = event.deltaY < 0 ? overflow.value.start : overflow.value.end;
+        if (!canScroll) return;
+        event.preventDefault();
+        el.scrollLeft += event.deltaY;
     }
 
     // observe the list and every tab: tab sizes animate (e.g. toggling stretch), so the indicator follows each change
@@ -247,6 +362,7 @@
         resizeObserver?.disconnect();
         resizeObserver = new ResizeObserver(scheduleMeasure);
         if (listRef.value) resizeObserver.observe(listRef.value);
+        if (listRef.value?.parentElement) resizeObserver.observe(listRef.value.parentElement);
         for (const el of wrapperEls) if (el) resizeObserver.observe(el);
         scheduleMeasure();
     }
@@ -307,6 +423,7 @@
     watch(activeIndex, () => nextTick(() => { scheduleMeasure(); revealActive(); }));
     watch([() => props.vertical, () => props.slim, () => props.stretch, () => props.variant], () => nextTick(scheduleMeasure));
     watch(signature, () => nextTick(observeTabs));
+    watch([signature, () => props.evenly, () => props.wrap, () => props.vertical, () => props.slim, () => props.variant, () => props.stretch], () => nextTick(balanceRows));
     onMounted(() => nextTick(() => { observeTabs(); revealActive(); }));
     onBeforeUnmount(() => {
         stopListResize?.();
@@ -321,6 +438,11 @@
 
     const indicatorStyle = computed(() => {
         const { x, y, width, height } = indicator.value;
+        // wrapped rows: the line follows the active tab's row too (underline: its bottom edge, panel: its top edge)
+        if ((props.variant === 'underline' || props.variant === 'panel') && isWrapping.value)
+            return props.variant === 'underline'
+                ? { transform: `translate(${x}px, ${y + height - 2}px)`, width: `${width}px` }
+                : { transform: `translate(${x}px, ${y}px)`, width: `${width}px` };
         if (props.variant === 'underline' || props.variant === 'panel')
             return props.vertical
                 ? { transform: `translateY(${y}px)`, height: `${height}px` }
@@ -554,14 +676,15 @@
     <div class="flex min-w-0" :class="vertical ? 'flex-row gap-3' : 'flex-col gap-2'">
 
         <!-- TAB BAR: #before, the tab list, #after -->
-        <div class="flex shrink-0 min-w-0 min-h-0 gap-2" :class="vertical ? 'flex-col' : 'flex-row items-center'">
+        <div class="relative flex shrink-0 min-w-0 min-h-0 gap-2" :class="vertical ? 'flex-col' : 'flex-row items-center'">
         <slot name="before"/>
 
-        <!-- TAB LIST (scrolls when the tabs do not fit) -->
+
+        <!-- TAB LIST (scrolls when the tabs do not fit, with a fade on the edge that hides more tabs; wraps with wrap) -->
         <div ref="listRef" role="tablist" :aria-label="label || undefined" :aria-orientation="vertical ? 'vertical' : 'horizontal'"
             class="relative flex shrink-0 scrollbar-none"
             :class="[
-                vertical ? 'flex-col overflow-y-auto' : 'flex-row overflow-x-auto',
+                vertical ? 'flex-col overflow-y-auto' : isWrapping ? 'flex-row flex-wrap' : 'flex-row overflow-x-auto',
                 variant === 'segmented'
                     ? 'gap-0.5 p-0.5 rounded-lg bg-UI-bg-dark/5 dark:bg-UI-bg-light/5'
                     : variant === 'panel'
@@ -577,7 +700,8 @@
                     ? (slim ? 'min-h-7' : 'min-h-12') + ' ' + (vertical ? (slim ? 'min-w-24' : 'min-w-32') : (slim ? 'min-w-24' : 'min-w-36'))
                     : '',
             ]"
-            @keydown="onKeydown" @transitionend="onTransitionEnd"
+            :style="[overflowStyle, breaks.length ? { rowGap: '0px' } : {}]"
+            @keydown="onKeydown" @transitionend="onTransitionEnd" @scroll.passive="updateOverflow" @wheel="onWheel"
             @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
 
             <!-- drop line while dragging a tab over this bar -->
@@ -595,20 +719,23 @@
                         // panel: an accent line on the active tab's top edge (left edge when vertical), above its background
                         : variant === 'panel'
                             ? ['z-2', vertical ? 'left-0 top-0 w-0.5' : 'top-0 left-0 h-0.5']
-                        // inside the edge: the scrolling list would clip anything outside its padding box
-                        : (vertical ? 'left-0 top-0 w-0.5' : 'bottom-0 left-0 h-0.5'),
+                        // inside the edge: the scrolling list would clip anything outside its padding box;
+                        // wrapped rows place it from the top (translate to the active row's bottom edge)
+                        : (vertical ? 'left-0 top-0 w-0.5' : isWrapping ? 'top-0 left-0 h-0.5' : 'bottom-0 left-0 h-0.5'),
                 ]"
                 :style="indicatorStyle"/>
 
             <!-- TAB (+ close button) -->
-            <div v-for="(tab, i) in items" :key="tab.value" :ref="(el) => { wrapperEls[i] = el as HTMLElement | null; }"
-                data-tab-wrapper class="relative z-1 flex shrink-0 transition-300"
+            <template v-for="(tab, i) in items" :key="tab.value">
+            <div :ref="(el) => { wrapperEls[i] = el as HTMLElement | null; }"
+                data-tab-wrapper class="relative z-1 flex shrink-0"
                 :draggable="isDraggable(tab) ? 'true' : undefined"
                 @dragstart="onDragStart($event, i)" @dragend="onDragEnd" @contextmenu="onContextMenu($event, i)"
                 :class="[
                     { 'opacity-40' : draggingIndex === i },
                     { 'cursor-grab active:cursor-grabbing' : isDraggable(tab) },
-                    { 'grow' : stretch },
+                    { 'grow' : stretch && !measuringRows },
+                    measuringRows ? 'transition-none' : 'transition-300', // evenly measures the final widths
                     stretch && vertical ? 'items-stretch' : 'items-center', // vertical stretch: the button fills the wrapper's height
                     // panel tabs: square, separated by hairlines; the active one takes the panel's background
                     variant === 'panel'
@@ -660,7 +787,28 @@
                     <Icon name="tabler:x"/>
                 </button>
             </div>
+
+            <!-- evenly: line break that ends a row (as tall as the row gap, which the list drops meanwhile) -->
+            <span v-if="breaks.includes(i)" aria-hidden="true" class="basis-full" :style="{ height: rowGap }"/>
+            </template>
         </div>
+
+
+        <!-- SCROLL ARROWS: over the list's edges (absolute), one per side that hides more tabs; keyboard users move
+             with the arrow keys in the list, so they are not in the Tab order -->
+        <template v-if="!isWrapping">
+            <button v-for="side in (['start', 'end'] as const)" v-show="overflow[side]" :key="side" type="button" tabindex="-1"
+                :aria-label="side === 'start' ? $t('ui.tabs.scrollBack') : $t('ui.tabs.scrollForward')"
+                v-tip="side === 'start' ? $t('ui.tabs.scrollBack') : $t('ui.tabs.scrollForward')"
+                class="absolute z-3 flex-center rounded-md cursor-pointer transition-300 outline-none backdrop-blur-sm
+                    bg-UI-bg-light/80 dark:bg-UI-bg-dark/80 opacity-80 hover:opacity-100"
+                :class="vertical ? (slim ? 'h-5' : 'h-6') : (slim ? 'w-5' : 'w-6')"
+                :style="arrowStyle(side)"
+                @click="scrollList(side === 'start' ? -1 : 1)" @dragover="scrollList(side === 'start' ? -1 : 1, 12)">
+                <Icon v-if="side === 'start'" :name="vertical ? 'tabler:chevron-up' : 'tabler:chevron-left'" aria-hidden="true" class="text-base"/>
+                <Icon v-else :name="vertical ? 'tabler:chevron-down' : 'tabler:chevron-right'" aria-hidden="true" class="text-base"/>
+            </button>
+        </template>
 
         <slot name="after"/>
         </div>

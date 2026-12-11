@@ -1,4 +1,4 @@
-<!-- @version 1.2.0 (AppDebugger, see utils/componentVersions.ts) -->
+<!-- @version 1.2.1 (AppDebugger, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Development-only debugger (app.vue mounts it lazily when import.meta.dev): browse and edit every Pinia store,
     // and read the popup history. Toggle: the button at the bottom or Ctrl+Shift+D.

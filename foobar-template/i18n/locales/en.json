@@ -396,7 +396,9 @@
             "improvement": "Improvement"
         },
         "devOnly": "Development builds only",
-        "commits": "Commits: {count}"
+        "commits": "Commits: {count}",
+        "showCommits": "Show commits",
+        "hideCommits": "Hide commits"
     },
     "reportBug": {
         "preview": {
@@ -574,7 +576,9 @@
             "closeRight": "Close to the right",
             "notClosable": "This tab cannot be closed",
             "noOthers": "No other tab can be closed",
-            "noneRight": "No tab to the right can be closed"
+            "noneRight": "No tab to the right can be closed",
+            "scrollBack": "Previous tabs",
+            "scrollForward": "Next tabs"
         },
         "mark": {
             "remove": "Remove"

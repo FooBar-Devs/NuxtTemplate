@@ -1,23 +1,25 @@
 <script lang="ts" setup>
-    withDefaults(defineProps<{
+    const props = withDefaults(defineProps<{
         title: string;
         // shows the title as a component tag (<Title>); turn off for non-component pages such as guidelines
         tag?: boolean;
+        // icon in front of the title; default: the current page's icon from the docs navigation
+        icon?: string;
     }>(), {
         tag: true,
     });
 
     // icon of the current page, taken from the docs navigation
     const route = useRoute();
-    const icon = computed(() => findDocsItem(route.path)?.icon);
+    const icon = computed(() => props.icon ?? findDocsItem(route.path)?.icon);
     // version of the documented component or guide (utils/componentVersions.ts), when the nav item names one
     const version = computed(() => docsItemVersion(findDocsItem(route.path)));
     const versionKind = computed(() => findDocsItem(route.path)?.guide ? 'Guide' : 'Component');
 </script>
 
 <template>
-    <!-- a size container: page grids stack by the article width (@3xl/article:…), not the viewport -->
     <article class="@container/article flex flex-col flex-1 min-w-0 gap-4 text-sm">
+        <!-- a size container: page grids stack by the article width (@3xl/article:…), not the viewport -->
 
         <header id="overview" class="flex flex-col gap-2">
             <div class="flex flex-wrap items-center gap-2">

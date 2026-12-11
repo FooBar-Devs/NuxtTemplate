@@ -1,16 +1,17 @@
-<!-- @version 1.1.0 (AppVersionHistoryDialog, see utils/componentVersions.ts) -->
+<!-- @version 1.2.0 (AppVersionHistoryDialog, see utils/componentVersions.ts) -->
 <script lang="ts">
-    // icon and colour per change type (module-level: built once)
+    // icon and colour per change type (module-level: built once). Accent tokens go light/dark like everywhere else: a
+    // theme writes only the current mode's accents, so the other mode's variable is stale and would not follow the theme
     const CHANGE_STYLE: Record<VersionChange['type'], { icon: string; color: string }> = {
-        new:         { icon: 'tabler:circle-plus',       color: 'text-UI-confirm-dark dark:text-UI-confirm-light' },
-        fix:         { icon: 'tabler:bug',       color: 'text-UI-error-dark dark:text-UI-error-light' },
+        new:         { icon: 'tabler:circle-plus',      color: 'text-UI-confirm-light dark:text-UI-confirm-dark' },
+        fix:         { icon: 'tabler:bug',              color: 'text-UI-error-light dark:text-UI-error-dark' },
         improvement: { icon: 'tabler:circle-arrow-up',  color: 'text-UI-primary-light dark:text-UI-primary-dark' },
     };
 </script>
 
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
-    import { versionHistory, APP_VERSION, changeText, releaseDate } from '~/utils/versionHistory';
+    import { versionHistory, APP_VERSION, changeText, releaseDate, commitDate } from '~/utils/versionHistory';
 
     const { visible, close } = useVersionHistory();
 
@@ -21,6 +22,13 @@
     const entries = computed(() => versionHistory
         .map((entry) => ({ ...entry, changes: entry.changes.filter((change) => !change.dev || import.meta.dev) }))
         .filter((entry) => entry.changes.length));
+
+    // releases whose commit list is open (the commit count opens / closes it)
+    const openCommits = ref<string[]>([]);
+    const commitsOpen = (version: string) => openCommits.value.includes(version);
+    const toggleCommits = (version: string) => openCommits.value = commitsOpen(version)
+        ? openCommits.value.filter((open) => open !== version)
+        : [...openCommits.value, version];
 
     // focus in / back, Escape and the Tab trap (focus starts on the close button)
     useDialog(panelRef, visible, close, { initialFocus: () => closeRef.value?.$el as HTMLElement | undefined });
@@ -56,13 +64,31 @@
                                 <div class="flex items-center gap-2">
                                     <h3 :id="`version-${entry.version}`" class="font-bold text-sm">v{{ entry.version }}</h3>
                                     <TextMark v-if="entry.version === APP_VERSION" color="primary">{{ $t('common.current') }}</TextMark>
-                                    <span v-if="entry.commits?.length" class="ml-auto flex items-center gap-0.5 text-xs opacity-50 tabular-nums cursor-default"
-                                        v-tip="entry.commits.join(', ')">
+                                    <!-- commit count: opens / closes the release's commit list -->
+                                    <button v-if="entry.commits?.length" type="button"
+                                        class="ml-auto flex items-center gap-0.5 px-1 -mx-1 rounded-sm text-xs tabular-nums cursor-pointer opacity-50 transition-300 outline-none
+                                            hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
+                                        :aria-expanded="commitsOpen(entry.version)" :aria-controls="`version-${entry.version}-commits`"
+                                        v-tip="commitsOpen(entry.version) ? $t('versionHistory.hideCommits') : $t('versionHistory.showCommits')"
+                                        @click="toggleCommits(entry.version)">
                                         <Icon name="tabler:git-commit" aria-hidden="true" class="text-sm"/>
                                         {{ $t('versionHistory.commits', { count: entry.commits.length }) }}
-                                    </span>
+                                        <Icon name="tabler:chevron-down" aria-hidden="true" class="text-sm transition-300"
+                                            :class="commitsOpen(entry.version) ? 'rotate-180' : ''"/>
+                                    </button>
                                     <span class="text-xs opacity-50" :class="{ 'ml-auto': !entry.commits?.length }">{{ releaseDate(entry) }}</span>
                                 </div>
+
+                                <!-- COMMITS: each with its day, short hash and subject (oldest first, as in git) -->
+                                <ol v-if="entry.commits?.length && commitsOpen(entry.version)" :id="`version-${entry.version}-commits`"
+                                    class="flex flex-col gap-1 p-2 rounded-lg text-xs bg-UI-bg-dark/5 dark:bg-UI-bg-light/5">
+                                    <li v-for="commit in entry.commits" :key="commit.hash" class="grid grid-cols-[auto_auto_1fr] items-baseline gap-x-2">
+                                        <time :datetime="commit.date" class="opacity-60 tabular-nums whitespace-nowrap">{{ commitDate(commit) }}</time>
+                                        <code class="font-mono opacity-60">{{ commit.hash }}</code>
+                                        <!-- long subjects (squashed commits) stop at two lines; the tooltip has the whole text -->
+                                        <span class="opacity-80 wrap-anywhere line-clamp-2" v-tip="commit.message.length > 90 ? commit.message : ''">{{ commit.message }}</span>
+                                    </li>
+                                </ol>
 
                                 <ul class="flex flex-col gap-1.5">
                                     <li v-for="change in entry.changes" :key="changeText(change)" class="flex items-start gap-2 text-sm"

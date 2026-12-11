@@ -6,6 +6,7 @@
     const required = ref(false);
     const slim = ref(false);
     const inlineAlign = ref(false);
+    const fitHeight = ref(false);
     const disabled = ref(false);
     const readonly = ref(false);
     const label = ref('Enable option');
@@ -199,7 +200,14 @@
             type: 'boolean',
             default: false,
             required: false,
-        }
+        },
+        {
+            property: 'fitHeight',
+            description: 'With a description, the row grows to fit the label and the description, so the checkbox takes its full height. By default the text is pulled out of the row (-my-1), so a checkbox with a description keeps the same row height as one without and the description can overlap what is next to it.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
     ];
 
     const documentedSlots = [
@@ -366,6 +374,7 @@
                             <InputsCheckBox slim v-model="readonly" label="Readonly" name="checkboxReadonly"/>
                             <InputsCheckBox slim v-model="slim" label="Slim" name="checkboxSlim"/>
                             <InputsCheckBox slim v-model="inlineAlign" label="Inline Align" name="checkboxInlineAlign"/>
+                            <InputsCheckBox slim v-model="fitHeight" label="Fit Height" name="checkboxFitHeight"/>
                             <InputsCheckBox slim v-model="toggle" label="Toggle" name="checkboxSwitch"/>
                             <InputsCheckBox slim v-model="indeterminate" label="Indeterminate" name="checkboxIndeterminate"/>
                             <InputsCheckBox v-model="messagesAbsolute" slim label="Messages Absolute" name="errorAbsoluteMessages"/>
@@ -413,6 +422,7 @@
                                 :disabled="disabled"
                                 :readonly="readonly"
                                 :toggle="toggle"
+                                :fit-height="fitHeight"
                                 :indeterminate="indeterminate">
 
                                 <template #before>

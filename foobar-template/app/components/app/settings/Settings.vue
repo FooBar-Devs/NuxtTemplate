@@ -1,4 +1,4 @@
-<!-- @version 1.8.0 (AppSettings, see utils/componentVersions.ts) -->
+<!-- @version 1.8.1 (AppSettings, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const themeStore = useThemeStore();
     const { t } = useI18n();

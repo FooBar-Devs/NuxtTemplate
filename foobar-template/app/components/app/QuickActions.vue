@@ -96,7 +96,7 @@
 </script>
 
 <template>
-    <div class="fixed z-5000 flex flex-row-reverse top-23 right-2 pointer-events-none">
+    <div class="fixed z-5000 flex flex-row-reverse top-23 right-0 pointer-events-none">
         <div class="flex flex-row-reverse gap-2 overflow-hidden pointer-events-none"
             @mouseenter="hovered = true" @mouseleave="hovered = false"
             @focusin="focusedWithin = true" @focusout="focusedWithin = false">

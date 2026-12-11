@@ -405,3 +405,11 @@ export const docsItems = docsSections.flatMap((section) => section.items);
 
 // Finds the nav item for a given route path
 export const findDocsItem = (path: string) => docsItems.find((item) => item.path === path);
+// A section's own page (all its pages as cards): /components/section/<slug>, the slug made from the title
+// ('Input Helpers' ⇒ 'input-helpers'). The overview section has no title and no page.
+export const docsSectionSlug = (section: DocsNavSection) => section.title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const docsSectionPath = (section: DocsNavSection) => section.title ? `/components/section/${docsSectionSlug(section)}` : undefined;
+
+// Finds the section for a slug (section pages) or for a section page's route path
+export const findDocsSection = (slug: string) => docsSections.find((section) => section.title && docsSectionSlug(section) === slug);
+export const findDocsSectionByPath = (path: string) => docsSections.find((section) => docsSectionPath(section) === path);

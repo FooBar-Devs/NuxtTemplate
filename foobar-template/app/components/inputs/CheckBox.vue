@@ -1,4 +1,4 @@
-<!-- @version 1.3.1 (InputsCheckBox, see utils/componentVersions.ts) -->
+<!-- @version 1.4.0 (InputsCheckBox, see utils/componentVersions.ts) -->
 <script setup lang="ts" generic="T extends boolean | CheckBoxGroupValue[] = boolean">
     // T: the v-model type, boolean for a single checkbox or an array in group mode (so a boolean v-model stays boolean)
     import { inputBaseProps } from '~/utils/inputs/props';
@@ -25,6 +25,7 @@
         // look & compact mode
         toggle:        { type: Boolean, default: false, required: false },        // toggle switch look instead of a checkbox
         inlineAlign:   { type: Boolean, default: false, required: false },        // aligns with the inputs next to it in a row
+        fitHeight:     { type: Boolean, default: false, required: false },        // with a description the row grows to the text (not pulled out by -my-1)
     });
 
     // split fallthrough attributes between the root and the <input>
@@ -242,9 +243,10 @@
                 </div>
 
                 <!-- text block: as tall as its text, at least the row height, so a wrapping label makes the row taller.
-                     With a description it stays 8px taller than the row and pulled out by -my-1 (the row keeps its height) -->
+                    With a description it stays 8px taller than the row and pulled out by -my-1 (the row keeps its height);
+                    with fitHeight it is not pulled out, so the row (and the component) grows to the label + description -->
                 <div class="flex items-center"
-                    :class="[slim ? 'gap-1' : 'gap-2', isNonEmptyString(description) || $slots.description
+                    :class="[slim ? 'gap-1' : 'gap-2', (isNonEmptyString(description) || $slots.description) && !fitHeight
                         ? ['-my-1', slim ? 'min-h-6' : 'min-h-8']
                         : (slim ? 'min-h-4' : 'min-h-6')]">
 
@@ -256,7 +258,7 @@
                         :description="description" :required="required" :slim="slim"
                         :description-class="
                             isNonEmptyString(description)
-                                ? slim ? 'text-2xs -top-0.25!' : 'text-xs -top-0!'
+                                ? slim ? 'text-2xs leading-3' : 'text-xs leading-3.5'
                                 : slim ? 'mt-0.5' : 'mt-2'
                         "
                         description-mark-class="-top-2!"

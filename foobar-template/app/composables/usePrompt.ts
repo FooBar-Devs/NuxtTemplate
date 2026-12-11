@@ -1,4 +1,4 @@
-// Confirm, prompt and choice dialogs (AppPromptDialog in app.vue). Exports are global (auto-imported).
+// Confirm, prompt, choice and form dialogs (AppPromptDialog in app.vue). Exports are global (auto-imported).
 //
 //     if (await confirmDialog({ title: 'Izbrisati temu?', message: 'Tema [Ocean] bit će trajno izbrisana.', color: 'error' })) ...
 //     const name = await promptDialog({ title: 'Preimenuj temu', defaultValue: theme.name, validate: (v) => !!v.trim() || 'Naziv je obavezan' });
@@ -9,8 +9,16 @@
 //         checks: [{ label: 'Pročitao sam pravila', required: true }, { label: 'Obavijesti pratitelje', model: notify }],
 //         remember: 'publish-theme' });   // "Ne pitaj ponovno": the confirmed answer is saved under this id
 //
+//     const theme = await formDialog<{ name: string; base: string; accent: string }>({ title: 'Nova tema', size: 'md', fields: [
+//         { name: 'name', label: 'Naziv', required: true },
+//         { name: 'base', kind: 'choice', label: 'Polazište', choices: [{ value: 'light', label: 'Svijetla' }, { value: 'dark', label: 'Tamna' }] },
+//         { name: 'accent', kind: 'component', component: InputsColor, label: 'Naglasak' },   // import { InputsColor } from '#components'
+//     ] });   // several fields: { name, base, accent } when confirmed, null when cancelled
+//
 // [text] in a message is highlighted; messages are rendered as text, never as HTML.
 // Requests are queued: a second dialog waits until the first one is answered.
+
+import type { Component } from 'vue';
 
 // #region TYPES
 
@@ -33,6 +41,8 @@
         cancelText?: string;        // default 'Odustani'
         color?: DialogColor;        // default 'primary'; 'error' is destructive: warning icon, alertdialog, focus starts on cancel
         icon?: string;              // Tabler icon in the header (default per kind and colour)
+        confirmIcon?: string;       // Tabler icon in front of the confirm text (none by default)
+        size?: DialogSize;          // panel width (default 'sm'); a form with wide fields (cards) wants 'md' or 'lg'
         closeOnBackdrop?: boolean;  // a click outside cancels (default true); false: the dialog only nudges
         checks?: DialogCheck[];     // extra checkboxes, in this order
         remember?: string;          // id: adds "Ne pitaj ponovno"; when it is checked and the dialog confirmed, the answer
@@ -61,17 +71,49 @@
         defaultValue?: T;            // optional: preselected (Potvrdi works right away); none by default
     };
 
+    // a form field (formDialog). kind 'text' (default): InputsText; 'choice': InputsRadioGroup cards; 'component': any
+    // component with v-model (modelValue + update:modelValue) that also gets name, label, description, required and props
+    export type DialogField = {
+        name: string;               // key in the answer; also the input name
+        kind?: 'text' | 'choice' | 'component';
+        label?: string;
+        description?: string;       // a short line under the label
+        required?: boolean;         // text: not blank; other kinds: something chosen
+        requiredText?: string;      // error of an empty required field (default 'Obavezno polje')
+        defaultValue?: unknown;     // initial value (text: '', others: null)
+        validate?: (value: unknown, values: Record<string, unknown>) => string | true; // also sees the other fields
+        // kind 'text'
+        type?: PromptOptions['type'];
+        placeholder?: string;
+        maxlength?: number;         // default 64
+        // kind 'choice'
+        choices?: DialogChoice[];
+        // kind 'component' (marked raw by formDialog)
+        component?: Component;
+        props?: Record<string, unknown>;
+    };
+
+    export type FormOptions = ConfirmOptions & {
+        fields: DialogField[];      // in this order; focus starts on the first one
+    };
+
+    // panel width of a dialog
+    export type DialogSize = 'sm' | 'md' | 'lg' | 'xl';
+
     // extra state of an answered dialog (AppPromptDialog ⇒ answerPrompt)
     export type PromptAnswerExtras = {
         checks?: boolean[];         // final state of options.checks, same order
         remember?: boolean;         // "Ne pitaj ponovno" was checked
     };
 
+    // what a dialog resolves with: confirm true/false, prompt / choice the text, form the values by field name
+    export type PromptAnswer = boolean | string | Record<string, unknown>;
+
     export type PromptRequest = {
         id: number;
-        kind: 'confirm' | 'prompt' | 'choice';
-        options: PromptOptions & { choices?: DialogChoice[] };
-        resolve: (value: boolean | string | null) => void;
+        kind: 'confirm' | 'prompt' | 'choice' | 'form';
+        options: PromptOptions & { choices?: DialogChoice[]; fields?: DialogField[] };
+        resolve: (value: PromptAnswer | null) => void;
     };
 
 // #endregion
@@ -99,6 +141,7 @@
     function rememberedAnswer(kind: PromptRequest['kind'], options: PromptRequest['options']) {
         if (!options.remember || !(options.remember in remembered().value)) return undefined;
         const answer = remembered().value[options.remember]!;
+        if (kind === 'form') return undefined;
         if (kind === 'confirm') return answer === true ? true : undefined;
         if (typeof answer !== 'string') return undefined;
         if (kind === 'choice' && !options.choices?.some((choice) => choice.value === answer)) return undefined;
@@ -106,7 +149,7 @@
     }
 
     function enqueue(kind: PromptRequest['kind'], options: PromptRequest['options']) {
-        return new Promise<boolean | string | null>((resolve) => {
+        return new Promise<PromptAnswer | null>((resolve) => {
             const saved = rememberedAnswer(kind, options);
             if (saved !== undefined) return resolve(saved);
             queue.push({ id: nextId++, kind, options, resolve });
@@ -136,6 +179,13 @@
         return enqueue('choice', options) as Promise<T | null>;
     }
 
+    // several fields at once (text, choice cards or any v-model component): the values by name, null when cancelled.
+    // remember is not supported (a form is always asked).
+    export function formDialog<T extends Record<string, unknown> = Record<string, unknown>>(options: FormOptions): Promise<T | null> {
+        const fields = options.fields.map((field) => field.component ? { ...field, component: markRaw(field.component) } : field);
+        return enqueue('form', { ...options, fields, remember: undefined }) as Promise<T | null>;
+    }
+
     // forgets the answers saved with "Ne pitaj ponovno": one id, or all of them
     export function forgetDialog(id?: string) {
         if (id === undefined) return void (remembered().value = {});
@@ -148,9 +198,9 @@
         return Object.keys(remembered().value);
     }
 
-    // AppPromptDialog: confirmed (with the input value for a prompt, the chosen value for a choice) or cancelled;
+    // AppPromptDialog: confirmed (with the input value for a prompt, the chosen value for a choice, the values for a form) or cancelled;
     // extras carry the checkboxes: the models are written and the answer is remembered only when confirmed
-    export function answerPrompt(confirmed: boolean, value = '', extras: PromptAnswerExtras = {}) {
+    export function answerPrompt(confirmed: boolean, value: string | Record<string, unknown> = '', extras: PromptAnswerExtras = {}) {
         const request = current.value;
         if (!request) return;
         current.value = null;
@@ -158,7 +208,7 @@
             request.options.checks?.forEach((check, index) => {
                 if (check.model) check.model.value = extras.checks?.[index] ?? !!check.value;
             });
-            if (request.options.remember && extras.remember) {
+            if (request.options.remember && extras.remember && typeof value === 'string') {
                 remembered().value = { ...remembered().value, [request.options.remember]: request.kind === 'confirm' ? true : value };
             }
         }

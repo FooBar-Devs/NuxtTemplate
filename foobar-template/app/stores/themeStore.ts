@@ -27,9 +27,15 @@ export const useThemeStore = defineStore('themeStore', () => {
     // #region MODE (LIGHT / DARK)
         const variant = computed<ThemeVariant>(() => isDarkMode.value ? 'dark' : 'light');
 
-        // writes the active variant's colours, the radius scale and the mode to the document
-        const applyTheme = () =>
-            applyThemeToRoot(selectedTheme.value.colors[variant.value], isDarkMode.value, uiSettings.value.radiusSize);
+        // writes the theme's colours, the radius scale and the mode to the document. Both variants: the other one first,
+        // so its own tokens (bg-dark, primary-dark… in light mode) are this theme's too, not left over from an earlier
+        // theme (classes like bg-UI-bg-dark in light mode use them); the active one last, as it shares the text-* and
+        // scrollbar names
+        const applyTheme = () => {
+            const other: ThemeVariant = variant.value === 'dark' ? 'light' : 'dark';
+            const colors = [...selectedTheme.value.colors[other], ...selectedTheme.value.colors[variant.value]];
+            applyThemeToRoot(colors, isDarkMode.value, uiSettings.value.radiusSize);
+        };
 
         // light / dark switch; with an origin (viewport px, e.g. the toggle's centre) it is revealed by a circle from there.
         // nextTick: Vue's re-render is part of the new snapshot.

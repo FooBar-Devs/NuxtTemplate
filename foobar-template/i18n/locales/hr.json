@@ -396,7 +396,9 @@
             "improvement": "Poboljšanje"
         },
         "devOnly": "Samo u razvojnoj verziji",
-        "commits": "Commitova: {count}"
+        "commits": "Commitova: {count}",
+        "showCommits": "Prikaži commitove",
+        "hideCommits": "Sakrij commitove"
     },
     "reportBug": {
         "preview": {
@@ -574,7 +576,9 @@
             "closeRight": "Zatvori desno",
             "notClosable": "Ova kartica se ne može zatvoriti",
             "noOthers": "Nema drugih kartica koje se mogu zatvoriti",
-            "noneRight": "Desno nema kartica koje se mogu zatvoriti"
+            "noneRight": "Desno nema kartica koje se mogu zatvoriti",
+            "scrollBack": "Prethodne kartice",
+            "scrollForward": "Sljedeće kartice"
         },
         "mark": {
             "remove": "Ukloni"

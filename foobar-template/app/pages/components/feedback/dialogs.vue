@@ -1,4 +1,7 @@
 <script setup lang="ts">
+    // a component used as a value (a formDialog field), so it is imported
+    import { InputsColor } from '#components';
+
     // #region DEMOS
 
         const result = ref('—');
@@ -37,6 +40,23 @@
                     { value: 'scss', label: 'SCSS', description: 'Varijable za Sass projekt', icon: 'tabler:file-code' },
                 ],
                 defaultValue: 'json', confirmText: 'Izvezi',
+            }));
+        }
+
+        async function demoForm() {
+            show('formDialog', await formDialog<{ name: string; base: string; accent: string }>({
+                title: 'Nova tema', message: 'Naziv, polazište i boja naglaska nove teme.', icon: 'tabler:palette',
+                confirmText: 'Napravi', confirmIcon: 'tabler:plus', size: 'md',
+                fields: [
+                    { name: 'name', label: 'Naziv teme', placeholder: 'npr. Ocean', maxlength: 32, required: true,
+                        validate: (value) => !takenNames.includes(String(value).trim()) || 'Tema s tim nazivom već postoji' },
+                    { name: 'base', kind: 'choice', label: 'Polazište', required: true, defaultValue: 'light', choices: [
+                        { value: 'light', label: 'Svijetla', description: 'Svijetla pozadina, tamni tekst', icon: 'tabler:sun' },
+                        { value: 'dark', label: 'Tamna', description: 'Tamna pozadina, svijetli tekst', icon: 'tabler:moon' },
+                    ] },
+                    { name: 'accent', kind: 'component', component: InputsColor, label: 'Naglasak', defaultValue: 'rgb(59, 130, 246)',
+                        props: { slim: true } },
+                ],
             }));
         }
 
@@ -124,13 +144,16 @@
             { method: 'choiceDialog', description: 'One of several answers: select one, then confirm. Resolves the selected value, null when cancelled (Odustani, Escape or backdrop).', parameters: [
                 { name: 'options', type: 'ChoiceOptions<T>', description: 'ConfirmOptions plus choices and defaultValue.', required: true, default: '' },
             ], returns: 'Promise<T | null>' },
+            { method: 'formDialog', description: 'Several fields at once: text inputs, choice cards or any v-model component. Resolves the values by field name when confirmed, null when cancelled. remember is ignored (a form is always asked).', parameters: [
+                { name: 'options', type: 'FormOptions', description: 'ConfirmOptions plus fields (see Form Fields).', required: true, default: '' },
+            ], returns: 'Promise<T | null>' },
             { method: 'forgetDialog', description: 'Forgets answers saved with "Ne pitaj ponovno", so those dialogs show again.', parameters: [
                 { name: 'id', type: 'string', description: 'The remember id to forget; leave out to forget all.', required: false, default: 'undefined' },
             ], returns: 'void' },
             { method: 'rememberedDialogs', description: 'The remember ids that have a saved answer (e.g. to list them in the settings).', parameters: [], returns: 'string[]' },
             { method: 'answerPrompt', description: 'Answers the open dialog (used by AppPromptDialog; rarely needed elsewhere).', parameters: [
                 { name: 'confirmed', type: 'boolean', description: 'Confirmed or cancelled.', required: true, default: '' },
-                { name: 'value', type: 'string', description: 'Input value of a prompt, or the chosen value of a choice.', required: false, default: "''" },
+                { name: 'value', type: 'string | Record<string, unknown>', description: 'Input value of a prompt, the chosen value of a choice, or the values of a form.', required: false, default: "''" },
                 { name: 'extras', type: 'PromptAnswerExtras', description: '{ checks?: boolean[], remember?: boolean }: the checkbox states. Models are written and the answer is remembered only when confirmed.', required: false, default: '{}' },
             ], returns: 'void' },
         ];
@@ -141,7 +164,9 @@
             { property: 'confirmText', description: 'Confirm button. Prefer the action verb (Izbriši, Spremi).', type: 'string', default: "'Potvrdi'", required: false },
             { property: 'cancelText', description: 'Cancel button.', type: 'string', default: "'Odustani'", required: false },
             { property: 'color', description: 'Colour of the icon, the [highlights] and the confirm button. error is destructive: alertdialog role and focus on cancel.', type: "'primary' | 'secondary' | 'confirm' | 'warning' | 'error' | 'neutral'", default: "'primary'", required: false },
-            { property: 'icon', description: 'Tabler icon in the header.', type: 'string', default: 'tabler:help-circle / tabler:pencil / tabler:alert-triangle (error, warning) / tabler:circle-check (confirm)', required: false },
+            { property: 'icon', description: 'Tabler icon in the header.', type: 'string', default: 'tabler:help-circle / tabler:pencil (prompt) / tabler:forms (form) / tabler:alert-triangle (error, warning) / tabler:circle-check (confirm)', required: false },
+            { property: 'confirmIcon', description: 'Tabler icon in front of the confirm text.', type: 'string', default: 'undefined', required: false },
+            { property: 'size', description: 'Panel width: sm (max-w-sm), md (max-w-lg), lg (max-w-3xl), xl (max-w-5xl). A form with cards or a wide component wants md or lg.', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'sm'", required: false },
             { property: 'closeOnBackdrop', description: 'A click outside cancels. false: the dialog only shakes, the user answers with a button or Escape.', type: 'boolean', default: true, required: false },
             { property: 'checks', description: 'Extra checkboxes above the buttons (see Checkbox Options).', type: 'DialogCheck[]', default: 'undefined', required: false },
             { property: 'remember', description: 'An id: adds "Ne pitaj ponovno". When it is checked and the dialog confirmed, the answer is saved (localStorage) and later calls with this id resolve it at once without showing. Cancelling saves nothing.', type: 'string', default: 'undefined', required: false },
@@ -162,6 +187,21 @@
             { property: 'defaultValue', description: 'Preselects a choice (focused, Potvrdi works right away). Without it nothing is selected and Potvrdi stays disabled until the user picks one.', type: 'T', default: 'undefined', required: false },
         ];
 
+        const documentedFieldOptions = [
+            { property: 'name', description: 'Key of the value in the answer; also the input name.', type: 'string', default: '', required: true },
+            { property: 'kind', description: 'text: InputsText; choice: InputsRadioGroup cards; component: any component with v-model (modelValue + update:modelValue).', type: "'text' | 'choice' | 'component'", default: "'text'", required: false },
+            { property: 'label', description: 'Field label.', type: 'string', default: 'undefined', required: false },
+            { property: 'description', description: 'A short line under the label.', type: 'string', default: 'undefined', required: false },
+            { property: 'required', description: 'Text: not blank; other kinds: something chosen. Marks the field and blocks Potvrdi.', type: 'boolean', default: false, required: false },
+            { property: 'requiredText', description: 'Error of an empty required field.', type: 'string', default: "'Obavezno polje'", required: false },
+            { property: 'defaultValue', description: 'Initial value.', type: 'unknown', default: "'' (text) / null", required: false },
+            { property: 'validate', description: 'Returns an error message or true; it also gets the other fields\' values. The message shows once the field changed; until then the first error is the tooltip of the disabled Potvrdi.', type: '(value: unknown, values: Record<string, unknown>) => string | true', default: 'undefined', required: false },
+            { property: 'type / placeholder / maxlength', description: 'Text fields: native input type, placeholder and maximum length.', type: "PromptOptions['type'] / string / number", default: "'text' / undefined / 64", required: false },
+            { property: 'choices', description: 'Choice fields: the options (as in choiceDialog).', type: 'DialogChoice[]', default: '[]', required: false },
+            { property: 'component', description: 'Component fields: the component (import it from #components; formDialog marks it raw). It gets v-model, name, label, description and required.', type: 'Component', default: 'undefined', required: false },
+            { property: 'props', description: 'Component fields: extra props.', type: 'Record<string, unknown>', default: 'undefined', required: false },
+        ];
+
         const documentedCheckOptions = [
             { property: 'label', description: 'Checkbox label.', type: 'string', default: '', required: true },
             { property: 'description', description: 'A short line under the label.', type: 'string', default: 'undefined', required: false },
@@ -178,6 +218,7 @@
         { id: 'danger', title: 'Destructive Actions' },
         { id: 'prompt', title: 'Prompt' },
         { id: 'choice', title: 'Choice' },
+        { id: 'form', title: 'Form' },
         { id: 'colors', title: 'Colours' },
         { id: 'backdrop', title: 'Click Outside' },
         { id: 'checks', title: 'Checkboxes' },
@@ -189,6 +230,7 @@
         { id: 'confirm-options', title: 'Confirm Options' },
         { id: 'prompt-options', title: 'Prompt Options' },
         { id: 'choice-options', title: 'Choice Options' },
+        { id: 'form-fields', title: 'Form Fields' },
         { id: 'check-options', title: 'Checkbox Options' },
     ];
 
@@ -229,6 +271,25 @@ if (name !== null) renameTheme(name.trim());   // null = cancelled`,
     confirmText: 'Izvezi',
 });
 if (format) exportTheme(format);   // 'json' | 'css' | 'scss'; null = cancelled`,
+        form: `import { InputsColor } from '#components';   // a component used as a value
+
+const theme = await formDialog<{ name: string; base: string; accent: string }>({
+    title: 'Nova tema',
+    confirmText: 'Napravi',
+    confirmIcon: 'tabler:plus',
+    size: 'md',   // wider panel for the cards
+    fields: [
+        { name: 'name', label: 'Naziv teme', required: true,
+            validate: (value) => !themeNames.includes(String(value).trim()) || 'Tema s tim nazivom već postoji' },
+        { name: 'base', kind: 'choice', label: 'Polazište', defaultValue: 'light', choices: [
+            { value: 'light', label: 'Svijetla', icon: 'tabler:sun' },
+            { value: 'dark', label: 'Tamna', icon: 'tabler:moon' },
+        ] },
+        // any component with v-model; it also gets name, label, description and required
+        { name: 'accent', kind: 'component', component: InputsColor, label: 'Naglasak', props: { slim: true } },
+    ],
+});
+if (theme) createTheme(theme.name.trim(), theme.base, theme.accent);   // null = cancelled`,
         colors: `await confirmDialog({ title: 'Primijeniti temu?', color: 'confirm', confirmText: 'Primijeni' });
 // 'primary' (default) | 'secondary' | 'confirm' | 'warning' | 'error' | 'neutral'`,
         backdrop: `await confirmDialog({
@@ -266,8 +327,8 @@ const [saved, note] = await Promise.all([
     <div class="flex gap-4">
         <DocsArticle title="Dialogs">
             <template #header>
-                <b>confirmDialog</b>, <b>promptDialog</b> and <b>choiceDialog</b> (usePrompt, auto-imported) ask the user
-                before an action, for a short text, or to pick one of several answers. They return a promise, so the flow reads top to bottom with <b>await</b>.
+                <b>confirmDialog</b>, <b>promptDialog</b>, <b>choiceDialog</b> and <b>formDialog</b> (usePrompt, auto-imported) ask the user
+                before an action, for a short text, to pick one of several answers, or to fill in a few fields. They return a promise, so the flow reads top to bottom with <b>await</b>.
                 <b>AppPromptDialog</b> in app.vue renders them; use them instead of the native <b>confirm()</b> and
                 <b>prompt()</b>.
             </template>
@@ -322,6 +383,22 @@ const [saved, note] = await Promise.all([
                 <DocsCodeExample eyebrow="Example" title="choiceDialog" description="Pick an export format." language="typescript">{{ code.choice }}</DocsCodeExample>
                 <div class="flex items-center gap-3">
                     <ButtonsButton slim outline @click="demoChoice">Export theme</ButtonsButton>
+                    <span class="text-xs font-mono opacity-60">{{ result }}</span>
+                </div>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="form" title="Form">
+                <template #description>
+                    Several fields in one dialog: text inputs, choice cards, or <b>any component with v-model</b> (a colour,
+                    a date, an app-specific picker). Resolves the values by field <b>name</b>, or <b>null</b> when cancelled.
+                    <b>required</b> and <b>validate</b> (which also sees the other fields) block Potvrdi; a field's error
+                    shows once it changed, and the first error is the tooltip of the disabled Potvrdi. <b>size</b> widens
+                    the panel for cards or wide components, <b>confirmIcon</b> puts an icon on the button. Import a
+                    component used as a field from <b>#components</b>.
+                </template>
+                <DocsCodeExample eyebrow="Example" title="formDialog" description="A new theme: a name, a base (cards) and an accent colour (InputsColor). Try Forest as the name." language="typescript">{{ code.form }}</DocsCodeExample>
+                <div class="flex items-center gap-3">
+                    <ButtonsButton slim outline @click="demoForm">New theme</ButtonsButton>
                     <span class="text-xs font-mono opacity-60">{{ result }}</span>
                 </div>
             </DocsArticleSection>
@@ -420,7 +497,7 @@ const [saved, note] = await Promise.all([
                             <InputsText v-model="playConfirm" slim name="dialogConfirm" label="Confirm text"/>
                             <InputsText v-model="playCancel" slim name="dialogCancel" label="Cancel text"/>
                             <InputsHelpersInputWrapper slim label="Color" class="col-span-2">
-                                <template #input><ButtonsTabs v-model="playColor" :tabs="dialogColors" slim/></template>
+                                <template #input><ButtonsTabs v-model="playColor" :tabs="dialogColors" slim wrap/></template>
                             </InputsHelpersInputWrapper>
                             <InputsCheckBox v-model="playBackdrop" slim name="dialogBackdrop" label="Close on backdrop"/>
                             <InputsCheckBox v-model="playRequired" slim name="dialogRequired" label="Required check"/>
@@ -458,6 +535,11 @@ const [saved, note] = await Promise.all([
             <DocsArticleSection id="choice-options" title="Choice Options">
                 <template #description>Extra options of choiceDialog (ChoiceOptions); it takes the ConfirmOptions too.</template>
                 <DocsPropsTable :rows="documentedChoiceOptions" title="ChoiceOptions"/>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="form-fields" title="Form Fields">
+                <template #description>One entry of formDialog's fields (DialogField); formDialog takes the ConfirmOptions too.</template>
+                <DocsPropsTable :rows="documentedFieldOptions" title="DialogField"/>
             </DocsArticleSection>
 
             <DocsArticleSection id="check-options" title="Checkbox Options">

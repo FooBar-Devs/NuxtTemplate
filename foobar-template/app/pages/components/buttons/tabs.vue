@@ -5,6 +5,8 @@
     const slim = ref(false);
     const stretch = ref(false);
     const fill = ref(false);
+    const wrap = ref(false);
+    const evenly = ref(false);
     const vertical = ref(false);
     const disabled = ref(false);
     const withPanels = ref(true);
@@ -87,6 +89,12 @@
     const stretchTab = ref('login');
     const fillTabs = ref(['main.ts', 'App.vue', 'README.md']);
     const fillActive = ref<string | number>('main.ts');
+    // many tabs in a narrow box: scrolling (fade + arrows) vs wrap
+    const monthTabs = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const scrollMonth = ref<string | number>('January');
+    const wrapMonth = ref<string | number>('July');
+    const evenTabs = ['Overview', 'Activity', 'Members', 'Settings', 'Billing', 'Logs', 'Alerts'];
+    const evenTab = ref<string | number>('Overview');
     const disabledTab = ref('free');
     const manualTab = ref('chart');
     const formTab = ref('profile');
@@ -163,6 +171,14 @@
 
 <!-- fill: the list takes the free space, the tabs keep their size -->
 <ButtonsTabs v-model="file" v-model:tabs="files" variant="panel" slim draggable fill/>`,
+        overflow: `<!-- default: the list scrolls; the edge that hides more tabs fades and gets an arrow -->
+<ButtonsTabs v-model="month" :tabs="months" slim/>
+
+<!-- wrap: the tabs that do not fit move to a new row -->
+<ButtonsTabs v-model="month" :tabs="months" slim wrap variant="underline"/>
+
+<!-- wrap + evenly: the rows get (almost) the same number of tabs, 7 tabs on two rows: 4 + 3 -->
+<ButtonsTabs v-model="tab" :tabs="tabs" slim wrap evenly/>`,
         disabled: `<ButtonsTabs v-model="plan" :tabs="[
     { value: 'free', label: 'Free' },
     { value: 'pro', label: 'Pro', disabled: true, tip: 'Coming soon' },
@@ -208,6 +224,8 @@
         { property: 'slim', description: 'Compact size: 28px tall like slim inputs and buttons (otherwise 48px).', type: 'boolean', default: false, required: false },
         { property: 'stretch', description: 'Tabs share the full width (or height when vertical: each tab fills its share, its normal height is the minimum). Turning it on or off animates.', type: 'boolean', default: false, required: false },
         { property: 'vertical', description: 'Tabs stacked vertically, panels beside them.', type: 'boolean', default: false, required: false },
+        { property: 'wrap', description: 'Horizontal bars only: tabs that do not fit wrap onto more rows instead of scrolling sideways; the indicator follows the active tab to its row. Combine with stretch to fill every row.', type: 'boolean', default: false, required: false },
+        { property: 'evenly', description: 'With wrap: keeps the rows the tabs take when wrapping naturally and gives each row the same number of tabs (tabs ÷ rows, rounded up), so the last row is not left almost empty: 6 tabs on two rows become 3 + 3 instead of 4 + 2, 10 tabs as 5 + 4 + 1 become 4 + 4 + 2. Never adds a row; balanced again when the width changes.', type: 'boolean', default: false, required: false },
         { property: 'name', description: 'Id prefix for tabs and panels (aria-controls / aria-labelledby). Generated when empty.', type: 'string', default: "''", required: false },
         { property: 'label', description: 'aria-label of the tab list.', type: 'string', default: "''", required: false },
         { property: 'disabled', description: 'Disables every tab.', type: 'boolean', default: false, required: false },
@@ -250,6 +268,7 @@
         { id: 'sizes', title: 'Sizes' },
         { id: 'icon-only', title: 'Icon-only Tabs' },
         { id: 'full-width', title: 'Full Width & Fill' },
+        { id: 'overflow', title: 'Overflow & Wrap' },
         { id: 'disabled-tabs', title: 'Disabled Tabs' },
         { id: 'closable', title: 'Closable Tabs' },
         { id: 'drag-drop', title: 'Drag & Drop' },
@@ -405,6 +424,33 @@
                 </div>
             </DocsArticleSection>
 
+            <DocsArticleSection id="overflow" title="Overflow & Wrap">
+                <template #description>
+                    When the tabs do not fit, the list scrolls. The edge that hides more tabs fades out and shows an arrow
+                    over it (one per side, only while there is more to see); a click scrolls by most of the visible width,
+                    a dragged tab held over an arrow scrolls too, and the mouse wheel scrolls a horizontal list without
+                    Shift. The selected tab always scrolls into view, so the arrow keys work as usual (the arrows are not
+                    in the Tab order). With <b>wrap</b> the tabs move to new rows instead of scrolling, and the indicator
+                    follows the active tab to its row (horizontal bars only). Add <b>evenly</b> to give every row (almost)
+                    the same number of tabs instead of leaving a short last row.
+                </template>
+                <DocsCodeExample eyebrow="Example" title="Scrolling and wrap" description="Twelve months in a narrow box: scroll with the arrows or the wheel; the second bar wraps, the third wraps evenly.">{{ examplesCode.overflow }}</DocsCodeExample>
+                <div class="flex flex-col gap-4 max-w-sm">
+                    <ButtonsTabs v-model="scrollMonth" :tabs="monthTabs" slim name="docsTabsScroll" label="Months"/>
+                    <ButtonsTabs v-model="wrapMonth" :tabs="monthTabs" slim wrap variant="underline" name="docsTabsWrap" label="Months (wrap)"/>
+                    <div class="grid grid-cols-1 @xl/article:grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-1 min-w-0">
+                            <span class="text-2xs uppercase tracking-ultrawide opacity-60">wrap</span>
+                            <ButtonsTabs v-model="evenTab" :tabs="evenTabs" slim wrap name="docsTabsWrapUneven" label="Sections (wrap)"/>
+                        </div>
+                        <div class="flex flex-col gap-1 min-w-0">
+                            <span class="text-2xs uppercase tracking-ultrawide opacity-60">wrap evenly</span>
+                            <ButtonsTabs v-model="evenTab" :tabs="evenTabs" slim wrap evenly name="docsTabsWrapEvenly" label="Sections (wrap evenly)"/>
+                        </div>
+                    </div>
+                </div>
+            </DocsArticleSection>
+
             <DocsArticleSection id="disabled-tabs" title="Disabled Tabs">
                 <template #description>
                     A tab with <b>disabled: true</b> can not be selected and is skipped by the arrow keys. Use <b>tip</b> to say why.
@@ -522,6 +568,8 @@
                             <InputsCheckBox slim v-model="slim" name="tabsSlim" label="Slim"/>
                             <InputsCheckBox slim v-model="stretch" name="tabsStretch" label="Stretch"/>
                             <InputsCheckBox slim v-model="fill" name="tabsFill" label="Fill"/>
+                            <InputsCheckBox slim v-model="wrap" name="tabsWrap" label="Wrap"/>
+                            <InputsCheckBox slim v-model="evenly" name="tabsEvenly" label="Evenly" :disabled="!wrap"/>
                             <InputsCheckBox slim v-model="vertical" name="tabsVertical" label="Vertical"/>
                             <InputsCheckBox slim v-model="disabled" name="tabsDisabled" label="Disabled"/>
                             <InputsCheckBox slim v-model="disableSecond" name="tabsDisableSecond" label="Disable 'Albums'"/>
@@ -550,7 +598,7 @@
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 flex h-full flex-col gap-3" class="@3xl/article:col-span-3">
                         <ButtonsTabs v-model="active" :name="listName" :label="listLabel" :tabs="playgroundTabs" class="h-full"
-                            :variant="variant" :slim="slim" :stretch="stretch" :fill="fill" :vertical="vertical" :disabled="disabled"
+                            :variant="variant" :slim="slim" :stretch="stretch" :fill="fill" :wrap="wrap" :evenly="evenly" :vertical="vertical" :disabled="disabled"
                             :color="color" :activation="activation" :keep-mounted="keepMounted" :closable="closable"
                             :draggable="draggable" :group="secondBar ? 'docs-playground' : ''"
                             @update:tabs="(tabs) => { tabList = strip(tabs); lastChange = 'tabs changed'; }"

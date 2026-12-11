@@ -16,6 +16,16 @@
             };
         }
 
+        // a section page (/components/section/<slug>)
+        const ownSection = findDocsSectionByPath(route.path);
+        if (ownSection) {
+            return {
+                eyebrow: 'Components / Sections',
+                title: ownSection.title,
+                summary: ownSection.description ?? '',
+            };
+        }
+
         return {
             eyebrow: 'Component Docs',
             title: 'Inputs Documentation',

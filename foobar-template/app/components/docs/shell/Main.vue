@@ -7,9 +7,9 @@
 </script>
 
 <template>
-    <!-- takes the space next to the navigation and may shrink below its content (min-w-0), so wide content
-         scrolls inside its own box instead of widening the page -->
     <main class="flex flex-col flex-1 min-w-0 gap-4 **:[[id]]:scroll-mt-24">
+        <!-- takes the space next to the navigation and may shrink below its content (min-w-0), so wide content
+             scrolls inside its own box instead of widening the page -->
 
         <!-- PAGE TITLE -->
         <div class="flex flex-col gap-2">

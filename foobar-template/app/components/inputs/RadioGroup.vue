@@ -1,8 +1,5 @@
-<!-- @version 1.0.1 (InputsRadioGroup, see utils/componentVersions.ts) -->
+<!-- @version 1.4.0 (InputsRadioGroup, see utils/componentVersions.ts) -->
 <script setup lang="ts">
-    import { inputBaseProps } from '~/utils/inputs/props';
-    import type { RadioOption, RadioValue } from '~/utils/inputs/props';
-
     // One choice out of several: a labelled radio group with vee-validate integration. Built like InputsCheckBox
     // (same base props, sizes, states, label and messages); native radios, so arrow keys and screen readers work as usual.
 
@@ -23,7 +20,15 @@
 
         // look
         inline:     { type: Boolean, default: false, required: false },        // options in a row (wrapping) instead of a column
+        noWrap:     { type: Boolean, default: false, required: false },        // inline: one row that never wraps (the options share the width)
+        grid:       { type: Boolean, default: false, required: false },        // inline: equal-width columns (as many as fit), so an option on a new row is as wide as the ones above
+        gridMin:    { type: Number,  default: 40,    required: false },        // grid: the narrowest column in spacing units (4px each; 40 = 160px)
+        gap:        { type: Number,  default: -1,    required: false },        // space between the options in spacing units (4px each); -1 = default per size and look
         cards:      { type: Boolean, default: false, required: false },        // each option in a bordered card; the selected one is tinted
+        hideRadio:  { type: Boolean, default: false, required: false },        // hides the circle (the native radio stays for the keyboard and screen readers)
+
+        // validation look
+        errorHighlight: { type: String as PropType<RadioErrorHighlight>, default: 'all', required: false }, // on an error: every option red, or only the selected one (all while nothing is selected)
     });
 
     // split fallthrough attributes between the root and the radiogroup
@@ -36,6 +41,15 @@
 
     // given name or a unique fallback
     const name = useFieldName(() => props.name, 'InputsRadioGroup');
+
+    // inline grid: equal columns, as many as fit (noWrap wins: one row)
+    const isGrid = computed(() => props.inline && props.grid && !props.noWrap);
+
+    // custom gap (spacing units, like gap-2 = 2; -1 keeps the default classes) and the grid's columns
+    const groupStyle = computed(() => ({
+        ...(props.gap >= 0 ? { gap: `calc(var(--spacing) * ${props.gap})` } : {}),
+        ...(isGrid.value ? { gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, calc(var(--spacing) * ${props.gridMin})), 1fr))` } : {}),
+    }));
 
     // options as objects
     const items = computed<RadioOption[]>(() => props.options.map((option) =>
@@ -55,6 +69,11 @@
     const isChecked = (option: RadioOption) => inputValue.value !== null && inputValue.value !== undefined
         && STRINGIFY(inputValue.value) === STRINGIFY(option.value);
     const isDisabled = (option: RadioOption) => props.disabled || !!option.disabled;
+    // red on an error: every option, or only the selected one; with nothing selected (e.g. required) all of them,
+    // so the error stays visible on the options
+    const hasSelection = computed(() => items.value.some(isChecked));
+    const isErrorOption = (option: RadioOption) => !!errorMessage.value
+        && (props.errorHighlight === 'all' || !hasSelection.value || isChecked(option));
     // the native value attribute (form data): strings / numbers as they are, other values as JSON
     const nativeValue = (value: RadioValue) => typeof value === 'string' || typeof value === 'number' ? String(value) : STRINGIFY(value);
 
@@ -66,6 +85,10 @@
     const slots = useSlots();
     const hintId = computed(() => isNonEmptyString(props.hint) || !!slots.below ? `${name.value}-hint` : undefined);
     const describedBy = computed(() => [descriptionId.value, hintId.value, errorId.value].filter(Boolean).join(' ') || undefined);
+    // the circle is replaced by the #radio slot, or hidden; the native radio is then visually hidden (sr-only) and
+    // the focus ring moves to the whole option
+    const customRadio = computed(() => !props.hideRadio && !!slots.radio);
+    const ownFocusRing = computed(() => props.cards || props.hideRadio || customRadio.value);
     const hasGroupLabel = computed(() => isNonEmptyString(props.label) || isNonEmptyString(props.description) || !!slots.label || !!slots.description);
 
     // Vue v-model emit definition
@@ -124,15 +147,16 @@
             :aria-invalid="!!errorMessage || undefined"
             :aria-readonly="readonly || undefined"
             :aria-disabled="disabled || undefined"
-            class="flex"
+            :style="groupStyle"
             :class="[
-                // column or wrapping row
-                inline ? 'flex-row flex-wrap' : 'flex-col',
+                // column, a row that wraps (unless noWrap), or equal-width grid columns
+                isGrid ? 'grid' : ['flex', inline ? ['flex-row', noWrap ? 'flex-nowrap' : 'flex-wrap'] : 'flex-col'],
 
-                // spacing per size and look
-                inline
-                    ? (slim ? 'gap-x-4 gap-y-1.5' : 'gap-x-6 gap-y-2')
-                    : cards ? (slim ? 'gap-1.5' : 'gap-2') : (slim ? 'gap-1.5' : 'gap-2.5'),
+                // spacing per size and look, the same between rows as between columns (a gap prop overrides it inline)
+                gap >= 0 ? ''
+                    : cards ? (slim ? 'gap-1.5' : 'gap-2')
+                    : inline ? (slim ? 'gap-4' : 'gap-6')
+                    : (slim ? 'gap-1.5' : 'gap-2.5'),
             ]">
 
             <label v-for="(option, index) in items" :key="optionId(index)" :for="optionId(index)"
@@ -146,58 +170,98 @@
                         : readonly ? 'cursor-default *:cursor-default'
                         : 'cursor-pointer *:cursor-pointer',
 
-                    // card look: bordered, tinted when selected, primary border on hover / keyboard focus
+                    // a hidden / custom radio outside cards: the ring needs a rounded box
+                    { 'rounded-md' : ownFocusRing && !cards },
+
+                    // card look: bordered, tinted when selected (error colours when this option shows the error)
                     cards ? ['rounded-lg border backdrop-blur-sm', slim ? 'px-2.5 py-1.5' : 'px-3 py-2', inline ? 'grow basis-40' : ''] : '',
-                    cards && isChecked(option)
-                        ? 'border-UI-primary-light dark:border-UI-primary-dark bg-UI-primary-light/10 dark:bg-UI-primary-dark/10'
-                        : cards ? 'border-UI-bg-dark/15 dark:border-UI-bg-light/15' : '',
-                    { 'hover:border-UI-primary-light dark:hover:border-UI-primary-dark' : cards && !isDisabled(option) && !readonly },
-                    { 'has-focus-visible:ring-2 has-focus-visible:ring-UI-primary-light dark:has-focus-visible:ring-UI-primary-dark' : cards },
+                    !cards ? ''
+                        : isErrorOption(option)
+                            ? (isChecked(option)
+                                ? 'border-UI-error-light dark:border-UI-error-dark bg-UI-error-light/10 dark:bg-UI-error-dark/10'
+                                : 'border-UI-error-light/60 dark:border-UI-error-dark/60')
+                            : isChecked(option)
+                                ? 'border-UI-primary-light dark:border-UI-primary-dark bg-UI-primary-light/10 dark:bg-UI-primary-dark/10'
+                                : 'border-UI-bg-dark/15 dark:border-UI-bg-light/15',
+
+                    // subtle hover like the input-ring of text inputs: the border keeps its colour and only changes its
+                    // opacity; only when the option can change
+                    !cards || isDisabled(option) || readonly ? ''
+                        : isErrorOption(option)
+                            ? (isChecked(option)
+                                ? 'hover:border-UI-error-light/75 dark:hover:border-UI-error-dark/75'
+                                : 'hover:border-UI-error-light/80 dark:hover:border-UI-error-dark/80')
+                            : isChecked(option)
+                                ? 'hover:border-UI-primary-light/75 dark:hover:border-UI-primary-dark/75'
+                                : 'hover:border-UI-bg-dark/30 dark:hover:border-UI-bg-light/30',
+
+                    // keyboard focus ring on the whole option (cards, a hidden or custom radio); red on a red option
+                    !ownFocusRing ? ''
+                        : isErrorOption(option)
+                            ? 'has-focus-visible:ring-2 has-focus-visible:ring-UI-error-light dark:has-focus-visible:ring-UI-error-dark'
+                            : 'has-focus-visible:ring-2 has-focus-visible:ring-UI-primary-light dark:has-focus-visible:ring-UI-primary-dark',
+         
                 ]">
 
-                <!-- CONTROL; opacity here so the dot fades with it -->
+                <!-- CONTROL; opacity here so the dot fades with it. hideRadio: visually hidden, still focusable -->
                 <div class="relative flex-center shrink-0"
-                    :class="{ 'opacity-25' : isDisabled(option), 'opacity-50' : readonly && !isDisabled(option) }">
+                    :class="[
+                        { 'opacity-25' : isDisabled(option), 'opacity-50' : readonly && !isDisabled(option) },
+                        { 'sr-only' : hideRadio },
+                        hideRadio ? (slim ? '-mr-2' : '-mr-2.5') : '',
+                    ]">
 
                     <input ref="inputs" :id="optionId(index)" :name="name" type="radio"
                         :value="nativeValue(option.value)" :checked="isChecked(option)"
                         :disabled="isDisabled(option)"
                         :aria-describedby="option.description ? `${optionId(index)}-description` : undefined"
                         @change="select(option)" @click="onClick" @keydown="onKeydown" @blur="handleBlur"
-                        class="relative z-3 peer appearance-none rounded-full aspect-square transition-300 outline-none
-                            checked:ring-UI-primary-light dark:checked:ring-UI-primary-dark"
+                        class="relative z-3 peer appearance-none rounded-full aspect-square transition-300 outline-none"
                         :class="[
                             slim ? 'h-4' : 'h-6',
 
-                            // keyboard focus ring (cards show it on the whole card)
-                            { 'focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark' : !cards },
+                            // a #radio slot draws the control: the native radio is only for the keyboard / screen readers
+                            { 'sr-only' : customRadio },
 
-                            // hover ring only when it can change
-                            { 'checked:hover:ring-UI-text-dark dark:checked:hover:ring-UI-text-light' : !isDisabled(option) && !readonly },
+                            // keyboard focus ring (cards and custom radios show it on the whole option)
+                            { 'focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark' : !ownFocusRing },
 
-                            // error vs normal styles
-                            errorMessage
-                                ? 'input-ring-error'
-                                : 'input-ring',
+                            // hover ring only when it can change (a red option keeps its error ring)
+                            { 'checked:hover:ring-UI-text-dark dark:checked:hover:ring-UI-text-light' : !isDisabled(option) && !readonly && !isErrorOption(option) },
+
+                            // error vs normal styles (per option, see errorHighlight)
+                            isErrorOption(option)
+                                ? 'input-ring-error checked:ring-UI-error-light dark:checked:ring-UI-error-dark'
+                                : 'input-ring checked:ring-UI-primary-light dark:checked:ring-UI-primary-dark',
                         ]"/>
 
+                    <!-- CUSTOM CONTROL (#radio) -->
+                    <slot v-if="customRadio" name="radio" :option="option" :checked="isChecked(option)"
+                        :disabled="isDisabled(option)" :error="isErrorOption(option)"/>
+
                     <!-- BACKGROUND FILL -->
-                    <span aria-hidden="true"
+                    <span v-if="!customRadio" aria-hidden="true"
                         class="absolute z-1 rounded-full aspect-square pointer-events-none backdrop-blur-sm transition-300"
-                        :class="[slim ? 'h-4' : 'h-6', errorMessage ? 'input-bg-error' : 'input-bg']"/>
+                        :class="[slim ? 'h-4' : 'h-6', isErrorOption(option) ? 'input-bg-error' : 'input-bg']"/>
 
                     <!-- DOT -->
-                    <span aria-hidden="true"
-                        class="absolute z-4 rounded-full pointer-events-none transition-300 bg-UI-primary-light dark:bg-UI-primary-dark
-                            peer-not-checked:scale-0 peer-not-checked:opacity-0"
-                        :class="slim ? 'size-2' : 'size-3'"/>
+                    <span v-if="!customRadio" aria-hidden="true"
+                        class="absolute z-4 rounded-full pointer-events-none transition-300 peer-not-checked:scale-0 peer-not-checked:opacity-0"
+                        :class="[
+                            slim ? 'size-2' : 'size-3',
+                            isErrorOption(option) ? 'bg-UI-error-light dark:bg-UI-error-dark' : 'bg-UI-primary-light dark:bg-UI-primary-dark',
+                        ]"/>
                 </div>
 
                 <!-- OPTION TEXT (or the #option slot) -->
                 <div class="flex items-center grow min-w-0"
                     :class="[
                         slim ? 'gap-1.5' : 'gap-2',
-                        { 'text-UI-error-light dark:text-UI-error-dark' : errorMessage },
+                        { 'text-UI-error-light dark:text-UI-error-dark' : isErrorOption(option) },
+
+                        // hidden radio outside cards: the text shows the selection
+                        { 'font-semibold text-UI-primary-light dark:text-UI-primary-dark' : hideRadio && !cards && isChecked(option) && !isErrorOption(option) },
+                        { 'font-semibold' : hideRadio && !cards && isChecked(option) && isErrorOption(option) },
                         { 'opacity-25' : isDisabled(option) },
                         { 'opacity-50' : readonly && !isDisabled(option) },
                     ]">
@@ -206,7 +270,7 @@
                         <span class="flex flex-col min-w-0">
                             <span :class="slim ? 'text-xs' : 'text-sm'">{{ option.label }}</span>
                             <span v-if="option.description" :id="`${optionId(index)}-description`" class="opacity-75"
-                                :class="slim ? 'text-2xs' : 'text-xs'">{{ option.description }}</span>
+                                :class="slim ? 'text-2xs leading-3' : 'text-xs leading-3.5'">{{ option.description }}</span>
                         </span>
                     </slot>
                 </div>

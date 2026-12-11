@@ -1,4 +1,4 @@
-<!-- @version 1.1.0 (GuideCode, see utils/componentVersions.ts) -->
+<!-- @version 1.1.1 (GuideCode, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const pageSections = [
         { id: 'stack', title: 'Stack' },
@@ -239,7 +239,7 @@ const pageSections = [
     const versionRules = [
         { part: 'Major', when: 'Existing usages break', example: 'Renamed or moved (new tag name), a prop / slot / event removed or renamed, a changed layout (ContainersBlock 3.0.0: children no longer laid out by the block)' },
         { part: 'Minor', when: 'New capability, old usages still work', example: 'A new prop, slot, variant or behaviour (ButtonsTabs: fill, menu)' },
-        { part: 'Patch', when: 'Bug fix only', example: 'A fix without any API change (AppTooltip 1.1.1: re-placed when its text changes)' },
+        { part: 'Patch', when: 'Any other change: a fix or a small visual tweak', example: 'No API change: a bug fix (AppTooltip 1.1.1: re-placed when its text changes) or a style tweak (InputsRadioGroup 1.0.1: blurred option cards)' },
     ];
 
     const versionRegistryExample = `
@@ -555,9 +555,9 @@ export const guideVersions = {
                 </DocsPanel>
 
                 <ol class="flex flex-col gap-1 text-xs list-decimal pl-4">
-                    <li>When you change a component, raise its number in <b>app/utils/componentVersions.ts</b>. Only the highest part counts: a release with a fix and a new prop is a minor; reset the lower parts (1.3.1 ⇒ 1.4.0 ⇒ 2.0.0).</li>
+                    <li>When you change a component, raise its number in <b>app/utils/componentVersions.ts</b>. Only the highest part counts: a change with a fix and a new prop is a minor; reset the lower parts (1.3.1 ⇒ 1.4.0 ⇒ 2.0.0).</li>
                     <li>Write the same number in the <b>&lt;!-- @version x.y.z --&gt;</b> comment on the first line of the component's file.</li>
-                    <li>Bump once per release: several changes before the next app version are one bump (the highest kind among them).</li>
+                    <li><b>Every change bumps, at least the patch</b>: even a one-class style tweak (a colour, a line height, a blur) raises x.y.<b>Z</b>. Changes made together are one bump (the highest kind among them); a later change bumps again, also within the same app release.</li>
                     <li>A new component starts at <b>1.0.0</b> with <b>since</b> set to the current app version, gets the comment, and its nav entry gets <b>component</b> (guides: <b>guide</b>).</li>
                     <li>Child parts of a component (<b>panels/Group.vue</b>, <b>ContextMenuList.vue</b>) are not versioned on their own; they carry <b>&lt;!-- @version-of Parent --&gt;</b> and a change in them bumps the parent.</li>
                     <li>Mention the change and the new number in <b>app/utils/versionHistory.ts</b> (e.g. "ContainersBlock 3.0.0: …"), especially for a major.</li>

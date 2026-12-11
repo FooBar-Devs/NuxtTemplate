@@ -13,6 +13,8 @@ export type CheckBoxGroupValue = string | number | boolean | Record<string, unkn
 
 // InputsRadioGroup: the value of an option, and an option (a plain string / number is shown as its own label)
 export type RadioValue = string | number | boolean | Record<string, unknown>;
+// which options of an InputsRadioGroup turn red on a validation error
+export type RadioErrorHighlight = 'all' | 'selected';
 export type RadioOption = {
     value: RadioValue;
     label: string;

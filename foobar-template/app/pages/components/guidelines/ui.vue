@@ -1,4 +1,4 @@
-<!-- @version 1.1.0 (GuideUI, see utils/componentVersions.ts) -->
+<!-- @version 1.1.2 (GuideUI, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const pageSections = [
         { id: 'principles', title: 'Principles' },
@@ -545,7 +545,9 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
             <DocsArticleSection id="theming" title="Theming & Dark Mode">
                 <template #description>
                     Themes are stored in <b>themeStore</b>: each theme has a <b>light</b> and a <b>dark</b> color list and
-                    optional background images. The active list is written to <b>&lt;html&gt;</b> as CSS variables, and the
+                    optional background images. Both lists are written to <b>&lt;html&gt;</b> as CSS variables (the other
+                    mode's first, the active one last, as they share the text and scrollbar names), so a token of the
+                    other mode such as <b>bg-UI-bg-dark</b> in light mode follows the theme too. The
                     <b>dark</b> class on body/app root enables the <b>dark:</b> variant
                     (<b>@custom-variant dark (&amp;:where(.dark, .dark *))</b>).
                 </template>

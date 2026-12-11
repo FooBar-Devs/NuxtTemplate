@@ -6,11 +6,18 @@ declare global {
 		dev?: boolean;   // only shown in development builds (default false)
 	};
 
-	// a release: version number, month, changes
+	// one git commit of a release, as git has it
+	type VersionCommit = {
+		hash: string;       // short hash
+		date: string;       // 'YYYY-MM-DD' (author date)
+		message: string;    // the commit subject
+	};
+
+	// a release: version number, day, commits, changes
 	type VersionEntry = {
 		version: string;
-		date: string;       // 'YYYY-MM', formatted for the current language (releaseDate)
-		commits?: string[]; // short git hashes of the release's commits, oldest first
+		date: string;              // 'YYYY-MM-DD' (the day of its last commit; 'YYYY-MM' still works), formatted by releaseDate
+		commits?: VersionCommit[]; // the release's commits, oldest first
 		changes: VersionChange[];
 	};
 }

@@ -13,6 +13,7 @@
         // looks
         const sizeValue = ref<RadioValue | null>('M');
         const formatValue = ref<RadioValue | null>('json');
+        const gridValue = ref<RadioValue | null>('css');
         const formats: RadioOption[] = [
             { value: 'json', label: 'JSON', description: 'The whole theme, to import again', icon: 'tabler:braces' },
             { value: 'css', label: 'CSS', description: 'Colour variables for a stylesheet', icon: 'tabler:file-type-css' },
@@ -21,6 +22,8 @@
 
         // custom option content
         const themeValue = ref<RadioValue | null>('dark');
+        const hiddenValue = ref<RadioValue | null>('light');
+        const customRadioValue = ref<RadioValue | null>('system');
         const themeOptions: RadioOption[] = [
             { value: 'light', label: 'Light', icon: 'tabler:sun' },
             { value: 'dark', label: 'Dark', icon: 'tabler:moon' },
@@ -32,6 +35,18 @@
         const validationSchema = Yup.object({
             deliveryPreview: Yup.string().nullable().required('Choose a delivery option.'),
         });
+        // errorHighlight="selected": only the chosen option turns red
+        const slotValue = ref<RadioValue | null>('evening');
+        const slotOptions: RadioOption[] = [
+            { value: 'morning', label: 'Morning', description: '8:00 - 12:00', icon: 'tabler:sunrise' },
+            { value: 'afternoon', label: 'Afternoon', description: '12:00 - 16:00', icon: 'tabler:sun' },
+            { value: 'evening', label: 'Evening', description: 'Fully booked today', icon: 'tabler:moon' },
+        ];
+        const slotSchema = Yup.object({
+            deliverySlotPreview: Yup.string().nullable().required('Choose a time slot.')
+                .notOneOf(['evening'], 'The evening slot is fully booked.'),
+        });
+
         const onSubmit = () => pushPopup({ type: 'success', message: `Form submitted with [${validationValue.value}]` });
         const onInvalidSubmit = () => pushPopup({ type: 'error', message: 'Form has validation errors.' });
 
@@ -48,6 +63,11 @@
         const readonly = ref(false);
         const slim = ref(false);
         const inline = ref(false);
+        const noWrap = ref(false);
+        const grid = ref(false);
+        const gridMin = ref(40);
+        const gap = ref(-1);
+        const hideRadio = ref(false);
         const cards = ref(false);
         const errorAbsolute = ref(false);
         const hintAbsolute = ref(false);
@@ -86,11 +106,31 @@
     { value: 'scss', label: 'SCSS', description: 'Variables for a Sass project', icon: 'tabler:file-code', disabled: true },
 ]"/>`;
 
+        const gridExample =
+`<!-- inline cards wrap with flex: an option alone on a new row fills it -->
+<InputsRadioGroup v-model="format" name="format" label="Format" :options="formats" inline cards/>
+
+<!-- grid: equal-width columns (at least grid-min × 4px), so the last option keeps the width of the others -->
+<InputsRadioGroup v-model="format" name="format" label="Format" :options="formats" inline cards grid :grid-min="48"/>`;
+
         const slotExample =
 `<InputsRadioGroup v-model="theme" name="theme" label="Mode" :options="themeOptions" inline cards>
     <template #option="{ option, checked }">
         <Icon :name="option.icon" class="text-xl"/>
         <span class="text-sm" :class="{ 'font-bold' : checked }">{{ option.label }}</span>
+    </template>
+</InputsRadioGroup>`;
+
+        const hideRadioExample =
+`<!-- hideRadio: no circle; the tinted card shows the selection -->
+<InputsRadioGroup v-model="mode" name="mode" label="Mode" :options="themeOptions" inline cards hide-radio/>
+
+<!-- #radio: your own control instead of the circle -->
+<InputsRadioGroup v-model="mode" name="mode" label="Mode" :options="themeOptions" inline cards>
+    <template #radio="{ checked, error }">
+        <Icon :name="checked ? 'tabler:circle-check-filled' : 'tabler:circle'" aria-hidden="true" class="text-xl"
+            :class="error ? 'text-UI-error-light dark:text-UI-error-dark'
+                : checked ? 'text-UI-primary-light dark:text-UI-primary-dark' : 'opacity-50'"/>
     </template>
 </InputsRadioGroup>`;
 
@@ -112,6 +152,11 @@
     </Form>
 </template>`;
 
+        const selectedErrorExample =
+`<InputsRadioGroup v-model="slot" name="slot" label="Time slot" cards
+    error-highlight="selected" :options="slots"/>
+<!-- schema: Yup.string().nullable().required().notOneOf(['evening'], 'The evening slot is fully booked.') -->`;
+
     // #endregion
 
     // #region API TABLES
@@ -128,7 +173,13 @@
             { property: 'readonly', description: 'Keeps the options focusable and readable (aria-readonly) but blocks changing the selection, by click or arrow keys.', type: 'boolean', default: false, required: false },
             { property: 'slim', description: 'Compact sizing and spacing.', type: 'boolean', default: false, required: false },
             { property: 'inline', description: 'Options in a wrapping row instead of a column.', type: 'boolean', default: false, required: false },
+            { property: 'noWrap', description: 'With inline: one row that never wraps; the options share the width (cards shrink, long labels wrap inside their option).', type: 'boolean', default: false, required: false },
+            { property: 'grid', description: 'With inline: the options sit in equal-width columns (as many as fit the width), so an option that moves to a new row is as wide as the ones above instead of filling the row. Ignored with noWrap.', type: 'boolean', default: false, required: false },
+            { property: 'gridMin', description: 'With grid: the narrowest column in Tailwind spacing units (4px each; 40 = 160px). Columns grow to share the row.', type: 'number', default: 40, required: false },
+            { property: 'gap', description: 'Space between the options in Tailwind spacing units (4px each, like gap-2 = 2), applied to rows and columns. -1 keeps the default for the size and look.', type: 'number', default: -1, required: false },
+            { property: 'hideRadio', description: 'Hides the circle. The native radio stays (visually hidden), so Tab, the arrow keys and screen readers work as before; the focus ring moves to the whole option. With cards the tinted card shows the selection, otherwise the label turns primary and bold.', type: 'boolean', default: false, required: false },
             { property: 'cards', description: 'Each option in a bordered card; the selected one is tinted with the primary colour.', type: 'boolean', default: false, required: false },
+            { property: 'errorHighlight', description: "On a validation error: 'all' turns every option red; 'selected' only the chosen one (its text, circle, dot and card border). With nothing selected (e.g. required) every option is red, so the error stays visible.", type: "'all' | 'selected'", default: "'all'", required: false },
             { property: 'errorAbsolute', description: 'Error overlays below the group instead of pushing the layout.', type: 'boolean', default: false, required: false },
             { property: 'hintAbsolute', description: 'Hint overlays below the group instead of pushing the layout.', type: 'boolean', default: false, required: false },
             { property: 'messagesAbsolute', description: 'Hint and error both overlay (same as hintAbsolute + errorAbsolute).', type: 'boolean', default: false, required: false },
@@ -138,6 +189,7 @@
 
         const documentedSlots = [
             { name: 'option', description: 'Replaces the content of each option (not the radio itself). Props: option (RadioOption), checked (boolean).' },
+            { name: 'radio', description: 'Replaces the circle of each option with your own control (an icon, a badge…). The native radio stays visually hidden for the keyboard and screen readers, and the focus ring moves to the whole option. Props: option (RadioOption), checked, disabled, error (boolean). Ignored with hideRadio.' },
             { name: 'label', description: 'Custom content rendered after the group label text.' },
             { name: 'description', description: 'Custom content rendered after the group description text.' },
             { name: 'below', description: 'Custom hint content under the options, on the same line as the error message.' },
@@ -206,6 +258,11 @@
                             <InputsCheckBox slim v-model="slim" label="Slim" name="radioSlim"/>
                             <InputsCheckBox slim v-model="inline" label="Inline" name="radioInline"/>
                             <InputsCheckBox slim v-model="cards" label="Cards" name="radioCards"/>
+                            <InputsCheckBox slim v-model="noWrap" label="No Wrap (inline)" name="radioNoWrap"/>
+                            <InputsCheckBox slim v-model="grid" label="Grid (inline)" name="radioGrid"/>
+                            <InputsNumber slim v-model="gridMin" label="Grid Min" name="radioGridMin" :min="10" :max="80" :disabled="!grid"/>
+                            <InputsCheckBox slim v-model="hideRadio" label="Hide Radio" name="radioHideRadio"/>
+                            <InputsNumber slim v-model="gap" label="Gap (-1 = default)" name="radioGap" :min="-1" :max="12"/>
                             <InputsCheckBox slim v-model="messagesAbsolute" label="Messages Absolute" name="radioMessagesAbsolute"/>
                             <InputsCheckBox slim v-model="errorAbsolute" label="Error Absolute" name="radioErrorAbsolute"/>
                             <InputsCheckBox slim v-model="hintAbsolute" label="Hint Absolute" name="radioHintAbsolute"/>
@@ -221,7 +278,7 @@
                         <Form :validation-schema="playSchema" class="flex flex-col gap-4">
                             <InputsRadioGroup v-model="playValue" name="radioPlayground" :options="plans"
                                 :label="label" :description="description" :hint="hint" :required="required"
-                                :disabled="disabled" :readonly="readonly" :slim="slim" :inline="inline" :cards="cards"
+                                :disabled="disabled" :readonly="readonly" :slim="slim" :inline="inline" :no-wrap="noWrap" :grid="grid" :grid-min="gridMin" :gap="gap" :hide-radio="hideRadio" :cards="cards"
                                 :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute"
                                 :error-position="errorPosition"/>
                             <div class="flex gap-2">
@@ -250,13 +307,28 @@
                     <InputsRadioGroup v-model="sizeValue" name="radioSizes" label="Size" :options="['S', 'M', 'L', 'XL']" inline slim/>
                     <InputsRadioGroup v-model="formatValue" name="radioFormats" label="Format" :options="formats" cards/>
                 </div>
+
+                <p class="text-sm">
+                    Inline options wrap like words: an option that moves to a new row alone takes the whole row (cards).
+                    <b>grid</b> lays them out in equal-width columns instead, as many as fit at least <b>grid-min</b>
+                    (spacing units) wide, so every option keeps the same width. Rows and columns have the same gap.
+                </p>
+
+                <DocsCodeExample eyebrow="Example" title="grid" description="The same three cards in a narrow box: flex wrap, then grid.">
+                    {{ gridExample }}
+                </DocsCodeExample>
+
+                <div class="grid grid-cols-1 @3xl/article:grid-cols-2 gap-4 items-start">
+                    <InputsRadioGroup v-model="gridValue" name="radioWrapCards" label="Format (wrap)" :options="formats" inline cards/>
+                    <InputsRadioGroup v-model="gridValue" name="radioGridCards" label="Format (grid)" :options="formats" inline cards grid :grid-min="48"/>
+                </div>
             </DocsArticleSection>
 
             <!-- CUSTOM OPTION -->
             <DocsArticleSection id="custom-option" title="Custom Option">
                 <template #description>
                     The <b>#option</b> slot replaces what is shown next to each radio; it gets the <b>option</b> and whether it
-                    is <b>checked</b>.
+                    is <b>checked</b>. <b>hide-radio</b> and the <b>#radio</b> slot change the radio itself.
                 </template>
 
                 <DocsCodeExample eyebrow="Example" title="#option" description="Icons with a bold selected label.">
@@ -267,6 +339,26 @@
                     <template #option="{ option, checked }">
                         <Icon :name="option.icon ?? 'tabler:circle'" aria-hidden="true" class="text-xl"/>
                         <span class="text-sm" :class="{ 'font-bold' : checked }">{{ option.label }}</span>
+                    </template>
+                </InputsRadioGroup>
+
+                <p class="text-sm">
+                    <b>hide-radio</b> removes the circle, for cards that show the selection on their own. The <b>#radio</b>
+                    slot draws your own control instead (it gets <b>option</b>, <b>checked</b>, <b>disabled</b> and
+                    <b>error</b>). In both cases the native radio stays visually hidden, so the keyboard and screen readers
+                    work as before, and the focus ring moves to the whole option.
+                </p>
+
+                <DocsCodeExample eyebrow="Example" title="hideRadio, #radio" description="Cards without a circle, and a check icon instead of it.">
+                    {{ hideRadioExample }}
+                </DocsCodeExample>
+
+                <InputsRadioGroup v-model="hiddenValue" name="radioHidden" label="Mode (hide-radio)" :options="themeOptions" inline cards hide-radio/>
+                <InputsRadioGroup v-model="customRadioValue" name="radioCustomControl" label="Mode (#radio)" :options="themeOptions" inline cards>
+                    <template #radio="{ checked, error }">
+                        <Icon :name="checked ? 'tabler:circle-check-filled' : 'tabler:circle'" aria-hidden="true" class="text-xl"
+                            :class="error ? 'text-UI-error-light dark:text-UI-error-dark'
+                                : checked ? 'text-UI-primary-light dark:text-UI-primary-dark' : 'opacity-50'"/>
                     </template>
                 </InputsRadioGroup>
             </DocsArticleSection>
@@ -288,6 +380,22 @@
                 <Form :validation-schema="validationSchema" @submit="onSubmit" @invalid-submit="onInvalidSubmit">
                     <InputsRadioGroup v-model="validationValue" name="deliveryPreview" label="Delivery" required
                         :options="['Standard', 'Express', 'Pickup']"/>
+                    <ButtonsButton class="mt-3" slim type="submit">Submit</ButtonsButton>
+                </Form>
+
+                <p class="text-sm">
+                    By default the error turns every option red. When the <b>chosen</b> option is the problem, set
+                    <b>error-highlight="selected"</b>: only that option turns red (text, circle, dot and the card border).
+                    With nothing selected every option is still red, so a required error stays visible.
+                </p>
+
+                <DocsCodeExample eyebrow="Example" title="errorHighlight" description="The evening slot is fully booked: submit to see only it turn red.">
+                    {{ selectedErrorExample }}
+                </DocsCodeExample>
+
+                <Form :validation-schema="slotSchema" @submit="onSubmit" @invalid-submit="onInvalidSubmit">
+                    <InputsRadioGroup v-model="slotValue" name="deliverySlotPreview" label="Time slot" cards
+                        error-highlight="selected" :options="slotOptions"/>
                     <ButtonsButton class="mt-3" slim type="submit">Submit</ButtonsButton>
                 </Form>
             </DocsArticleSection>

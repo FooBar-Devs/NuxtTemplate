@@ -1,30 +1,149 @@
 // Release notes of FooBar UI (this template), newest first. The first entry is the current app version (APP_VERSION).
-// Built from the git history; versions are 0.x until the first stable release. commits: the short hashes of the
-// release's commits, oldest first (every commit belongs to exactly one release; the newest release may also hold
-// uncommitted work).
-// date: 'YYYY-MM' (shown as the month in the current language); text: Croatian is required, other languages are
-// optional and fall back to it (a new line can be added in Croatian only).
+// Built from the git history: one release per day with commits (the newest one also holds the uncommitted work, dated
+// today), versions 0.x until the first stable release. A day with a new feature or an improvement bumps the minor, a
+// day of fixes only the patch. commits: that day's commits, oldest first, each with its short hash, day and subject as
+// git has them (`git show -s --format='%h %ad %s' --date=short <hash>`); every commit belongs to exactly one release.
+// date: 'YYYY-MM-DD', the release day (shown in the current language); text: Croatian is required, other languages
+// are optional and fall back to it (a new line can be added in Croatian only).
 export const versionHistory: VersionEntry[] = [
     {
-        version: '0.13.0',
-        date: '2026-12',
-        commits: ['d53afb2', '180aa90', 'd39519f', 'cd1f0bf', 'f01a39c', '7ec2d86', '8e88fa0', '37a6d31', '189047e', '47a4f40', '46ae157', '5a52d46', '338ca5f', '69c3ea6', 'b11a9c1'],
+        version: '0.23.0',
+        date: '2026-12-12',
         changes: [
-            { type: 'new', text: { hr: 'Višejezičnost: sučelje na hrvatskom i engleskom; odabir se pamti, a prvi posjet prati jezik preglednika', en: 'Multiple languages: the interface in Croatian and English; the choice is remembered, and the first visit follows the browser\'s language' } },
-            { type: 'new', text: { hr: 'Promjena jezika iz brzih akcija (gumb s oznakom trenutnog jezika), postavki ili pretraživanja', en: 'Change the language from the quick actions (a button showing the current language), the settings or the search' } },
-            { type: 'new', text: { hr: 'Zaslon učitavanja s FooBar logom i nazivom, u boji odabrane teme i na odabranom jeziku', en: 'A loading screen with the FooBar logo and name, in the selected theme\'s colours and language' } },
-            { type: 'new', text: { hr: 'Nova stranica dokumentacije: Jezici (i18n), s primjerom uživo, dodavanjem poruka i novih jezika', en: 'New documentation page: Languages (i18n), with a live example, adding messages and new languages' } },
-            { type: 'new', text: { hr: 'ContainersCard: kartica s oznakom, ikonom, naslovom i tekstom na podlozi polja, stakla ili pune boje; sjena (normalna, jaka, pikselizirana), unutarnja sjena, zamućenje i zaobljenje po želji', en: 'ContainersCard: a card with an eyebrow, icon, title and text on a field, glass or solid surface; optional shadow (normal, strong, pixelated), inner shadow, blur and corner radius' } },
-            { type: 'new', text: { hr: 'InputsRadioGroup: odabir jedne od nekoliko opcija, u stilu ostalih polja (oznaka, opis, hint, obavezno, onemogućeno, samo za čitanje, slim, greške); opcije u stupcu, retku ili karticama s ikonom i opisom, vee-validate i nova stranica dokumentacije', en: 'InputsRadioGroup: one choice out of several, styled like the other fields (label, description, hint, required, disabled, read-only, slim, errors); options in a column, a row or cards with an icon and a description, vee-validate and a new documentation page' } },
-            { type: 'new', text: { hr: 'InputsFile: odabir datoteka klikom ili ispuštanjem na zonu, u stilu ostalih polja; ograničenje vrste (accept, i za ispuštene datoteke), veličine i broja datoteka uz razlog odbijanja, popis odabranih datoteka s veličinom i uklanjanjem, vee-validate i nova stranica dokumentacije', en: 'InputsFile: pick files by clicking or dropping them on a zone, styled like the other fields; type (accept, also for dropped files), size and count limits with the reason a file was left out, a list of chosen files with their size and a remove button, vee-validate and a new documentation page' } },
+            { type: 'new', text: { hr: 'formDialog (AppPromptDialog 2.1.0): više polja u jednom dijalogu (tekst, kartice za odabir ili bilo koja komponenta s v-model), obavezna polja i provjera koja vidi ostala polja; vraća vrijednosti po nazivu polja ili null. Svi dijalozi dobili su size (širina panela) i confirmIcon', en: 'formDialog (AppPromptDialog 2.1.0): several fields in one dialog (text, choice cards or any component with v-model), required fields and validation that sees the other fields; returns the values by field name or null. Every dialog got size (panel width) and confirmIcon' }, dev: true },
+            { type: 'improvement', text: { hr: 'Smjernice za kôd 1.1.1 i CLAUDE.md: svaka promjena komponente, i najmanja promjena stila, podiže barem zadnji broj verzije (patch); više promjena napravljenih zajedno je jedno podizanje, a kasnija promjena podiže ponovno, i unutar istog izdanja', en: 'Code Guidelines 1.1.1 and CLAUDE.md: every component change, even the smallest style tweak, raises at least the last version number (patch); changes made together are one bump, and a later change bumps again, also within the same release' }, dev: true },
+            { type: 'new', text: { hr: 'InputsRadioGroup 1.4.0: prop grid (uz inline opcije u stupcima jednake širine, pa opcija u novom redu nije šira od ostalih) i gridMin (najuži stupac); inline opcije imaju jednak razmak između redova i stupaca', en: 'InputsRadioGroup 1.4.0: grid prop (with inline the options sit in equal-width columns, so an option on a new row is no wider than the others) and gridMin (the narrowest column); inline options have the same gap between rows and columns' } },
+            { type: 'fix', text: { hr: 'InputsRadioGroup 1.3.1: uz hideRadio skriveni kružić više ne ostavlja razmak ispred teksta opcije', en: 'InputsRadioGroup 1.3.1: with hideRadio the hidden circle no longer leaves a gap before the option text' } },
+            { type: 'improvement', text: { hr: 'Povijest verzija je složena po danima: svaki dan s commitovima je svoje izdanje sa svojim commitovima (umjesto nekoliko velikih izdanja), pa je trenutna verzija 0.23.0; i verzije "od" komponenti su preračunate', en: 'The version history is grouped by day: every day with commits is its own release with its own commits (instead of a few big releases), so the current version is 0.23.0; the components\' "since" versions are recalculated too' } },
+            { type: 'improvement', text: { hr: 'Povijest verzija 1.2.0: izdanja imaju datum s danom, a broj commitova otvara popis commitova izdanja, svaki sa svojim danom, kratkim hashom i porukom', en: 'Version History 1.2.0: releases are dated to the day, and the commit count opens the release\'s commit list, each commit with its own day, short hash and message' } },
+            { type: 'fix', dev: true, text: { hr: 'Stranice dokumentacije opet imaju jedan korijenski element (komentar ispred korijena DocsShell, DocsShellMain i DocsArticle radio je fragment u razvoju): nema upozorenja NUXT_E4004', en: 'Docs pages have a single root element again (a comment before the root of DocsShell, DocsShellMain and DocsArticle made a fragment in development): no NUXT_E4004 warning' } },
+            { type: 'fix', text: { hr: 'Tema postavlja boje oba načina (svijetlog i tamnog), pa boje drugog načina (npr. tamna pozadina gumba u brzim akcijama u svijetlom načinu) prate promjenu teme umjesto da ostanu od prethodne (opisano u UI smjernicama 1.1.2)', en: 'A theme sets the colours of both modes (light and dark), so the other mode\'s colours (e.g. the dark background of the quick action buttons in light mode) follow a theme change instead of staying from the previous one (described in UI Guidelines 1.1.2)' } },
+            { type: 'fix', text: { hr: 'Povijest verzija 1.1.2: ikone novosti i popravaka mijenjaju boju s temom (koristile su boju drugog načina, koju tema ne postavlja)', en: 'Version History 1.1.2: the new and fix icons change colour with the theme (they used the other mode\'s colour, which the theme does not set)' } },
+            { type: 'new', text: { hr: 'Navigacija dokumentacije: naslov kategorije otvara stranicu kategorije sa svim njezinim stranicama kao karticama (ikona, naziv, verzija, opis); gumb za sažimanje / otvaranje svih kategorija; i kategorija s trenutnom stranicom se može sažeti (otvara se sama pri prelasku na njezinu stranicu)', en: 'Docs navigation: a section title opens a section page with all its pages as cards (icon, title, version, description); a collapse / expand all button; the section of the current page can be collapsed too (it opens on its own when you go to one of its pages)' } },
+            { type: 'fix', text: { hr: 'AppPromptDialog 2.1.1: formDialog fokusira prvo polje (njegovu odabranu karticu ili prvu kontrolu) umjesto prve kontrole u redoslijedu stranice; dokumentirana zadana ikona obrasca', en: 'AppPromptDialog 2.1.1: formDialog focuses the first field (its selected card or first control) instead of the first control in page order; the default form icon is documented' } },
+            { type: 'fix', text: { hr: 'ButtonsTabs 1.4.1: evenly zadržava broj redova koji kartice prirodno zauzmu i puni ih s jednakim brojem kartica (10 kartica kao 5 + 4 + 1 postaje 4 + 4 + 2), nikad ne dodaje redove; uz stretch se kartice više ne mjere usred animacije', en: 'ButtonsTabs 1.4.1: evenly keeps the rows the tabs take when wrapping naturally and fills them with the same number of tabs (10 tabs as 5 + 4 + 1 become 4 + 4 + 2), never adding rows; with stretch the tabs are no longer measured mid-animation' } },
+            { type: 'new', text: { hr: 'ButtonsTabs 1.4.0: prop evenly: uz wrap se kartice ravnomjerno raspoređuju po redovima (6 kartica 3 + 3 umjesto 4 + 2, 7 kartica 4 + 3)', en: 'ButtonsTabs 1.4.0: evenly prop: with wrap the tabs are spread evenly over the rows (6 tabs 3 + 3 instead of 4 + 2, 7 tabs 4 + 3)' } },
+            { type: 'new', text: { hr: 'InputsCheckBox 1.4.0: prop fitHeight: s opisom red raste do visine oznake i opisa, umjesto da opis izlazi izvan reda', en: 'InputsCheckBox 1.4.0: fitHeight prop: with a description the row grows to the height of the label and the description, instead of the description sticking out of the row' } },
+            { type: 'fix', text: { hr: 'InputsCheckBox 1.3.2: opis ispod oznake ima vlastitu visinu retka umjesto pomaka, pa je poravnat i u slim veličini', en: 'InputsCheckBox 1.3.2: the description under the label has its own line height instead of an offset, so it lines up in the slim size too' } },
+            { type: 'fix', text: { hr: 'Povijest verzija 1.1.1: popis izdanja se pomiče, a zaglavlje s gumbom za zatvaranje ostaje na mjestu', en: 'Version history 1.1.1: the release list scrolls while the header with the close button stays in place' } },
+            { type: 'fix', text: { hr: 'Vodič 1.1.1: neobavezni koraci čiji cilj nije prikazan se preskaču', en: 'Tutorial 1.1.1: optional steps whose target is not shown are skipped' } },
+            { type: 'improvement', text: { hr: 'Postavke 1.8.1 i Debugger 1.2.1: dijalozi za brisanje i reset koriste color: \'error\' umjesto uklonjene opcije danger', en: 'Settings 1.8.1 and Debugger 1.2.1: the delete and reset dialogs use color: \'error\' instead of the removed danger option' }, dev: true },
+            { type: 'improvement', text: { hr: 'Stranica dokumentacije Tabs: novi odjeljak Overflow & Wrap (pomicanje sa zatamnjenjem, strelicama i kotačićem te prelamanje u redove) i kontrola Wrap u primjeru uživo', en: 'Tabs docs page: a new Overflow & Wrap section (scrolling with the fade, arrows and wheel, and wrapping onto rows) and a Wrap control in the live example' } },
+            { type: 'improvement', text: { hr: 'ButtonsTabs 1.3.1: strelice za pomicanje leže preko rubova popisa (popis zadržava širinu) i pokazuju se samo na strani iza koje ima još kartica', en: 'ButtonsTabs 1.3.1: the scroll arrows sit over the list edges (the list keeps its width) and show only on a side that hides more tabs' } },
+            { type: 'new', text: { hr: 'ButtonsTabs 1.3.0: strelice za pomicanje uz popis kartica koji ne stane (bez wrap); strelica na kraju je onemogućena, a povučena kartica iznad strelice pomiče popis', en: 'ButtonsTabs 1.3.0: scroll arrows beside a tab list that does not fit (without wrap); the arrow at an end is disabled, and a dragged tab over an arrow scrolls the list' } },
+            { type: 'improvement', text: { hr: 'ButtonsTabs 1.2.1: kad kartice ne stanu (bez wrap), rub iza kojeg ima još kartica postupno nestaje, a kotačić miša pomiče vodoravni popis bez Shifta', en: 'ButtonsTabs 1.2.1: when the tabs do not fit (without wrap), the edge that hides more tabs fades out, and the mouse wheel scrolls a horizontal list without Shift' } },
+            { type: 'new', text: { hr: 'ButtonsTabs 1.2.0: prop wrap: kartice koje ne stanu prelaze u novi red umjesto vodoravnog pomicanja; oznaka aktivne kartice prati njezin red', en: 'ButtonsTabs 1.2.0: wrap prop: tabs that do not fit wrap onto a new row instead of scrolling sideways; the active tab indicator follows its row' } },
+            { type: 'new', text: { hr: 'InputsRadioGroup 1.3.0: prop hideRadio sakrije kružić i slot #radio ga zamijeni vlastitom kontrolom (dobiva option, checked, disabled, error); pravi radio ostaje skriven za tipkovnicu i čitače zaslona, a prsten fokusa prelazi na cijelu opciju', en: 'InputsRadioGroup 1.3.0: hideRadio prop hides the circle and the #radio slot replaces it with your own control (gets option, checked, disabled, error); the native radio stays hidden for the keyboard and screen readers, and the focus ring moves to the whole option' } },
+            { type: 'new', text: { hr: 'InputsRadioGroup 1.2.0: prop noWrap (inline opcije u jednom retku bez prelamanja) i gap (razmak između opcija u Tailwind jedinicama, -1 = zadano)', en: 'InputsRadioGroup 1.2.0: noWrap prop (inline options in one row that never wraps) and gap (space between the options in Tailwind spacing units, -1 = default)' } },
+            { type: 'improvement', text: { hr: 'InputsRadioGroup 1.1.6: hover kartice je blag kao kod tekstualnih polja: rub zadrži svoju boju (siva, primary ili crvena) i samo malo promijeni prozirnost', en: 'InputsRadioGroup 1.1.6: the card hover is subtle like the text inputs: the border keeps its colour (grey, primary or red) and only slightly changes its opacity' } },
+            { type: 'improvement', text: { hr: 'InputsRadioGroup 1.1.5: rub kartice pod mišem poprima primary boju, a na crvenoj kartici ostaje crven', en: 'InputsRadioGroup 1.1.5: a card\'s border turns primary on hover, and stays red on a red card' } },
+            { type: 'fix', text: { hr: 'InputsRadioGroup 1.1.4: kartica u fokusu tipkovnice ima prsten (crven na crvenoj kartici)', en: 'InputsRadioGroup 1.1.4: a keyboard-focused card shows a ring (red on a red card)' } },
+            { type: 'improvement', text: { hr: 'InputsRadioGroup 1.1.3: odabrana kartica nema dodatni unutarnji rub', en: 'InputsRadioGroup 1.1.3: a selected card has no extra inner border' } },
+            { type: 'new', text: { hr: 'InputsRadioGroup 1.1.0: prop errorHighlight: na grešci validacije pocrveni cijela grupa (all, zadano; kartice dobiju i crveni rub) ili samo odabrana opcija (selected: tekst, kružić, točka i rub kartice); kad ništa nije odabrano, crvena je cijela grupa', en: 'InputsRadioGroup 1.1.0: errorHighlight prop: on a validation error the whole group turns red (all, default; cards get a red border too) or only the selected option (selected: its text, circle, dot and card border); with nothing selected the whole group is red' } },
+            { type: 'fix', text: { hr: 'InputsRadioGroup 1.0.2: opis opcije ima vlastitu visinu retka, pa je poravnat i u slim veličini', en: 'InputsRadioGroup 1.0.2: an option\'s description has its own line height, so it lines up in the slim size too' } },
+        ],
+    },
+    {
+        version: '0.22.0',
+        date: '2026-12-09',
+        commits: [
+            { hash: '69c3ea6', date: '2026-12-09', message: 'feat: add InputsListPicker component for managing lists of items with various features like validation, custom chips, and context menus' },
+            { hash: 'b11a9c1', date: '2026-12-09', message: 'refactor: update grid layouts for responsiveness across components' },
+            { hash: 'eea67d8', date: '2026-12-09', message: 'feat(dialogs): update confirmDialog to use color options instead of danger flag' },
+        ],
+        changes: [
             { type: 'new', text: { hr: 'InputsListPicker 1.1.0: numerirani čipovi za odabir, dodavanje, udvostručavanje (Ctrl+D) i uklanjanje stavki popisa te preslagivanje povlačenjem (miš, prst ili olovka, crta pokazuje gdje pada, Escape odustaje) ili Alt + strelicama; kontekstni izbornik čipa, najava promjena čitačima zaslona i kratko isticanje promijenjenog čipa, min / max, vlastiti tekst čipa, slotovi za dodatne kontrole i gumbe, vee-validate i nova stranica dokumentacije', en: 'InputsListPicker 1.1.0: numbered chips to select, add, duplicate (Ctrl+D) and remove list items, and to reorder them by dragging (mouse, finger or pen, a line shows where it lands, Escape cancels) or Alt + arrows; a chip context menu, changes announced to screen readers and a short highlight on the changed chip, min / max, custom chip text, slots for extra controls and buttons, vee-validate and a new documentation page' } },
             { type: 'new', text: { hr: 'Globalne pomoćne funkcije uid() (jedinstveni id i bez HTTPS-a, gdje crypto.randomUUID ne postoji) i cloneDeep() (duboka kopija koja čuva datume, Map, Set i datoteke)', en: 'Global helpers uid() (a unique id, also without HTTPS where crypto.randomUUID does not exist) and cloneDeep() (a deep copy that keeps dates, Maps, Sets and files)' }, dev: true },
+            { type: 'improvement', text: { hr: 'Dokumentacija je responzivna: stranica se širi do 100rem i ne prelijeva se vodoravno ni na jednoj širini; ispod lg navigacija se otvara kao ladica (gumb izbornika u zaglavlju, Escape ili klik izvan zatvara), ispod xl Na ovoj stranici otvara se iz gumba u zaglavlju (padajući popis s istaknutim trenutnim odjeljkom), a kontrole i pregled te mreže kartica slažu se jedno ispod drugog prema širini članka', en: 'The documentation is responsive: the page grows up to 100rem and never overflows sideways at any width; below lg the navigation opens as a drawer (a menu button in the header, Escape or a click outside closes it), below xl On This Page opens from a header button (a dropdown with the current section highlighted), and controls / preview and card grids stack by the article width' } },
+            { type: 'improvement', text: { hr: 'Filtar navigacije dokumentacije koristi InputsText (ikona, gumb za brisanje), a Escape najprije briše upisani tekst pa tek onda zatvara ladicu', en: 'The docs navigation filter uses InputsText (icon, clear button), and Escape first clears the text, then closes the drawer' } },
+            { type: 'fix', text: { hr: 'Na ovoj stranici se više ne skriva ispod brzih akcija: dok ih preklapaju, panel se zaustavlja ispod njih', en: 'On This Page no longer hides under the quick actions: while they overlap it, the panel sticks below them' } },
+            { type: 'fix', text: { hr: 'Zaglavlje dokumentacije više se ne može okomito pomicati (naslov je prelijevao nekoliko piksela)', en: 'The docs header no longer scrolls vertically (the title spilled over by a few pixels)' } },
+            { type: 'new', text: { hr: 'Dijalozi 2.0.0 (confirmDialog, promptDialog, choiceDialog): sve boje gumba (color: primary, secondary, confirm, warning, error, neutral; zadano primary), a opcija danger je uklonjena: color: \'error\' je sada destruktivna varijanta (alertdialog, fokus na Odustani); closeOnBackdrop: false da klik izvan dijaloga ne odustaje (dijalog se samo protrese); dodatni checkboxovi (checks: obavezna potvrda prije Potvrdi ili vrijednost u ref); remember: \'id\' dodaje Ne pitaj ponovno, odgovor se pamti po id-u, a forgetDialog() ga briše. Stranica dokumentacije ima nove odjeljke i kontrole', en: 'Dialogs 2.0.0 (confirmDialog, promptDialog, choiceDialog): every button colour (color: primary, secondary, confirm, warning, error, neutral; primary by default), and the danger option is removed: color: \'error\' is now the destructive variant (alertdialog, focus on Odustani); closeOnBackdrop: false so a click outside does not cancel (the dialog only shakes); extra checkboxes (checks: a required confirmation before Potvrdi, or a value in a ref); remember: \'id\' adds Don\'t ask again, the answer is saved by id and forgetDialog() clears it. The docs page has new sections and controls' } },
+            { type: 'fix', text: { hr: 'ContainersBlock 4.0.1: blok ograničen samo s max-h (bez fiksne visine) ponovno se pomiče umjesto da odreže sadržaj; Povijest verzija, Prijava greške i njezin pregled te pomoć uređivača slika opet se mogu pomicati, a u Povijesti verzija zaglavlje ostaje na mjestu. Dijalozi (confirm, prompt, choice) ograničeni su na visinu zaslona i pomiču se kad im je sadržaj dulji', en: 'ContainersBlock 4.0.1: a block limited only by max-h (no fixed height) scrolls again instead of clipping its content; Version history, Report a bug and its preview, and the image editor help scroll again, and the Version history header stays in place. Dialogs (confirm, prompt, choice) are limited to the screen height and scroll when their content is longer' } },
+            { type: 'fix', text: { hr: 'InputsRadioGroup 1.0.1: kartice opcija (cards) imaju zamućenje pozadine kao ostale staklene površine', en: 'InputsRadioGroup 1.0.1: option cards (cards) blur the background like the other glass surfaces' } },
+            { type: 'improvement', text: { hr: 'UI smjernice 1.1.1 i CLAUDE.md: pravila za širinu stranice i mreže koje se slažu prema širini članka (container queries)', en: 'UI Guidelines 1.1.1 and CLAUDE.md: rules for the page width and grids that stack by the article width (container queries)' }, dev: true },
+            { type: 'fix', text: { hr: 'ContainersPanels 1.0.1: sklapanje i otvaranje druge grupe u stupcu (kad je prva već sklopljena) sada je animirano umjesto da skoči', en: 'ContainersPanels 1.0.1: folding and unfolding the second group in a column (when the first is already folded) now slides instead of snapping' } },
+        ],
+    },
+    {
+        version: '0.21.0',
+        date: '2026-12-07',
+        commits: [
+            { hash: '189047e', date: '2026-12-07', message: 'feat: add RadioGroup component with vee-validate integration and examples' },
+            { hash: '47a4f40', date: '2026-12-07', message: 'feat: add settings components for effects, font, UI, and theme management' },
+            { hash: '46ae157', date: '2026-12-07', message: 'feat: ContainersPanels, context menu, Tabs panel look and text size fixes' },
+            { hash: '5a52d46', date: '2026-12-07', message: 'feat: add component versioning system and update documentation' },
+            { hash: '338ca5f', date: '2026-12-07', message: 'feat: add file input component with validation and localization support' },
+        ],
+        changes: [
+            { type: 'new', text: { hr: 'InputsRadioGroup: odabir jedne od nekoliko opcija, u stilu ostalih polja (oznaka, opis, hint, obavezno, onemogućeno, samo za čitanje, slim, greške); opcije u stupcu, retku ili karticama s ikonom i opisom, vee-validate i nova stranica dokumentacije', en: 'InputsRadioGroup: one choice out of several, styled like the other fields (label, description, hint, required, disabled, read-only, slim, errors); options in a column, a row or cards with an icon and a description, vee-validate and a new documentation page' } },
+            { type: 'new', text: { hr: 'InputsFile: odabir datoteka klikom ili ispuštanjem na zonu, u stilu ostalih polja; ograničenje vrste (accept, i za ispuštene datoteke), veličine i broja datoteka uz razlog odbijanja, popis odabranih datoteka s veličinom i uklanjanjem, vee-validate i nova stranica dokumentacije', en: 'InputsFile: pick files by clicking or dropping them on a zone, styled like the other fields; type (accept, also for dropped files), size and count limits with the reason a file was left out, a list of chosen files with their size and a remove button, vee-validate and a new documentation page' } },
             { type: 'new', text: { hr: 'ContainersPanels: paneli kao u VS Codeu i Blenderu: grupe kartica koje se preslaguju, spajaju, dijele ispuštanjem kartice na rub, mijenjaju veličinu, sklapaju i maksimiziraju (Ctrl+Space); sadržaj panela zadržava stanje, a raspored se pamti (v-model, localStorage)', en: 'ContainersPanels: panels like VS Code and Blender: tab groups that reorder, merge, split by dropping a tab on an edge, resize, fold and maximize (Ctrl+Space); panel content keeps its state and the layout is remembered (v-model, localStorage)' } },
             { type: 'new', text: { hr: 'ButtonsTabs: treći izgled panel (kartice kao u uređivaču, s naglašenom linijom na aktivnoj)', en: 'ButtonsTabs: a third look, panel (editor-like tabs with an accent line on the active one)' } },
             { type: 'new', text: { hr: 'Kontekstni izbornik (v-context-menu, openContextMenu): desni klik i gumbi ⋯, s ikonama, prečacima, checkbox i radio stavkama, podizbornicima, bojama i onemogućenim stavkama s razlogom; potpuna podrška za tipkovnicu', en: 'Context menu (v-context-menu, openContextMenu): right click and ⋯ buttons, with icons, shortcuts, checkbox and radio items, submenus, colours and disabled items with a reason; full keyboard support' } },
             { type: 'new', text: { hr: 'ButtonsTabs i ContainersPanels: izbornik kartice (zatvori, zatvori ostale, zatvori desno; u panelima i podijeli, premjesti u grupu, maksimiziraj, sklopi) i gumb ⋯ u zaglavlju grupe', en: 'ButtonsTabs and ContainersPanels: a tab menu (close, close others, close to the right; in panels also split, move to group, maximize, fold) and a ⋯ button in the group header' } },
             { type: 'new', text: { hr: 'ButtonsTabs: prop fill (popis kartica zauzme slobodan prostor, ispuštanje bilo gdje pored kartica ide na kraj); stretch sada animira u oba smjera i okomito ispunjava visinu', en: 'ButtonsTabs: fill prop (the tab list takes the free space, a drop anywhere beside the tabs goes to the end); stretch now animates both ways and fills the height when vertical' } },
             { type: 'new', text: { hr: 'Postavke ⇒ Font: 14 fontova i sistemski font (bez serifa, serif, mono, čitljivi i zabavni), svaki prikazan u svom fontu, te veličina teksta (S, M, L, XL)', en: 'Settings ⇒ Font: 14 fonts and the system font (sans serif, serif, mono, legible and fun), each previewed in its own font, and the text size (S, M, L, XL)' } },
+            { type: 'new', text: { hr: 'Postavke ⇒ Efekt: automatski (efekt odabrane teme) ili jedan od efekata za sve teme', en: 'Settings ⇒ Effect: automatic (the selected theme\'s effect) or one of the effects for every theme' } },
+            { type: 'new', text: { hr: 'choiceDialog: odabir jednog od nekoliko odgovora kao select (radio popis s nazivom, opisom i ikonom) pa potvrda; po želji unaprijed odabran odgovor (defaultValue); vraća odabranu vrijednost ili null kad se odustane', en: 'choiceDialog: pick one of several answers like a select (a radio list with a label, description and icon), then confirm; optionally preselected (defaultValue); returns the selected value or null when cancelled' }, dev: true },
+            { type: 'new', text: { hr: 'Nova stranica dokumentacije: Context Menu', en: 'New documentation page: Context Menu' } },
+            { type: 'new', text: { hr: 'Svaka komponenta ima vlastitu verziju (semver), prikazanu u navigaciji dokumentacije i uz naslov stranice', en: 'Every component has its own version (semver), shown in the docs navigation and next to the page title' } },
+            { type: 'new', text: { hr: 'Popis verzija komponenti u utils/componentVersions.ts, komentar @version u svakoj komponenti i provjera npm run versions:check', en: 'Component versions listed in utils/componentVersions.ts, an @version comment in every component and an npm run versions:check check' }, dev: true },
+            { type: 'new', text: { hr: 'Verzije imaju i stranice smjernica (UI, kôd), Jezici i Teme, a Smjernice za kôd dobile su odjeljak Verzije komponenti: kada podići koji broj, komentar @version, navigacija i provjera', en: 'The guideline pages (UI, code), Languages and Themes have versions too, and the Code Guidelines got a Component Versions section: which number to raise, the @version comment, the navigation and the check' } },
+            { type: 'new', text: { hr: 'npm run typecheck provjerava tipove (vue-tsc i typescript su dev ovisnosti, bez preuzimanja pri pokretanju)', en: 'npm run typecheck checks the types (vue-tsc and typescript are dev dependencies, nothing is downloaded at run time)' }, dev: true },
+            { type: 'new', text: { hr: 'Upute za AI agente: CLAUDE.md (pravila koda i dizajna ovog predloška) i CLAUDE.app.md (za aplikacije izgrađene na njemu)', en: 'Instructions for AI coding agents: CLAUDE.md (the code and design rules of this template) and CLAUDE.app.md (for apps built on it)' }, dev: true },
+            { type: 'improvement', text: { hr: 'ContainersPanels: sklapanje i maksimiziranje su animirani (grupa izraste iz svog mjesta i vrati se u njega), a označena zona ispuštanja lagano se pojavljuje, klizi i nestaje umjesto da treperi', en: 'ContainersPanels: folding and maximizing are animated (the group grows out of its place and back into it), and the drop zone highlight fades, slides and disappears instead of flickering' } },
+            { type: 'improvement', text: { hr: 'ContainersPanels: kartica se može ispustiti bilo gdje na prazan dio zaglavlja grupe (ide na kraj), a minSize -1 dopušta smanjivanje grupe do samog zaglavlja', en: 'ContainersPanels: a tab can be dropped anywhere on the empty part of a group header (it goes last), and minSize -1 lets a group shrink down to just its header' } },
+            { type: 'improvement', text: { hr: 'Veličine teksta po smjernicama: normalna polja i checkbox koriste text-sm, normalni gumbi text-sm, naslov kartice text-base; ikone ToggleButtona, CollapseButtona i RadioGroupa imaju zadanu veličinu, a birač boja koristi rem umjesto px', en: 'Text sizes follow the guidelines: normal fields and the checkbox use text-sm, normal buttons text-sm, the card title text-base; the ToggleButton, CollapseButton and RadioGroup icons have a set size, and the colour picker uses rem instead of px' } },
+            { type: 'improvement', text: { hr: 'InputsNumber dokumentacija: primjer položaja poruke o grešci (errorPosition)', en: 'InputsNumber docs: an example of the error message position (errorPosition)' } },
+            { type: 'improvement', text: { hr: 'Komponente aplikacije grupirane po značajkama (context-menu/, debugger/, popups/, report-bug/, settings/ s theme/); preimenovano: AppFun ⇒ AppBackground, AppPopup ⇒ AppPopupsItem, AppSettingsUISettings ⇒ AppSettingsUI, AppSettingsFontSettings ⇒ AppSettingsFont, AppSettingsEffectSettings ⇒ AppSettingsEffects, AppSettingsColorEditor ⇒ AppSettingsThemeColorEditor, AppSettingsImageEditor ⇒ AppSettingsThemeImageEditor, AppEditStores* ⇒ AppDebuggerStores / AppDebuggerStoreField', en: 'App components grouped by feature (context-menu/, debugger/, popups/, report-bug/, settings/ with theme/); renamed: AppFun ⇒ AppBackground, AppPopup ⇒ AppPopupsItem, AppSettingsUISettings ⇒ AppSettingsUI, AppSettingsFontSettings ⇒ AppSettingsFont, AppSettingsEffectSettings ⇒ AppSettingsEffects, AppSettingsColorEditor ⇒ AppSettingsThemeColorEditor, AppSettingsImageEditor ⇒ AppSettingsThemeImageEditor, AppEditStores* ⇒ AppDebuggerStores / AppDebuggerStoreField' }, dev: true },
+            { type: 'improvement', text: { hr: 'Uklonjena nekorištena komponenta ButtonsDotButton', en: 'Removed the unused ButtonsDotButton component' }, dev: true },
+            { type: 'improvement', text: { hr: 'Postavke ⇒ Teme: kartice umjesto padajućeg izbornika, s umanjenim pregledom teme (pozadina, slike, boje) i ikonom njenog efekta', en: 'Settings ⇒ Themes: cards instead of a dropdown, with a scaled-down preview of the theme (background, images, colours) and an icon of its effect' } },
+            { type: 'improvement', text: { hr: 'ContainersBlock 4.0.0: razmak je unutar sadržaja (p-6, uži na strani gumba za sklapanje uz traku za gumb), prop noPadding (sadržaj sam određuje razmak, umjesto p-0!) i prop fit (veličina prema sadržaju); sklapanje i otvaranje ostaju glatki i kad susjedni element gura blok', en: 'ContainersBlock 4.0.0: the padding is inside the content (p-6, narrower on the collapse button side next to a strip for the button), a noPadding prop (the content pads itself, instead of p-0!) and a fit prop (sized by its content); collapsing and expanding stay smooth even when a neighbouring element pushes the block' } },
+            { type: 'improvement', text: { hr: 'ContainersBlock dokumentacija: novi odjeljak Raspored i pomicanje (djeca u običnom toku, vlastiti flex za red ili razmak, pomicanje sadržaja uz staklenu pozadinu koja ostaje), prikazani oba osnovna primjera i kontrola No padding u primjeru uživo', en: 'ContainersBlock docs: a new Layout & Scrolling section (children in normal flow, your own flex for a row or spacing, content that scrolls while the glass background stays), both basic examples rendered and a No padding control in the live example' } },
+            { type: 'fix', text: { hr: 'InputsCheckBox 1.3.1: v-model je tipiziran prema vezanoj vrijednosti (boolean ostaje boolean, niz u grupi ostaje niz), a vrijednost u grupi je novi tip CheckBoxGroupValue u utils/inputs/props.ts (bez any)', en: 'InputsCheckBox 1.3.1: v-model is typed after the bound value (a boolean stays a boolean, a group array stays an array), and a group value is the new CheckBoxGroupValue type in utils/inputs/props.ts (no any)' }, dev: true },
+            { type: 'fix', text: { hr: 'Tooltip 1.1.1: kad se tekst promijeni dok miš miruje (npr. Prikaži ⇒ Sakrij nakon klika), tooltip se odmah ponovno smjesti za novu veličinu, umjesto da ostane pomaknut ili izađe izvan prozora do sljedećeg pomaka miša', en: 'Tooltip 1.1.1: when its text changes while the mouse is still (e.g. Show ⇒ Hide after a click), the tooltip is placed again for its new size right away, instead of staying off-centre or sticking out of the window until the mouse moves' } },
+            { type: 'fix', text: { hr: 'TextArea: vanjski brojač znakova više nije prenisko ili previsoko ovisno o pregledniku i zumu', en: 'TextArea: the outside character counter is no longer too low or too high depending on the browser and zoom' } },
+            { type: 'fix', text: { hr: 'ButtonsTabs: isključivanje stretcha više ne skače, nego animira natrag (i okomito bez propadanja ispod normalne visine)', en: 'ButtonsTabs: turning stretch off no longer snaps but animates back (also vertically, without dipping below the normal height)' } },
+            { type: 'improvement', text: { hr: 'ContainersBlock 3.0.0: sadržaj je u običnom području (bez flexa i razmaka) koje se pomiče, a staklena pozadina ostaje na mjestu; za red, stupac ili razmak omotajte djecu u vlastiti flex element (klase rasporeda na Blocku više ne djeluju na djecu)', en: 'ContainersBlock 3.0.0: the content sits in a plain area (no flex or gap) that scrolls while the glass background stays put; for a row, a column or spacing wrap the children in your own flex element (layout classes on the Block no longer affect the children)' } },
+            { type: 'fix', text: { hr: 'Prijava greške: staklena pozadina dijaloga ostaje i kad se sadržaj pomakne (pomiče se unutarnji dio, ne Block)', en: 'Report bug: the dialog keeps its glass background when the content is scrolled (an inner area scrolls, not the Block)' } },
+        ],
+    },
+    {
+        version: '0.20.1',
+        date: '2026-12-06',
+        commits: [
+            { hash: '37a6d31', date: '2026-12-06', message: 'feat: enhance TextArea component styling and improve max length counter positioning feat: update InputsNumber component to include error position prop fix: ensure non-negative time is passed to frame function in effects engine fix: prevent negative indexing for bird sprite in skyBirds effect fix: resolve occasional error in birds effect on startup in light mode' },
+        ],
+        changes: [
+            { type: 'fix', text: { hr: 'Efekt ptica (siinamota, svijetli mod) više ponekad ne baca grešku odmah po pokretanju', en: 'The birds effect (siinamota, light mode) no longer sometimes throws an error right after it starts' } },
+        ],
+    },
+    {
+        version: '0.20.0',
+        date: '2026-12-05',
+        commits: [
+            { hash: '404c752', date: '2026-12-05', message: 'feat: add root CSS variables and scrollbar styles for theming and transitions' },
+            { hash: '2a42f4e', date: '2026-12-05', message: 'feat: update theme handling with view transitions and color mixing' },
+            { hash: '3037f2b', date: '2026-12-05', message: 'refactor: enhance theme management and UI components' },
+            { hash: '55cd84d', date: '2026-12-05', message: 'feat: add vueJSONPretty plugin for JSON visualization' },
+            { hash: '4b6dfdb', date: '2026-12-05', message: 'feat: update rainy theme images and enhance version history entries with detailed descriptions and improvements' },
+            { hash: '195d2f5', date: '2026-12-05', message: 'feat: add console command engine, HTML sanitizer, safe calculator, and fuzzy search utility' },
+            { hash: '1b77619', date: '2026-12-05', message: 'fix: adjust pointer events and styles in QuickActions and ImageLightbox components' },
+            { hash: 'd53afb2', date: '2026-12-05', message: 'Refactor code structure for improved readability and maintainability' },
+            { hash: '180aa90', date: '2026-12-05', message: 'feat(i18n): add script to check translation consistency across locales' },
+            { hash: 'd39519f', date: '2026-12-05', message: 'Refactor code structure for improved readability and maintainability' },
+            { hash: 'cd1f0bf', date: '2026-12-05', message: 'feat: implement customizable font settings and scaling in UI' },
+            { hash: 'f01a39c', date: '2026-12-05', message: 'feat: add matrix rain animation effect with responsive canvas' },
+            { hash: '7ec2d86', date: '2026-12-05', message: 'Add sky SVG graphic to public images directory' },
+            { hash: '8e88fa0', date: '2026-12-05', message: 'feat: settings follow the settings button, TBD → UI colour prefix, commits in version history' },
+        ],
+        changes: [
+            { type: 'new', text: { hr: 'Višejezičnost: sučelje na hrvatskom i engleskom; odabir se pamti, a prvi posjet prati jezik preglednika', en: 'Multiple languages: the interface in Croatian and English; the choice is remembered, and the first visit follows the browser\'s language' } },
+            { type: 'new', text: { hr: 'Promjena jezika iz brzih akcija (gumb s oznakom trenutnog jezika), postavki ili pretraživanja', en: 'Change the language from the quick actions (a button showing the current language), the settings or the search' } },
+            { type: 'new', text: { hr: 'Zaslon učitavanja s FooBar logom i nazivom, u boji odabrane teme i na odabranom jeziku', en: 'A loading screen with the FooBar logo and name, in the selected theme\'s colours and language' } },
+            { type: 'new', text: { hr: 'Nova stranica dokumentacije: Jezici (i18n), s primjerom uživo, dodavanjem poruka i novih jezika', en: 'New documentation page: Languages (i18n), with a live example, adding messages and new languages' } },
+            { type: 'new', text: { hr: 'ContainersCard: kartica s oznakom, ikonom, naslovom i tekstom na podlozi polja, stakla ili pune boje; sjena (normalna, jaka, pikselizirana), unutarnja sjena, zamućenje i zaobljenje po želji', en: 'ContainersCard: a card with an eyebrow, icon, title and text on a field, glass or solid surface; optional shadow (normal, strong, pixelated), inner shadow, blur and corner radius' } },
             { type: 'new', text: { hr: 'Promjena fonta iz pretraživanja (Font: …)', en: 'Change the font from the search (Font: …)' } },
             { type: 'new', text: { hr: 'Konzola: naredba font (popis, trenutni, promjena fonta i veličine teksta)', en: 'Console: the font command (list, current, change the font and the text size)' }, dev: true },
             { type: 'new', text: { hr: 'Nova stranica dokumentacije: Card', en: 'New documentation page: Card' } },
@@ -33,32 +152,8 @@ export const versionHistory: VersionEntry[] = [
             { type: 'new', text: { hr: 'npm run i18n:check provjerava prijevode: nedostajuće i nekorištene ključeve te različite {parametre}', en: 'npm run i18n:check checks the translations: missing and unused keys and mismatched {placeholders}' }, dev: true },
             { type: 'new', text: { hr: 'Animirani efekti u pozadini: svaka ugrađena tema ima svoj efekt, drukčiji u svijetlom i tamnom modu (Matrix kiša, noćni vlak, glitch, žar, TV šum, manga, hiperprostor, stari film, kiša…), u bojama teme', en: 'Animated background effects: every built-in theme has its own effect, different in light and dark mode (Matrix rain, night train, glitch, embers, TV static, manga, hyperspace, old film, rain…), in the theme\'s colours' } },
             { type: 'new', text: { hr: 'Gumb u brzim akcijama i naredba u pretraživanju za uključivanje i isključivanje efekta, neovisno o slikama u pozadini', en: 'A quick action button and a search command to turn the effect on and off, independent of the background images' } },
-            { type: 'new', text: { hr: 'Postavke ⇒ Efekt: automatski (efekt odabrane teme) ili jedan od efekata za sve teme', en: 'Settings ⇒ Effect: automatic (the selected theme\'s effect) or one of the effects for every theme' } },
             { type: 'new', text: { hr: 'Efekti poštuju smanjeno kretanje: umjesto animacije prikazuje se jedna mirna slika', en: 'Effects respect reduced motion: a single still frame instead of the animation' } },
-            { type: 'new', text: { hr: 'choiceDialog: odabir jednog od nekoliko odgovora kao select (radio popis s nazivom, opisom i ikonom) pa potvrda; po želji unaprijed odabran odgovor (defaultValue); vraća odabranu vrijednost ili null kad se odustane', en: 'choiceDialog: pick one of several answers like a select (a radio list with a label, description and icon), then confirm; optionally preselected (defaultValue); returns the selected value or null when cancelled' }, dev: true },
-            { type: 'new', text: { hr: 'Nova stranica dokumentacije: Context Menu', en: 'New documentation page: Context Menu' } },
-            { type: 'new', text: { hr: 'Svaka komponenta ima vlastitu verziju (semver), prikazanu u navigaciji dokumentacije i uz naslov stranice', en: 'Every component has its own version (semver), shown in the docs navigation and next to the page title' } },
-            { type: 'new', text: { hr: 'Popis verzija komponenti u utils/componentVersions.ts, komentar @version u svakoj komponenti i provjera npm run versions:check', en: 'Component versions listed in utils/componentVersions.ts, an @version comment in every component and an npm run versions:check check' }, dev: true },
-            { type: 'new', text: { hr: 'Verzije imaju i stranice smjernica (UI, kôd), Jezici i Teme, a Smjernice za kôd dobile su odjeljak Verzije komponenti: kada podići koji broj, komentar @version, navigacija i provjera', en: 'The guideline pages (UI, code), Languages and Themes have versions too, and the Code Guidelines got a Component Versions section: which number to raise, the @version comment, the navigation and the check' } },
-            { type: 'new', text: { hr: 'npm run typecheck provjerava tipove (vue-tsc i typescript su dev ovisnosti, bez preuzimanja pri pokretanju)', en: 'npm run typecheck checks the types (vue-tsc and typescript are dev dependencies, nothing is downloaded at run time)' }, dev: true },
-            { type: 'new', text: { hr: 'Upute za AI agente: CLAUDE.md (pravila koda i dizajna ovog predloška) i CLAUDE.app.md (za aplikacije izgrađene na njemu)', en: 'Instructions for AI coding agents: CLAUDE.md (the code and design rules of this template) and CLAUDE.app.md (for apps built on it)' }, dev: true },
-            { type: 'improvement', text: { hr: 'Dokumentacija je responzivna: stranica se širi do 100rem i ne prelijeva se vodoravno ni na jednoj širini; ispod lg navigacija se otvara kao ladica (gumb izbornika u zaglavlju, Escape ili klik izvan zatvara), ispod xl Na ovoj stranici otvara se iz gumba u zaglavlju (padajući popis s istaknutim trenutnim odjeljkom), a kontrole i pregled te mreže kartica slažu se jedno ispod drugog prema širini članka', en: 'The documentation is responsive: the page grows up to 100rem and never overflows sideways at any width; below lg the navigation opens as a drawer (a menu button in the header, Escape or a click outside closes it), below xl On This Page opens from a header button (a dropdown with the current section highlighted), and controls / preview and card grids stack by the article width' } },
-            { type: 'improvement', text: { hr: 'Filtar navigacije dokumentacije koristi InputsText (ikona, gumb za brisanje), a Escape najprije briše upisani tekst pa tek onda zatvara ladicu', en: 'The docs navigation filter uses InputsText (icon, clear button), and Escape first clears the text, then closes the drawer' } },
-            { type: 'fix', text: { hr: 'Na ovoj stranici se više ne skriva ispod brzih akcija: dok ih preklapaju, panel se zaustavlja ispod njih', en: 'On This Page no longer hides under the quick actions: while they overlap it, the panel sticks below them' } },
-            { type: 'fix', text: { hr: 'Zaglavlje dokumentacije više se ne može okomito pomicati (naslov je prelijevao nekoliko piksela)', en: 'The docs header no longer scrolls vertically (the title spilled over by a few pixels)' } },
-            { type: 'new', text: { hr: 'Dijalozi 2.0.0 (confirmDialog, promptDialog, choiceDialog): sve boje gumba (color: primary, secondary, confirm, warning, error, neutral; zadano primary), a opcija danger je uklonjena: color: \'error\' je sada destruktivna varijanta (alertdialog, fokus na Odustani); closeOnBackdrop: false da klik izvan dijaloga ne odustaje (dijalog se samo protrese); dodatni checkboxovi (checks: obavezna potvrda prije Potvrdi ili vrijednost u ref); remember: \'id\' dodaje Ne pitaj ponovno, odgovor se pamti po id-u, a forgetDialog() ga briše. Stranica dokumentacije ima nove odjeljke i kontrole', en: 'Dialogs 2.0.0 (confirmDialog, promptDialog, choiceDialog): every button colour (color: primary, secondary, confirm, warning, error, neutral; primary by default), and the danger option is removed: color: \'error\' is now the destructive variant (alertdialog, focus on Odustani); closeOnBackdrop: false so a click outside does not cancel (the dialog only shakes); extra checkboxes (checks: a required confirmation before Potvrdi, or a value in a ref); remember: \'id\' adds Don\'t ask again, the answer is saved by id and forgetDialog() clears it. The docs page has new sections and controls' } },
-            { type: 'fix', text: { hr: 'ContainersBlock 4.0.1: blok ograničen samo s max-h (bez fiksne visine) ponovno se pomiče umjesto da odreže sadržaj; Povijest verzija, Prijava greške i njezin pregled te pomoć uređivača slika opet se mogu pomicati, a u Povijesti verzija zaglavlje ostaje na mjestu. Dijalozi (confirm, prompt, choice) ograničeni su na visinu zaslona i pomiču se kad im je sadržaj dulji', en: 'ContainersBlock 4.0.1: a block limited only by max-h (no fixed height) scrolls again instead of clipping its content; Version history, Report a bug and its preview, and the image editor help scroll again, and the Version history header stays in place. Dialogs (confirm, prompt, choice) are limited to the screen height and scroll when their content is longer' } },
-            { type: 'fix', text: { hr: 'InputsRadioGroup 1.0.1: kartice opcija (cards) imaju zamućenje pozadine kao ostale staklene površine', en: 'InputsRadioGroup 1.0.1: option cards (cards) blur the background like the other glass surfaces' } },
-            { type: 'fix', text: { hr: 'Vodič preskače neobavezne korake čiji cilj nije prikazan (npr. navigacija dokumentacije na malom zaslonu)', en: 'The tutorial skips optional steps whose target is not shown (e.g. the docs navigation on a small screen)' } },
-            { type: 'improvement', text: { hr: 'UI smjernice 1.1.0 i CLAUDE.md: pravila za širinu stranice i mreže koje se slažu prema širini članka (container queries)', en: 'UI Guidelines 1.1.0 and CLAUDE.md: rules for the page width and grids that stack by the article width (container queries)' }, dev: true },
-            { type: 'improvement', text: { hr: 'ContainersPanels: sklapanje i maksimiziranje su animirani (grupa izraste iz svog mjesta i vrati se u njega), a označena zona ispuštanja lagano se pojavljuje, klizi i nestaje umjesto da treperi', en: 'ContainersPanels: folding and maximizing are animated (the group grows out of its place and back into it), and the drop zone highlight fades, slides and disappears instead of flickering' } },
-            { type: 'improvement', text: { hr: 'ContainersPanels: kartica se može ispustiti bilo gdje na prazan dio zaglavlja grupe (ide na kraj), a minSize -1 dopušta smanjivanje grupe do samog zaglavlja', en: 'ContainersPanels: a tab can be dropped anywhere on the empty part of a group header (it goes last), and minSize -1 lets a group shrink down to just its header' } },
-            { type: 'improvement', text: { hr: 'Veličine teksta po smjernicama: normalna polja i checkbox koriste text-sm, normalni gumbi text-sm, naslov kartice text-base; ikone ToggleButtona, CollapseButtona i RadioGroupa imaju zadanu veličinu, a birač boja koristi rem umjesto px', en: 'Text sizes follow the guidelines: normal fields and the checkbox use text-sm, normal buttons text-sm, the card title text-base; the ToggleButton, CollapseButton and RadioGroup icons have a set size, and the colour picker uses rem instead of px' } },
-            { type: 'improvement', text: { hr: 'InputsNumber dokumentacija: primjer položaja poruke o grešci (errorPosition)', en: 'InputsNumber docs: an example of the error message position (errorPosition)' } },
-            { type: 'improvement', text: { hr: 'Komponente aplikacije grupirane po značajkama (context-menu/, debugger/, popups/, report-bug/, settings/ s theme/); preimenovano: AppFun ⇒ AppBackground, AppPopup ⇒ AppPopupsItem, AppSettingsUISettings ⇒ AppSettingsUI, AppSettingsFontSettings ⇒ AppSettingsFont, AppSettingsEffectSettings ⇒ AppSettingsEffects, AppSettingsColorEditor ⇒ AppSettingsThemeColorEditor, AppSettingsImageEditor ⇒ AppSettingsThemeImageEditor, AppEditStores* ⇒ AppDebuggerStores / AppDebuggerStoreField', en: 'App components grouped by feature (context-menu/, debugger/, popups/, report-bug/, settings/ with theme/); renamed: AppFun ⇒ AppBackground, AppPopup ⇒ AppPopupsItem, AppSettingsUISettings ⇒ AppSettingsUI, AppSettingsFontSettings ⇒ AppSettingsFont, AppSettingsEffectSettings ⇒ AppSettingsEffects, AppSettingsColorEditor ⇒ AppSettingsThemeColorEditor, AppSettingsImageEditor ⇒ AppSettingsThemeImageEditor, AppEditStores* ⇒ AppDebuggerStores / AppDebuggerStoreField' }, dev: true },
-            { type: 'improvement', text: { hr: 'Uklonjena nekorištena komponenta ButtonsDotButton', en: 'Removed the unused ButtonsDotButton component' }, dev: true },
             { type: 'improvement', text: { hr: 'Prekidač: pozadina se puni bojom zajedno s pomicanjem kružića, a neodređeno stanje ima crticu na sredini kružića', en: 'Switch: the background fills with colour as the knob moves, and the indeterminate state has a dash centred on the knob' } },
-            { type: 'improvement', text: { hr: 'Postavke ⇒ Teme: kartice umjesto padajućeg izbornika, s umanjenim pregledom teme (pozadina, slike, boje) i ikonom njenog efekta', en: 'Settings ⇒ Themes: cards instead of a dropdown, with a scaled-down preview of the theme (background, images, colours) and an icon of its effect' } },
             { type: 'improvement', text: { hr: 'Postavke se otvaraju uz gumb za postavke i prate ga kad se pomakne, a mogu se zatvoriti gumbom ✕ u naslovu', en: 'The settings open next to the settings button and follow it when it moves, and can be closed with the ✕ button in the title' } },
             { type: 'improvement', text: { hr: 'Pregled verzija prikazuje broj commitova svake verzije (popis u tooltipu)', en: 'The version history shows how many commits each version has (listed in a tooltip)' } },
             { type: 'improvement', text: { hr: 'Navigacija dokumentacije: filter stranica, sekcije koje se otvaraju i zatvaraju (pamti se), ikone i broj stranica, a trenutna stranica je istaknuta i uvijek vidljiva', en: 'Docs navigation: a page filter, sections that open and close (remembered), icons and page counts, and the current page is highlighted and always in view' } },
@@ -73,28 +168,11 @@ export const versionHistory: VersionEntry[] = [
             { type: 'improvement', text: { hr: 'Preglednik slika: gumbi alatne trake imaju naziv za čitače zaslona', en: 'Image viewer: the toolbar buttons have a name for screen readers' } },
             { type: 'improvement', text: { hr: 'Font Poppins učitava se lokalno (@nuxt/fonts), a ikone su dio paketa aplikacije', en: 'The Poppins font is served locally (@nuxt/fonts), and the icons are bundled with the app' } },
             { type: 'improvement', text: { hr: 'Očišćen nuxt.config i ovisnosti (uklonjeni nekorišteni paketi i public/node_modules)', en: 'Cleaned up nuxt.config and the dependencies (removed unused packages and public/node_modules)' }, dev: true },
-            { type: 'improvement', text: { hr: 'ContainersBlock 4.0.0: razmak je unutar sadržaja (p-6, uži na strani gumba za sklapanje uz traku za gumb), prop noPadding (sadržaj sam određuje razmak, umjesto p-0!) i prop fit (veličina prema sadržaju); sklapanje i otvaranje ostaju glatki i kad susjedni element gura blok', en: 'ContainersBlock 4.0.0: the padding is inside the content (p-6, narrower on the collapse button side next to a strip for the button), a noPadding prop (the content pads itself, instead of p-0!) and a fit prop (sized by its content); collapsing and expanding stay smooth even when a neighbouring element pushes the block' } },
-            { type: 'improvement', text: { hr: 'ContainersBlock dokumentacija: novi odjeljak Raspored i pomicanje (djeca u običnom toku, vlastiti flex za red ili razmak, pomicanje sadržaja uz staklenu pozadinu koja ostaje), prikazani oba osnovna primjera i kontrola No padding u primjeru uživo', en: 'ContainersBlock docs: a new Layout & Scrolling section (children in normal flow, your own flex for a row or spacing, content that scrolls while the glass background stays), both basic examples rendered and a No padding control in the live example' } },
-            { type: 'fix', text: { hr: 'ContainersPanels 1.0.1: sklapanje i otvaranje druge grupe u stupcu (kad je prva već sklopljena) sada je animirano umjesto da skoči', en: 'ContainersPanels 1.0.1: folding and unfolding the second group in a column (when the first is already folded) now slides instead of snapping' } },
-            { type: 'fix', text: { hr: 'InputsCheckBox 1.3.1: v-model je tipiziran prema vezanoj vrijednosti (boolean ostaje boolean, niz u grupi ostaje niz), a vrijednost u grupi je novi tip CheckBoxGroupValue u utils/inputs/props.ts (bez any)', en: 'InputsCheckBox 1.3.1: v-model is typed after the bound value (a boolean stays a boolean, a group array stays an array), and a group value is the new CheckBoxGroupValue type in utils/inputs/props.ts (no any)' }, dev: true },
-            { type: 'fix', text: { hr: 'Tooltip 1.1.1: kad se tekst promijeni dok miš miruje (npr. Prikaži ⇒ Sakrij nakon klika), tooltip se odmah ponovno smjesti za novu veličinu, umjesto da ostane pomaknut ili izađe izvan prozora do sljedećeg pomaka miša', en: 'Tooltip 1.1.1: when its text changes while the mouse is still (e.g. Show ⇒ Hide after a click), the tooltip is placed again for its new size right away, instead of staying off-centre or sticking out of the window until the mouse moves' } },
             { type: 'fix', text: { hr: 'Checkbox: oznaka koja prelazi u novi red povećava visinu reda umjesto da prekrije susjedni checkbox', en: 'Checkbox: a label that wraps to a new line makes the row taller instead of covering the next checkbox' } },
             { type: 'fix', text: { hr: 'Apsolutni hint ispod polja ostaje na mjestu i kad nema poruke o grešci (kao apsolutna greška)', en: 'An absolute hint under a field stays in place when there is no error message (like an absolute error)' } },
             { type: 'fix', text: { hr: 'Postavke sučelja (brze akcije, efekti) ponovno su prevedene na engleski', en: 'The UI settings (quick actions, effects) are translated into English again' } },
             { type: 'fix', text: { hr: 'Skrivanje scrollbara (scrollbar-none) ponovno radi u Firefoxu (npr. kod tabova koji se pomiču)', en: 'Hiding the scrollbar (scrollbar-none) works in Firefox again (e.g. on scrolling tabs)' } },
             { type: 'fix', text: { hr: 'Mreža piksela u pregledniku slika poravnata je s pikselima slike pri svakom zumu i rotaciji', en: 'The pixel grid in the image viewer lines up with the image\'s pixels at every zoom and rotation' } },
-            { type: 'fix', text: { hr: 'TextArea: vanjski brojač znakova više nije prenisko ili previsoko ovisno o pregledniku i zumu', en: 'TextArea: the outside character counter is no longer too low or too high depending on the browser and zoom' } },
-            { type: 'fix', text: { hr: 'ButtonsTabs: isključivanje stretcha više ne skače, nego animira natrag (i okomito bez propadanja ispod normalne visine)', en: 'ButtonsTabs: turning stretch off no longer snaps but animates back (also vertically, without dipping below the normal height)' } },
-            { type: 'improvement', text: { hr: 'ContainersBlock 3.0.0: sadržaj je u običnom području (bez flexa i razmaka) koje se pomiče, a staklena pozadina ostaje na mjestu; za red, stupac ili razmak omotajte djecu u vlastiti flex element (klase rasporeda na Blocku više ne djeluju na djecu)', en: 'ContainersBlock 3.0.0: the content sits in a plain area (no flex or gap) that scrolls while the glass background stays put; for a row, a column or spacing wrap the children in your own flex element (layout classes on the Block no longer affect the children)' } },
-            { type: 'fix', text: { hr: 'Prijava greške: staklena pozadina dijaloga ostaje i kad se sadržaj pomakne (pomiče se unutarnji dio, ne Block)', en: 'Report bug: the dialog keeps its glass background when the content is scrolled (an inner area scrolls, not the Block)' } },
-            { type: 'fix', text: { hr: 'Efekt ptica (siinamota, svijetli mod) više ponekad ne baca grešku odmah po pokretanju', en: 'The birds effect (siinamota, light mode) no longer sometimes throws an error right after it starts' } },
-        ],
-    },
-    {
-        version: '0.12.0',
-        date: '2026-12',
-        commits: ['195d2f5', '1b77619'],
-        changes: [
             { type: 'new', text: { hr: 'Pretraživanje (Ctrl+K ili gumb s povećalom u brzim akcijama): naredbe, teme i stranice na jednom mjestu, otporno na tipfelere i dijakritike', en: 'Search (Ctrl+K or the magnifier button in the quick actions): commands, themes and pages in one place, tolerant of typos and diacritics' } },
             { type: 'new', text: { hr: 'Brzi račun u pretraživanju: upišite npr. 2*21 ili = sqrt(2), Enter kopira rezultat', en: 'Quick calculations in search: type e.g. 2*21 or = sqrt(2), Enter copies the result' } },
             { type: 'new', text: { hr: 'Nedavno korištene naredbe prikazuju se na vrhu praznog pretraživanja', en: 'Recently used commands are shown at the top of an empty search' } },
@@ -116,13 +194,6 @@ export const versionHistory: VersionEntry[] = [
             { type: 'fix', text: { hr: 'globalStore se ponovno sprema: bez ključa za šifriranje stanje se sprema kao običan JSON (prije se tiho nije spremalo)', en: 'globalStore is saved again: without an encryption key the state is saved as plain JSON (before, it silently was not saved)' }, dev: true },
             { type: 'fix', text: { hr: 'Debugger se više ne prikazuje korisnicima u produkciji i ne sprema privremeno stanje (otvoren panel, reference elemenata)', en: 'The debugger is no longer shown to users in production and does not save temporary state (open panel, element references)' }, dev: true },
             { type: 'fix', text: { hr: 'Brojčana polja u debuggeru više ne spremaju 0 kad se polje isprazni, a null vrijednost ne mijenja tip pri prvom znaku', en: 'Number fields in the debugger no longer save 0 when emptied, and a null value no longer changes type on the first character' }, dev: true },
-        ],
-    },
-    {
-        version: '0.11.0',
-        date: '2026-12',
-        commits: ['55cd84d', '4b6dfdb'],
-        changes: [
             { type: 'new', text: { hr: 'Pregled verzija: dijalog s povijesti promjena, otvara se gumbom s brojem verzije u brzim akcijama', en: 'Version history: a dialog with the change log, opened with the version number button in the quick actions' } },
             { type: 'new', text: { hr: 'Prijava greške: snimka cijelog zaslona, odabranog područja ili učitana slika, pregled poruke prije slanja putem EmailJS-a', en: 'Bug report: a screenshot of the whole screen, a selected area or an uploaded image, with a preview of the message before sending through EmailJS' } },
             { type: 'new', text: { hr: 'Snimka zaslona sažima se MozJPEG-om u web workeru (oštrija slika uz istu veličinu), uz usporedbu originala i poslane slike', en: 'Screenshots are compressed with MozJPEG in a web worker (sharper image at the same size), with a comparison of the original and the sent image' } },
@@ -143,13 +214,6 @@ export const versionHistory: VersionEntry[] = [
             { type: 'improvement', text: { hr: 'Broj verzije definiran je na jednom mjestu (najnoviji unos ove povijesti)', en: 'The version number is defined in one place (the newest entry of this history)' } },
             { type: 'fix', text: { hr: 'Ispravljena nepostojeća svojstva gumba (colorOutline, colorBackground) u postavkama', en: 'Fixed non-existent button props (colorOutline, colorBackground) in the settings' } },
             { type: 'fix', text: { hr: 'Tamna tema ponovno koristi boju Pozadina za pozadinu stranice (a ne primarnu boju)', en: 'The dark theme again uses the Background colour for the page background (not the primary colour)' } },
-        ],
-    },
-    {
-        version: '0.10.0',
-        date: '2026-12',
-        commits: ['404c752', '2a42f4e', '3037f2b'],
-        changes: [
             { type: 'new', text: { hr: 'Animacija promjene svijetle / tamne teme: krug koji izraste iz prekidača (opruga, stiskanje pa širenje preko ekrana)', en: 'Light / dark theme change animation: a circle growing from the switch (spring, squeeze, then spreading across the screen)' } },
             { type: 'new', text: { hr: 'Luma wipe animacija pri promjeni teme, u bilo kojem od 8 smjerova (zadano nasumično)', en: 'Luma wipe animation on theme change, in any of 8 directions (random by default)' } },
             { type: 'new', text: { hr: 'Brže verzije animacija pri odabiru teme u postavkama i promjeni moda u vizualnom uređivaču', en: 'Faster animations when selecting a theme in the settings and changing the mode in the visual editor' } },
@@ -169,17 +233,17 @@ export const versionHistory: VersionEntry[] = [
         ],
     },
     {
-        version: '0.9.0',
-        date: '2026-12',
-        commits: ['7ec7e3a', '2395212', 'a8d15b6', '02af0f5', '89b6a72'],
+        version: '0.19.0',
+        date: '2026-12-02',
+        commits: [
+            { hash: 'a8d15b6', date: '2026-12-02', message: 'Add new PNG assets for game documentation' },
+            { hash: '02af0f5', date: '2026-12-02', message: 'feat: add visual image editor theme management and tabs component' },
+            { hash: '89b6a72', date: '2026-12-02', message: 'feat: enhance TextArea and InputWrapper components with messages styling and layout improvements' },
+        ],
         changes: [
             { type: 'new', text: { hr: 'Vizualni uređivač slika teme: pozornica, popis slika, svojstva, boje teme, zumiranje, poništi / ponovi', en: 'Visual editor for theme images: stage, image list, properties, theme colours, zoom, undo / redo' } },
             { type: 'new', text: { hr: 'Tabs komponenta: varijante, boja po tabu, slotovi prije / poslije, povlačenje tabova i premještanje između grupa', en: 'Tabs component: variants, colour per tab, before / after slots, dragging tabs and moving them between groups' } },
-            { type: 'new', text: { hr: 'Pomoćne komponente Hint i Messages za poruke ispod polja', en: 'Hint and Messages helper components for messages below fields' } },
             { type: 'new', text: { hr: 'ImageLightbox i zumiranje slika (useImageZoom)', en: 'ImageLightbox and image zoom (useImageZoom)' } },
-            { type: 'new', text: { hr: 'Pregled boja teme (ThemeColorPreview) u postavkama', en: 'Theme colour preview (ThemeColorPreview) in the settings' } },
-            { type: 'new', text: { hr: 'Stranice smjernica: UI smjernice i smjernice za kôd', en: 'Guideline pages: UI guidelines and code guidelines' } },
-            { type: 'new', text: { hr: 'Pomoćne funkcije za čitanje i uređivanje CSS stilova (utils/styles/cssStyle.ts)', en: 'Helpers for reading and editing CSS styles (utils/styles/cssStyle.ts)' } },
             { type: 'new', text: { hr: 'Nova početna stranica s pregledom kategorija komponenti', en: 'A new home page with an overview of the component categories' } },
             { type: 'improvement', text: { hr: 'Gumbi izdvojeni u zasebnu mapu: Button, CollapseButton, ToggleButton', en: 'Buttons moved to their own folder: Button, CollapseButton, ToggleButton' } },
             { type: 'improvement', text: { hr: 'TextArea: brojač znakova i poruke se više ne preklapaju', en: 'TextArea: the character counter and messages no longer overlap' } },
@@ -187,12 +251,29 @@ export const versionHistory: VersionEntry[] = [
         ],
     },
     {
-        version: '0.8.0',
-        date: '2026-11',
-        commits: ['91dcb47', 'ebb4ba5', 'b85dadd', 'a7f6834', 'fe475dd', '9593d00'],
+        version: '0.18.0',
+        date: '2026-12-01',
+        commits: [
+            { hash: '7ec7e3a', date: '2026-12-01', message: 'feat: add utility functions for parsing and manipulating CSS styles' },
+            { hash: '2395212', date: '2026-12-01', message: 'feat: add InputsHelpersHint and InputsHelpersMessages components with documentation' },
+        ],
         changes: [
-            { type: 'new', text: { hr: 'Validacija polja s VeeValidate i Yup', en: 'Field validation with VeeValidate and Yup' } },
-            { type: 'new', text: { hr: 'Svojstva za poruke o greškama na svim poljima (položaj, apsolutni prikaz, stil)', en: 'Error message props on every field (position, absolute display, style)' } },
+            { type: 'new', text: { hr: 'Pomoćne komponente Hint i Messages za poruke ispod polja', en: 'Hint and Messages helper components for messages below fields' } },
+            { type: 'new', text: { hr: 'Pregled boja teme (ThemeColorPreview) u postavkama', en: 'Theme colour preview (ThemeColorPreview) in the settings' } },
+            { type: 'new', text: { hr: 'Stranice smjernica: UI smjernice i smjernice za kôd', en: 'Guideline pages: UI guidelines and code guidelines' } },
+            { type: 'new', text: { hr: 'Pomoćne funkcije za čitanje i uređivanje CSS stilova (utils/styles/cssStyle.ts)', en: 'Helpers for reading and editing CSS styles (utils/styles/cssStyle.ts)' } },
+        ],
+    },
+    {
+        version: '0.17.0',
+        date: '2026-11-30',
+        commits: [
+            { hash: 'b85dadd', date: '2026-11-30', message: 'feat: update input components to make \'required\' prop optional' },
+            { hash: 'a7f6834', date: '2026-11-30', message: 'feat: add reusable input components with error handling and documentation' },
+            { hash: 'fe475dd', date: '2026-11-30', message: 'feat: enhance component documentation and fix minor issues' },
+            { hash: '9593d00', date: '2026-11-30', message: 'Refactor code structure for improved readability and maintainability' },
+        ],
+        changes: [
             { type: 'new', text: { hr: 'Block kontejner (sklopivi blok sa staklenom pozadinom)', en: 'Block container (a collapsible block with a glass background)' } },
             { type: 'new', text: { hr: 'Skripta za generiranje dokumentacije (scripts/docs_generator.py)', en: 'Script for generating documentation (scripts/docs_generator.py)' } },
             { type: 'improvement', text: { hr: 'Svojstvo required na poljima je opcionalno', en: 'The required prop on fields is optional' } },
@@ -201,9 +282,31 @@ export const versionHistory: VersionEntry[] = [
         ],
     },
     {
-        version: '0.7.0',
-        date: '2026-10',
-        commits: ['c84c437'],
+        version: '0.16.0',
+        date: '2026-11-28',
+        commits: [
+            { hash: 'ebb4ba5', date: '2026-11-28', message: 'feat: add error message handling props to input components and update related documentation' },
+        ],
+        changes: [
+            { type: 'new', text: { hr: 'Svojstva za poruke o greškama na svim poljima (položaj, apsolutni prikaz, stil)', en: 'Error message props on every field (position, absolute display, style)' } },
+        ],
+    },
+    {
+        version: '0.15.0',
+        date: '2026-11-21',
+        commits: [
+            { hash: '91dcb47', date: '2026-11-21', message: 'chore: update package.json to add @vee-validate/yup and override minimatch dependency' },
+        ],
+        changes: [
+            { type: 'new', text: { hr: 'Validacija polja s VeeValidate i Yup', en: 'Field validation with VeeValidate and Yup' } },
+        ],
+    },
+    {
+        version: '0.14.0',
+        date: '2026-10-30',
+        commits: [
+            { hash: 'c84c437', date: '2026-10-30', message: 'Update' },
+        ],
         changes: [
             { type: 'new', text: { hr: 'Tekstualne komponente Mark i Line s dokumentacijom', en: 'Mark and Line text components with documentation' } },
             { type: 'new', text: { hr: 'Dokumentacija za BGEffect i ResizableDiv', en: 'Documentation for BGEffect and ResizableDiv' } },
@@ -212,24 +315,94 @@ export const versionHistory: VersionEntry[] = [
         ],
     },
     {
-        version: '0.6.0',
-        date: '2026-08',
-        commits: ['b5763ed', '3e1c93e', '3a8984b', 'cf6284d', 'd33d766', 'ac33436', '57b505a', 'c0f2715', '7303100', 'f4ec287'],
+        version: '0.13.0',
+        date: '2026-08-29',
+        commits: [
+            { hash: '7303100', date: '2026-08-29', message: 'Merge' },
+            { hash: 'f4ec287', date: '2026-08-29', message: 'Completed current components' },
+        ],
         changes: [
-            { type: 'new', text: { hr: 'Stranica dokumentacije komponenti: zaglavlje, bočna navigacija, primjeri kôda, tablice svojstava i metoda', en: 'Component documentation page: header, side navigation, code examples, props and methods tables' } },
-            { type: 'new', text: { hr: 'Logo komponenta i logotipi za svijetlu i tamnu temu', en: 'Logo component and logos for the light and dark theme' } },
-            { type: 'new', text: { hr: 'Isticanje kôda u primjerima (Atom One svijetla i tamna tema)', en: 'Code highlighting in examples (Atom One light and dark theme)' } },
             { type: 'new', text: { hr: 'Dokumentacija za Toggle, Collapse i pregled slika', en: 'Documentation for Toggle, Collapse and the image preview' } },
-            { type: 'improvement', text: { hr: 'Number polje: validacija, praćenje vrijednosti i dokumentirana svojstva', en: 'Number field: validation, value tracking and documented props' } },
-            { type: 'improvement', text: { hr: 'Ažuriran color picker i poboljšan Dropdown', en: 'Updated colour picker and improved Dropdown' } },
-            { type: 'new', text: { hr: 'Nove ugrađene teme: foobar (zadana) i siinamota', en: 'New built-in themes: foobar (the default) and siinamota' } },
+        ],
+    },
+    {
+        version: '0.12.0',
+        date: '2026-08-24',
+        commits: [
+            { hash: 'c0f2715', date: '2026-08-24', message: 'feat: refactor color and image editor components to remove hover state props and improve code clarity' },
+        ],
+        changes: [
             { type: 'improvement', text: { hr: 'Uređivači boja i slika pojednostavljeni (bez hover stanja)', en: 'Colour and image editors simplified (no hover state)' } },
         ],
     },
     {
+        version: '0.11.0',
+        date: '2026-08-22',
+        commits: [
+            { hash: '57b505a', date: '2026-08-22', message: 'feat: update color picker component and enhance dropdown functionality' },
+        ],
+        changes: [
+            { type: 'improvement', text: { hr: 'Ažuriran color picker i poboljšan Dropdown', en: 'Updated colour picker and improved Dropdown' } },
+        ],
+    },
+    {
+        version: '0.10.0',
+        date: '2026-08-21',
+        commits: [
+            { hash: 'd33d766', date: '2026-08-21', message: 'feat: Enhance documentation and components for input elements' },
+            { hash: 'ac33436', date: '2026-08-21', message: 'feat: add watch property to number input component' },
+        ],
+        changes: [
+            { type: 'improvement', text: { hr: 'Dokumentacija polja: tablica slotova i stranice za Label, ErrorMessage i InputWrapper; polje za broj prati promjene vrijednosti (watch)', en: 'Field docs: a slots table and pages for Label, ErrorMessage and InputWrapper; the number field follows value changes (watch)' } },
+        ],
+    },
+    {
+        version: '0.9.0',
+        date: '2026-08-20',
+        commits: [
+            { hash: 'cf6284d', date: '2026-08-20', message: 'feat: Enhance InputsNumber component with validation and improved props documentation' },
+        ],
+        changes: [
+            { type: 'improvement', text: { hr: 'Number polje: validacija, praćenje vrijednosti i dokumentirana svojstva', en: 'Number field: validation, value tracking and documented props' } },
+        ],
+    },
+    {
+        version: '0.8.0',
+        date: '2026-08-19',
+        commits: [
+            { hash: '3a8984b', date: '2026-08-19', message: 'feat: add new input components including number, text, textarea, and wrapper with validation support' },
+        ],
+        changes: [
+            { type: 'new', text: { hr: 'Isticanje kôda u primjerima (Atom One svijetla i tamna tema)', en: 'Code highlighting in examples (Atom One light and dark theme)' } },
+        ],
+    },
+    {
+        version: '0.7.0',
+        date: '2026-08-17',
+        commits: [
+            { hash: '3e1c93e', date: '2026-08-17', message: 'feat: add new input components and theme configuration' },
+        ],
+        changes: [
+            { type: 'new', text: { hr: 'Logo komponenta i logotipi za svijetlu i tamnu temu', en: 'Logo component and logos for the light and dark theme' } },
+            { type: 'new', text: { hr: 'Nove ugrađene teme: foobar (zadana) i siinamota', en: 'New built-in themes: foobar (the default) and siinamota' } },
+        ],
+    },
+    {
+        version: '0.6.0',
+        date: '2026-08-12',
+        commits: [
+            { hash: 'b5763ed', date: '2026-08-12', message: 'feat: add new input components and documentation' },
+        ],
+        changes: [
+            { type: 'new', text: { hr: 'Stranica dokumentacije komponenti: zaglavlje, bočna navigacija, primjeri kôda, tablice svojstava i metoda', en: 'Component documentation page: header, side navigation, code examples, props and methods tables' } },
+        ],
+    },
+    {
         version: '0.5.0',
-        date: '2026-06',
-        commits: ['0d6b29e'],
+        date: '2026-06-24',
+        commits: [
+            { hash: '0d6b29e', date: '2026-06-24', message: 'text-input' },
+        ],
         changes: [
             { type: 'new', text: { hr: 'Number polje i InputWrapper (zajednički okvir polja s oznakom i greškom)', en: 'Number field and InputWrapper (a shared field frame with label and error)' } },
             { type: 'new', text: { hr: 'ResizableDiv kontejner', en: 'ResizableDiv container' } },
@@ -240,8 +413,10 @@ export const versionHistory: VersionEntry[] = [
     },
     {
         version: '0.4.0',
-        date: '2026-01',
-        commits: ['39edd14'],
+        date: '2026-01-31',
+        commits: [
+            { hash: '39edd14', date: '2026-01-31', message: '- added popups & tooltips - added new inputs: checkbox, text area - improved existing inputs: dropdown, button - improved settings - better color names' },
+        ],
         changes: [
             { type: 'new', text: { hr: 'Popup obavijesti i tooltipovi (usePopups, useTooltip)', en: 'Popup notifications and tooltips (usePopups, useTooltip)' } },
             { type: 'new', text: { hr: 'Nova polja: CheckBox i TextArea', en: 'New fields: CheckBox and TextArea' } },
@@ -256,8 +431,10 @@ export const versionHistory: VersionEntry[] = [
     },
     {
         version: '0.3.0',
-        date: '2025-12',
-        commits: ['9dfaf7d'],
+        date: '2025-12-19',
+        commits: [
+            { hash: '9dfaf7d', date: '2025-12-19', message: 'feat: Implement Theme Maker GUI for SCSS Color Extraction and Editing' },
+        ],
         changes: [
             { type: 'new', text: { hr: 'Theme Maker: Python alat za izdvajanje i uređivanje boja iz SCSS datoteka', en: 'Theme Maker: a Python tool for extracting and editing colours from SCSS files' } },
             { type: 'improvement', text: { hr: 'Ažurirane brze akcije i postavke teme', en: 'Updated quick actions and theme settings' } },
@@ -265,8 +442,10 @@ export const versionHistory: VersionEntry[] = [
     },
     {
         version: '0.2.0',
-        date: '2025-11',
-        commits: ['3114bdb'],
+        date: '2025-11-23',
+        commits: [
+            { hash: '3114bdb', date: '2025-11-23', message: 'feat: add color picker plugin and theme management store' },
+        ],
         changes: [
             { type: 'new', text: { hr: 'Store za teme sa svijetlom i tamnom varijantom', en: 'Theme store with light and dark variants' } },
             { type: 'new', text: { hr: 'Color picker dodatak', en: 'Colour picker plugin' } },
@@ -276,8 +455,19 @@ export const versionHistory: VersionEntry[] = [
     },
     {
         version: '0.1.0',
-        date: '2025-11',
-        commits: ['b69a684', 'bfe6ff2', '8a09f6d', '4728d9f', 'cf760ce', '3e536d7', 'ca5ce73', '9e43427', '98966b3', 'c141c33'],
+        date: '2025-11-07',
+        commits: [
+            { hash: 'b69a684', date: '2025-11-07', message: 'Initial commit' },
+            { hash: 'bfe6ff2', date: '2025-11-07', message: 'feat: initialize foobar-template with Nuxt 4 and TypeScript support' },
+            { hash: '8a09f6d', date: '2025-11-07', message: 'Merge pull request #2 from FooBar-Devs/jcrljenko-setup-nuxt' },
+            { hash: '4728d9f', date: '2025-11-07', message: 'chore: add Tailwind CSS as a dev dependency and configure VSCode settings' },
+            { hash: 'cf760ce', date: '2025-11-07', message: 'Merge pull request #4 from FooBar-Devs/azuzic-adding-tailwind' },
+            { hash: '3e536d7', date: '2025-11-07', message: 'feat: add Pinia and persisted state plugins to Nuxt configuration' },
+            { hash: 'ca5ce73', date: '2025-11-07', message: 'Merge pull request #7 from FooBar-Devs/azuzic-adding-pinia' },
+            { hash: '9e43427', date: '2025-11-07', message: 'feat: add index.vue page template' },
+            { hash: '98966b3', date: '2025-11-07', message: 'feat: add placeholder files for components, composables, layouts, middleware, stores, types, and utils' },
+            { hash: 'c141c33', date: '2025-11-07', message: 'Merge pull request #8 from FooBar-Devs/jcrljenko-organize-app-folder' },
+        ],
         changes: [
             { type: 'new', text: { hr: 'Početni projekt: Nuxt 4 s TypeScriptom', en: 'Initial project: Nuxt 4 with TypeScript' } },
             { type: 'new', text: { hr: 'Tailwind CSS', en: 'Tailwind CSS' } },
@@ -294,10 +484,19 @@ export const APP_VERSION = versionHistory[0]!.version;
 export const changeText = (change: VersionChange) =>
     typeof change.text === 'string' ? change.text : change.text[appLocale()] ?? change.text.hr;
 
-// a release month in the current language: '2026-12' ⇒ "Prosinac 2026" / "December 2026"
-export function releaseDate(entry: VersionEntry) {
-    const [year, month] = entry.date.split('-').map(Number);
-    if (!year || !month) return entry.date;
-    const text = new Intl.DateTimeFormat(intlLocale(), { month: 'long', year: 'numeric' }).format(new Date(year, month - 1));
-    return text.charAt(0).toUpperCase() + text.slice(1).replace(/\.$/, '');
+// a 'YYYY-MM-DD' day (or a 'YYYY-MM' month) in the current language: '2026-12-09' ⇒ "9. prosinca 2026." /
+// "December 9, 2026"; short: "9. pro 2026." / "Dec 9, 2026"
+export function formatHistoryDate(date: string, short = false) {
+    const [year, month, day] = date.split('-').map(Number);
+    if (!year || !month) return date;
+    const text = new Intl.DateTimeFormat(intlLocale(), day
+        ? { day: 'numeric', month: short ? 'short' : 'long', year: 'numeric' }
+        : { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, day || 1));
+    return day ? text : text.charAt(0).toUpperCase() + text.slice(1).replace(/\.$/, '');
 }
+
+// the release day in the current language
+export const releaseDate = (entry: VersionEntry) => formatHistoryDate(entry.date);
+
+// a commit's day, short, in the current language
+export const commitDate = (commit: VersionCommit) => formatHistoryDate(commit.date, true);

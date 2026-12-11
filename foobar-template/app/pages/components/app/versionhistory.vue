@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { versionHistory, APP_VERSION, changeText, releaseDate } from '~/utils/versionHistory';
+    import { versionHistory, APP_VERSION, changeText, releaseDate, commitDate } from '~/utils/versionHistory';
 
     const history = useVersionHistory();
     const latest = versionHistory[0]!;
@@ -12,7 +12,8 @@
 
         const documentedEntry = [
             { property: 'version', description: 'Semantic version; 0.x until the first stable release.', type: 'string', default: '', required: true },
-            { property: 'date', description: "Release month as 'YYYY-MM'; shown in the current language (Prosinac 2026 / December 2026).", type: 'string', default: '', required: true },
+            { property: 'date', description: "Release day as 'YYYY-MM-DD' (one release per day with commits); shown in the current language (9. prosinca 2026. / December 9, 2026). A 'YYYY-MM' month still works.", type: 'string', default: '', required: true },
+            { property: 'commits', description: 'The release\'s commits, oldest first, each on its own day; the dialog lists them under the commit count. Every commit belongs to exactly one release.', type: 'VersionCommit[]', default: 'undefined', required: false },
             { property: 'changes', description: 'The release notes.', type: 'VersionChange[]', default: '', required: true },
         ];
 
@@ -22,11 +23,19 @@
             { property: 'dev', description: 'Shown only in development builds (marked with a code icon).', type: 'boolean', default: false, required: false },
         ];
 
+        const documentedCommit = [
+            { property: 'hash', description: 'Short git hash.', type: 'string', default: '', required: true },
+            { property: 'date', description: "The commit's day as 'YYYY-MM-DD' (author date).", type: 'string', default: '', required: true },
+            { property: 'message', description: 'The commit subject, as written in git.', type: 'string', default: '', required: true },
+        ];
+
         const documentedExports = [
             { property: 'versionHistory', description: 'All releases, newest first (utils/versionHistory.ts).', type: 'VersionEntry[]', default: '', required: false },
             { property: 'APP_VERSION', description: 'The current version: the newest entry. Shown in the quick actions and sent with bug reports.', type: 'string', default: `'${APP_VERSION}'`, required: false },
             { property: 'changeText(change)', description: 'A change line in the current language (Croatian fallback).', type: 'string', default: '', required: false },
-            { property: 'releaseDate(entry)', description: 'The release month formatted for the current language.', type: 'string', default: '', required: false },
+            { property: 'releaseDate(entry)', description: 'The release day formatted for the current language.', type: 'string', default: '', required: false },
+            { property: 'commitDate(commit)', description: "A commit's day, short, in the current language (9. pro 2026. / Dec 9, 2026).", type: 'string', default: '', required: false },
+            { property: 'formatHistoryDate(date, short?)', description: "Formats a 'YYYY-MM-DD' day (or a 'YYYY-MM' month) in the current language; short uses the short month name.", type: 'string', default: '', required: false },
         ];
 
     // #endregion
@@ -45,8 +54,13 @@
         release: `// utils/versionHistory.ts: add the new release at the top
 export const versionHistory: VersionEntry[] = [
     {
-        version: '0.13.0',
-        date: '2027-01',
+        version: '0.24.0',
+        date: '2027-01-14',   // one release per day: this day's commits and notes
+        // oldest first, as git has them: git show -s --format='%h %ad %s' --date=short <hash>
+        commits: [
+            { hash: 'a1b2c3d', date: '2027-01-14', message: 'feat(i18n): Croatian and English' },
+            { hash: 'e4f5a6b', date: '2027-01-14', message: 'fix: dark theme background' },
+        ],
         changes: [
             { type: 'new',         text: { hr: 'Višejezičnost: hrvatski i engleski', en: 'Multiple languages: Croatian and English' } },
             { type: 'improvement', text: { hr: 'Brže učitavanje tema', en: 'Faster theme loading' } },
@@ -56,7 +70,7 @@ export const versionHistory: VersionEntry[] = [
     },
     // ...older releases
 ];
-// APP_VERSION is now '0.13.0' everywhere`,
+// APP_VERSION is now '0.24.0' everywhere`,
     };
 </script>
 
@@ -71,8 +85,9 @@ export const versionHistory: VersionEntry[] = [
 
             <DocsArticleSection id="releasing" title="Releasing a Version">
                 <template #description>
-                    Add an entry at the top of <b>versionHistory</b>. Nothing else changes: the pill, the dialog and bug
-                    reports read <b>APP_VERSION</b> from it.
+                    One release per day with commits: add an entry at the top of <b>versionHistory</b> with that day's
+                    commits and notes (a new feature or an improvement bumps the minor, a day of fixes only the patch).
+                    Nothing else changes: the pill, the dialog and bug reports read <b>APP_VERSION</b> from it.
                 </template>
                 <DocsCodeExample eyebrow="Pattern" title="New release" description="Newest first." language="typescript">{{ code.release }}</DocsCodeExample>
                 <ButtonsButton slim class="w-fit" @click="history.open()">
@@ -94,6 +109,12 @@ export const versionHistory: VersionEntry[] = [
                 <template #description>Read from the same list the dialog uses.</template>
                 <DocsPanel icon="tabler:tag" :eyebrow="releaseDate(latest)" :title="`v${latest.version}`" body-class="flex flex-col gap-1 p-4 text-xs">
                     <p v-for="change in latest.changes.filter((c) => !c.dev)" :key="changeText(change)"><b>{{ change.type }}</b> · {{ changeText(change) }}</p>
+                    <template v-if="latest.commits?.length">
+                        <p class="mt-2 font-bold">Commits</p>
+                        <p v-for="commit in latest.commits" :key="commit.hash" class="opacity-80">
+                            <span class="tabular-nums opacity-70">{{ commitDate(commit) }}</span> · <code>{{ commit.hash }}</code> · {{ commit.message }}
+                        </p>
+                    </template>
                 </DocsPanel>
             </DocsArticleSection>
 
@@ -105,6 +126,7 @@ export const versionHistory: VersionEntry[] = [
             <DocsArticleSection id="types" title="Types">
                 <template #description>Global types (types/versionHistory.d.ts).</template>
                 <DocsPropsTable :rows="documentedEntry" title="VersionEntry"/>
+                <DocsPropsTable :rows="documentedCommit" title="VersionCommit"/>
                 <DocsPropsTable :rows="documentedChange" title="VersionChange"/>
             </DocsArticleSection>
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-    // Docs navigation: a filter on top, then the sections (utils/docs/navigation.ts) as collapsible groups with an
-    // icon and a page count. The section with the current page is always open, and the current page scrolls into view.
+    // Docs navigation: a filter and a collapse / expand all button on top, then the sections (utils/docs/navigation.ts)
+    // as collapsible groups. A section title opens the section's page (all its pages as cards); the chevron opens /
+    // closes the group. Navigating to a page opens its section (it can be closed again), and the page scrolls into view.
     // From lg up it is a sticky sidebar; below lg the shell shows the same list in a drawer (drawer prop).
     withDefaults(defineProps<{
         // renders the list for the small-screen drawer: full height, not sticky, with a close button
@@ -35,13 +36,30 @@
 
     // collapsed sections, remembered between visits
     const collapsed = useLocalStorage<string[]>('docs-nav-collapsed', []);
+    const filtering = computed(() => !!query.value.trim());
     const hasActive = (section: DocsNavSection) => section.items.some((item) => item.path === route.path);
-    const isOpen = (section: DocsNavSection) => !section.title || !!query.value.trim() || hasActive(section) || !collapsed.value.includes(section.title);
+    const isOpen = (section: DocsNavSection) => !section.title || filtering.value || !collapsed.value.includes(section.title);
     const toggle = (section: DocsNavSection) => {
         collapsed.value = collapsed.value.includes(section.title)
             ? collapsed.value.filter((title) => title !== section.title)
             : [...collapsed.value, section.title];
     };
+
+    // the section page of the current route (its title is highlighted)
+    const isSectionPage = (section: DocsNavSection) => docsSectionPath(section) === route.path;
+
+    // collapse every section, or expand them all once every one is collapsed (the filter opens all anyway)
+    const titledSections = docsSections.filter((section) => section.title);
+    const allCollapsed = computed(() => titledSections.every((section) => collapsed.value.includes(section.title)));
+    const toggleAll = () => collapsed.value = allCollapsed.value ? [] : titledSections.map((section) => section.title);
+    const toggleAllLabel = computed(() => allCollapsed.value ? 'Expand all sections' : 'Collapse all sections');
+
+    // navigating to a page opens its section, so the current page shows in the list (it can be closed again)
+    const openActiveSection = () => {
+        const active = docsSections.find(hasActive);
+        if (active && collapsed.value.includes(active.title)) collapsed.value = collapsed.value.filter((title) => title !== active.title);
+    };
+    watch(() => route.path, openActiveSection, { immediate: true });
 
     // keeps the current page visible in the list: scrolls only the list (not the page), after a section that just
     // opened has finished its height transition (300 ms)
@@ -76,12 +94,20 @@
 
         <TextLine slim/>
 
-        <!-- filter -->
+        <!-- filter + collapse / expand all -->
         <div class="px-2 pt-2">
-            <!-- the sidebar and the drawer can both be mounted, so each gets its own field name -->
-            <InputsText v-model="query" :name="drawer ? 'docsNavFilterDrawer' : 'docsNavFilter'" type="search" slim clearable
-                icon="tabler:search" placeholder="Filter pages…" aria-label="Filter pages" autocomplete="off"
-                @keydown.esc="clearFilter"/>
+            <div class="flex items-center gap-1.5">
+                <!-- the sidebar and the drawer can both be mounted, so each gets its own field name -->
+                <InputsText v-model="query" :name="drawer ? 'docsNavFilterDrawer' : 'docsNavFilter'" type="search" slim clearable
+                    icon="tabler:search" placeholder="Filter pages…" aria-label="Filter pages" autocomplete="off" class="grow min-w-0"
+                    @keydown.esc="clearFilter"/>
+                <ButtonsButton slim icon outline color="neutral" class="shrink-0" :disabled="filtering"
+                    :aria-label="toggleAllLabel" :aria-pressed="allCollapsed"
+                    v-tip="filtering ? 'Every section is open while filtering' : toggleAllLabel"
+                    @click="toggleAll">
+                    <Icon :name="allCollapsed ? 'tabler:fold-down' : 'tabler:fold'" class="text-base"/>
+                </ButtonsButton>
+            </div>
             <p v-if="query.trim()" class="px-1 pt-1 text-2xs opacity-60" aria-live="polite">
                 {{ resultCount }} {{ resultCount === 1 ? 'page' : 'pages' }}
             </p>
@@ -91,17 +117,32 @@
             :class="drawer ? '' : 'max-h-[calc(100dvh-208px)]'">
             <div v-for="section in sections" :key="section.title" class="mb-1 last:mb-0">
 
-                <!-- section header: opens / closes the group -->
-                <button v-if="section.title" type="button" :aria-expanded="isOpen(section)" v-tip="section.description"
-                    class="group flex items-center gap-2 w-full px-1.5 py-1.5 rounded-md cursor-pointer text-left transition-300
-                        hover:bg-UI-bg-dark/5 dark:hover:bg-UI-bg-light/5"
-                    @click="toggle(section)">
-                    <Icon v-if="section.icon" :name="section.icon" aria-hidden="true" class="shrink-0 size-4 opacity-60"/>
-                    <span class="grow text-xs tracking-wider uppercase font-bold opacity-75">{{ section.title }}</span>
-                    <span class="text-2xs tabular-nums opacity-50">{{ section.items.length }}</span>
-                    <Icon name="tabler:chevron-down" aria-hidden="true" class="shrink-0 size-3.5 opacity-50 transition-300"
-                        :class="isOpen(section) ? '' : '-rotate-90'"/>
-                </button>
+                <!-- section header: the title opens the section page, the chevron opens / closes the group -->
+                <div v-if="section.title" class="flex items-center gap-0.5">
+                    <NuxtLink :to="docsSectionPath(section)" :aria-current="isSectionPage(section) ? 'page' : undefined"
+                        v-tip="section.description"
+                        class="flex items-center gap-2 grow min-w-0 px-1.5 py-1.5 rounded-md transition-300 outline-none
+                            focus-visible:ring-2 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
+                        :class="isSectionPage(section)
+                            ? 'bg-UI-primary-light/10 dark:bg-UI-primary-dark/15 text-UI-primary-light dark:text-UI-primary-dark'
+                            : 'hover:bg-UI-bg-dark/5 dark:hover:bg-UI-bg-light/5'">
+                        <Icon v-if="section.icon" :name="section.icon" aria-hidden="true" class="shrink-0 size-4"
+                            :class="isSectionPage(section) ? '' : 'opacity-60'"/>
+                        <span class="grow truncate text-xs tracking-wider uppercase font-bold"
+                            :class="isSectionPage(section) ? '' : 'opacity-75'">{{ section.title }}</span>
+                        <span class="text-2xs tabular-nums opacity-50">{{ section.items.length }}</span>
+                    </NuxtLink>
+                    <button type="button" :aria-expanded="isOpen(section)" :disabled="filtering"
+                        :aria-label="`${isOpen(section) ? 'Collapse' : 'Expand'} ${section.title}`"
+                        v-tip="`${isOpen(section) ? 'Collapse' : 'Expand'} ${section.title}`"
+                        class="flex-center shrink-0 size-7 rounded-md cursor-pointer transition-300 outline-none
+                            hover:bg-UI-bg-dark/5 dark:hover:bg-UI-bg-light/5 disabled:opacity-25 disabled:cursor-not-allowed
+                            focus-visible:ring-2 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
+                        @click="toggle(section)">
+                        <Icon name="tabler:chevron-down" aria-hidden="true" class="size-3.5 opacity-60 transition-300"
+                            :class="isOpen(section) ? '' : '-rotate-90'"/>
+                    </button>
+                </div>
 
                 <!-- pages: grid rows animate the height open / closed -->
                 <div class="grid transition-[grid-template-rows] duration-300"

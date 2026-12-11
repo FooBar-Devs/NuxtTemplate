@@ -194,7 +194,7 @@ The file order is script, template, then style. Use `<style scoped>` only for tr
   - **Disabled**: `opacity-25 cursor-not-allowed`, with the reason in a tooltip.
   - **Read-only**: `opacity-50`.
 - Tooltips use the app tooltip (`v-tip="text"` or `setTooltip(text)` / `setTooltip()`), never `title`. Icon-only buttons always get a tooltip and an `aria-label`.
-- Results and errors use popups: `pushPopup(getMessage(...))`. Questions use the app's dialogs (usePrompt): `confirmDialog` for yes/no, `promptDialog` for a text, `choiceDialog` for one of several answers. Never use `alert()`, `confirm()` or `prompt()`.
+- Results and errors use popups: `pushPopup(getMessage(...))`. Questions use the app's dialogs (usePrompt): `confirmDialog` for yes/no, `promptDialog` for a text, `choiceDialog` for one of several answers, `formDialog` for several fields (text, choice cards or any v-model component). Never use `alert()`, `confirm()` or `prompt()`.
 - Button colours carry meaning: one filled primary per view, other actions outline, destructive actions in error colour. Actions that can't be undone ask for confirmation.
 - Errors say what happened and, when possible, how to fix it.
 - Loading state: the store's `updating` flag, or `tabler:loader-2` with `animate-spin`.
