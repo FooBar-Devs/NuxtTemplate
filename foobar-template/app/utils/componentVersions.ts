@@ -45,7 +45,7 @@ export const componentVersions = {
     // Buttons
     ButtonsButton:             { version: '2.1.0', since: '0.2.0',  file: 'buttons/Button.vue'                 },
     ButtonsToggleButton:       { version: '2.2.0', since: '0.2.0',  file: 'buttons/ToggleButton.vue'           },
-    ButtonsTabs:               { version: '1.4.1', since: '0.19.0',  file: 'buttons/Tabs.vue'                   },
+    ButtonsTabs:               { version: '1.5.0', since: '0.19.0',  file: 'buttons/Tabs.vue'                   },
     ButtonsCollapseButton:     { version: '2.1.0', since: '0.2.0',  file: 'buttons/CollapseButton.vue'         },
 
     // Text

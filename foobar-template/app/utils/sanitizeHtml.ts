@@ -13,6 +13,7 @@ const UNSAFE_STYLE = /url\s*\(|expression\s*\(|javascript:|@import/i;
 const cache = new Map<string, string>();
 const CACHE_SIZE = 200;
 
+// Copies the allowed children of node into target: unknown tags are unwrapped, dangerous ones dropped with their content
 function clean(node: Node, target: Node) {
     for (const child of [...node.childNodes]) {
         if (child.nodeType === Node.TEXT_NODE) {
@@ -40,6 +41,7 @@ function clean(node: Node, target: Node) {
     }
 }
 
+// Allowed formatting of this HTML snippet, everything else reduced to text (cached per input)
 export function sanitizeHtml(html: string): string {
     if (!html) return '';
     if (!/[<&]/.test(html)) return html; // plain text: nothing to do

@@ -7,6 +7,8 @@
     const fill = ref(false);
     const wrap = ref(false);
     const evenly = ref(false);
+    const grid = ref(false);
+    const gridMin = ref(32);
     const vertical = ref(false);
     const disabled = ref(false);
     const withPanels = ref(true);
@@ -178,7 +180,10 @@
 <ButtonsTabs v-model="month" :tabs="months" slim wrap variant="underline"/>
 
 <!-- wrap + evenly: the rows get (almost) the same number of tabs, 7 tabs on two rows: 4 + 3 -->
-<ButtonsTabs v-model="tab" :tabs="tabs" slim wrap evenly/>`,
+<ButtonsTabs v-model="tab" :tabs="tabs" slim wrap evenly/>
+
+<!-- grid: equal-width columns (at least grid-min × 4px), so a tab on a new row is as wide as the ones above -->
+<ButtonsTabs v-model="tab" :tabs="tabs" slim grid :grid-min="24"/>`,
         disabled: `<ButtonsTabs v-model="plan" :tabs="[
     { value: 'free', label: 'Free' },
     { value: 'pro', label: 'Pro', disabled: true, tip: 'Coming soon' },
@@ -226,6 +231,8 @@
         { property: 'vertical', description: 'Tabs stacked vertically, panels beside them.', type: 'boolean', default: false, required: false },
         { property: 'wrap', description: 'Horizontal bars only: tabs that do not fit wrap onto more rows instead of scrolling sideways; the indicator follows the active tab to its row. Combine with stretch to fill every row.', type: 'boolean', default: false, required: false },
         { property: 'evenly', description: 'With wrap: keeps the rows the tabs take when wrapping naturally and gives each row the same number of tabs (tabs ÷ rows, rounded up), so the last row is not left almost empty: 6 tabs on two rows become 3 + 3 instead of 4 + 2, 10 tabs as 5 + 4 + 1 become 4 + 4 + 2. Never adds a row; balanced again when the width changes.', type: 'boolean', default: false, required: false },
+        { property: 'grid', description: 'Horizontal bars only: the tabs sit in equal-width columns (as many as fit the width) and wrap onto rows, so a tab that moves to a new row is as wide as the ones above instead of keeping its own width. The list takes the full width; wrap, evenly and stretch are not needed with it.', type: 'boolean', default: false, required: false },
+        { property: 'gridMin', description: 'With grid: the narrowest column in Tailwind spacing units (4px each; 32 = 128px). Columns grow to share the row; keep it wide enough for the longest label.', type: 'number', default: 32, required: false },
         { property: 'name', description: 'Id prefix for tabs and panels (aria-controls / aria-labelledby). Generated when empty.', type: 'string', default: "''", required: false },
         { property: 'label', description: 'aria-label of the tab list.', type: 'string', default: "''", required: false },
         { property: 'disabled', description: 'Disables every tab.', type: 'boolean', default: false, required: false },
@@ -432,9 +439,11 @@
                     Shift. The selected tab always scrolls into view, so the arrow keys work as usual (the arrows are not
                     in the Tab order). With <b>wrap</b> the tabs move to new rows instead of scrolling, and the indicator
                     follows the active tab to its row (horizontal bars only). Add <b>evenly</b> to give every row (almost)
-                    the same number of tabs instead of leaving a short last row.
+                    the same number of tabs instead of leaving a short last row. With <b>grid</b> the tabs sit in
+                    equal-width columns (at least <b>gridMin</b> wide), so every row lines up and a tab on the last row
+                    is as wide as the ones above.
                 </template>
-                <DocsCodeExample eyebrow="Example" title="Scrolling and wrap" description="Twelve months in a narrow box: scroll with the arrows or the wheel; the second bar wraps, the third wraps evenly.">{{ examplesCode.overflow }}</DocsCodeExample>
+                <DocsCodeExample eyebrow="Example" title="Scrolling and wrap" description="Twelve months in a narrow box: scroll with the arrows or the wheel; the second bar wraps, the third wraps evenly, the last one is a grid.">{{ examplesCode.overflow }}</DocsCodeExample>
                 <div class="flex flex-col gap-4 max-w-sm">
                     <ButtonsTabs v-model="scrollMonth" :tabs="monthTabs" slim name="docsTabsScroll" label="Months"/>
                     <ButtonsTabs v-model="wrapMonth" :tabs="monthTabs" slim wrap variant="underline" name="docsTabsWrap" label="Months (wrap)"/>
@@ -446,6 +455,10 @@
                         <div class="flex flex-col gap-1 min-w-0">
                             <span class="text-2xs uppercase tracking-ultrawide opacity-60">wrap evenly</span>
                             <ButtonsTabs v-model="evenTab" :tabs="evenTabs" slim wrap evenly name="docsTabsWrapEvenly" label="Sections (wrap evenly)"/>
+                        </div>
+                        <div class="flex flex-col gap-1 min-w-0 @xl/article:col-span-2">
+                            <span class="text-2xs uppercase tracking-ultrawide opacity-60">grid</span>
+                            <ButtonsTabs v-model="evenTab" :tabs="evenTabs" slim grid :grid-min="24" name="docsTabsGrid" label="Sections (grid)"/>
                         </div>
                     </div>
                 </div>
@@ -569,17 +582,21 @@
                             <InputsCheckBox slim v-model="stretch" name="tabsStretch" label="Stretch"/>
                             <InputsCheckBox slim v-model="fill" name="tabsFill" label="Fill"/>
                             <InputsCheckBox slim v-model="wrap" name="tabsWrap" label="Wrap"/>
-                            <InputsCheckBox slim v-model="evenly" name="tabsEvenly" label="Evenly" :disabled="!wrap"/>
+                            <InputsCheckBox slim v-model="evenly" name="tabsEvenly" label="Evenly" :disabled="!wrap || grid"/>
                             <InputsCheckBox slim v-model="vertical" name="tabsVertical" label="Vertical"/>
+                            <InputsCheckBox slim v-model="grid" name="tabsGrid" label="Grid"/>
                             <InputsCheckBox slim v-model="disabled" name="tabsDisabled" label="Disabled"/>
                             <InputsCheckBox slim v-model="disableSecond" name="tabsDisableSecond" label="Disable 'Albums'"/>
                             <InputsCheckBox slim v-model="withPanels" name="tabsPanels" label="Panels"/>
+                            <InputsNumber slim v-model="gridMin" label="Grid Min" name="tabsGridMin" :min="10" :max="80" :disabled="!grid || vertical"/>
+                            <InputsHelpersInputWrapper slim label="Activation">
+                                <template #input><ButtonsTabs v-model="activation" :tabs="activationOptions" slim/></template>
+                            </InputsHelpersInputWrapper>
                             <InputsHelpersInputWrapper slim label="Color" class="col-span-2">
                                 <template #input><ButtonsTabs v-model="color" :tabs="colorOptions" slim/></template>
                             </InputsHelpersInputWrapper>
-                            <InputsHelpersInputWrapper slim label="Activation" class="col-span-2">
-                                <template #input><ButtonsTabs v-model="activation" :tabs="activationOptions" slim/></template>
-                            </InputsHelpersInputWrapper>
+                            <InputsCheckBox slim v-model="perTabColors" name="tabsPerTabColors" label="Per-tab colours"/>
+                            <InputsCheckBox slim v-model="secondBar" name="tabsSecondBar" label="Second bar"/>
                             <InputsCheckBox slim v-model="keepMounted" name="tabsKeepMounted" label="Keep Mounted"/>
                             <InputsCheckBox slim v-model="closable" name="tabsClosable" label="Closable"/>
                             <InputsCheckBox slim v-model="manyTabs" name="tabsMany" label="Many Tabs"/>
@@ -591,14 +608,12 @@
                             <ButtonsButton slim outline color="neutral" class="col-span-2" @click="resetTabs">
                                 Reset tabs{{ closed.length ? ` (${closed.length} closed)` : '' }}
                             </ButtonsButton>
-                            <InputsCheckBox slim v-model="perTabColors" name="tabsPerTabColors" label="Per-tab colours"/>
-                            <InputsCheckBox slim v-model="secondBar" name="tabsSecondBar" label="Second bar"/>
                         </div>
                     </DocsPanel>
 
                     <DocsPanel icon="tabler:test-pipe" eyebrow="Preview" title="Rendered Component" body-class="p-4 flex h-full flex-col gap-3" class="@3xl/article:col-span-3">
                         <ButtonsTabs v-model="active" :name="listName" :label="listLabel" :tabs="playgroundTabs" class="h-full"
-                            :variant="variant" :slim="slim" :stretch="stretch" :fill="fill" :wrap="wrap" :evenly="evenly" :vertical="vertical" :disabled="disabled"
+                            :variant="variant" :slim="slim" :stretch="stretch" :fill="fill" :wrap="wrap" :evenly="evenly" :grid="grid" :grid-min="gridMin" :vertical="vertical" :disabled="disabled"
                             :color="color" :activation="activation" :keep-mounted="keepMounted" :closable="closable"
                             :draggable="draggable" :group="secondBar ? 'docs-playground' : ''"
                             @update:tabs="(tabs) => { tabList = strip(tabs); lastChange = 'tabs changed'; }"

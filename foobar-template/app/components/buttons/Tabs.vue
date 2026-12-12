@@ -1,4 +1,4 @@
-<!-- @version 1.4.1 (ButtonsTabs, see utils/componentVersions.ts) -->
+<!-- @version 1.5.0 (ButtonsTabs, see utils/componentVersions.ts) -->
 <script lang="ts">
     import type { VNode } from 'vue';
     import { reactive } from 'vue';
@@ -75,6 +75,8 @@
         vertical:   { type: Boolean, default: false, required: false }, // tabs stacked vertically
         wrap:       { type: Boolean, default: false, required: false }, // horizontal: tabs that do not fit wrap onto more rows instead of scrolling
         evenly:     { type: Boolean, default: false, required: false }, // with wrap: the tabs are spread evenly over the rows they need (6 tabs: 3 + 3 instead of 4 + 2; 7: 4 + 3)
+        grid:       { type: Boolean, default: false, required: false }, // horizontal: equal-width columns (as many as fit), so a tab on a new row is as wide as the ones above
+        gridMin:    { type: Number,  default: 32,    required: false }, // grid: the narrowest column in spacing units (4px each; 32 = 128px)
 
         // behaviour
         activation: { type: String as PropType<'auto' | 'manual'>, default: 'auto', required: false }, // arrows select (auto) or only move focus (manual: Enter/Space selects)
@@ -220,8 +222,13 @@
     // ------------------------------------------------------------------ sliding indicator
 
     const listRef = ref<HTMLElement | null>(null);
-    // wrap only applies to a horizontal bar
-    const isWrapping = computed(() => props.wrap && !props.vertical);
+    // grid and wrap only apply to a horizontal bar; a grid wraps onto rows too (indicator per row, no scrolling)
+    const isGrid = computed(() => props.grid && !props.vertical);
+    const isWrapping = computed(() => (props.wrap || isGrid.value) && !props.vertical);
+    // grid: equal columns, as many as fit (never wider than the list)
+    const gridStyle = computed(() => isGrid.value
+        ? { gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, calc(var(--spacing) * ${props.gridMin})), 1fr))` }
+        : {});
     const indicator = ref({ x: 0, y: 0, width: 0, height: 0, ready: false });
     const animate = ref(false); // off for the first placement, so it does not grow in from the corner
 
@@ -291,7 +298,7 @@
     async function balanceRows() {
         const el = listRef.value;
         balancedWidth = el?.clientWidth ?? -1;
-        if (!el || !isWrapping.value || !props.evenly || items.value.length < 2) return void (breaks.value = []);
+        if (!el || !isWrapping.value || isGrid.value || !props.evenly || items.value.length < 2) return void (breaks.value = []);
 
         // natural layout without stretch and transitions, so the tabs are measured at their own, final width
         breaks.value = [];
@@ -421,9 +428,9 @@
 
     watch(() => props.stretch, animateListSize);
     watch(activeIndex, () => nextTick(() => { scheduleMeasure(); revealActive(); }));
-    watch([() => props.vertical, () => props.slim, () => props.stretch, () => props.variant], () => nextTick(scheduleMeasure));
+    watch([() => props.vertical, () => props.slim, () => props.stretch, () => props.variant, () => props.grid, () => props.gridMin], () => nextTick(scheduleMeasure));
     watch(signature, () => nextTick(observeTabs));
-    watch([signature, () => props.evenly, () => props.wrap, () => props.vertical, () => props.slim, () => props.variant, () => props.stretch], () => nextTick(balanceRows));
+    watch([signature, () => props.evenly, () => props.wrap, () => props.grid, () => props.vertical, () => props.slim, () => props.variant, () => props.stretch], () => nextTick(balanceRows));
     onMounted(() => nextTick(() => { observeTabs(); revealActive(); }));
     onBeforeUnmount(() => {
         stopListResize?.();
@@ -680,17 +687,19 @@
         <slot name="before"/>
 
 
-        <!-- TAB LIST (scrolls when the tabs do not fit, with a fade on the edge that hides more tabs; wraps with wrap) -->
+        <!-- TAB LIST (scrolls when the tabs do not fit, with a fade on the edge that hides more tabs; wraps with wrap,
+             equal-width columns with grid) -->
         <div ref="listRef" role="tablist" :aria-label="label || undefined" :aria-orientation="vertical ? 'vertical' : 'horizontal'"
-            class="relative flex shrink-0 scrollbar-none"
+            class="relative shrink-0 scrollbar-none"
             :class="[
-                vertical ? 'flex-col overflow-y-auto' : isWrapping ? 'flex-row flex-wrap' : 'flex-row overflow-x-auto',
+                vertical ? 'flex flex-col overflow-y-auto' : isGrid ? 'grid' : isWrapping ? 'flex flex-row flex-wrap' : 'flex flex-row overflow-x-auto',
                 variant === 'segmented'
                     ? 'gap-0.5 p-0.5 rounded-lg bg-UI-bg-dark/5 dark:bg-UI-bg-light/5'
                     : variant === 'panel'
                         ? 'gap-0'
                         : [vertical ? 'border-l-2' : 'border-b-2', 'border-UI-text-dark/10 dark:border-UI-text-light/10'],
-                stretch ? (vertical ? 'h-full grow' : 'w-full grow')
+                // grid: the columns share the full width
+                stretch || isGrid ? (vertical ? 'h-full grow' : 'w-full grow')
                     : fill ? (vertical ? 'grow min-h-0' : 'grow min-w-0')
                     : (vertical ? 'h-fit max-h-full' : 'w-fit max-w-full'),
 
@@ -700,7 +709,7 @@
                     ? (slim ? 'min-h-7' : 'min-h-12') + ' ' + (vertical ? (slim ? 'min-w-24' : 'min-w-32') : (slim ? 'min-w-24' : 'min-w-36'))
                     : '',
             ]"
-            :style="[overflowStyle, breaks.length ? { rowGap: '0px' } : {}]"
+            :style="[overflowStyle, gridStyle, breaks.length ? { rowGap: '0px' } : {}]"
             @keydown="onKeydown" @transitionend="onTransitionEnd" @scroll.passive="updateOverflow" @wheel="onWheel"
             @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
 
@@ -735,6 +744,7 @@
                     { 'opacity-40' : draggingIndex === i },
                     { 'cursor-grab active:cursor-grabbing' : isDraggable(tab) },
                     { 'grow' : stretch && !measuringRows },
+                    { 'min-w-0' : isGrid }, // grid: the tab fills its cell and never widens the column
                     measuringRows ? 'transition-none' : 'transition-300', // evenly measures the final widths
                     stretch && vertical ? 'items-stretch' : 'items-center', // vertical stretch: the button fills the wrapper's height
                     // panel tabs: square, separated by hairlines; the active one takes the panel's background
