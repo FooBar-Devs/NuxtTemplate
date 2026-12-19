@@ -9,7 +9,11 @@ export const versionHistory: VersionEntry[] = [
     {
         version: '0.24.0',
         date: '2026-12-19',
+        commits: [
+            { hash: 'fb7068a', date: '2026-12-19', message: 'chore: update component versions to 1.5.1 for Tabs, 4.0.2 for Block, and 1.1.1 for ListPicker; enhance version history with recent changes' },
+        ],
         changes: [
+            { type: 'fix', text: { hr: 'Tooltip 1.1.2: više ne može zapeti na ekranu: sakrije se čim njegov element nestane ili miš više nije na njemu, na klik bilo gdje, Escape, skrolanje, promjenu stranice i izlazak iz prozora; na dodir se ne prikazuje', en: 'Tooltip 1.1.2: it can no longer get stuck on the screen: it hides as soon as its element is gone or the pointer is no longer on it, on a click anywhere, Escape, scrolling, a page change and leaving the window; it does not show on touch' } },
             { type: 'improvement', text: { hr: 'ButtonsTabs 1.5.1: segmentirane kartice imaju više zraka (razmak i rub od 4px umjesto 2px), a traka zadržava visinu polja i gumba (48px, slim 28px)', en: 'ButtonsTabs 1.5.1: segmented tabs have more room (4px gap and padding instead of 2px), and the bar keeps the height of inputs and buttons (48px, slim 28px)' } },
             { type: 'fix', text: { hr: 'InputsListPicker 1.1.1: tekst odabranog čipa je u boji teksta na primarnoj (i na čipu s greškom), pa je čitljiv u svakoj temi', en: 'InputsListPicker 1.1.1: the selected chip\'s text uses the text-on-primary colour (also on an error chip), so it is readable in every theme' } },
             { type: 'fix', text: { hr: 'ContainersBlock 4.0.2: sklopljeni blok ostaje moguće proširiti kad mu sadržaj dobije fokus ili se pomakne u vidno polje (npr. nakon odabira u susjednom bloku); prije je preglednik pomaknuo sadržaj i gumb za proširivanje izvan trake. Blok koristi overflow: clip umjesto hidden, a sadržaj sklopljenog bloka je inert (ništa skriveno ne može dobiti fokus, ni tipkom Tab)', en: 'ContainersBlock 4.0.2: a collapsed block can still be expanded when its content takes the focus or is scrolled into view (e.g. after a selection in a neighbouring block); before, the browser slid the content and the expand button out of the strip. The block uses overflow: clip instead of hidden, and a collapsed block\'s content is inert (nothing hidden can take the focus, not even with Tab)' } },

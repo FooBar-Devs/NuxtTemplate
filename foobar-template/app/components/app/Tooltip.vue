@@ -1,4 +1,4 @@
-<!-- @version 1.1.1 (AppTooltip, see utils/componentVersions.ts) -->
+<!-- @version 1.1.2 (AppTooltip, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const themeStore = useThemeStore();
 
@@ -100,6 +100,42 @@
             Math.max(mouseY.value + tempOffsety - tooltipHeight / 2 + alignY, 8)
         );
     };
+
+    // #region SAFETY NET: hides a tooltip whose mouseleave never came (element removed, disabled or covered, window left…)
+
+        const route = useRoute();
+        const OWNER_CHECK_MS = 200;
+
+        const hide = () => { if (tooltip.active) setTooltip(); };
+
+        // the owner left the page, or the pointer is no longer on it
+        const checkOwner = () => {
+            const owner = tooltipOwner.value;
+            if (owner && !(owner.isConnected && owner.matches(':hover'))) hide();
+        };
+
+        // an owner can vanish while the mouse rests, without any event: look from time to time, only while a tooltip shows
+        const { pause, resume } = useIntervalFn(checkOwner, OWNER_CHECK_MS, { immediate: false });
+        watch(() => tooltip.active, (active) => active ? resume() : pause(), { immediate: true });
+
+        // scrolling moves the owner away from the pointer; a list scrolling elsewhere does not matter
+        const onScroll = (event: Event) => {
+            const owner = tooltipOwner.value;
+            if (!owner || (event.target as Node).contains(owner)) hide();
+        };
+        const onKeydown = (event: KeyboardEvent) => { if (event.key === 'Escape') hide(); };
+        const trackPointer = (event: PointerEvent) => { tooltipTouch.value = event.pointerType === 'touch'; };
+
+        // capture: also when a component stops the event (removed on unmount by useEventListener)
+        useEventListener(window, 'pointerover', trackPointer, { capture: true, passive: true });
+        useEventListener(window, 'pointerdown', (event) => { trackPointer(event); hide(); }, { capture: true, passive: true });
+        useEventListener(window, 'scroll', onScroll, { capture: true, passive: true });
+        useEventListener(window, 'keydown', onKeydown, { capture: true });
+        useEventListener(window, 'blur', hide);
+        useEventListener(document.documentElement, 'mouseleave', hide);
+        watch(() => route.path, hide);
+
+    // #endregion
 
     onMounted(() => {
         window.addEventListener("mousemove", handleMouseMove);

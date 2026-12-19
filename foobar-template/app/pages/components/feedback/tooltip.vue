@@ -4,6 +4,10 @@
         const placements = ['top', 'bottom', 'left', 'right'] as const;
         const count = ref(0);
 
+        // the button of the Hiding demo: removed under the pointer, so no mouseleave comes
+        const removable = ref(true);
+        const { start: removeSoon } = useTimeoutFn(() => removable.value = false, 2000, { immediate: false });
+
     // #endregion
 
     // #region API TABLES
@@ -17,6 +21,7 @@
                 { name: 'type', type: "'top' | 'bottom' | 'left' | 'right'", description: 'Side of the pointer; flips when there is no room.', required: false, default: "'top'" },
                 { name: 'css', type: 'string', description: 'Classes on the tooltip wrapper.', required: false, default: "'justify-center'" },
                 { name: 'offset', type: '[number, number]', description: 'Extra x / y offset in px.', required: false, default: '[0, 0]' },
+                { name: 'owner', type: 'Element | null', description: 'The element the tooltip belongs to: it hides once the pointer is no longer on it. Found on its own inside a @mouseenter handler; pass it when calling from anywhere else.', required: false, default: 'the @mouseenter element' },
             ], returns: 'void' },
         ];
 
@@ -33,6 +38,7 @@
         { id: 'basic-usage', title: 'Basic Usage' },
         { id: 'dynamic', title: 'Dynamic Text' },
         { id: 'placement', title: 'Placement' },
+        { id: 'hiding', title: 'Hiding' },
         { id: 'guidance', title: 'Guidance' },
         { id: 'functions', title: 'Functions' },
         { id: 'state', title: 'State' },
@@ -91,6 +97,24 @@ setTooltip('Pomaknuto', 'top', 'justify-center', [0, -8]);   // offset [x, y]`,
                         {{ side }}
                     </div>
                 </div>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="hiding" title="Hiding">
+                <template #description>
+                    A tooltip cannot get stuck when the browser sends no <b>mouseleave</b>: <b>AppTooltip</b> remembers the
+                    element it belongs to and hides the tooltip on its own.
+                </template>
+                <ul class="flex flex-col gap-1 text-xs list-disc pl-4">
+                    <li>The element is removed or hidden, or the pointer is no longer on it (checked a few times a second while a tooltip shows).</li>
+                    <li>A press anywhere, <b>Escape</b>, scrolling the area the element is in, or a page change.</li>
+                    <li>The pointer leaves the window, or the window loses focus.</li>
+                    <li>On touch it never shows: a tap has no hover to end.</li>
+                </ul>
+                <ButtonsButton v-if="removable" slim outline class="w-fit"
+                    @mouseenter="setTooltip('Nestajem za 2 sekunde'); removeSoon()" @mouseleave="setTooltip()">
+                    Hover: this button disappears
+                </ButtonsButton>
+                <ButtonsButton v-else slim outline class="w-fit" @click="removable = true">Show it again</ButtonsButton>
             </DocsArticleSection>
 
             <DocsArticleSection id="guidance" title="Guidance">

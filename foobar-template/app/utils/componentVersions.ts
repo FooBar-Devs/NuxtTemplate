@@ -64,7 +64,7 @@ export const componentVersions = {
     // App (feedback, theming, app features)
     AppPopups:                 { version: '1.1.0', since: '0.4.0',  file: 'app/popups/Popups.vue'              },
     AppPromptDialog:           { version: '2.1.1', since: '0.20.0', file: 'app/PromptDialog.vue'               },
-    AppTooltip:                { version: '1.1.1', since: '0.4.0',  file: 'app/Tooltip.vue'                    },
+    AppTooltip:                { version: '1.1.2', since: '0.4.0',  file: 'app/Tooltip.vue'                    },
     AppContextMenu:            { version: '1.0.0', since: '0.21.0', file: 'app/context-menu/ContextMenu.vue'   },
     AppTutorial:               { version: '1.1.1', since: '0.20.0', file: 'app/Tutorial.vue'                   },
     AppBackground:             { version: '2.0.0', since: '0.5.0',  file: 'app/Background.vue'                 },
