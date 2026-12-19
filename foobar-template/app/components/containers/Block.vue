@@ -1,4 +1,4 @@
-<!-- @version 4.0.1 (ContainersBlock, see utils/componentVersions.ts) -->
+<!-- @version 4.0.2 (ContainersBlock, see utils/componentVersions.ts) -->
 
 <script setup lang="ts">
     import { normalizeClass } from 'vue';
@@ -102,8 +102,9 @@
 </script>
 
 <template>
-    <!-- BLOCK WRAPPER -->
-    <div ref="block" class="relative isolate flex overflow-hidden transition-500
+    <!-- BLOCK WRAPPER (clip, not hidden: a hidden box can still be scrolled by focus or scrollIntoView, which would
+         slide a collapsed block's content and its collapse button out of its strip) -->
+    <div ref="block" class="relative isolate flex overflow-clip transition-500
         text-UI-text-dark dark:text-UI-text-light"
         :class="[
             // visual style modifiers
@@ -154,7 +155,8 @@
                 // horizontal: left or right edge
                 : ['top-0 h-full', flip ? 'right-0' : 'left-0']"/>
 
-        <div class="relative overflow-y-auto overflow-x-hidden"
+        <!-- CONTENT (inert while collapsed: nothing hidden in it can take the focus) -->
+        <div class="relative overflow-y-auto overflow-x-hidden" :inert="collapsable && collapse"
             :class="[
                 // fills the block by stretching (row) / growing (column), not h-full: a block limited only by max-h has
                 // no definite height, so h-full would grow with the content and the overflow would be clipped, not scrolled

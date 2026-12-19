@@ -7,8 +7,21 @@
 // are optional and fall back to it (a new line can be added in Croatian only).
 export const versionHistory: VersionEntry[] = [
     {
+        version: '0.24.0',
+        date: '2026-12-19',
+        changes: [
+            { type: 'improvement', text: { hr: 'ButtonsTabs 1.5.1: segmentirane kartice imaju više zraka (razmak i rub od 4px umjesto 2px), a traka zadržava visinu polja i gumba (48px, slim 28px)', en: 'ButtonsTabs 1.5.1: segmented tabs have more room (4px gap and padding instead of 2px), and the bar keeps the height of inputs and buttons (48px, slim 28px)' } },
+            { type: 'fix', text: { hr: 'InputsListPicker 1.1.1: tekst odabranog čipa je u boji teksta na primarnoj (i na čipu s greškom), pa je čitljiv u svakoj temi', en: 'InputsListPicker 1.1.1: the selected chip\'s text uses the text-on-primary colour (also on an error chip), so it is readable in every theme' } },
+            { type: 'fix', text: { hr: 'ContainersBlock 4.0.2: sklopljeni blok ostaje moguće proširiti kad mu sadržaj dobije fokus ili se pomakne u vidno polje (npr. nakon odabira u susjednom bloku); prije je preglednik pomaknuo sadržaj i gumb za proširivanje izvan trake. Blok koristi overflow: clip umjesto hidden, a sadržaj sklopljenog bloka je inert (ništa skriveno ne može dobiti fokus, ni tipkom Tab)', en: 'ContainersBlock 4.0.2: a collapsed block can still be expanded when its content takes the focus or is scrolled into view (e.g. after a selection in a neighbouring block); before, the browser slid the content and the expand button out of the strip. The block uses overflow: clip instead of hidden, and a collapsed block\'s content is inert (nothing hidden can take the focus, not even with Tab)' } },
+        ],
+    },
+    {
         version: '0.23.0',
         date: '2026-12-12',
+        commits: [
+            { hash: '554ca86', date: '2026-12-12', message: 'Add localization for commit visibility and navigation in English and Croatian; create new section component for documentation navigation' },
+            { hash: 'a3806b7', date: '2026-12-12', message: 'feat(tabs): add grid and gridMin props for equal-width columns and improved layout' },
+        ],
         changes: [
             { type: 'new', text: { hr: 'ButtonsTabs 1.5.0: prop grid (kartice u stupcima jednake širine koji se prelamaju u redove, pa kartica u novom redu nije šira od ostalih) i gridMin (najuži stupac)', en: 'ButtonsTabs 1.5.0: grid prop (the tabs sit in equal-width columns that wrap onto rows, so a tab on a new row is no wider than the others) and gridMin (the narrowest column)' } },
             { type: 'new', text: { hr: 'formDialog (AppPromptDialog 2.1.0): više polja u jednom dijalogu (tekst, kartice za odabir ili bilo koja komponenta s v-model), obavezna polja i provjera koja vidi ostala polja; vraća vrijednosti po nazivu polja ili null. Svi dijalozi dobili su size (širina panela) i confirmIcon', en: 'formDialog (AppPromptDialog 2.1.0): several fields in one dialog (text, choice cards or any component with v-model), required fields and validation that sees the other fields; returns the values by field name or null. Every dialog got size (panel width) and confirmIcon' }, dev: true },

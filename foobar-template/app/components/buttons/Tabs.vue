@@ -1,4 +1,4 @@
-<!-- @version 1.5.0 (ButtonsTabs, see utils/componentVersions.ts) -->
+<!-- @version 1.5.1 (ButtonsTabs, see utils/componentVersions.ts) -->
 <script lang="ts">
     import type { VNode } from 'vue';
     import { reactive } from 'vue';
@@ -467,7 +467,7 @@
     // padding). With stretch the button fills its share: the full height when vertical (the height becomes a minimum),
     // the full width when horizontal.
     const TAB_SIZES = {
-        segmented: { height: ['h-11', 'h-6'], minHeight: ['min-h-11', 'min-h-6'], rest: ['px-4 text-sm', 'px-2.5 text-xs'] },
+        segmented: { height: ['h-10', 'h-5'], minHeight: ['min-h-10', 'min-h-5'], rest: ['px-4 text-sm', 'px-2.5 text-xs'] },
         underline: { height: ['h-12', 'h-7'], minHeight: ['min-h-12', 'min-h-7'], rest: ['px-4 text-sm', 'px-2.5 text-xs'] },
         panel:     { height: ['h-9', 'h-7'],  minHeight: ['min-h-9', 'min-h-7'],  rest: ['px-3 text-xs rounded-none', 'px-2.5 text-xs rounded-none'] },
     } as const;
@@ -694,7 +694,7 @@
             :class="[
                 vertical ? 'flex flex-col overflow-y-auto' : isGrid ? 'grid' : isWrapping ? 'flex flex-row flex-wrap' : 'flex flex-row overflow-x-auto',
                 variant === 'segmented'
-                    ? 'gap-0.5 p-0.5 rounded-lg bg-UI-bg-dark/5 dark:bg-UI-bg-light/5'
+                    ? 'gap-1 p-1 rounded-lg bg-UI-bg-dark/5 dark:bg-UI-bg-light/5'
                     : variant === 'panel'
                         ? 'gap-0'
                         : [vertical ? 'border-l-2' : 'border-b-2', 'border-UI-text-dark/10 dark:border-UI-text-light/10'],
@@ -768,7 +768,7 @@
                         focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark
                         disabled:opacity-30 disabled:cursor-not-allowed not-disabled:cursor-pointer"
                     :class="[
-                        // same total height as inputs and buttons: 48px / 28px slim (segmented subtracts its 2px padding)
+                        // same total height as inputs and buttons: 48px / 28px slim (segmented subtracts its 4px padding)
                         tabSizeClass,
                         { 'pr-1!' : isClosable(tab) },
                         vertical ? 'items-center justify-start' : 'flex-center', // vertical tabs are left-aligned (also with stretch)

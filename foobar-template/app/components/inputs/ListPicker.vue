@@ -1,4 +1,4 @@
-<!-- @version 1.1.0 (InputsListPicker, see utils/componentVersions.ts) -->
+<!-- @version 1.1.1 (InputsListPicker, see utils/componentVersions.ts) -->
 <script setup lang="ts" generic="T extends Record<string, unknown>">
     // T: the list item type (questions, groups, slides…); the picker never looks inside an item except for itemKey
     import type { ComponentPublicInstance } from 'vue';
@@ -108,8 +108,8 @@
 
         // Chip colours: selected vs normal; an error tints every chip
         const chipLook = (isSelected: boolean) => isSelected
-            ? (errorMessage.value ? 'bg-UI-error-light dark:bg-UI-error-dark text-UI-bg-light dark:text-UI-bg-dark'
-                : 'bg-UI-primary-light dark:bg-UI-primary-dark')
+            ? (errorMessage.value ? 'bg-UI-error-light dark:bg-UI-error-dark text-UI-text-light dark:text-UI-text-dark'
+                : 'bg-UI-primary-light dark:bg-UI-primary-dark text-UI-text-light dark:text-UI-text-dark')
             : (errorMessage.value ? 'bg-UI-error-light/15 dark:bg-UI-error-dark/15 text-UI-error-light dark:text-UI-error-dark'
                 : 'bg-UI-bg-dark/15 dark:bg-UI-bg-light/15 text-UI-text-dark dark:text-UI-text-light');
 
