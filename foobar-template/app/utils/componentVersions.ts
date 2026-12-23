@@ -30,10 +30,13 @@ export const componentVersions = {
     InputsNumber:              { version: '1.4.0', since: '0.5.0',  file: 'inputs/Number.vue'                  },
     InputsCheckBox:            { version: '1.4.0', since: '0.4.0',  file: 'inputs/CheckBox.vue'                },
     InputsRadioGroup:          { version: '1.4.0', since: '0.21.0', file: 'inputs/RadioGroup.vue'              },
-    InputsDropdown:            { version: '1.6.0', since: '0.2.0',  file: 'inputs/Dropdown.vue'                },
+    InputsDropdown:            { version: '1.7.0', since: '0.2.0',  file: 'inputs/Dropdown.vue'                },
     InputsColor:               { version: '1.4.0', since: '0.2.0',  file: 'inputs/Color.vue'                   },
     InputsFile:                { version: '1.0.0', since: '0.21.0', file: 'inputs/File.vue'                    },
-    InputsListPicker:          { version: '1.1.1', since: '0.22.0', file: 'inputs/ListPicker.vue'              },
+    InputsListPicker:          { version: '1.2.1', since: '0.22.0', file: 'inputs/ListPicker.vue'              },
+    InputsMarkdown:            { version: '1.0.0', since: '0.25.0', file: 'inputs/Markdown.vue'                },
+    InputsMarkdownEditor:      { version: '1.1.0', since: '0.25.0', file: 'inputs/MarkdownEditor.vue'          },
+    InputsMonacoEditorWrapper: { version: '1.0.1', since: '0.25.0', file: 'inputs/MonacoEditorWrapper.vue'     },
 
     // Input helpers
     InputsHelpersInputWrapper: { version: '2.2.0', since: '0.5.0',  file: 'inputs/helpers/InputWrapper.vue'    },
@@ -43,9 +46,9 @@ export const componentVersions = {
     InputsHelpersErrorMessage: { version: '2.0.0', since: '0.2.0',  file: 'inputs/helpers/ErrorMessage.vue'    },
 
     // Buttons
-    ButtonsButton:             { version: '2.1.0', since: '0.2.0',  file: 'buttons/Button.vue'                 },
+    ButtonsButton:             { version: '2.1.1', since: '0.2.0',  file: 'buttons/Button.vue'                 },
     ButtonsToggleButton:       { version: '2.2.0', since: '0.2.0',  file: 'buttons/ToggleButton.vue'           },
-    ButtonsTabs:               { version: '1.5.1', since: '0.19.0',  file: 'buttons/Tabs.vue'                   },
+    ButtonsTabs:               { version: '1.6.0', since: '0.19.0',  file: 'buttons/Tabs.vue'                   },
     ButtonsCollapseButton:     { version: '2.1.0', since: '0.2.0',  file: 'buttons/CollapseButton.vue'         },
 
     // Text
@@ -57,18 +60,20 @@ export const componentVersions = {
     ContainersCard:            { version: '1.0.0', since: '0.20.0', file: 'containers/Card.vue'                },
     ContainersBGEffect:        { version: '2.1.0', since: '0.4.0',  file: 'containers/BGEffect.vue'            },
     ContainersResizableDiv:    { version: '2.1.0', since: '0.5.0',  file: 'containers/ResizableDiv.vue'        },
-    ContainersPanels:          { version: '1.0.1', since: '0.21.0', file: 'containers/Panels.vue'              },
+    ContainersPanels:          { version: '1.2.0', since: '0.21.0', file: 'containers/Panels.vue'              },
     ContainersImagePreview:    { version: '1.2.0', since: '0.4.0',  file: 'containers/ImagePreview.vue'        },
-    ContainersImageLightbox:   { version: '1.1.0', since: '0.19.0',  file: 'containers/ImageLightbox.vue'       },
+    ContainersImageLightbox:   { version: '1.2.0', since: '0.19.0',  file: 'containers/ImageLightbox.vue'       },
+    ContainersVideoPreview:    { version: '1.0.0', since: '0.25.0', file: 'containers/VideoPreview.vue'        },
+    ContainersSettingsPopover: { version: '1.0.0', since: '0.25.0', file: 'containers/SettingsPopover.vue'     },
 
     // App (feedback, theming, app features)
-    AppPopups:                 { version: '1.1.0', since: '0.4.0',  file: 'app/popups/Popups.vue'              },
+    AppPopups:                 { version: '1.2.0', since: '0.4.0',  file: 'app/popups/Popups.vue'              },
     AppPromptDialog:           { version: '2.1.1', since: '0.20.0', file: 'app/PromptDialog.vue'               },
-    AppTooltip:                { version: '1.1.2', since: '0.4.0',  file: 'app/Tooltip.vue'                    },
-    AppContextMenu:            { version: '1.0.0', since: '0.21.0', file: 'app/context-menu/ContextMenu.vue'   },
+    AppTooltip:                { version: '1.2.0', since: '0.4.0',  file: 'app/Tooltip.vue'                    },
+    AppContextMenu:            { version: '1.1.0', since: '0.21.0', file: 'app/context-menu/ContextMenu.vue'   },
     AppTutorial:               { version: '1.1.1', since: '0.20.0', file: 'app/Tutorial.vue'                   },
-    AppBackground:             { version: '2.0.0', since: '0.5.0',  file: 'app/Background.vue'                 },
-    AppSettings:               { version: '1.8.1', since: '0.2.0',  file: 'app/settings/Settings.vue'          },
+    AppBackground:             { version: '2.0.1', since: '0.5.0',  file: 'app/Background.vue'                 },
+    AppSettings:               { version: '1.8.2', since: '0.2.0',  file: 'app/settings/Settings.vue'          },
     AppQuickActions:           { version: '1.5.0', since: '0.2.0',  file: 'app/QuickActions.vue'               },
     AppRunner:                 { version: '1.1.0', since: '0.20.0', file: 'app/Runner.vue'                     },
     AppReportBugDialog:        { version: '1.0.1', since: '0.20.0', file: 'app/report-bug/ReportBugDialog.vue' },

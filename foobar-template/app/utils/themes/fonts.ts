@@ -44,6 +44,18 @@ export const fontFamilyCss = (name: string | undefined) => {
     return `"${font.name}", ${font.fallback}`;
 };
 
+// Text being read (InputsMarkdown): follows the interface font unless the user picked another one
+export const READING_APP_FONT = 'app';
+
+// a saved reading font as a known one
+export const normalizeReadingFont = (name: string | undefined) => findAppFont(name)?.name ?? READING_APP_FONT;
+
+// the CSS font-family value for a reading font
+export const readingFontCss = (name: string | undefined) => {
+    const font = normalizeReadingFont(name);
+    return font === READING_APP_FONT ? 'var(--app-font)' : fontFamilyCss(font);
+};
+
 // writes --app-font (body font-family) and --font-scale (text sizes, main.css @theme) to <html>
 export const applyFontVars = (settings: Pick<UISettings, 'fontFamily' | 'fontScale'>) => {
     if (typeof document === 'undefined') return;

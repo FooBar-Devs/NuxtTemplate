@@ -624,7 +624,9 @@
                 "last": "Already the last item",
                 "atMin": "At least {min} item is needed | At least {min} items are needed",
                 "atMax": "At most {max} item | At most {max} items"
-            }
+            },
+            "scrollBack": "Previous items",
+            "scrollForward": "Next items"
         },
         "textarea": {
             "atLimit": "The maximum number of characters is reached.",
@@ -698,7 +700,108 @@
             "moveTo": "Move to group",
             "noOtherGroups": "There is no other group",
             "maximizeShort": "Maximize",
-            "restoreShort": "Restore"
+            "restoreShort": "Restore",
+            "add": "Add panel",
+            "copyOf": "{name} (another one)",
+            "duplicate": "Duplicate panel",
+            "reset": "Reset the layout"
+        },
+        "codeEditor": {
+            "close": "Close",
+            "fontSize": "Font size",
+            "lineHeight": "Line height",
+            "nothingToReset": "The settings are already the defaults",
+            "renderWhitespace": "Show whitespace",
+            "reset": "Restore the defaults",
+            "settings": "Editor settings",
+            "tabSize": "Tab size",
+            "tooLong": "At most {max} characters",
+            "wordWrap": "Word wrap",
+            "lineNumbers": "Line numbers",
+            "formatOnType": "Format while typing",
+            "insertSpaces": "Insert spaces for tab",
+            "minimap": "Minimap",
+            "whitespace": {
+                "none": "No",
+                "boundary": "Boundary",
+                "all": "All"
+            },
+            "indentGuides": "Indent guides",
+            "folding": "Fold blocks",
+            "autoClose": "Close brackets, quotes and tags automatically",
+            "suggestions": "Suggestions while typing",
+            "formatOnPaste": "Format on paste",
+            "sections": {
+                "text": "Text",
+                "indentation": "Indentation",
+                "display": "Display",
+                "editing": "Editing"
+            }
+        },
+        "markdown": {
+            "appFont": "Same as the app",
+            "fontFamily": "Font",
+            "letterSpacing": "Letter spacing",
+            "settings": "Text settings"
+        },
+        "markdownEditor": {
+            "bold": "Bold",
+            "bulletList": "Bulleted list",
+            "code": "Code",
+            "codeMode": "Code",
+            "color": "Text colour",
+            "column": "Column",
+            "empty": "Nothing to preview.",
+            "image": "Add image",
+            "imageAlt": "image",
+            "imageFailed": "The image could not be loaded. Try a PNG, JPEG or WebP file.",
+            "imageTooLarge": "The image is still too large after compression (at most {size} KB). Shrink or crop it and try again.",
+            "italic": "Italic",
+            "link": "Link",
+            "mode": "Editing mode",
+            "noColor": "No colour",
+            "notAnImage": "The file is not an image.",
+            "numberedList": "Numbered list",
+            "placeholderText": "text",
+            "preview": "Preview",
+            "strikethrough": "Strikethrough",
+            "tooLong": "The text is too long (at most {max} characters with images). Remove some text or an image.",
+            "toolbar": "Text formatting",
+            "visual": {
+                "caption": "Image caption",
+                "codeBlock": "Code block",
+                "confirm": "Confirm",
+                "divider": "Divider",
+                "h1": "Heading 1",
+                "h2": "Heading 2",
+                "h3": "Heading 3",
+                "linkPlaceholder": "Paste a link…",
+                "orPasteLink": "or paste a link",
+                "placeholder": "Write here or type / for the menu…",
+                "quote": "Quote",
+                "table": "Table",
+                "upload": "Upload",
+                "uploadFile": "Upload file",
+                "textGroup": "Text",
+                "paragraph": "Paragraph",
+                "listGroup": "Lists",
+                "bulletList": "Bulleted list",
+                "orderedList": "Numbered list",
+                "advancedGroup": "Insert",
+                "image": "Image"
+            },
+            "visualMode": "Visual",
+            "withShortcut": "{action} ({shortcut})",
+            "colors": {
+                "primary": "Primary",
+                "secondary": "Secondary",
+                "confirm": "Green (confirm)",
+                "warning": "Orange (warning)",
+                "error": "Red (error)"
+            }
+        },
+        "video": {
+            "video": "Video"
         }
     },
     "dialog": {

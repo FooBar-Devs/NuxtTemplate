@@ -22,6 +22,16 @@
 
         // managing popups
         const stickyId = ref<number | null>(null);
+
+        // action button: delete the last item, Undo puts it back
+        const undoItems = ref(['Alfa', 'Beta', 'Gama']);
+        const removeUndoItem = () => {
+            const removed = undoItems.value.pop();
+            if (!removed) return;
+            pushPopup({ type: 'info', message: `Obrisano [${removed}]` }, {
+                action: { label: 'Poništi', run: () => undoItems.value.push(removed) },
+            });
+        };
         function pushSticky() {
             stickyId.value = pushPopup({ type: 'info', message: 'Ova obavijest ostaje dok je ne zatvorite.' }, { duration: 0 });
         }
@@ -45,7 +55,7 @@
         const documentedFunctions = [
             { method: 'pushPopup', description: 'Shows a popup and returns its id. The oldest popup is dismissed past MAX_VISIBLE_POPUPS (5).', parameters: [
                 { name: 'popup', type: 'T_Message', description: '{ type, message }: usually getMessage(...) from app/utils/messages.', required: true, default: '' },
-                { name: 'options', type: 'PushPopupOptions', description: 'duration, unlock, unlockDelay, log (see Options).', required: false, default: '{}' },
+                { name: 'options', type: 'PushPopupOptions', description: 'duration, action, unlock, unlockDelay, log (see Options).', required: false, default: '{}' },
             ], returns: 'number' },
             { method: 'dismissPopup', description: 'Closes one popup (its timer is cancelled).', parameters: [
                 { name: 'id', type: 'number', description: 'Id returned by pushPopup.', required: true, default: '' },
@@ -68,6 +78,7 @@
 
         const documentedOptions = [
             { property: 'duration', description: 'Time on screen in ms. 0 keeps the popup until it is dismissed.', type: 'number', default: 'popupDuration(message, type)', required: false },
+            { property: 'action', description: 'A button next to the message, e.g. Undo: { label, run }. Clicking it runs run() and closes the popup. Not shown in the debugger\'s history.', type: 'PopupAction', default: 'undefined', required: false },
             { property: 'unlock', description: 'Set to false after unlockDelay: a Ref<boolean> or an object with updating (e.g. a store lock).', type: 'Ref<boolean> | { updating: boolean }', default: 'undefined', required: false },
             { property: 'unlockDelay', description: 'Delay before unlocking, in ms.', type: 'number', default: '0', required: false },
             { property: 'log', description: 'Also logs with console.error(location, message) when location is set.', type: 'T_ErrorDetails', default: 'undefined', required: false },
@@ -96,6 +107,7 @@
         { id: 'messages', title: 'Message Constants' },
         { id: 'highlights', title: 'Highlights' },
         { id: 'duration', title: 'Duration' },
+        { id: 'action', title: 'Action Button' },
         { id: 'unlock', title: 'Locking a Store' },
         { id: 'managing', title: 'Managing Popups' },
         { id: 'accessibility', title: 'Accessibility' },
@@ -126,6 +138,10 @@ pushPopup({ type: 'warning', message: \`Nepoznata tema [\${file.name}]\` });`,
         duration: `pushPopup(msg);                       // ~50 ms per character, 3-10 s (errors 1.5× longer)
 pushPopup(msg, { duration: 2000 });   // 2 s
 pushPopup(msg, { duration: 0 });      // until dismissed`,
+        action: `const removed = items.value.splice(index, 1)[0];
+pushPopup({ type: 'info', message: \`Obrisano [\${removed.name}]\` }, {
+    action: { label: 'Poništi', run: () => items.value.splice(index, 0, removed) },  // the popup closes after run
+});`,
         unlock: `const updating = ref(false);
 
 async function importTheme() {
@@ -212,6 +228,18 @@ popupHistory[0];        // the newest popup (also the closed ones)`,
                     </ButtonsButton>
                     <ButtonsButton slim outline color="neutral" @click="pushPopup({ type: 'info', message: 'Samo [2 s].' }, { duration: 2000 })">2 s</ButtonsButton>
                     <ButtonsButton slim outline color="neutral" @click="pushPopup({ type: 'info', message: 'Ostaje dok je ne zatvorite.' }, { duration: 0 })">Persistent</ButtonsButton>
+                </div>
+            </DocsArticleSection>
+
+            <DocsArticleSection id="action" title="Action Button">
+                <template #description>
+                    <b>action</b> adds one button next to the message, for a quick follow-up such as <b>Undo</b>. Clicking
+                    it runs the action and closes the popup. Keep the label to one short verb.
+                </template>
+                <DocsCodeExample eyebrow="Example" title="action" description="Delete with an Undo button." language="typescript">{{ code.action }}</DocsCodeExample>
+                <div class="flex flex-wrap items-center gap-2">
+                    <ButtonsButton slim outline color="error" :disabled="!undoItems.length" @click="removeUndoItem">Delete [{{ undoItems.at(-1) ?? '-' }}]</ButtonsButton>
+                    <span class="text-xs font-mono opacity-60">items: {{ undoItems.join(', ') || '-' }}</span>
                 </div>
             </DocsArticleSection>
 

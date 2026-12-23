@@ -1,4 +1,4 @@
-<!-- @version 1.1.2 (AppTooltip, see utils/componentVersions.ts) -->
+<!-- @version 1.2.0 (AppTooltip, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const themeStore = useThemeStore();
 
@@ -11,6 +11,15 @@
     let tooltipHeight = 30;
     let tooltipElement = null as Element | null;
 
+
+    // a full screen element shows only what is inside it, so the tooltip moves into it while one is open
+    const fullscreenElement = shallowRef<Element | null>(null);
+    const teleportTarget = computed(() => fullscreenElement.value ?? 'body');
+
+    // Notes the element that is shown full screen now (none = the page)
+    function trackFullscreen(): void {
+        fullscreenElement.value = document.fullscreenElement;
+    }
 
     const leftPosition = ref(0);
     const topPosition = ref(0);
@@ -132,6 +141,7 @@
         useEventListener(window, 'scroll', onScroll, { capture: true, passive: true });
         useEventListener(window, 'keydown', onKeydown, { capture: true });
         useEventListener(window, 'blur', hide);
+        useEventListener(document, 'fullscreenchange', trackFullscreen);
         useEventListener(document.documentElement, 'mouseleave', hide);
         watch(() => route.path, hide);
 
@@ -153,7 +163,7 @@
 </script>
 
 <template>
-    <Teleport to="body">
+    <Teleport :to="teleportTarget">
         <div :style="{ left: leftPosition + 'px', top: topPosition + 'px' }"
             :class="[tooltip.active ? 'opacity-100' : 'opacity-0', tooltip.css, {'dark' : themeStore.isDarkMode}]" 
             class="z-20000 fixed pointer-events-none flex justify-center transition-opacity duration-300">

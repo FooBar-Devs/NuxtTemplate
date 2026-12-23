@@ -1,4 +1,4 @@
-<!-- @version 1.6.0 (InputsDropdown, see utils/componentVersions.ts) -->
+<!-- @version 1.7.0 (InputsDropdown, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputBaseProps } from '~/utils/inputs/props';
 
@@ -405,9 +405,13 @@
                                 :selected="isSelected(v)"/>
 
                             <!-- DEFAULT ITEM LABEL -->
-                            <span v-if="!hideDefaultItemLabel">
+                            <span v-if="!hideDefaultItemLabel" :class="{ 'min-w-0 truncate': multiselect }">
                                 {{ labelName && typeof v === 'object' ? v[labelName as keyof typeof v] : v }}
                             </span>
+
+                            <!-- SELECTED CHECK: multiselect only (aria-selected already says it) -->
+                            <Icon v-if="multiselect && isSelected(v)" name="tabler:check" aria-hidden="true"
+                                class="shrink-0 ml-auto" :class="slim ? 'text-base' : 'text-xl'"/>
 
                         </li>
 

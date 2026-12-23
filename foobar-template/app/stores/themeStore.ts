@@ -21,6 +21,11 @@ export const useThemeStore = defineStore('themeStore', () => {
 
         // UI settings (custom themes, glass, radius, quick actions…)
         const uiSettings = ref(cloneTheme(defaultUISettings));
+        // how shown Markdown reads (InputsMarkdown's settings), kept with the other UI settings
+        const readingPreferences = computed<ReadingPreferences>({
+            get: () => normalizeReadingPreferences(uiSettings.value.readingPreferences),
+            set: (value) => { uiSettings.value.readingPreferences = normalizeReadingPreferences(value); },
+        });
     // #endregion
 
 
@@ -224,7 +229,7 @@ export const useThemeStore = defineStore('themeStore', () => {
     return {
         // state
         isDarkMode, fun, effects, settingsOpen, quickActionsCollapsed, updating, layoutWidth,
-        selectedTheme, defaultTheme, uiSettings,
+        selectedTheme, defaultTheme, uiSettings, readingPreferences,
 
         // mode
         applyTheme, setDarkMode, toggleTheme,

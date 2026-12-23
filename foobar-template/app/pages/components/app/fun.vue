@@ -27,7 +27,7 @@
                 { name: 'choice', type: 'string', description: "'auto' or an effect id.", required: true, default: '' },
                 { name: 'themeName', type: 'string', description: 'Selected theme name.', required: true, default: '' },
             ], returns: 'EffectId | undefined' },
-            { method: 'startEffect / stopEffect', description: 'Runs an effect on a canvas (AppBackground does it while the theme is selected and the background animations are on) and stops it; the last frame stays so the canvas can fade out. With reduced motion it draws one still frame.', parameters: [
+            { method: 'startEffect / stopEffect', description: 'Runs an effect on a canvas (AppBackground does it while the theme is selected and the background animations are on) and stops it; the last frame stays so the canvas can fade out. It pauses while the page has no focus. With reduced motion it draws one still frame.', parameters: [
                 { name: 'canvas', type: 'HTMLCanvasElement', description: 'Canvas to draw on (startEffect).', required: true, default: '' },
                 { name: 'effect', type: 'ThemeEffect', description: 'Effect to run (startEffect).', required: true, default: '' },
                 { name: 'dark', type: 'boolean', description: 'Dark mode: every effect draws differently per mode (startEffect).', required: true, default: '' },

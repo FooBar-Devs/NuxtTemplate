@@ -24,6 +24,7 @@
     type ContextMenuItemBase = {
         label: string;
         icon?: string;               // Tabler icon in front of the label
+        iconClass?: string;          // classes of the icon (e.g. its own colour)
         shortcut?: string;           // shown on the right, e.g. 'Ctrl+C'
         disabled?: boolean;
         reason?: string;             // tooltip of a disabled item: why it cannot be used

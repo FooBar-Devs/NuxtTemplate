@@ -42,6 +42,12 @@
         ];
         const newSlide = { title: 'New', color: 'primary' };
 
+        // scrolling row and warnings: a question without a title gets a warning
+        const longList = ref<Question[]>(Array.from({ length: 24 }, (_, i) => ({ ...newQuestion(), title: i % 5 === 3 ? '' : `Question ${i + 1}` })));
+        const longSelected = ref(0);
+        const longCurrent = computed(() => longList.value[longSelected.value]);
+        const titleWarning = (item: Question) => item.title.trim() ? '' : 'No title yet';
+
         // validation
         const validationList = ref<Question[]>([]);
         const validationSchema = Yup.object({
@@ -68,6 +74,7 @@
         const disabled = ref(false);
         const readonly = ref(false);
         const slim = ref(true);
+        const scroll = ref(false);
         const errorPosition = ref<ErrorPosition>('right');
         const playSchema = Yup.object({
             listPlayground: Yup.array().min(1, 'Add at least one question.'),
@@ -132,6 +139,17 @@
     </InputsListPicker>
 </template>`;
 
+        const scrollExample =
+`<script setup>
+    // '' = nothing wrong; any other text turns the chip orange and is read with its label
+    const titleWarning = (item) => item.title.trim() ? '' : 'No title yet';
+<\/script>
+
+<template>
+    <InputsListPicker v-model="questions" v-model:selected="selected" name="questions" label="Questions"
+        :new-item="newQuestion" :item-warning="titleWarning" scroll slim/>
+</template>`;
+
         const validationExample =
 `<script setup lang="ts">
     import * as Yup from 'yup';
@@ -159,6 +177,8 @@
             { property: 'newItem', description: 'Template for Add: an object that is deep-copied (Dates, Maps and Files survive), or a factory function. No Add button without it.', type: 'T | (() => T)', default: 'undefined', required: false },
             { property: 'itemKey', description: 'Unique key of an item, used for stable chips while reordering. Add fills it with a new id when the copy has none, Duplicate always gives the copy a new one. Items without a key still get a stable generated chip key.', type: 'string', default: '"id"', required: false },
             { property: 'itemLabel', description: 'Chip text of an item. Default: its position (1, 2, 3…). The #item slot replaces the whole chip content.', type: '(item: T, index: number) => string', default: 'null', required: false },
+            { property: 'itemWarning', description: 'What is wrong with an item (\'\' = nothing). Such a chip turns orange with a warning badge, and screen readers read the text after its label. An error on the field still tints every chip red.', type: '(item: T, index: number) => string', default: 'null', required: false },
+            { property: 'scroll', description: 'Chips stay in one row that scrolls sideways instead of wrapping: an edge that hides more chips fades out and gets an arrow, the mouse wheel scrolls the row, a dragged chip scrolls it near an edge, and the selected chip is scrolled into view.', type: 'boolean', default: false, required: false },
             { property: 'min', description: 'Fewest items: Remove is disabled at this count.', type: 'number', default: 0, required: false },
             { property: 'max', description: 'Most items: Add is disabled at this count. -1 = no limit.', type: 'number', default: -1, required: false },
             { property: 'sortable', description: 'Chips can be dragged with a mouse, finger or pen (a line shows where it lands, Escape cancels), or moved with Alt + arrows / the menu.', type: 'boolean', default: true, required: false },
@@ -226,6 +246,7 @@
             { id: 'extra-controls', title: 'Extra Controls' },
             { id: 'custom-chips', title: 'Custom Chips' },
             { id: 'menu', title: 'Menu & Duplicate' },
+            { id: 'scrolling', title: 'Scrolling & Warnings' },
             { id: 'validation', title: 'Validation' },
             { id: 'accessibility', title: 'Accessibility' },
             { id: 'events', title: 'Events' },
@@ -292,6 +313,7 @@
                             <InputsCheckBox slim v-model="disabled" label="Disabled" name="listDisabled"/>
                             <InputsCheckBox slim v-model="readonly" label="Readonly" name="listReadonly"/>
                             <InputsCheckBox slim v-model="slim" label="Slim" name="listSlim"/>
+                            <InputsCheckBox slim v-model="scroll" label="Scroll (one row)" name="listScroll"/>
                             <InputsHelpersInputWrapper slim label="Error Position">
                                 <template #input>
                                     <ButtonsTabs v-model="errorPosition" :tabs="[{ label: 'Left', value: 'left' }, { label: 'Right', value: 'right' }]" slim/>
@@ -306,7 +328,7 @@
                                 :label="label" :description="description" :hint="hint"
                                 :new-item="addable ? newQuestion : undefined" :min="min" :max="max"
                                 :sortable="sortable" :removable="removable" :required="required"
-                                :disabled="disabled" :readonly="readonly" :slim="slim" :error-position="errorPosition"
+                                :disabled="disabled" :readonly="readonly" :slim="slim" :scroll="scroll" :error-position="errorPosition"
                                 @add="(index) => lastEvent = `add(${index})`" @remove="(index) => lastEvent = `remove(${index})`"
                                 @move="(from, to) => lastEvent = `move(${from}, ${to})`" @select="(index) => lastEvent = `select(${index})`"/>
                             <div class="flex gap-2">
@@ -387,6 +409,28 @@
                 </InputsListPicker>
             </DocsArticleSection>
 
+            <!-- SCROLLING & WARNINGS -->
+            <DocsArticleSection id="scrolling" title="Scrolling & Warnings">
+                <template #description>
+                    With <b>scroll</b> the chips stay in one row that scrolls sideways, for long lists in narrow places.
+                    An edge that hides more chips fades out and gets an arrow; the mouse wheel scrolls the row while there
+                    is room, a chip dragged near an edge scrolls it, and the selected chip is always scrolled into view.
+                    <b>itemWarning</b> returns what is wrong with an item: its chip turns orange with a badge. Here every
+                    question without a title has a warning.
+                </template>
+
+                <DocsCodeExample eyebrow="Example" title="scroll, itemWarning" description="24 questions in one row; clear a title to see its warning.">
+                    {{ scrollExample }}
+                </DocsCodeExample>
+
+                <div class="flex flex-col gap-3">
+                    <InputsListPicker v-model="longList" v-model:selected="longSelected" name="listScrolling" label="Questions"
+                        :new-item="newQuestion" :item-warning="titleWarning" scroll slim/>
+                    <InputsText v-if="longCurrent" v-model="longCurrent.title" :key="longCurrent.id" slim
+                        name="listScrollingTitle" :label="`Question ${longSelected + 1} title`" placeholder="Type a title…"/>
+                </div>
+            </DocsArticleSection>
+
             <!-- VALIDATION -->
             <DocsArticleSection id="validation" title="Validation">
                 <template #description>
@@ -414,6 +458,7 @@
                     <li>Arrow keys, Home and End select; <b>Alt + arrows</b>, <b>Alt + Home / End</b> move the selected item (dragging is never the only way); <b>Delete</b> removes it, <b>Insert</b> / <b>+</b> adds one and <b>Ctrl+D</b> duplicates it.</li>
                     <li>The chip menu opens with right click, the <b>Menu</b> key or <b>Shift+F10</b>; unavailable actions stay visible with the reason.</li>
                     <li>A hidden live region announces what changed ("Item moved from position 2 to 4"), since numbered chips look the same after a move; the changed chip is also highlighted for a moment.</li>
+                    <li>An item's warning is part of its chip name ("Item 4: 4, No title yet"), so it is not shown by colour alone. The scroll arrows are not in the Tab order: the arrow keys in the list already scroll the selected chip into view.</li>
                     <li>Dragging works with a mouse, a finger or a pen (pointer events); Escape cancels it. The Add and Remove buttons have names and tooltips with their shortcuts; focus stays on a chip after removing.</li>
                     <li>Validation runs when focus leaves the whole list, not on every arrow key.</li>
                     <li><b>aria-required</b>, <b>aria-invalid</b>, <b>aria-readonly</b>, <b>aria-disabled</b> and <b>aria-describedby</b> (description, hint, error) on the list.</li>

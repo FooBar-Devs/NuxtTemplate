@@ -53,7 +53,7 @@
         },
         {
             property: 'slim',
-            description: 'Compact button size.',
+            description: 'Compact button size (28px instead of 48px). A text button keeps that height, and grows around its text when a narrow width wraps it; icons never shrink.',
             type: 'boolean',
             default: false,
             required: false,

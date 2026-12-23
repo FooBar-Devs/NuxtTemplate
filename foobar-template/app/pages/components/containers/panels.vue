@@ -5,7 +5,7 @@
             { id: 'outline', title: 'Outline', icon: 'tabler:list-tree' },
             { id: 'editor', title: 'Editor', icon: 'tabler:file-code' },
             { id: 'notes', title: 'Notes', icon: 'tabler:notes', closable: true },
-            { id: 'terminal', title: 'Terminal', icon: 'tabler:terminal-2' },
+            { id: 'terminal', title: 'Terminal', icon: 'tabler:terminal-2', iconClass: 'text-UI-confirm-light dark:text-UI-confirm-dark' },
             { id: 'settings', title: 'Settings', icon: 'tabler:settings', closable: true },
         ];
 
@@ -15,16 +15,18 @@
             panelsSplit('column', [panelsGroup(['editor', 'notes']), panelsGroup(['terminal', 'settings'])], [0.65, 0.35]),
         ], [0.28, 0.72]);
 
+        const startLayout = demoLayout();
         const layout = ref<PanelsNode | null>(demoLayout());
         const panelsRef = useTemplateRef<{ open: (id: string) => void; reset: () => void; isOpen: (id: string) => boolean }>('panelsRef');
         const slim = ref(true);
+        const editable = ref(false);
 
         // panels that are closed, to open them again
         const closedPanels = computed(() => demoPanels.filter((panel) => !panelsGroupOf(layout.value, panel.id)));
 
         // content with state: it must survive moving the tab, splitting and maximizing
         const editorText = ref('// Drag this tab onto another group, or onto an edge to split.\n// What you type here stays.\n');
-        const notes = ref('');
+        const notes = ref<Record<string, string>>({}); // per copy of the notes panel (editable)
         const terminalLines = ref<string[]>(['$ npm run dev', 'Nuxt ready on http://localhost:3000']);
         const command = ref('');
         const runCommand = () => {
@@ -71,7 +73,16 @@ panels.value.open('terminal');           // shows it (adds it back to the first 
 panels.value.open('terminal', groupId);  // into a given group
 panels.value.close('terminal');          // removes it from the layout (emits close)
 panels.value.isOpen('terminal');         // true / false
-panels.value.reset();                    // every panel in one group`;
+panels.value.reset();                    // the defaultLayout (or every panel in one group)`;
+
+        const editableExample =
+`<!-- every panel can be closed, added again (+ in a tab bar) and opened more than once (Duplicate) -->
+<ContainersPanels v-model:layout="layout" :panels="panels" :default-layout="startLayout" editable slim>
+    <!-- one slot per panel id; a copy renders it again, panel.id tells them apart ("notes", "notes~2"…) -->
+    <template #notes="{ panel }">
+        <InputsTextArea v-model="notes[panel.id]" :name="panel.id" label="Notes"/>
+    </template>
+</ContainersPanels>`;
 
         const layoutExample =
 `// the layout is plain JSON: groups (tabs + the shown one) inside splits (row / column + relative sizes)
@@ -90,8 +101,10 @@ panels.value.reset();                    // every panel in one group`;
 
     // #region API TABLES
         const documentedProps = [
-            { property: 'panels', description: 'The panels: { id, title, icon?, tip?, closable? }. The content of each is the slot with the same name as its id.', type: 'PanelDefinition[]', default: '[]', required: false },
+            { property: 'panels', description: 'The panels: { id, title, icon?, iconClass?, tip?, closable? } (iconClass: classes of the tab\'s icon, e.g. its own colour). The content of each is the slot with the same name as its id.', type: 'PanelDefinition[]', default: '[]', required: false },
             { property: 'v-model:layout', description: 'The layout tree (splits and groups, plain JSON). Updated after every change (resizing: when the drag ends). Without it every panel starts in one group.', type: 'PanelsNode | null', default: 'undefined', required: false },
+            { property: 'defaultLayout', description: 'The layout reset() and the Reset menu item go back to, and the starting layout when none is bound or stored.', type: 'PanelsNode', default: 'undefined (every panel in one group)', required: false },
+            { property: 'editable', description: 'The user edits which panels are open: every panel can be closed, a + button in each tab bar adds a closed panel or another copy of an open one, a tab\'s menu has Duplicate and Add, and a right click beside the tabs opens a menu with Add, Maximize and Reset. Copies get the ids "<id>~2", "<id>~3"… and the title "Title (2)".', type: 'boolean', default: false, required: false },
             { property: 'storageKey', description: 'Remembers the layout in localStorage under this key (used when no layout is bound).', type: 'string', default: "''", required: false },
             { property: 'slim', description: 'Compact tab headers: 28px instead of 36px.', type: 'boolean', default: false, required: false },
             { property: 'minSize', description: 'Smallest width / height of a group in px while resizing. -1 (any negative value) = the height of a group header (28px slim / 36px + its border, following the text size), so a group can be dragged down to just its header.', type: 'number', default: 120, required: false },
@@ -109,8 +122,8 @@ panels.value.reset();                    // every panel in one group`;
         ];
 
         const documentedSlots = [
-            { name: '<panel id>', description: 'Content of that panel (props: panel). Rendered once and kept while it is open, closed or moved.' },
-            { name: 'empty', description: 'Shown when every panel is closed.' },
+            { name: '<panel id>', description: 'Content of that panel (props: panel). Rendered once and kept while it is open, closed or moved. With editable it renders once per copy: panel.id is "<id>", "<id>~2"…, so key the state of a copy by it.' },
+            { name: 'empty', description: 'Shown when every panel is closed (with editable, the default content has a Reset button).' },
         ];
 
         const documentedMethods = [
@@ -124,7 +137,7 @@ panels.value.reset();                    // every panel in one group`;
             { method: 'isOpen', description: 'Whether a panel is in the layout.', parameters: [
                 { name: 'panelId', type: 'string', description: 'Id of the panel.', required: true, default: '' },
             ], returns: 'boolean' },
-            { method: 'reset', description: 'Every panel in one group, nothing maximized.', parameters: [], returns: 'void' },
+            { method: 'reset', description: 'Back to defaultLayout (or every panel in one group), nothing maximized.', parameters: [], returns: 'void' },
         ];
 
         const documentedUtils = [
@@ -141,6 +154,17 @@ panels.value.reset();                    // every panel in one group`;
                 { name: 'layout', type: 'PanelsNode | null', description: 'The layout.', required: true, default: '' },
                 { name: 'panelId', type: 'string', description: 'Id of the panel.', required: true, default: '' },
             ], returns: 'PanelsGroupNode | undefined' },
+            { method: 'panelsBaseId', description: 'The panel a copy shows ("notes~2" ⇒ "notes"); a panel\'s own id stays as it is.', parameters: [
+                { name: 'panelId', type: 'string', description: 'Id of a panel or a copy.', required: true, default: '' },
+            ], returns: 'string' },
+            { method: 'panelsCopies', description: 'The copies in a layout whose panel exists.', parameters: [
+                { name: 'layout', type: 'PanelsNode | null', description: 'The layout.', required: true, default: '' },
+                { name: 'panelIds', type: 'string[]', description: 'Ids of the panels that exist.', required: true, default: '' },
+            ], returns: 'string[]' },
+            { method: 'panelsNextCopy', description: 'The id of the next copy of a panel (the first free "<id>~n", from 2).', parameters: [
+                { name: 'layout', type: 'PanelsNode | null', description: 'The layout.', required: true, default: '' },
+                { name: 'panelId', type: 'string', description: 'Id of the panel.', required: true, default: '' },
+            ], returns: 'string' },
             { method: 'panelsMovePanel', description: 'Moves a panel into a group (center) or into a new group on one of its edges. Pure: returns a new layout.', parameters: [
                 { name: 'layout', type: 'PanelsNode | null', description: 'The layout.', required: true, default: '' },
                 { name: 'panelId', type: 'string', description: 'Panel to move.', required: true, default: '' },
@@ -154,6 +178,7 @@ panels.value.reset();                    // every panel in one group`;
             { id: 'live-example', title: 'Live Example' },
             { id: 'basic-usage', title: 'Basic Usage' },
             { id: 'interactions', title: 'Interactions' },
+            { id: 'editable', title: 'Editable Panels' },
             { id: 'layout', title: 'Layout & Persistence' },
             { id: 'methods', title: 'Methods' },
             { id: 'accessibility', title: 'Accessibility' },
@@ -185,8 +210,9 @@ panels.value.reset();                    // every panel in one group`;
 
                 <div class="flex flex-wrap items-center gap-2">
                     <InputsCheckBox v-model="slim" slim name="panelsSlim" label="Slim"/>
-                    <ButtonsButton slim outline color="warning" @click="panelsRef?.reset()">Reset to one group</ButtonsButton>
-                    <ButtonsButton slim outline @click="layout = demoLayout()">Demo layout</ButtonsButton>
+                    <InputsCheckBox v-model="editable" slim name="panelsEditable" label="Editable"/>
+                    <ButtonsButton slim outline color="warning" @click="panelsRef?.reset()">Reset (default layout)</ButtonsButton>
+                    <ButtonsButton slim outline @click="layout = panelsGroup(demoPanels.map((panel) => panel.id))">All in one group</ButtonsButton>
                     <span v-if="closedPanels.length" class="text-xs opacity-70 ml-2">Open again:</span>
                     <ButtonsButton v-for="panel in closedPanels" :key="panel.id" slim outline @click="panelsRef?.open(panel.id)">
                         <span class="flex-center gap-1"><Icon :name="panel.icon ?? 'tabler:app-window'" aria-hidden="true"/> {{ panel.title }}</span>
@@ -195,7 +221,7 @@ panels.value.reset();                    // every panel in one group`;
 
                 <div class="relative h-120 rounded-lg overflow-hidden border border-UI-bg-dark/10 dark:border-UI-bg-light/10 shadow-dark dark:shadow-light">
                     <ContainersBGEffect/>
-                    <ContainersPanels ref="panelsRef" v-model:layout="layout" :min-size="-1" :panels="demoPanels" :slim="slim" name="docsPanels" label="Demo panels">
+                    <ContainersPanels ref="panelsRef" v-model:layout="layout" :min-size="-1" :panels="demoPanels" :slim="slim" :editable="editable" :default-layout="startLayout" name="docsPanels" label="Demo panels">
 
                         <template #files>
                             <ul class="flex flex-col p-1 text-xs">
@@ -221,9 +247,9 @@ panels.value.reset();                    // every panel in one group`;
                                 class="grow min-h-0 w-full p-3 font-mono text-xs bg-transparent outline-none resize-none"/>
                         </template>
 
-                        <template #notes>
+                        <template #notes="{ panel }">
                             <div class="p-3">
-                                <InputsTextArea v-model="notes" slim name="panelsNotes" label="Notes" placeholder="Close this panel and open it again…"/>
+                                <InputsTextArea v-model="notes[panel.id]" slim :name="`panelsNotes-${panel.id}`" :label="panel.title" placeholder="Close this panel and open it again…"/>
                             </div>
                         </template>
 
@@ -277,8 +303,24 @@ panels.value.reset();                    // every panel in one group`;
                     <li><b>Fold</b>: groups stacked in a column have a chevron that folds them to their header (animated), like VS Code's sidebar sections and Blender's panels.</li>
                     <li><b>Maximize</b>: the header button, a double click on the empty part of the header, or <b>Ctrl+Space</b> in the group (Blender) fill the whole area with one group, which grows out of its place; the same again shrinks it back.</li>
                     <li><b>Close</b>: panels marked <b>closable</b> have a close button (and Delete on the focused tab). Their content is kept; <b>open(id)</b> brings them back.</li>
+                    <li><b>Add / duplicate</b> (with <b>editable</b>): every panel can be closed; the <b>+</b> button in a tab bar adds a closed panel or another copy of an open one, a tab's menu has Duplicate and Add, and a right click beside the tabs opens Add, Maximize and Reset.</li>
+                    <li><b>Drag in from outside</b>: a closed panel can be dragged in from anywhere (a list of files, a sidebar): call <b>startTabDrag(name, panelId, sourceElement)</b> from <i>~/components/buttons/Tabs.vue</i> on its dragstart (<b>name</b> is the panels' <b>name</b> prop) and <b>endTabDrag()</b> on its dragend; it opens where it is dropped, also on an edge (split). No drop zones show over the panel the drag started in, so a list in it keeps its own drops.</li>
+                    <li><b>State</b>: a panel's content moves with its tab. Where the browser supports <b>moveBefore</b>, it keeps everything while moving, even an iframe or a playing video (elsewhere an iframe loads again).</li>
                     <li>Never a separate window: tabs can only be dropped inside the panels area.</li>
                 </ul>
+            </DocsArticleSection>
+
+            <!-- EDITABLE -->
+            <DocsArticleSection id="editable" title="Editable Panels">
+                <template #description>
+                    With <b>editable</b> the user decides which panels are open, like an IDE: every panel can be closed and
+                    added again, and a panel can be open more than once. Each copy renders the panel's slot again, so keep
+                    the state of a copy under its <b>panel.id</b>. <b>defaultLayout</b> is where Reset goes back to. Turn on
+                    Editable in the live example above and try the <b>+</b> button and the menus.
+                </template>
+                <DocsCodeExample eyebrow="Example" title="editable, defaultLayout" description="Notes that can be opened twice, each copy with its own text.">
+                    {{ editableExample }}
+                </DocsCodeExample>
             </DocsArticleSection>
 
             <!-- LAYOUT -->

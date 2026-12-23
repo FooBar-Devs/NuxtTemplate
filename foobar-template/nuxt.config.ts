@@ -7,6 +7,22 @@ export default defineNuxtConfig({
 
     devtools: { enabled: false },
 
+    hooks: {
+        'vite:extendConfig'(config, { isClient }) {
+            if (!isClient) return;
+            // nuxt-monaco-editor (InputsMonacoEditorWrapper) marks Monaco for transpilation, which Nuxt also excludes
+            // from pre-bundling. Keep its editor graph bundled in dev, with what the editor imports lazily (Monaco's
+            // CSS adapters), so dev does not re-bundle and reload the page the first time an editor opens
+            const optimizeDeps = config.optimizeDeps;
+            if (!optimizeDeps) return;
+            optimizeDeps.exclude = optimizeDeps.exclude?.filter((dependency) => dependency !== 'monaco-editor');
+            optimizeDeps.include = [...new Set([
+                ...(optimizeDeps.include ?? []), 'monaco-editor',
+                'monaco-editor/esm/vs/language/css/cssMode.js',
+            ])];
+        },
+    },
+
     // public config, set through .env: NUXT_PUBLIC_EMAILJS_SERVICE_ID, NUXT_PUBLIC_EMAILJS_TEMPLATE_ID, NUXT_PUBLIC_EMAILJS_PUBLIC_KEY
     // (empty = bug reports show only the e-mail preview)
     runtimeConfig: {
@@ -98,7 +114,7 @@ export default defineNuxtConfig({
         typedSchemaPackage: 'none',
     },
 
-    modules: ['@nuxt/icon', '@nuxt/fonts', '@nuxtjs/i18n', '@pinia/nuxt', 'pinia-plugin-persistedstate', '@vee-validate/nuxt', '@vueuse/nuxt'],
+    modules: ['@nuxt/icon', '@nuxt/fonts', '@nuxtjs/i18n', '@pinia/nuxt', 'pinia-plugin-persistedstate', '@vee-validate/nuxt', 'nuxt-monaco-editor', '@vueuse/nuxt'],
     vite: {
         plugins: [
             tailwindcss(),

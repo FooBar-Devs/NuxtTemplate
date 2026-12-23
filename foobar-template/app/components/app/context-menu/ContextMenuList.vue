@@ -292,7 +292,7 @@
                 <span v-if="hasIndicators" aria-hidden="true" class="flex-center shrink-0 size-4">
                     <Icon v-if="item.type === 'checkbox' && item.checked" name="tabler:check" class="text-sm"/>
                     <Icon v-else-if="item.type === 'radio' && item.checked" name="tabler:point-filled" class="text-sm"/>
-                    <Icon v-else-if="item.icon" :name="item.icon" class="text-sm"/>
+                    <Icon v-else-if="item.icon" :name="item.icon" class="text-sm" :class="item.iconClass"/>
                 </span>
 
                 <span class="grow min-w-0 truncate">{{ item.label }}</span>

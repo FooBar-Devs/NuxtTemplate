@@ -17,12 +17,17 @@
         parts: PopupPart[];     // message split into plain and highlighted text
         duration: number;       // ms on screen, 0 = until dismissed
         createdAt: number;
+        action?: PopupAction;   // an extra button
     };
+
+    // a button in the popup, e.g. undo; the popup closes when it is clicked
+    export type PopupAction = { label: string; run: () => void };
 
     export type PushPopupOptions = {
         duration?: number;                              // ms on screen; 0 = until dismissed; default from the message length
         unlock?: Ref<boolean> | { updating: boolean };  // set to false after unlockDelay (e.g. a store's updating lock)
         unlockDelay?: number;                           // ms before unlocking (default 0)
+        action?: PopupAction;                           // a button next to the message
         log?: T_ErrorDetails;                           // logged with console.error (location, message)
     };
 
@@ -89,6 +94,7 @@
             parts: parsePopupMessage(popup.message),
             duration: options.duration ?? popupDuration(popup.message, popup.type),
             createdAt: Date.now(),
+            action: options.action,
         };
 
         popups.push(item);

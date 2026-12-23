@@ -75,6 +75,7 @@
             { property: 'type', description: "'action' (default), 'checkbox', 'radio', 'submenu', 'separator' or 'heading'.", type: 'string', default: "'action'", required: false },
             { property: 'label', description: 'Text of the item (also used to jump to it by typing its first letter).', type: 'string', default: '-', required: true },
             { property: 'icon', description: 'Tabler icon in front of the label.', type: 'string', default: '-', required: false },
+            { property: 'iconClass', description: 'Classes of the icon, e.g. its own colour (text-UI-confirm-light dark:text-UI-confirm-dark).', type: 'string', default: '-', required: false },
             { property: 'shortcut', description: 'Shown on the right. Only a hint: the app binds the key itself.', type: 'string', default: '-', required: false },
             { property: 'action', description: 'Runs after the menu has closed (focus is back). Checkboxes receive the new state.', type: '() => void | (checked: boolean) => void', default: '-', required: false },
             { property: 'checked', description: 'Checkbox / radio state. Radios next to each other form a group; the caller keeps one checked.', type: 'boolean', default: '-', required: false },

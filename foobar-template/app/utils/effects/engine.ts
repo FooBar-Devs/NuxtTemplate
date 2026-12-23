@@ -1,6 +1,6 @@
 // Theme effects: one animated canvas behind the page (AppBackground), a different effect per theme, drawn differently in
-// light and dark mode. This file is the shared runner: canvas size, a frame loop capped to the effect's fps, reduced
-// motion and clean up. The effects themselves live next to it, the theme ⇒ effect map is in index.ts.
+// light and dark mode. This file is the shared runner: canvas size, a frame loop capped to the effect's fps, a pause while
+// the page has no focus, reduced motion and clean up. The effects themselves live next to it, the theme ⇒ effect map is in index.ts.
 //
 // Rules for an effect: draw on a transparent canvas (no opaque fills; trails fade with fxFade), keep the per-frame
 // work small (pre-render sprites once, scale particle counts with the screen area) and move by dt, not per frame.
@@ -123,8 +123,10 @@ export interface ThemeEffect {
     let lastFrame = 0;
     let startTime = 0;
     let still = false;   // reduced motion: one still frame, redrawn on resize
+    let paused = false;  // the page has no focus: the last frame stays, so a visible page in the background costs nothing
+    let pausedAt = 0;
 
-    // reduced motion: let the effect run for a few seconds off screen and keep that frame
+    // reduced motion, or started / resized without focus: let the effect run for a few seconds off screen and keep that frame
     const drawStill = () => {
         if (!env || !instance || !effect) return;
         const fps = effect.fps ?? 30;
@@ -137,10 +139,16 @@ export interface ThemeEffect {
         env.height = env.ctx.canvas.height = window.innerHeight;
         if (instance?.resize) instance.resize(env);
         else instance = effect.create(env);
-        if (still) drawStill();
+        if (still || paused) drawStill();
     };
 
     const loop = (time: number) => {
+        // checked here and not on blur: focus moving into an iframe of the page blurs the window, but the page still has it
+        if (!document.hasFocus()) {
+            paused = true;
+            pausedAt = performance.now();
+            return;
+        }
         frameId = requestAnimationFrame(loop);
         if (!env || !instance || !effect) return;
         if (time - lastFrame < 1000 / (effect.fps ?? 30) - 1) return;
@@ -152,6 +160,15 @@ export interface ThemeEffect {
         instance.frame(env, dt, Math.max(0, time - startTime) / 1000);
     };
 
+    // continues after a pause from where the effect was
+    const resume = () => {
+        if (!paused) return;
+        paused = false;
+        startTime += performance.now() - pausedAt;
+        lastFrame = 0;
+        frameId = requestAnimationFrame(loop);
+    };
+
     // starts `next` on the canvas, replacing whatever ran before (the canvas is cleared)
     export function startEffect(canvas: HTMLCanvasElement, next: ThemeEffect, dark: boolean, colors: RootColor[] = []) {
         stopEffect();
@@ -161,19 +178,23 @@ export interface ThemeEffect {
         env = { ctx, width: 0, height: 0, dark, colors };
         instance = null;
         still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        paused = !still && !document.hasFocus();
         resize();
         window.addEventListener('resize', resize);
         if (still) return;
         lastFrame = 0;
-        startTime = performance.now();
-        frameId = requestAnimationFrame(loop);
+        startTime = pausedAt = performance.now();
+        window.addEventListener('focus', resume);
+        if (!paused) frameId = requestAnimationFrame(loop);
     }
 
     // stops the effect; the last frame stays on the canvas, so it can fade out with the canvas
     export function stopEffect() {
         cancelAnimationFrame(frameId);
         frameId = 0;
+        paused = false;
         window.removeEventListener('resize', resize);
+        window.removeEventListener('focus', resume);
         effect = instance = env = null;
     }
 

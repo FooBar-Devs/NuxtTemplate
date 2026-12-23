@@ -18,7 +18,8 @@
         { property: 'alt', description: 'Text alternative of the images (also the dialog label).', type: 'string', default: "''", required: false },
         { property: 'pixelated', description: 'Forces pixel-art rendering on or off. null = automatic.', type: 'boolean | null', default: 'null', required: false },
         { property: 'pixelThreshold', description: 'Automatic pixel art when both sides are at most this many px.', type: 'number', default: 128, required: false },
-        { property: 'minZoom / maxZoom', description: 'Zoom limits.', type: 'number', default: '1 / 16', required: false },
+        { property: 'minZoom', description: 'Smallest zoom: 1 = the image fitted to the screen, below 1 it can be zoomed out further (it stays centred).', type: 'number', default: 0.1, required: false },
+        { property: 'maxZoom', description: 'Largest zoom.', type: 'number', default: 16, required: false },
     ];
 
     const documentedEvents = [

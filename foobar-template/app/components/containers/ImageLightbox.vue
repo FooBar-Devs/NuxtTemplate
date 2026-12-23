@@ -1,4 +1,4 @@
-<!-- @version 1.1.0 (ContainersImageLightbox, see utils/componentVersions.ts) -->
+<!-- @version 1.2.0 (ContainersImageLightbox, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const props = defineProps({
         // visibility (v-model:open)
@@ -12,8 +12,8 @@
         // rendering
         pixelated:      { type: Boolean, default: null,  required: false }, // force pixel-art rendering on/off (null = automatic)
         pixelThreshold: { type: Number,  default: 128,   required: false }, // automatic pixel art: both sides <= this
-        minZoom:        { type: Number,  default: 1,     required: false },
-        maxZoom:        { type: Number,  default: 16,    required: false },
+        minZoom:        { type: Number,  default: 0.1,   required: false }, // < 1 = zoom out below the fitted size (1 = 100 %)
+        maxZoom:        { type: Number,  default: 16,    required: false }, // maximum zoom in
     });
 
     const emit = defineEmits<{
@@ -120,7 +120,7 @@
         if (!isGridOn.value || sideways.value || !natural.value.width) return null;
         // small images (<= 256px) show the grid right away, larger ones only while zoomed in
         const small = Math.max(natural.value.width, natural.value.height) <= 256;
-        if (!small && zoom.value <= props.minZoom) return null;
+        if (!small && zoom.value <= 1) return null;
         const rect = displayedRect(layerWidth.value, layerHeight.value, natural.value.width, natural.value.height);
         const cell = rect.width / natural.value.width;   // one image pixel, in unzoomed layer px
         if (cell * zoom.value < 4) return null;          // too dense to be useful
@@ -198,7 +198,7 @@
 
     // click on the empty area around the image (not a drag, not zoomed) closes
     function onStageClick(event: MouseEvent) {
-        if (event.target === event.currentTarget && zoom.value <= props.minZoom && !wasDragged()) close();
+        if (event.target === event.currentTarget && zoom.value <= 1 && !wasDragged()) close();
     }
 
 </script>
@@ -290,7 +290,7 @@
                 <!-- STAGE -->
                 <div ref="stageRef" class="relative flex-1 overflow-hidden touch-none mx-3 rounded-lg input-ring"
                     :class="[
-                        zoom > minZoom ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in',
+                        zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in',
                         'bg-UI-bg-light text-UI-text-dark dark:bg-UI-bg-dark dark:text-UI-text-light',
                     ]"
                     :style="checkerboard ? { backgroundImage: CHECKERBOARD_IMAGE, backgroundSize: '16px 16px' } : undefined"

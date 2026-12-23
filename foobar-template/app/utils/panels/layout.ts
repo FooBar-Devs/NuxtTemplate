@@ -12,6 +12,7 @@ import type { InjectionKey, Ref } from 'vue';
         id: string;
         title: string;
         icon?: string;       // Tabler icon in the tab
+        iconClass?: string;  // classes of the tab's icon (e.g. its own colour)
         tip?: string;        // tooltip of the tab
         closable?: boolean;  // a close button on the tab (emits close; open it again with open(id))
     };
@@ -54,6 +55,26 @@ import type { InjectionKey, Ref } from 'vue';
     // a split of children; equal sizes unless given
     export const panelsSplit = (direction: 'row' | 'column', children: PanelsNode[], sizes?: number[]): PanelsSplitNode =>
         ({ type: 'split', id: panelsNewId('split'), direction, children, sizes: sizes ?? children.map(() => 1 / children.length) });
+// #endregion
+
+
+// #region COPIES (a panel can be open more than once: its copies have the ids "<id>~2", "<id>~3"…)
+    const COPY = /~\d+$/;
+
+    // the panel a copy shows (a panel's own id stays as it is)
+    export const panelsBaseId = (panelId: string) => panelId.replace(COPY, '');
+
+    // the copies in a layout of panels that exist
+    export const panelsCopies = (node: PanelsNode | null, panelIds: string[]) => panelsGroups(node)
+        .flatMap((group) => group.tabs).filter((tab) => COPY.test(tab) && panelIds.includes(panelsBaseId(tab)));
+
+    // the id of the next copy of a panel
+    export function panelsNextCopy(node: PanelsNode | null, panelId: string): string {
+        const tabs = panelsGroups(node).flatMap((group) => group.tabs);
+        let number = 2;
+        while (tabs.includes(`${panelsBaseId(panelId)}~${number}`)) number++;
+        return `${panelsBaseId(panelId)}~${number}`;
+    }
 // #endregion
 
 
@@ -289,8 +310,14 @@ import type { InjectionKey, Ref } from 'vue';
         registerBody: (groupId: string, el: HTMLElement, overlay?: boolean, removed?: boolean) => void; // overlay: the maximized copy
         setTabs: (groupId: string, tabs: string[]) => void;
         setActive: (groupId: string, panelId: string) => void;
-        move: (panelId: string, groupId: string, drop: PanelsDrop, index?: number) => void;
+        move: (panelId: string, groupId: string, drop: PanelsDrop, index?: number) => void; // a closed one opens there
         close: (panelId: string) => void;
+        open: (panelId: string, groupId?: string) => void; // opens a panel, or shows it where it is
+        editable: Ref<boolean>;                         // panels can be added, duplicated and closed
+        panels: Ref<PanelDefinition[]>;                 // every panel that can be added
+        add: (panelId: string, groupId?: string) => void; // opens a closed panel, or another copy of an open one
+        isOpen: (panelId: string) => boolean;
+        reset: () => void;                              // back to the default layout
         resize: (splitId: string, sizes: number[], commit: boolean) => void;
         toggleCollapsed: (groupId: string) => void;
         toggleMaximized: (groupId: string) => void;

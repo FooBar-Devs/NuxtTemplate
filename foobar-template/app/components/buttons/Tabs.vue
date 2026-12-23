@@ -1,4 +1,4 @@
-<!-- @version 1.5.1 (ButtonsTabs, see utils/componentVersions.ts) -->
+<!-- @version 1.6.0 (ButtonsTabs, see utils/componentVersions.ts) -->
 <script lang="ts">
     import type { VNode } from 'vue';
     import { reactive } from 'vue';
@@ -22,12 +22,20 @@
         entry: TabItem | string;                  // the original entry from the source's tabs
         value: string | number;
         remove: () => void;                       // removes the tab from the source (emits its update:tabs)
+        source?: Element;                         // where a drag from outside the tab bars started (startTabDrag)
     }
     let currentDrag: TabDrag | null = null;
 
     // the tab being dragged (value and group), for drop targets outside the tab bars (ContainersPanels: split zones)
-    export function getTabDrag(): { group: string; value: string | number } | null {
-        return currentDrag ? { group: currentDrag.group, value: currentDrag.value } : null;
+    export function getTabDrag(): { group: string; value: string | number; source?: Element } | null {
+        return currentDrag ? { group: currentDrag.group, value: currentDrag.value, source: currentDrag.source } : null;
+    }
+
+    // starts a drag of a tab that is not in a tab bar yet (from a dragstart elsewhere, e.g. a file in a list): bars of
+    // the group take it in as if it came from another bar; the one who starts it ends it on dragend (endTabDrag).
+    // source: where it starts (ContainersPanels offers no drop zones over the panel it starts in)
+    export function startTabDrag(group: string, value: string | number, source?: Element) {
+        currentDrag = { sourceId: '', group, entry: String(value), value, remove: () => {}, source };
     }
 
     // ends the current drag after it was dropped outside a tab bar (the source may be gone before its dragend)
@@ -51,6 +59,7 @@
         value: string | number;   // emitted with v-model
         label?: string;           // visible text (defaults to the value; '' with an icon = icon-only)
         icon?: string;            // Iconify icon before the label
+        iconClass?: string;       // classes of the icon (e.g. its own colour)
         tip?: string;             // tooltip (v-tip); also the accessible name of icon-only tabs
         disabled?: boolean;
         closable?: boolean;       // overrides the closable prop for this tab
@@ -700,7 +709,7 @@
                         : [vertical ? 'border-l-2' : 'border-b-2', 'border-UI-text-dark/10 dark:border-UI-text-light/10'],
                 // grid: the columns share the full width
                 stretch || isGrid ? (vertical ? 'h-full grow' : 'w-full grow')
-                    : fill ? (vertical ? 'grow min-h-0' : 'grow min-w-0')
+                    : fill ? (vertical ? 'grow min-h-0' : 'grow basis-0 min-w-0') // from 0, so it scrolls instead of growing over what is beside it
                     : (vertical ? 'h-fit max-h-full' : 'w-fit max-w-full'),
 
                 // no tabs: keep the size of one tab (28px / 48px tall) and some width, so the bar stays visible
@@ -780,7 +789,7 @@
 
                     <!-- custom tab content -->
                     <slot name="tab" :tab="tab" :active="i === activeIndex">
-                        <Icon v-if="tab.icon" :name="tab.icon" :class="slim ? 'text-base' : 'text-lg'"/>
+                        <Icon v-if="tab.icon" :name="tab.icon" :class="[slim ? 'text-base' : 'text-lg', tab.iconClass]"/>
                         {{ displayLabel(tab) }}
                     </slot>
                 </button>

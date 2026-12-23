@@ -30,7 +30,17 @@ declare global {
 		locked?: boolean; // cannot be selected or moved on the editor canvas
 	};
 
+	// how shown Markdown reads (InputsMarkdown's settings): text size, spacing and font
+	type ReadingPreferences = {
+		fontSize: number;
+		lineHeight: number;
+		letterSpacing: number;
+		fontFamily: string;   // 'app' (the interface font) or a name from APP_FONTS (utils/themes/fonts.ts)
+	};
+
 	type UISettings = {
+		readingPreferences?: ReadingPreferences; // InputsMarkdown (missing in older saved settings: the defaults)
+
 		// TEME
 		selectedTheme: string;
 		colorThemes: ColorTheme[];

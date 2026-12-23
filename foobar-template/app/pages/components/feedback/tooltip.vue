@@ -109,6 +109,7 @@ setTooltip('Pomaknuto', 'top', 'justify-center', [0, -8]);   // offset [x, y]`,
                     <li>A press anywhere, <b>Escape</b>, scrolling the area the element is in, or a page change.</li>
                     <li>The pointer leaves the window, or the window loses focus.</li>
                     <li>On touch it never shows: a tap has no hover to end.</li>
+                    <li>While an element is shown full screen (a video, the image lightbox), the tooltip moves into it, since the browser shows nothing else then.</li>
                 </ul>
                 <ButtonsButton v-if="removable" slim outline class="w-fit"
                     @mouseenter="setTooltip('Nestajem za 2 sekunde'); removeSoon()" @mouseleave="setTooltip()">

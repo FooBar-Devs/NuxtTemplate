@@ -1,4 +1,4 @@
-<!-- @version 1.0.1 (ContainersPanels, see utils/componentVersions.ts) -->
+<!-- @version 1.2.0 (ContainersPanels, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
     import { getTabDrag } from '~/components/buttons/Tabs.vue';
@@ -6,7 +6,8 @@
     // Dockable panels like VS Code / Blender: groups of tabs that can be reordered, moved between groups, merged,
     // split by dropping a tab on a group's edge, resized, folded and maximized. Never torn out into windows.
     // Each panel's content is the slot named after its id; it is rendered once and moved (not re-created) wherever
-    // its tab goes, so it keeps its state (typed text, scroll, components). The layout is a v-model and can persist.
+    // its tab goes, so it keeps its state (typed text, scroll, components). With editable, a panel can be open more than once:
+    // its slot renders once per copy (slot prop panel.id: "<id>", "<id>~2"…). The layout is a v-model and can persist.
 
     const props = defineProps({
         // the panels: { id, title, icon?, tip?, closable? }; content = slot #<id>
@@ -16,7 +17,11 @@
         // remembers the layout in localStorage under this key (used when no layout is bound)
         storageKey: { type: String,  default: '',    required: false },
 
+        // the layout Reset goes back to (undefined = every panel in one group)
+        defaultLayout: { type: Object as PropType<PanelsNode>, default: undefined, required: false },
+
         // look & behaviour
+        editable:   { type: Boolean, default: false, required: false },        // every panel can be closed, added again and duplicated (+ and the tab bar's menu)
         slim:       { type: Boolean, default: false, required: false },        // compact tab headers (28px instead of 36px)
         minSize:    { type: Number,  default: 120,   required: false },        // smallest group width / height in px while resizing; -1 = the header's height
         name:       { type: String,  default: '',    required: false },        // id prefix (generated when empty)
@@ -31,14 +36,17 @@
     const fallbackId = useId();
     const name = computed(() => props.name || `panels-${fallbackId}`);
     const panelIds = computed(() => props.panels.map((panel) => panel.id));
-    const definitions = computed(() => new Map(props.panels.map((panel) => [panel.id, panel])));
 
     const MAX_SUFFIX = '::max'; // body key of a group's maximized copy
 
     // #region LAYOUT STATE
 
         // every panel in one group
-        const defaultLayout = (): PanelsNode | null => panelIds.value.length ? panelsGroup(panelIds.value) : null;
+        const startLayout = (): PanelsNode | null => props.defaultLayout ? JSONIFY(props.defaultLayout) : panelIds.value.length ? panelsGroup(panelIds.value) : null;
+
+        // keeps only the panels that exist (and their copies)
+        const sanitize = (node: PanelsNode | null) =>
+            panelsSanitize(node, [...panelIds.value, ...(props.editable ? panelsCopies(node, panelIds.value) : [])]);
 
         // stored layout (storageKey), when it is a valid one
         function readStored(): PanelsNode | null | undefined {
@@ -49,17 +57,27 @@
             } catch { return undefined; }
         }
 
-        const initial = props.layout !== undefined ? props.layout : (readStored() ?? defaultLayout());
-        const root = ref<PanelsNode | null>(panelsSanitize(initial ? JSONIFY(initial) : null, panelIds.value));
+        const initial = props.layout !== undefined ? props.layout : (readStored() ?? startLayout());
+        const root = ref<PanelsNode | null>(sanitize(initial ? JSONIFY(initial) : null));
+
+        // the panels to render, with the open copies
+        const definitions = computed(() => {
+            const all = new Map(props.panels.map((panel) => [panel.id, props.editable ? { ...panel, closable: true } : panel]));
+            if (props.editable) for (const id of panelsCopies(root.value, panelIds.value)) {
+                const base = all.get(panelsBaseId(id))!;
+                all.set(id, { ...base, id, title: `${base.title} (${id.slice(base.id.length + 1)})` });
+            }
+            return all;
+        });
 
         // changes from outside (v-model:layout)
         watch(() => props.layout, (layout) => {
             if (layout === undefined || STRINGIFY(layout) === STRINGIFY(root.value)) return;
-            root.value = panelsSanitize(layout ? JSONIFY(layout) : null, panelIds.value);
+            root.value = sanitize(layout ? JSONIFY(layout) : null);
         }, { deep: true });
 
         // panels removed from the list leave the layout
-        watch(panelIds, (ids) => { root.value = panelsSanitize(root.value, ids); });
+        watch(panelIds, () => { root.value = sanitize(root.value); });
 
         // applies a change; commit = tell the parent and save (resizing commits only when the drag ends)
         function setRoot(next: PanelsNode | null, commit = true) {
@@ -140,18 +158,29 @@
     // #region CONTENT HOSTS
 
         // each panel's content lives in a host element; the host is moved into the body of the group that shows the
-        // tab, or parked (hidden) when no rendered group holds it (closed, or another group is maximized)
+        // tab, or parked (hidden) when no rendered group holds it (closed, or another group is maximized). Where the
+        // browser has moveBefore the move keeps the content's state (an iframe does not load again), else appendChild.
         const hosts = new Map<string, HTMLElement>();
         const bodies = new Map<string, HTMLElement>();
         const parking = useTemplateRef<HTMLElement>('parking');
 
+        // Moves a host into a body or the parking, keeping its state where the browser can (moveBefore needs both connected)
+        function moveHost(target: HTMLElement, host: HTMLElement) {
+            const move = (target as HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void }).moveBefore;
+            if (move && target.isConnected && host.isConnected) {
+                try { return move.call(target, host, null); } catch { /* not movable here: appended below */ }
+            }
+            target.appendChild(host);
+        }
+
+        // Puts every host where its tab is shown
         function placeHosts() {
             for (const [id, host] of hosts) {
                 const group = panelsGroupOf(root.value, id);
                 // the maximized group's content goes into its copy above the layout
                 const body = group && (maximized.value === group.id ? bodies.get(`${group.id}${MAX_SUFFIX}`) : bodies.get(group.id));
                 const target = body || parking.value;
-                if (target && host.parentElement !== target) target.appendChild(host);
+                if (target && host.parentElement !== target) moveHost(target, host);
             }
         }
 
@@ -184,11 +213,16 @@
         };
 
         // a group's body appeared or went away; only the element that was registered is removed (a moved group's new
-        // body can be registered before the old one unmounts)
+        // body can be registered before the old one unmounts). A body that goes away gives its content away at once,
+        // while it is still in the page, so it moves (keeping its state) instead of being taken out with the body
+        // (the maximized copy when it is restored, a group that moved).
         function registerBody(groupId: string, el: HTMLElement, overlay = false, removed = false) {
             const key = overlay ? `${groupId}${MAX_SUFFIX}` : groupId;
             if (!removed) bodies.set(key, el);
-            else if (bodies.get(key) === el) bodies.delete(key);
+            else if (bodies.get(key) === el) {
+                bodies.delete(key);
+                placeHosts();
+            }
             schedulePlace();
         }
 
@@ -233,9 +267,21 @@
             setActive: (groupId, panelId) => setRoot(panelsSetActive(root.value, groupId, panelId)),
             move: (panelId, groupId, drop, index) => {
                 dragging.value = false;
+                // a closed panel (dragged in from outside the tab bars) opens in the group first
+                if (!isOpen(panelId) && definitions.value.has(panelId)) {
+                    const opened = panelsAddPanel(root.value, panelId, groupId);
+                    setRoot(drop === 'center' ? opened : panelsMovePanel(opened, panelId, groupId, drop, index));
+                    return;
+                }
                 setRoot(panelsMovePanel(root.value, panelId, groupId, drop, index));
             },
+            open: (panelId, groupId) => open(panelId, groupId),
             close: (panelId) => close(panelId),
+            editable: toRef(props, 'editable'),
+            panels: toRef(props, 'panels'),
+            add: (panelId, groupId) => add(panelId, groupId),
+            isOpen: (panelId) => isOpen(panelId),
+            reset: () => reset(),
             resize: (splitId, sizes, commit) => setRoot(panelsSetSizes(root.value, splitId, sizes), commit),
             toggleCollapsed: (groupId) => setRoot(panelsToggleCollapsed(root.value, groupId)),
             toggleMaximized: (groupId) => { if (maximized.value === groupId) restore(); else maximize(groupId); },
@@ -253,12 +299,16 @@
             emit('close', panelId);
         };
 
-        // Back to one group with every panel
+        // Opens a closed panel, or another copy of an open one
+        const add = (panelId: string, groupId?: string) =>
+            setRoot(panelsAddPanel(root.value, isOpen(panelId) ? panelsNextCopy(root.value, panelId) : panelId, groupId));
+
+        // Back to the default layout (or one group with every panel)
         const reset = () => {
             maxAnimation?.cancel();
             maximized.value = null;
             layoutHidden.value = false;
-            setRoot(defaultLayout());
+            setRoot(sanitize(startLayout()));
         };
 
         // Whether a panel is in the layout
@@ -284,18 +334,23 @@
         </div>
 
         <!-- EMPTY: every panel closed -->
-        <div v-if="!root" class="flex-center-full p-4 text-xs opacity-60 text-center">
-            <slot name="empty">{{ $t('ui.panels.empty') }}</slot>
+        <div v-if="!root" class="flex-center-full p-4 text-xs text-center">
+            <slot name="empty">
+                <div class="flex flex-col items-center gap-2">
+                    {{ $t('ui.panels.empty') }}
+                    <ButtonsButton v-if="editable" slim outline @click="reset">{{ $t('ui.panels.reset') }}</ButtonsButton>
+                </div>
+            </slot>
         </div>
 
         <!-- CONTENT: one host per panel, rendered once; placeHosts() moves each into the body of its group -->
         <div class="hidden" aria-hidden="true">
             <div ref="parking"/>
-            <div v-for="panel in panels" :key="panel.id">
+            <div v-for="panel in definitions.values()" :key="panel.id">
                 <div :ref="hostRef(panel.id)" v-show="isShown(panel.id)"
                     role="tabpanel" :aria-labelledby="labelledBy(panel.id)" tabindex="-1"
                     class="flex flex-col wh-full min-h-0 min-w-0 overflow-auto outline-none">
-                    <slot :name="panel.id" :panel="panel"/>
+                    <slot :name="panelsBaseId(panel.id)" :panel="panel"/>
                 </div>
             </div>
         </div>

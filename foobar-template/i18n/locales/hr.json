@@ -624,7 +624,9 @@
                 "last": "Već je zadnja stavka",
                 "atMin": "Potrebna je barem {min} stavka | Potrebne su barem {min} stavke | Potrebno je barem {min} stavki",
                 "atMax": "Najviše {max} stavka | Najviše {max} stavke | Najviše {max} stavki"
-            }
+            },
+            "scrollBack": "Prethodne stavke",
+            "scrollForward": "Sljedeće stavke"
         },
         "textarea": {
             "atLimit": "Dosegnut je maksimalan broj znakova.",
@@ -698,7 +700,108 @@
             "moveTo": "Premjesti u grupu",
             "noOtherGroups": "Nema druge grupe",
             "maximizeShort": "Maksimiziraj",
-            "restoreShort": "Vrati"
+            "restoreShort": "Vrati",
+            "add": "Dodaj panel",
+            "copyOf": "{name} (još jedan)",
+            "duplicate": "Dupliciraj panel",
+            "reset": "Vrati početni raspored"
+        },
+        "codeEditor": {
+            "close": "Zatvori",
+            "fontSize": "Veličina fonta",
+            "lineHeight": "Visina retka",
+            "nothingToReset": "Postavke su već zadane",
+            "renderWhitespace": "Prikaz razmaka",
+            "reset": "Vrati zadane postavke",
+            "settings": "Postavke uređivača",
+            "tabSize": "Veličina taba",
+            "tooLong": "Najviše {max} znakova",
+            "wordWrap": "Prelom riječi",
+            "lineNumbers": "Brojevi redaka",
+            "formatOnType": "Automatsko formatiranje",
+            "insertSpaces": "Koristi razmake za tab",
+            "minimap": "Minimapa",
+            "whitespace": {
+                "none": "Ne",
+                "boundary": "Rubni",
+                "all": "Svi"
+            },
+            "indentGuides": "Vodilice uvlake",
+            "folding": "Sklapanje blokova",
+            "autoClose": "Automatski zatvori zagrade, navodnike i oznake",
+            "suggestions": "Prijedlozi pri tipkanju",
+            "formatOnPaste": "Formatiraj pri lijepljenju",
+            "sections": {
+                "text": "Tekst",
+                "indentation": "Uvlake",
+                "display": "Prikaz",
+                "editing": "Uređivanje"
+            }
+        },
+        "markdown": {
+            "appFont": "Kao u aplikaciji",
+            "fontFamily": "Vrsta fonta",
+            "letterSpacing": "Razmak između slova",
+            "settings": "Postavke teksta"
+        },
+        "markdownEditor": {
+            "bold": "Podebljano",
+            "bulletList": "Popis",
+            "code": "Kod",
+            "codeMode": "Kod",
+            "color": "Boja teksta",
+            "column": "Stupac",
+            "empty": "Nema teksta za pregled.",
+            "image": "Dodaj sliku",
+            "imageAlt": "slika",
+            "imageFailed": "Sliku nije moguće učitati. Pokušaj s PNG, JPEG ili WebP datotekom.",
+            "imageTooLarge": "Slika je i nakon sažimanja prevelika (najviše {size} KB). Smanji je ili izreži pa pokušaj ponovno.",
+            "italic": "Kurziv",
+            "link": "Poveznica",
+            "mode": "Način uređivanja",
+            "noColor": "Bez boje",
+            "notAnImage": "Datoteka nije slika.",
+            "numberedList": "Numerirani popis",
+            "placeholderText": "tekst",
+            "preview": "Pregled",
+            "strikethrough": "Precrtano",
+            "tooLong": "Tekst je predug (najviše {max} znakova sa slikama). Ukloni dio teksta ili koju sliku.",
+            "toolbar": "Oblikovanje teksta",
+            "visual": {
+                "caption": "Opis slike",
+                "codeBlock": "Blok koda",
+                "confirm": "Potvrdi",
+                "divider": "Razdjelnik",
+                "h1": "Naslov 1",
+                "h2": "Naslov 2",
+                "h3": "Naslov 3",
+                "linkPlaceholder": "Zalijepi poveznicu…",
+                "orPasteLink": "ili zalijepi poveznicu",
+                "placeholder": "Piši ovdje ili upiši / za izbornik…",
+                "quote": "Citat",
+                "table": "Tablica",
+                "upload": "Učitaj",
+                "uploadFile": "Učitaj datoteku",
+                "textGroup": "Tekst",
+                "paragraph": "Odlomak",
+                "listGroup": "Popisi",
+                "bulletList": "Popis",
+                "orderedList": "Numerirani popis",
+                "advancedGroup": "Umetni",
+                "image": "Slika"
+            },
+            "visualMode": "Vizualno",
+            "withShortcut": "{action} ({shortcut})",
+            "colors": {
+                "primary": "Primarna",
+                "secondary": "Sekundarna",
+                "confirm": "Zelena (potvrda)",
+                "warning": "Narančasta (upozorenje)",
+                "error": "Crvena (greška)"
+            }
+        },
+        "video": {
+            "video": "Video"
         }
     },
     "dialog": {

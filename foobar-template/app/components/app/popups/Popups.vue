@@ -1,4 +1,4 @@
-<!-- @version 1.1.0 (AppPopups, see utils/componentVersions.ts) -->
+<!-- @version 1.2.0 (AppPopups, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Live popups (bottom-left). Pointer or keyboard focus on them pauses every timer, so there is time to read.
     const hovered = ref(false);

@@ -22,7 +22,7 @@
     // the group's tabs for ButtonsTabs
     const tabs = computed<TabItem[]>(() => props.node.tabs.map((id) => {
         const panel = ctx.definitions.value.get(id);
-        return { value: id, label: panel?.title ?? id, icon: panel?.icon, tip: panel?.tip, closable: !!panel?.closable };
+        return { value: id, label: panel?.title ?? id, icon: panel?.icon, iconClass: panel?.iconClass, tip: panel?.tip, closable: !!panel?.closable };
     }));
 
     // ButtonsTabs reports reorders and tabs moved in / out
@@ -85,6 +85,14 @@
 
         watch(ctx.dragging, (dragging) => { if (!dragging) zone.value = null; });
 
+        // the drop zones' layer while a tab is dragged; not over the panel a drag from outside the tab bars started in
+        // (a list in the panel takes its own drops), nor in the maximized copy
+        const dropLayer = computed(() => {
+            if (!ctx.dragging.value || props.overlay) return false;
+            const source = getTabDrag()?.source;
+            return !(source && body.value?.contains(source));
+        });
+
         // highlight of the zone: the half of the body the new group would take, or all of it
         const ZONE_CLASS: Record<PanelsDrop, string> = {
             center: 'inset-1',
@@ -112,7 +120,26 @@
             const groupLabel = (group: PanelsGroupNode) =>
                 group.tabs.map((id) => ctx.definitions.value.get(id)?.title ?? id).join(', ');
 
-            // the menu of one tab: close, split, move to another group, maximize, fold
+            // every panel that can be added to this group: a closed one opens, an open one gets a copy
+            const addItems = (): ContextMenuItem[] => ctx.panels.value.map((panel) => ({
+                label: ctx.isOpen(panel.id) ? t('ui.panels.copyOf', { name: panel.title }) : panel.title,
+                icon: panel.icon, iconClass: panel.iconClass, action: () => ctx.add(panel.id, props.node.id),
+            }));
+
+            // the menu of the bar itself (right click beside the tabs)
+            function barMenu(event: MouseEvent): void {
+                if (!ctx.editable.value || (event.target as HTMLElement).closest('button, [role="tab"]')) return;
+                openContextMenu(event, [
+                    { type: 'heading', label: t('ui.panels.add') },
+                    ...addItems(),
+                    { type: 'separator' },
+                    { label: isMaximized.value ? t('ui.panels.restoreShort') : t('ui.panels.maximizeShort'),
+                        icon: isMaximized.value ? 'tabler:arrows-minimize' : 'tabler:arrows-maximize', action: toggleMaximized },
+                    { label: t('ui.panels.reset'), icon: 'tabler:restore', action: ctx.reset },
+                ], { label: t('ui.panels.tabs') });
+            }
+
+            // the menu of one tab: copy, add, close, split, move to another group, maximize, fold
             function panelMenu(panelId: string): ContextMenuItem[] {
                 const index = props.node.tabs.indexOf(panelId);
                 const closable = (id: string) => !!ctx.definitions.value.get(id)?.closable;
@@ -122,6 +149,9 @@
                 const anyClosable = props.node.tabs.some(closable);
 
                 return [
+                    { label: t('ui.panels.duplicate'), icon: 'tabler:copy', hidden: !ctx.editable.value, action: () => ctx.add(panelsBaseId(panelId), props.node.id) },
+                    { type: 'submenu', label: t('ui.panels.add'), icon: 'tabler:plus', hidden: !ctx.editable.value, items: addItems() },
+                    ...(ctx.editable.value ? [{ type: 'separator' } as const] : []),
                     { label: t('ui.tabs.closeTab'), icon: 'tabler:x', shortcut: 'Delete', hidden: !anyClosable,
                         disabled: !closable(panelId), reason: t('ui.tabs.notClosable'), action: () => ctx.close(panelId) },
                     { label: t('ui.tabs.closeOthers'), hidden: !anyClosable, disabled: !others.length, reason: t('ui.tabs.noOthers'),
@@ -174,7 +204,7 @@
         <!-- HEADER: fold toggle, tabs, actions -->
         <div class="@container relative flex items-stretch shrink-0 min-w-0 bg-UI-bg-dark/5 dark:bg-UI-bg-light/5
             border-b border-UI-text-dark/10 dark:border-UI-text-light/10"
-            @dblclick="onHeaderDoubleClick">
+            @dblclick="onHeaderDoubleClick" @contextmenu="barMenu">
 
             <button v-if="collapsible" type="button" :aria-expanded="!collapsed"
                 :aria-label="collapsed ? t('ui.panels.expand') : t('ui.panels.collapse')"
@@ -193,6 +223,13 @@
 
             <!-- ACTIONS: the split buttons give way to the tabs in narrow groups -->
             <div class="flex items-center shrink-0 gap-0.5 px-1">
+                <button v-if="ctx.editable.value" type="button" aria-haspopup="menu" :aria-label="t('ui.panels.add')" v-tip="t('ui.panels.add')"
+                    class="flex-center rounded cursor-pointer transition-300 outline-none opacity-60 hover:opacity-100 hover:bg-UI-bg-dark/5 dark:hover:bg-UI-bg-light/5
+                        focus-visible:ring-2 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
+                    :class="ctx.slim.value ? 'size-6 text-sm' : 'size-7 text-base'"
+                    @click="openContextMenu($event.currentTarget as HTMLElement, addItems(), { label: t('ui.panels.add') })">
+                    <Icon name="tabler:plus" aria-hidden="true"/>
+                </button>
                 <button v-if="canSplit" type="button" :disabled="!canSplit" :aria-label="t('ui.panels.splitRight')"
                     v-tip="canSplit ? t('ui.panels.splitRight') : t('ui.panels.splitNeedsTwo')"
                     class="hidden @[16rem]:flex items-center justify-center rounded transition-300 outline-none opacity-60 enabled:hover:opacity-100 enabled:hover:bg-UI-bg-dark/5 dark:enabled:hover:bg-UI-bg-light/5
@@ -238,7 +275,7 @@
             <div ref="body" class="flex flex-col grow min-h-0 min-w-0"/>
 
             <!-- DROP ZONES: a layer above the content while a tab is dragged (inputs underneath must not take the drop) -->
-            <div v-if="ctx.dragging.value && !overlay" class="absolute inset-0 z-20"
+            <div v-if="dropLayer" class="absolute inset-0 z-20"
                 @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
                 <!-- highlight: fades and slides between zones instead of blinking -->
                 <span aria-hidden="true"

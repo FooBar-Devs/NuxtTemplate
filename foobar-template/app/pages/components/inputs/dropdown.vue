@@ -76,7 +76,7 @@
         },
         {
             property: 'multiselect',
-            description: 'Enables multi-select mode for the dropdown.',
+            description: 'Enables multi-select mode for the dropdown. Selected items get a check on the right (also with the #item slot), and a long default label is truncated.',
             type: 'boolean',
             default: false,
             required: false,
@@ -336,10 +336,8 @@
                 'tabler:circle-number-3'" 
                 class="text-lg"/>
 
-            <span>{{ item.name }}</span>
-
-            <Icon v-if="selected" name="tabler:check"
-                class="text-xl absolute right-4"/>
+            <!-- multiselect adds the check on the right by itself -->
+            <span :class="{ 'font-semibold': selected }">{{ item.name }}</span>
         </div>
     </template>
 
@@ -505,10 +503,7 @@
                                 'tabler:circle-number-3'" 
                                 class="text-lg"/>
 
-                            <span>{{ item.name }}</span>
-
-                            <Icon v-if="selected" name="tabler:check"
-                                class="text-xl absolute right-4"/>
+                            <span :class="{ 'font-semibold': selected }">{{ item.name }}</span>
                         </div>
                     </template>
                 </InputsDropdown>

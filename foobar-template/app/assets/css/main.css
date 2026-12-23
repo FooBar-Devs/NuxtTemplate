@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./root.css";
+@import "./markdown.scss";
 @import "./atom-one-dark.scss";
 @import "./atom-one-light.scss";
 

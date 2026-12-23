@@ -32,13 +32,19 @@
 <script setup lang="ts">
     // One popup (toast). AppPopups renders the live ones; the debugger shows the history with it.
     const props = defineProps({
-        popup:       { type: Object as PropType<Pick<PopupItem, 'type' | 'message'> & Partial<Pick<PopupItem, 'parts' | 'duration'>>>, required: true }, // a PopupItem, or just { type, message }
+        popup:       { type: Object as PropType<Pick<PopupItem, 'type' | 'message'> & Partial<Pick<PopupItem, 'parts' | 'duration' | 'action'>>>, required: true }, // a PopupItem, or just { type, message }
         dismissible: { type: Boolean, default: false, required: false }, // x button (emits dismiss) and the time-left bar
     });
 
     const emit = defineEmits<{
         (e: 'dismiss'): void;
     }>();
+
+    // Runs the popup's action and closes it
+    function runAction(): void {
+        props.popup.action?.run();
+        emit('dismiss');
+    }
 
     const style = computed(() => POPUP_STYLE[props.popup.type] ?? POPUP_STYLE.info);
     const parts = computed(() => props.popup.parts ?? parsePopupMessage(props.popup.message));
@@ -61,6 +67,9 @@
                 <template v-else>{{ part.text }}</template>
             </template>
         </p>
+
+        <!-- ACTION (only live popups: in the debugger's history it would run late) -->
+        <ButtonsButton v-if="dismissible && popup.action" slim outline type="button" class="shrink-0" @click="runAction()">{{ popup.action.label }}</ButtonsButton>
 
         <button v-if="dismissible" type="button" :aria-label="$t('popups.dismiss')" v-tip="$t('common.close')"
             class="shrink-0 flex-center size-6 rounded cursor-pointer opacity-60 transition-300

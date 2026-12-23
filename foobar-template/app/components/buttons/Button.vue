@@ -1,4 +1,4 @@
-<!-- @version 2.1.0 (ButtonsButton, see utils/componentVersions.ts) -->
+<!-- @version 2.1.1 (ButtonsButton, see utils/componentVersions.ts) -->
 <script lang="ts">
     // Colour maps are module-level: built once, shared by every button instance
 
@@ -114,10 +114,10 @@
     // Expose method for parent components
     defineExpose({ toggleButtonDisable });
 
-    // size classes
+    // size classes: a text button keeps its height, and grows around its text when a narrow width wraps it
     const sizeClass = computed(() => {
         if (props.icon) return props.slim ? 'min-w-7 min-h-7 p-0 text-xs' : 'min-w-12 min-h-12 p-0 text-sm';
-        return props.slim ? 'h-7 px-3 text-xs' : 'h-12 px-6 text-sm';
+        return props.slim ? 'min-h-7 py-1 px-3 text-xs' : 'min-h-12 py-2 px-6 text-sm';
     });
 </script>
 
@@ -130,7 +130,7 @@
         :aria-disabled="isLink && isDisabled ? 'true' : undefined"
         :tabindex="isLink && isDisabled ? -1 : undefined"
         :aria-busy="loading || undefined"
-        class="inline-block active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed backdrop-blur-sm
+        class="inline-flex items-center justify-center active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed backdrop-blur-sm
             transition-300 group/button relative overflow-hidden rounded-md cursor-pointer outline-none
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-UI-primary-light dark:focus-visible:outline-UI-primary-dark"
         :class="[
@@ -151,7 +151,7 @@
         </div>
 
         <!-- BUTTON CONTENT (kept for its width while loading) -->
-        <div class="relative flex-center-full transition-300"
+        <div class="relative flex-center-full text-center transition-300 [&_svg]:shrink-0 [&_.iconify]:shrink-0"
             :class="[
                 textClass,
 

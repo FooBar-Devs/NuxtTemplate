@@ -1,4 +1,4 @@
-<!-- @version 1.0.0 (AppContextMenu, see utils/componentVersions.ts) -->
+<!-- @version 1.1.0 (AppContextMenu, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // The app context menu (useContextMenu: openContextMenu, v-context-menu). Closes on a press outside, Escape,
     // Tab, scrolling, resizing and when the window loses focus.

@@ -1,5 +1,6 @@
 // Zoom & pan for an element inside a container (wheel towards the cursor, drag to pan, pinch, double-click, keys).
 // The zoomed element gets `style` (transform with origin 0 0); the container gets the handlers.
+// Zoom 1 is the content fitted to the container; a min below 1 lets it zoom out further (it stays centred then).
 export function useImageZoom(container: Ref<HTMLElement | null>, options: {
     enabled: () => boolean;      // whether zooming is allowed right now
     min?: () => number;          // minimum zoom (default 1)
@@ -23,9 +24,14 @@ export function useImageZoom(container: Ref<HTMLElement | null>, options: {
 
     const size = () => ({ width: container.value?.clientWidth ?? 0, height: container.value?.clientHeight ?? 0 });
 
-    // keep the zoomed content covering the container (no empty space at the edges)
+    // zoomed in: keep the content covering the container (no empty space at the edges); zoomed out: keep it centred
     function clampPan() {
         const { width, height } = size();
+        if (zoom.value <= 1) {
+            x.value = (width - width * zoom.value) / 2;
+            y.value = (height - height * zoom.value) / 2;
+            return;
+        }
         x.value = Math.min(0, Math.max(width - width * zoom.value, x.value));
         y.value = Math.min(0, Math.max(height - height * zoom.value, y.value));
     }
@@ -40,12 +46,11 @@ export function useImageZoom(container: Ref<HTMLElement | null>, options: {
         x.value = cx - (cx - x.value) * (next / zoom.value);
         y.value = cy - (cy - y.value) * (next / zoom.value);
         zoom.value = next;
-
-        if (next <= min()) { x.value = 0; y.value = 0; }
         clampPan();
     }
 
-    const reset = () => { zoom.value = min(); x.value = 0; y.value = 0; };
+    // back to the fitted size (zoom 1, or the nearest allowed level)
+    const reset = () => { zoom.value = Math.min(max(), Math.max(min(), 1)); clampPan(); };
     const zoomIn = () => setZoom(zoom.value * 1.5);
     const zoomOut = () => setZoom(zoom.value / 1.5);
 
@@ -93,7 +98,7 @@ export function useImageZoom(container: Ref<HTMLElement | null>, options: {
             if (pinchDistance) setZoom(zoom.value * (distance / pinchDistance), mid.x, mid.y);
             pinchDistance = distance;
             pinchMid = mid;
-        } else if (zoom.value > min()) {
+        } else if (zoom.value > 1) {
             x.value += dx;
             y.value += dy;
             clampPan();
@@ -108,7 +113,7 @@ export function useImageZoom(container: Ref<HTMLElement | null>, options: {
 
     function onDoubleClick(event: MouseEvent) {
         if (!options.enabled()) return;
-        if (zoom.value > min()) return reset();
+        if (zoom.value !== 1) return reset();
         const point = localPoint(event);
         setZoom(options.doubleClickZoom?.() ?? 2, point.x, point.y);
     }
@@ -121,10 +126,10 @@ export function useImageZoom(container: Ref<HTMLElement | null>, options: {
             case '+': case '=': zoomIn(); break;
             case '-': case '_': zoomOut(); break;
             case '0': reset(); break;
-            case 'ArrowLeft':  if (zoom.value <= min()) return false; x.value += step; clampPan(); break;
-            case 'ArrowRight': if (zoom.value <= min()) return false; x.value -= step; clampPan(); break;
-            case 'ArrowUp':    if (zoom.value <= min()) return false; y.value += step; clampPan(); break;
-            case 'ArrowDown':  if (zoom.value <= min()) return false; y.value -= step; clampPan(); break;
+            case 'ArrowLeft':  if (zoom.value <= 1) return false; x.value += step; clampPan(); break;
+            case 'ArrowRight': if (zoom.value <= 1) return false; x.value -= step; clampPan(); break;
+            case 'ArrowUp':    if (zoom.value <= 1) return false; y.value += step; clampPan(); break;
+            case 'ArrowDown':  if (zoom.value <= 1) return false; y.value -= step; clampPan(); break;
             default: return false;
         }
         event.preventDefault();

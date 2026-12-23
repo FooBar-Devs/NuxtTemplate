@@ -1,4 +1,26 @@
+// how shown Markdown reads by default (InputsMarkdown: text size, spacing, font)
+export const defaultReadingPreferences: ReadingPreferences = {
+    fontSize: 12,
+    lineHeight: 1.6,
+    letterSpacing: 0,
+    fontFamily: READING_APP_FONT,
+};
+
+// Saved reading preferences within the supported ranges (missing or old values: the defaults)
+export function normalizeReadingPreferences(value?: Partial<ReadingPreferences> | null): ReadingPreferences {
+    const bounded = (value: unknown, fallback: number, min: number, max: number) =>
+        typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+    return {
+        fontSize: bounded(value?.fontSize, defaultReadingPreferences.fontSize, 8, 40),
+        lineHeight: bounded(value?.lineHeight, defaultReadingPreferences.lineHeight, 1, 3),
+        letterSpacing: bounded(value?.letterSpacing, defaultReadingPreferences.letterSpacing, -1, 4),
+        fontFamily: normalizeReadingFont(value?.fontFamily),
+    };
+}
+
 export const defaultUISettings : UISettings = {
+    readingPreferences: { ...defaultReadingPreferences },
+
     // TEME
     selectedTheme: 'fooobar' as string,
     colorThemes: [] as ColorTheme[],

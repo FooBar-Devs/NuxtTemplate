@@ -224,7 +224,7 @@
 
     const documentedProps = [
         { property: 'v-model / modelValue', description: 'Value of the selected tab. Without it the first enabled tab is shown.', type: 'string | number', default: 'undefined', required: false },
-        { property: 'tabs', description: "Tabs: TabItem objects { value, label?, icon?, tip?, disabled?, closable?, color? } or plain strings. label '' with an icon makes an icon-only tab (tip becomes its accessible name). Values should be unique (dev warning otherwise).", type: '(TabItem | string)[]', default: '[]', required: false },
+        { property: 'tabs', description: "Tabs: TabItem objects { value, label?, icon?, iconClass?, tip?, disabled?, closable?, color? } or plain strings (iconClass: classes of the icon, e.g. its own colour). label '' with an icon makes an icon-only tab (tip becomes its accessible name). Values should be unique (dev warning otherwise).", type: '(TabItem | string)[]', default: '[]', required: false },
         { property: 'variant', description: 'Pill group (sliding highlight), underlined tabs (sliding bar) or panel tabs (square tabs with a line on top, like VS Code; used by ContainersPanels).', type: "'segmented' | 'underline' | 'panel'", default: "'segmented'", required: false },
         { property: 'slim', description: 'Compact size: 28px tall like slim inputs and buttons (otherwise 48px).', type: 'boolean', default: false, required: false },
         { property: 'stretch', description: 'Tabs share the full width (or height when vertical: each tab fills its share, its normal height is the minimum). Turning it on or off animates.', type: 'boolean', default: false, required: false },
@@ -241,7 +241,7 @@
         { property: 'keepMounted', description: 'Panels stay mounted (hidden) once visited, so form input, scroll position etc. survive switching tabs.', type: 'boolean', default: false, required: false },
         { property: 'closable', description: 'Close (x) button on each tab (Delete / Backspace on a focused tab too). Emits close; remove the tab from tabs yourself. Per tab: TabItem.closable.', type: 'boolean', default: false, required: false },
         { property: 'menu', description: 'Right click / Menu key on a tab opens the app context menu. true: Close, Close others, Close to the right (only when tabs can be closed); a function (tab, items) returns the menu (add to or replace those items); false keeps the browser menu.', type: 'boolean | ((tab: TabItem, items: ContextMenuItem[]) => ContextMenuItem[])', default: 'true', required: false },
-        { property: 'fill', description: 'The tab list takes the free space while the tabs keep their size; a tab dragged anywhere beside the tabs lands at the end (used by the ContainersPanels headers). Ignored with stretch.', type: 'boolean', default: false, required: false },
+        { property: 'fill', description: 'The tab list takes the free space while the tabs keep their size; a tab dragged anywhere beside the tabs lands at the end (used by the ContainersPanels headers). The list grows from zero, so too many tabs scroll instead of pushing out what is beside the bar. Ignored with stretch.', type: 'boolean', default: false, required: false },
         { property: 'draggable', description: 'Tabs can be dragged to reorder them; bind v-model:tabs to receive the new order.', type: 'boolean', default: false, required: false },
         { property: 'group', description: 'Draggable bars with the same group exchange tabs; a moved tab keeps its panel, including its state (the panel is teleported, not re-created). Grouped panels stay mounted while their tab exists. Give each bar a unique name.', type: 'string', default: "''", required: false },
     ];
@@ -510,8 +510,11 @@
                     whole free space beside the tabs takes drops too (they land at the end).
                     Drop targets outside the tab bars (for example the split zones of
                     <NuxtLink to="/components/containers/panels" class="underline">ContainersPanels</NuxtLink>) read the dragged
-                    tab with <b>getTabDrag()</b> (<i>{ group, value }</i> or null) and call <b>endTabDrag()</b> after handling the
-                    drop; import both from <i>~/components/buttons/Tabs.vue</i>.
+                    tab with <b>getTabDrag()</b> (<i>{ group, value, source? }</i> or null) and call <b>endTabDrag()</b> after handling the
+                    drop. A drag can also start outside any tab bar (a file in a list, a card): call
+                    <b>startTabDrag(group, value, source?)</b> on its dragstart and <b>endTabDrag()</b> on its dragend, and the
+                    bars of that group take it in as if it came from another bar (<i>source</i>: the element it started in).
+                    Import them from <i>~/components/buttons/Tabs.vue</i>.
                 </template>
                 <DocsCodeExample eyebrow="Example" title="Reorder and move" description="Drag tabs within a bar or between the two mail bars.">{{ examplesCode.drag }}</DocsCodeExample>
                 <div class="flex flex-col gap-4">

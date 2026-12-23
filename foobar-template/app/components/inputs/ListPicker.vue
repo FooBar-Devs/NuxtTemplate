@@ -1,4 +1,4 @@
-<!-- @version 1.1.1 (InputsListPicker, see utils/componentVersions.ts) -->
+<!-- @version 1.2.1 (InputsListPicker, see utils/componentVersions.ts) -->
 <script setup lang="ts" generic="T extends Record<string, unknown>">
     // T: the list item type (questions, groups, slides…); the picker never looks inside an item except for itemKey
     import type { ComponentPublicInstance } from 'vue';
@@ -18,6 +18,7 @@
         newItem:    { type: [Object, Function] as PropType<T | (() => T)>, default: undefined, required: false }, // template copied by Add (or a factory); no Add without it
         itemKey:    { type: String,  default: "id",  required: false }, // unique key of an item; Add and Duplicate put a new id there
         itemLabel:  { type: Function as PropType<(item: T, index: number) => string>, default: null, required: false }, // chip text, default: the position (1, 2, 3…)
+        itemWarning: { type: Function as PropType<(item: T, index: number) => string>, default: null, required: false }, // what is wrong with an item ('' = nothing): its chip is orange with a warning badge
 
         // editing
         min:        { type: Number,  default: 0,     required: false }, // fewest items: Remove is disabled at this count
@@ -25,6 +26,7 @@
         sortable:   { type: Boolean, default: true,  required: false }, // drag chips (mouse, touch, pen) or Alt + arrows to reorder
         removable:  { type: Boolean, default: true,  required: false }, // shows the Remove button (removes the selected item, Delete key too)
         duplicable: { type: Boolean, default: true,  required: false }, // Duplicate in the chip menu and Ctrl+D (copies the selected item)
+        scroll:     { type: Boolean, default: false, required: false }, // chips stay in one row that scrolls sideways (default: they wrap)
         // chip context menu (right click, Menu key, Shift+F10): true = the default actions, false = none,
         // or a function that gets the defaults and returns the items to show
         menu:       {
@@ -55,6 +57,11 @@
     // chip highlight after a change, and the drag start distance (px)
     const FLASH_MS = 700;
     const DRAG_THRESHOLD = 5;
+    // a chip dragged this close to the edge of a scrolling row scrolls it, by this much per pointer move (px)
+    const DRAG_SCROLL_EDGE = 24;
+    const DRAG_SCROLL_STEP = 12;
+    // width of the faded edge of a scrolling row (px; the same as in ButtonsTabs)
+    const FADE_PX = 32;
 
     const { t } = useI18n();
 
@@ -91,6 +98,9 @@
         // chip texts, built once per change (itemLabel may read item fields, which the computed then tracks)
         const labels = computed(() => list.value.map((item, index) => props.itemLabel ? props.itemLabel(item, index) : String(index + 1)));
 
+        // warnings, as the labels ('' = none)
+        const warnings = computed(() => list.value.map((item, index) => props.itemWarning?.(item, index) ?? ''));
+
         // generated keys for items without their own (kept per object, so a moved item keeps its chip)
         const autoKeys = new WeakMap<object, string>();
 
@@ -106,8 +116,11 @@
         // chip size, shared by the chips and the dragged copy
         const chipSize = computed(() => props.slim ? 'h-7 min-w-7 text-xs' : 'h-12 min-w-12 text-lg');
 
-        // Chip colours: selected vs normal; an error tints every chip
-        const chipLook = (isSelected: boolean) => isSelected
+        // Chip colours: selected vs normal; a warning turns its chip orange, an error tints every chip
+        const chipLook = (isSelected: boolean, warning = false) => warning && !errorMessage.value
+            ? (isSelected ? 'bg-UI-warning-light dark:bg-UI-warning-dark text-UI-text-light dark:text-UI-text-dark'
+                : 'bg-UI-warning-light/35 dark:bg-UI-warning-dark/35 text-UI-text-dark dark:text-UI-text-light')
+            : isSelected
             ? (errorMessage.value ? 'bg-UI-error-light dark:bg-UI-error-dark text-UI-text-light dark:text-UI-text-dark'
                 : 'bg-UI-primary-light dark:bg-UI-primary-dark text-UI-text-light dark:text-UI-text-dark')
             : (errorMessage.value ? 'bg-UI-error-light/15 dark:bg-UI-error-dark/15 text-UI-error-light dark:text-UI-error-dark'
@@ -118,6 +131,7 @@
     // #region ELEMENTS
 
         const listbox = ref<ComponentPublicInstance | null>(null); // the TransitionGroup (role="listbox")
+        const scroller = ref<HTMLElement | null>(null);             // scrolls the chip area sideways (scroll only)
         const area = ref<HTMLElement | null>(null);                 // wrapper of the chips (drop line, delegated events)
 
         // Chip element at an index (leaving chips of a transition are skipped)
@@ -371,6 +385,16 @@
         let pending: { index: number; pointerId: number; startX: number; startY: number } | null = null;
         let rects: Rect[] = []; // chip boxes when the drag started, relative to the chip area
 
+        let startScroll = 0;    // scroll position when the drag started (scroll only)
+
+        // Scrolls the row while a chip is dragged near one of its edges (scroll only)
+        const scrollWhileDragging = (x: number) => {
+            if (!props.scroll || !scroller.value) return;
+            const box = scroller.value.getBoundingClientRect();
+            if (x < box.left + DRAG_SCROLL_EDGE) scroller.value.scrollLeft -= DRAG_SCROLL_STEP;
+            else if (x > box.right - DRAG_SCROLL_EDGE) scroller.value.scrollLeft += DRAG_SCROLL_STEP;
+        };
+
         // gap between chips in px (gap-1.5 / gap-2)
         const gapPx = computed(() => props.slim ? 6 : 8);
 
@@ -427,13 +451,17 @@
                         : { left: 0, top: 0, right: 0, bottom: 0 };
                 });
                 drag.value = { from: pending.index, dx: 0, dy: 0, before: pending.index, box: rects[pending.index]! };
+                startScroll = scroller.value?.scrollLeft ?? 0;
                 select(pending.index);
                 window.addEventListener('keydown', handleDragKey);
             }
 
+            scrollWhileDragging(event.clientX);
             const origin = area.value.getBoundingClientRect();
             const target = dropTarget(event.clientX - origin.left, event.clientY - origin.top);
-            drag.value = { ...drag.value!, dx, dy, before: target.before };
+            // the chip's place is relative to the area, which moves when the row scrolls
+            const scrolled = (scroller.value?.scrollLeft ?? 0) - startScroll;
+            drag.value = { ...drag.value!, dx: dx + scrolled, dy, before: target.before };
             // dropping right before or after itself changes nothing: no line
             dropLine.value = target.before === drag.value.from || target.before === drag.value.from + 1 ? null : target.line;
         };
@@ -496,6 +524,51 @@
             if (clamped !== selected.value) selected.value = clamped;
         }, { immediate: true });
 
+        // chips hidden before / after the visible part of a scrolling row: that edge fades out and gets an arrow
+        const overflow = ref({ start: false, end: false });
+
+        // Reads the scroll position of the row (1px tolerance for fractional sizes)
+        const updateOverflow = () => {
+            const row = scroller.value;
+            const next = props.scroll && row
+                ? { start: row.scrollLeft > 1, end: row.scrollLeft + row.clientWidth < row.scrollWidth - 1 }
+                : { start: false, end: false };
+            if (next.start !== overflow.value.start || next.end !== overflow.value.end) overflow.value = next;
+        };
+        useResizeObserver([scroller, area], updateOverflow);
+
+        const reducedMotion = usePreferredReducedMotion();
+
+        // Scrolls the row by px (smoothly, unless the user asked for less motion)
+        const scrollRow = (left: number) => scroller.value?.scrollBy({ left, behavior: reducedMotion.value === 'reduce' ? 'auto' : 'smooth' });
+
+        // Scrolls by most of the visible row (the arrows)
+        const scrollPage = (direction: -1 | 1) => scrollRow(direction * Math.round((scroller.value?.clientWidth ?? 0) * 0.8));
+
+        // Scrolls the row so the selected chip is visible and not under a faded edge (only the row, never the page)
+        const revealSelected = () => {
+            const row = scroller.value;
+            const chip = chipAt(selected.value);
+            if (!props.scroll || !row || !chip || drag.value) return;
+            const rowBox = row.getBoundingClientRect();
+            const box = chip.getBoundingClientRect();
+            const before = rowBox.left + FADE_PX - box.left;
+            const after = box.right - (rowBox.right - FADE_PX);
+            if (before > 0) scrollRow(-before);
+            else if (after > 0) scrollRow(after);
+        };
+        watch([selected, () => list.value.length], revealSelected, { flush: 'post' });
+        onMounted(revealSelected);
+
+        // The mouse wheel scrolls the row sideways while there is room (then the page scrolls as usual)
+        const handleWheel = (event: WheelEvent) => {
+            const row = scroller.value;
+            if (!props.scroll || !row || event.shiftKey || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+            if (!(event.deltaY < 0 ? overflow.value.start : overflow.value.end)) return;
+            event.preventDefault();
+            row.scrollLeft += event.deltaY;
+        };
+
         onBeforeUnmount(() => {
             stopDrag();
             if (flashTimer) clearTimeout(flashTimer);
@@ -522,7 +595,7 @@
                 <!-- EXTRA CONTROLS (options that belong to the list, e.g. shuffle checkboxes) -->
                 <slot name="before"/>
 
-                <div class="flex flex-wrap items-center transition-300" :class="slim ? 'gap-1.5' : 'gap-2'">
+                <div class="flex items-center transition-300" :class="[slim ? 'gap-1.5' : 'gap-2', { 'flex-wrap' : !scroll }]">
 
                     <!-- REMOVE / ADD -->
                     <ButtonsButton v-if="removable && !readonly" :slim="slim" outline color="error" class="px-0! aspect-square"
@@ -539,61 +612,95 @@
                     <!-- CUSTOM BUTTONS next to Add / Remove -->
                     <slot name="after"/>
 
-                    <!-- CHIP AREA: delegated events for every chip, the drop line and the live region -->
-                    <div ref="area" class="relative"
-                        :class="{ 'opacity-25 cursor-not-allowed' : disabled, 'cursor-grabbing *:cursor-grabbing' : drag }"
-                        @click="handleClick" @keydown="handleKeydown" @focusout="handleFocusOut"
-                        @contextmenu="handleContextMenu" @pointerdown="handlePointerDown"
-                        @pointerover="handlePointerOver" @pointerleave="handlePointerLeave">
+                    <!-- SCROLLER: one row scrolls sideways, an edge that hides more chips fades (padding: room for the focus ring and warning badges);
+                        otherwise no box of its own -->
+                    <div :class="scroll ? 'relative min-w-0 flex-1 -m-1 -mt-2' : 'contents'">
+                    <div ref="scroller" :class="scroll ? 'list-picker-scroller overflow-x-auto overflow-y-hidden p-1 pt-2 pr-2 scrollbar-none' : 'contents'"
+                        :style="scroll ? { '--fade-start': overflow.start ? `${FADE_PX}px` : '0px', '--fade-end': overflow.end ? `${FADE_PX}px` : '0px' } : undefined"
+                        @wheel="handleWheel" @scroll.passive="updateOverflow">
 
-                        <!-- CHIPS: one per item; roving tabindex, the selected chip is the tab stop -->
-                        <TransitionGroup ref="listbox" tag="div" name="list-picker" role="listbox" :id="name"
-                            :aria-label="label || t('ui.listPicker.list')"
-                            :aria-describedby="describedBy" :aria-required="required || undefined"
-                            :aria-invalid="!!errorMessage || undefined" :aria-disabled="disabled || undefined"
-                            :aria-readonly="readonly || undefined" aria-orientation="horizontal"
-                            class="flex flex-wrap transition-300" :class="slim ? 'gap-1.5' : 'gap-2'">
-                            <div v-for="(item, index) in list" :key="keyOf(item)"
-                                :data-index="index"
-                                role="option" :aria-selected="selected === index"
-                                :aria-label="t('ui.listPicker.item', { n: index + 1, label: labels[index] })"
-                                :tabindex="disabled ? -1 : (selected === index ? 0 : -1)"
-                                class="relative flex-center px-1.5 rounded-md select-none outline-none transition-300
-                                    focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
-                                :class="[
-                                    chipSize,
-                                    chipLook(selected === index),
+                        <!-- CHIP AREA: delegated events for every chip, the drop line and the live region -->
+                        <div ref="area" class="relative"
+                            :class="{ 'w-max' : scroll, 'opacity-25 cursor-not-allowed' : disabled, 'cursor-grabbing *:cursor-grabbing' : drag }"
+                            @click="handleClick" @keydown="handleKeydown" @focusout="handleFocusOut"
+                            @contextmenu="handleContextMenu" @pointerdown="handlePointerDown"
+                            @pointerover="handlePointerOver" @pointerleave="handlePointerLeave">
 
-                                    // states
-                                    { 'cursor-pointer hover:scale-95' : !disabled && !drag },
-                                    { 'cursor-grab touch-none' : canSort && !drag },
-                                    { 'opacity-40' : drag?.from === index },
-                                    { 'ring-2 ring-offset-1 ring-UI-secondary-light dark:ring-UI-secondary-dark' : flashKey === keyOf(item) && drag?.from !== index },
-                                ]">
-                                <slot name="item" :item="item" :index="index" :selected="selected === index">
-                                    <span class="tabular-nums">{{ labels[index] }}</span>
+                            <!-- CHIPS: one per item; roving tabindex, the selected chip is the tab stop -->
+                            <TransitionGroup ref="listbox" tag="div" name="list-picker" role="listbox" :id="name"
+                                :aria-label="label || t('ui.listPicker.list')"
+                                :aria-describedby="describedBy" :aria-required="required || undefined"
+                                :aria-invalid="!!errorMessage || undefined" :aria-disabled="disabled || undefined"
+                                :aria-readonly="readonly || undefined" aria-orientation="horizontal"
+                                class="flex transition-300" :class="[slim ? 'gap-1.5' : 'gap-2', scroll ? '*:shrink-0' : 'flex-wrap']">
+                                <div v-for="(item, index) in list" :key="keyOf(item)"
+                                    :data-index="index"
+                                    role="option" :aria-selected="selected === index"
+                                    :aria-label="t('ui.listPicker.item', { n: index + 1, label: [labels[index], warnings[index]].filter(Boolean).join(', ') })"
+                                    :tabindex="disabled ? -1 : (selected === index ? 0 : -1)"
+                                    class="relative flex-center px-1.5 rounded-md select-none outline-none transition-300
+                                        focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
+                                    :class="[
+                                        chipSize,
+                                        chipLook(selected === index, !!warnings[index]),
+
+                                        // states
+                                        { 'cursor-pointer hover:scale-95' : !disabled && !drag },
+                                        { 'cursor-grab touch-none' : canSort && !drag },
+                                        { 'opacity-40' : drag?.from === index },
+                                        { 'ring-2 ring-offset-1 ring-UI-secondary-light dark:ring-UI-secondary-dark' : flashKey === keyOf(item) && drag?.from !== index },
+                                    ]">
+                                    <slot name="item" :item="item" :index="index" :selected="selected === index">
+                                        <span class="tabular-nums">{{ labels[index] }}</span>
+                                    </slot>
+                                    <!-- WARNING BADGE: over the chip's corner -->
+                                    <span v-if="warnings[index]" aria-hidden="true"
+                                        class="absolute -top-2 -right-2 z-1 flex-center p-px rounded-2sm pointer-events-none"
+                                        :class="selected === index ? 'bg-UI-warning-light dark:bg-UI-warning-dark' : 'bg-UI-warning-light/25 dark:bg-UI-warning-dark/25'">
+                                        <Icon name="tabler:alert-triangle-filled" :class="slim ? 'text-sm' : 'text-base'"/>
+                                    </span>
+                                </div>
+                            </TransitionGroup>
+
+                            <!-- DRAGGED CHIP: a copy that follows the pointer. The real chip stays in place (faded): TransitionGroup
+                                measures its children on every update and would overwrite a transform on the chip itself -->
+                            <div v-if="drag" aria-hidden="true"
+                                class="absolute z-20 flex-center px-1.5 rounded-md select-none pointer-events-none scale-105 shadow-dark dark:shadow-light"
+                                :class="[chipSize, chipLook(true, !!warnings[drag.from])]"
+                                :style="{ left: `${drag.box.left + drag.dx}px`, top: `${drag.box.top + drag.dy}px`, width: `${drag.box.right - drag.box.left}px` }">
+                                <slot name="item" :item="list[drag.from]!" :index="drag.from" :selected="true">
+                                    <span class="tabular-nums">{{ labels[drag.from] }}</span>
                                 </slot>
                             </div>
-                        </TransitionGroup>
 
-                        <!-- DRAGGED CHIP: a copy that follows the pointer. The real chip stays in place (faded): TransitionGroup
-                            measures its children on every update and would overwrite a transform on the chip itself -->
-                        <div v-if="drag" aria-hidden="true"
-                            class="absolute z-20 flex-center px-1.5 rounded-md select-none pointer-events-none scale-105 shadow-dark dark:shadow-light"
-                            :class="[chipSize, chipLook(true)]"
-                            :style="{ left: `${drag.box.left + drag.dx}px`, top: `${drag.box.top + drag.dy}px`, width: `${drag.box.right - drag.box.left}px` }">
-                            <slot name="item" :item="list[drag.from]!" :index="drag.from" :selected="true">
-                                <span class="tabular-nums">{{ labels[drag.from] }}</span>
-                            </slot>
+                            <!-- DROP LINE: where the dragged chip lands -->
+                            <span v-if="dropLine" aria-hidden="true"
+                                class="absolute w-0.5 rounded-full pointer-events-none bg-UI-primary-light dark:bg-UI-primary-dark"
+                                :style="{ left: `${dropLine.left}px`, top: `${dropLine.top}px`, height: `${dropLine.height}px` }"/>
+
+                            <!-- LIVE REGION: added / removed / moved, for screen readers -->
+                            <span class="sr-only" aria-live="polite" aria-atomic="true">{{ announcement }}</span>
                         </div>
+                    </div>
 
-                        <!-- DROP LINE: where the dragged chip lands -->
-                        <span v-if="dropLine" aria-hidden="true"
-                            class="absolute w-0.5 rounded-full pointer-events-none bg-UI-primary-light dark:bg-UI-primary-dark"
-                            :style="{ left: `${dropLine.left}px`, top: `${dropLine.top}px`, height: `${dropLine.height}px` }"/>
-
-                        <!-- LIVE REGION: added / removed / moved, for screen readers -->
-                        <span class="sr-only" aria-live="polite" aria-atomic="true">{{ announcement }}</span>
+                    <!-- SCROLL ARROWS: over the row's edges, one per side that hides more chips; keyboard users move with the
+                        arrow keys in the list, so they are not in the Tab order -->
+                    <template v-if="scroll">
+                        <button v-for="side in (['start', 'end'] as const)" :key="side" type="button" tabindex="-1"
+                            :aria-label="side === 'start' ? t('ui.listPicker.scrollBack') : t('ui.listPicker.scrollForward')"
+                            v-tip="side === 'start' ? t('ui.listPicker.scrollBack') : t('ui.listPicker.scrollForward')"
+                            class="absolute top-2 bottom-1 z-3 flex-center rounded-md cursor-pointer transition-300 outline-none backdrop-blur-sm
+                                bg-UI-bg-light/80 dark:bg-UI-bg-dark/80"
+                            :class="[
+                                slim ? 'w-5' : 'w-6',
+                                side === 'start' ? 'left-0' : 'right-0',
+                                // fades in and out with the edge; hidden it can not be clicked
+                                overflow[side] && !drag ? 'opacity-80 hover:opacity-100' : 'opacity-0 pointer-events-none',
+                            ]"
+                            :aria-hidden="!overflow[side]" @click="scrollPage(side === 'start' ? -1 : 1)">
+                            <Icon :name="side === 'start' ? 'tabler:chevron-left' : 'tabler:chevron-right'" class="text-base" aria-hidden="true"/>
+                        </button>
+                    </template>
                     </div>
                 </div>
             </div>
@@ -602,7 +709,18 @@
     </InputsHelpersInputWrapper>
 </template>
 
+<style>
+    /* registered, so the faded edges of a scrolling row can be animated */
+    @property --fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+    @property --fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+</style>
+
 <style scoped>
+    /* scrolling row: an edge that hides more chips fades out (0px: no fade), and the fade itself eases in and out */
+    .list-picker-scroller {
+        mask-image: linear-gradient(to right, transparent 0, black var(--fade-start), black calc(100% - var(--fade-end)), transparent 100%);
+        transition: --fade-start 0.3s ease, --fade-end 0.3s ease;
+    }
     /* chips slide to their new place when the list is reordered */
     /* all properties: this class replaces the chip's own transition-all while it moves, so a size change (slim ⇔ normal)
        or a colour change must keep animating together with the slide */
@@ -611,6 +729,6 @@
     .list-picker-enter-from, .list-picker-leave-to { opacity: 0; transform: scale(0.6); }
     .list-picker-leave-active { position: absolute; }
     @media (prefers-reduced-motion: reduce) {
-        .list-picker-move, .list-picker-enter-active, .list-picker-leave-active { transition: none; }
+        .list-picker-move, .list-picker-enter-active, .list-picker-leave-active, .list-picker-scroller { transition: none; }
     }
 </style>
