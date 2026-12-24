@@ -1,8 +1,9 @@
-<!-- @version 1.1.0 (InputsMarkdownEditor, see utils/componentVersions.ts) -->
+<!-- @version 1.2.0 (InputsMarkdownEditor, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Markdown field with three panels (ContainersPanels) over the same text: Visual (edit where it is shown: text, tables,
     // images; Milkdown) and Code (Markdown and raw HTML in Monaco, with a formatting toolbar) as tabs on top, and Preview
-    // (rendered and sanitized through InputsMarkdown) below. Panels can be resized, moved and maximized.
+    // (rendered and sanitized through InputsMarkdown) below, or beside them with previewSide. Panels can be resized, moved
+    // and maximized.
     // codeOnly leaves only the code, without panels (for a place that has its own preview).
     // The value is Markdown; images are embedded as compressed base64 data URLs.
     import type { ImageCompression } from '~/utils/inputs/markdownImages';
@@ -27,6 +28,7 @@
         // content
         codeOnly:    { type: Boolean, default: false, required: false }, // only the code view, without a frame (no panels)
         defaultMode: { type: String as PropType<EditMode>, default: 'visual', required: false }, // editing tab shown first
+        previewSide: { type: Boolean, default: false, required: false }, // the preview in a column on the right instead of below
         images:      { type: Boolean, default: true,  required: false }, // images can be added (embedded as base64)
         imageCompression: { type: Object as PropType<ImageCompression>, default: () => DEFAULT_IMAGE_COMPRESSION, required: false }, // size limits of an added image
     });
@@ -37,13 +39,13 @@
     const fieldName = useFieldName(() => props.name, 'InputsMarkdownEditor');
     const { value: fieldValue, errorMessage } = useField<string>(fieldName, undefined, { initialValue: model.value });
 
-    const PREVIEW_SHARE = 0.4; // share of the height the preview starts with
+    const PREVIEW_SHARE = 0.4; // share of the height the preview starts with (below)
+    const PREVIEW_SIDE_SHARE = 0.5; // share of the width it starts with (beside)
 
-    // editing tabs on top, the preview below
-    const layout = ref<PanelsNode | null>(panelsSplit('column', [
-        panelsGroup(['visual', 'code'], props.defaultMode),
-        panelsGroup(['preview']),
-    ], [1 - PREVIEW_SHARE, PREVIEW_SHARE]));
+    // editing tabs on top and the preview below, or the two side by side
+    const layout = ref<PanelsNode | null>(props.previewSide
+        ? panelsSplit('row', [panelsGroup(['visual', 'code'], props.defaultMode), panelsGroup(['preview'])], [1 - PREVIEW_SIDE_SHARE, PREVIEW_SIDE_SHARE])
+        : panelsSplit('column', [panelsGroup(['visual', 'code'], props.defaultMode), panelsGroup(['preview'])], [1 - PREVIEW_SHARE, PREVIEW_SHARE]));
     const imageError = ref('');
     // an edit in the visual view was just refused for the length (the message shows for a moment)
     const refused = ref(false);

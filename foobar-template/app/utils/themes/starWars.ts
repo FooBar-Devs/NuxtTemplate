@@ -15,7 +15,7 @@ export const starWarsTheme: ColorTheme = {
             {
                 "name": "Tekst na pozadini",
                 "property": "--color-UI-text-dark",
-                "value": "rgb(28,28,63)"
+                "value": "rgb(13,13,44)"
             },
             {
                 "name": "Tekst na primarnoj",
@@ -25,27 +25,27 @@ export const starWarsTheme: ColorTheme = {
             {
                 "name": "Primarna",
                 "property": "--color-UI-primary-light",
-                "value": "rgb(174,12,69)"
+                "value": "rgb(117,7,47)"
             },
             {
                 "name": "Sekundarna",
                 "property": "--color-UI-secondary-light",
-                "value": "rgb(30,144,255)"
+                "value": "rgb(13,78,142)"
             },
             {
                 "name": "Potvrdi",
                 "property": "--color-UI-confirm-light",
-                "value": "rgb(0, 150, 136)"
+                "value": "rgb(5,63,57)"
             },
             {
                 "name": "Upozorenje",
                 "property": "--color-UI-warning-light",
-                "value": "rgb(253,203,98)"
+                "value": "rgb(73,44,3)"
             },
             {
                 "name": "Greška",
                 "property": "--color-UI-error-light",
-                "value": "rgb(199,32,48)"
+                "value": "rgb(117,0,11)"
             },
             {
                 "name": "Traka",
@@ -72,7 +72,7 @@ export const starWarsTheme: ColorTheme = {
             {
                 "name": "Tekst na pozadini",
                 "property": "--color-UI-text-light",
-                "value": "rgb(224,224,224)"
+                "value": "rgb(238,238,238)"
             },
             {
                 "name": "Tekst na primarnoj",
@@ -87,22 +87,22 @@ export const starWarsTheme: ColorTheme = {
             {
                 "name": "Sekundarna",
                 "property": "--color-UI-secondary-dark",
-                "value": "rgb(244,67,54)"
+                "value": "rgb(251,42,26)"
             },
             {
                 "name": "Potvrdi",
                 "property": "--color-UI-confirm-dark",
-                "value": "rgb(30,144,255)"
+                "value": "rgb(113,184,253)"
             },
             {
                 "name": "Upozorenje",
                 "property": "--color-UI-warning-dark",
-                "value": "rgb(230,97,96)"
+                "value": "rgb(255,150,149)"
             },
             {
                 "name": "Greška",
                 "property": "--color-UI-error-dark",
-                "value": "rgb(199,32,48)"
+                "value": "rgb(255,91,124)"
             },
             {
                 "name": "Traka",

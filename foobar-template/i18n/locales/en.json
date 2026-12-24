@@ -639,7 +639,8 @@
             "copy": "Copy value",
             "copied": "Copied",
             "picker": "Colour picker",
-            "pickerNamed": "Colour picker: {label}"
+            "pickerNamed": "Colour picker: {label}",
+            "move": "Move"
         },
         "resize": {
             "handle": "Resize: {edge}",

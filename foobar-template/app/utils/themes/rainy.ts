@@ -35,17 +35,17 @@ export const rainyTheme: ColorTheme = {
             {
                 "name": "Potvrdi",
                 "property": "--color-UI-confirm-light",
-                "value": "rgb(80, 160, 140)"
+                "value": "rgb(56,109,96)"
             },
             {
                 "name": "Upozorenje",
                 "property": "--color-UI-warning-light",
-                "value": "rgb(200, 140, 80)"
+                "value": "rgb(127,92,57)"
             },
             {
                 "name": "Greška",
                 "property": "--color-UI-error-light",
-                "value": "rgb(180, 80, 100)"
+                "value": "rgb(161,68,86)"
             },
             {
                 "name": "Traka",
@@ -72,7 +72,7 @@ export const rainyTheme: ColorTheme = {
             {
                 "name": "Tekst na pozadini",
                 "property": "--color-UI-text-light",
-                "value": "rgb(180, 190, 200)"
+                "value": "rgb(208,214,220)"
             },
             {
                 "name": "Tekst na primarnoj",
@@ -82,7 +82,7 @@ export const rainyTheme: ColorTheme = {
             {
                 "name": "Primarna",
                 "property": "--color-UI-primary-dark",
-                "value": "rgb(100, 160, 210)"
+                "value": "rgb(83,139,186)"
             },
             {
                 "name": "Sekundarna",

@@ -15,37 +15,37 @@ export const iyowaTheme: ColorTheme = {
             {
                 "name": "Tekst na pozadini",
                 "property": "--color-UI-text-dark",
-                "value": "rgb(50,16,10)"
+                "value": "rgb(42,8,2)"
             },
             {
                 "name": "Tekst na primarnoj",
                 "property": "--color-UI-text-light",
-                "value": "rgb(255,246,245)"
+                "value": "rgb(255,255,255)"
             },
             {
                 "name": "Primarna",
                 "property": "--color-UI-primary-light",
-                "value": "rgb(217,47,0)"
+                "value": "rgb(201,47,4)"
             },
             {
                 "name": "Sekundarna",
                 "property": "--color-UI-secondary-light",
-                "value": "rgb(141,179,161)"
+                "value": "rgb(87,123,102)"
             },
             {
                 "name": "Potvrdi",
                 "property": "--color-UI-confirm-light",
-                "value": "rgb(141,179,161)"
+                "value": "rgb(52,95,109)"
             },
             {
                 "name": "Upozorenje",
                 "property": "--color-UI-warning-light",
-                "value": "rgb(243,105,4)"
+                "value": "rgb(148,71,16)"
             },
             {
                 "name": "Greška",
                 "property": "--color-UI-error-light",
-                "value": "rgb(146,4,132)"
+                "value": "rgb(123,3,111)"
             },
             {
                 "name": "Traka",
@@ -72,22 +72,22 @@ export const iyowaTheme: ColorTheme = {
             {
                 "name": "Tekst na pozadini",
                 "property": "--color-UI-text-light",
-                "value": "rgb(242,183,187)"
+                "value": "rgb(255,219,221)"
             },
             {
                 "name": "Tekst na primarnoj",
                 "property": "--color-UI-text-dark",
-                "value": "rgb(242,183,187)"
+                "value": "rgb(255,233,238)"
             },
             {
                 "name": "Primarna",
                 "property": "--color-UI-primary-dark",
-                "value": "rgb(238,66,19)"
+                "value": "rgb(234,65,19)"
             },
             {
                 "name": "Sekundarna",
                 "property": "--color-UI-secondary-dark",
-                "value": "rgb(141,179,161)"
+                "value": "rgb(96,140,119)"
             },
             {
                 "name": "Potvrdi",
@@ -102,7 +102,7 @@ export const iyowaTheme: ColorTheme = {
             {
                 "name": "Greška",
                 "property": "--color-UI-error-dark",
-                "value": "rgb(190,2,2)"
+                "value": "rgb(243,6,6)"
             },
             {
                 "name": "Traka",

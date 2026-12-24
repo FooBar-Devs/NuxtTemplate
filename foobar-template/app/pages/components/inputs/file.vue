@@ -112,6 +112,7 @@
             { property: 'maxSize', description: 'Largest file in bytes; bigger files are rejected. -1 = no limit.', type: 'number', default: -1, required: false },
             { property: 'icon', description: 'Iconify icon in the dropzone.', type: 'string', default: '"tabler:upload"', required: false },
             { property: 'placeholder', description: 'Dropzone text. Default: "Choose or drop a file" / "Choose or drop files" (translated).', type: 'string', default: '', required: false },
+            { property: 'dropzoneClass', description: 'Extra classes of the dropzone, e.g. aspect-video to fill the place of a picture.', type: 'string', default: '', required: false },
             { property: 'list', description: 'Shows the chosen files under the dropzone, each with its size and a remove button.', type: 'boolean', default: true, required: false },
             { property: 'label', description: 'Label text above the dropzone.', type: 'string', default: '', required: false },
             { property: 'description', description: 'Helper text under the label.', type: 'string', default: '', required: false },

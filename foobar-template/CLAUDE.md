@@ -330,7 +330,7 @@ Use one filled primary button per view. Other actions are outline buttons.
 
 ### Theming and dark mode
 
-- Themes live in `themeStore`. Each theme has a `light` and a `dark` colour list and optional background images. Both lists are written to `<html>` as CSS variables (the other mode's first, the active one last, as they share the `text-*` and scrollbar names), so a token of the other mode such as `bg-UI-bg-dark` in light mode is the current theme's too. The `dark` class enables the `dark:` variant.
+- Themes live in `themeStore`. Each theme has a `light` and a `dark` colour list and optional background images. Both lists are written to `<html>` as CSS variables (the other mode's first, the active one last, as they share the `text-*` and scrollbar names), so a token of the other mode such as `bg-UI-bg-dark` in light mode is the current theme's too. The `dark` class enables the `dark:` variant. A part of the page can be shown in one mode with a `dark` or `light` class plus that mode's variables (`themeModeVars(theme, mode)`): `.light` inside dark mode turns `dark:` off again (`@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)))`). Never put `light` on the app root.
 - Read the mode from `themeStore.isDarkMode`. Toggle it with `themeStore.toggleTheme()`, passing `{ x, y }` in viewport px for the circle reveal. Set it with `themeStore.setDarkMode(dark)`.
 - Teleported elements are outside the app root. Give them the `dark` class from the store when needed.
 - Keep decorative theme images behind content.

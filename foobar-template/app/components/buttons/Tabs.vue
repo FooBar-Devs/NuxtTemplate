@@ -1,4 +1,4 @@
-<!-- @version 1.6.0 (ButtonsTabs, see utils/componentVersions.ts) -->
+<!-- @version 1.6.1 (ButtonsTabs, see utils/componentVersions.ts) -->
 <script lang="ts">
     import type { VNode } from 'vue';
     import { reactive } from 'vue';
@@ -383,9 +383,21 @@
         scheduleMeasure();
     }
 
-    // keep the selected tab visible when the list scrolls (many tabs)
+    // Keeps the selected tab visible when the list scrolls (many tabs). Scrolls only the list: scrollIntoView would also
+    // scroll the page (and every other scrolling ancestor) whenever a tab is picked.
     function revealActive() {
-        wrapperEls[activeIndex.value]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: animate.value ? 'smooth' : 'auto' });
+        const list = listRef.value;
+        const tab = wrapperEls[activeIndex.value];
+        if (!list || !tab) return;
+        const listRect = list.getBoundingClientRect();
+        const tabRect = tab.getBoundingClientRect();
+        // how far the tab sticks out of the list on one axis (negative: before it, positive: after it, 0: inside)
+        const outside = (start: number, end: number, listStart: number, listEnd: number) =>
+            start < listStart ? start - listStart : end > listEnd ? Math.min(end - listEnd, start - listStart) : 0;
+        const left = outside(tabRect.left, tabRect.right, listRect.left, listRect.right);
+        const top = outside(tabRect.top, tabRect.bottom, listRect.top, listRect.bottom);
+        if (!left && !top) return;
+        list.scrollBy({ left, top, behavior: animate.value ? 'smooth' : 'auto' });
     }
 
     // stretch on / off: the list jumps between full and fit size (fit-content cannot be transitioned), so its size

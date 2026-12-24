@@ -65,6 +65,15 @@
         transform: `scale(${previewWidth.value / Math.max(1, windowWidth.value)})`,
     }));
 
+    // At most MAX_ROWS rows of cards in view, the rest scrolls. A card's height follows the window's aspect ratio, so it
+    // is measured; the calc adds the gaps between the rows and the grid's padding (room for the rings and the hover lift).
+    const MAX_ROWS = 2;
+    const cardEls = ref<HTMLElement[]>([]);
+    const { height: cardHeight } = useElementSize(() => cardEls.value[0], undefined, { box: 'border-box' });
+    const gridMaxHeight = computed(() => cardHeight.value
+        ? `calc(${MAX_ROWS * cardHeight.value}px + ${MAX_ROWS - 1} * 0.5rem + 0.5rem)`
+        : undefined);
+
     // like AppBackground: 'transparent' = an invisible pixel (the style draws a background), empty = a placeholder
     const TRANSPARENT_PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
     const imageSrc = (image: ThemeImage) => image.url === 'transparent' ? TRANSPARENT_PIXEL : image.url || 'https://picsum.photos/200';
@@ -96,10 +105,12 @@
         <div v-for="group in groups" :key="group.key" class="flex flex-col gap-1.5">
             <InputsHelpersLabel :label="group.label" class="ml-1"/>
 
-            <div role="group" :aria-label="group.label" class="grid grid-cols-3 xl:grid-cols-4 gap-2">
-                <button v-for="card in group.cards" :key="card.theme.name" type="button"
+            <!-- at most two rows, the others scroll (row by row); p-1 / -m-1 keeps the rings and the hover lift visible -->
+            <div role="group" :aria-label="group.label" class="grid grid-cols-3 xl:grid-cols-4 auto-rows-max gap-2 -m-1 p-1 overflow-y-auto snap-y scroll-p-1"
+                :style="{ maxHeight: gridMaxHeight }">
+                <button v-for="card in group.cards" :key="card.theme.name" ref="cardEls" type="button"
                     :aria-pressed="card.selected" :aria-label="card.theme.name"
-                    class="group relative isolate flex flex-col min-w-0 rounded-lg overflow-hidden text-left cursor-pointer transition-300 outline-none
+                    class="group relative isolate flex flex-col min-w-0 snap-start rounded-lg overflow-hidden text-left cursor-pointer transition-300 outline-none
                         hover:-translate-y-0.5
                         focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                     :class="card.selected

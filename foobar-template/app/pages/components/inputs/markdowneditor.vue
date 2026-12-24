@@ -42,9 +42,10 @@ Write **bold**, *italic* and \`code\`, or switch to **Code** for Markdown and HT
         const slim = ref(true);
         const codeOnly = ref(false);
         const images = ref(true);
+        const previewSide = ref(false);
 
-        // the editor reads defaultMode and height only when it starts, so it starts again when they change
-        const playKey = computed(() => `${defaultMode.value}-${height.value}-${codeOnly.value}`);
+        // the editor reads defaultMode, height and previewSide only when it starts, so it starts again when they change
+        const playKey = computed(() => `${defaultMode.value}-${height.value}-${codeOnly.value}-${previewSide.value}`);
 
     // #endregion
 
@@ -90,6 +91,7 @@ Write **bold**, *italic* and \`code\`, or switch to **Code** for Markdown and HT
             { property: 'height', description: 'Starting height in px; the user can resize the box from its corner.', type: 'number', default: 520, required: false },
             { property: 'fill', description: 'Fills a flex column parent instead of having a height (not resizable).', type: 'boolean', default: false, required: false },
             { property: 'codeOnly', description: 'Only the code editor, without panels or a frame, for a place that has its own preview.', type: 'boolean', default: false, required: false },
+            { property: 'previewSide', description: 'The preview in a column on the right (half the width) instead of below the editing tabs.', type: 'boolean', default: false, required: false },
             { property: 'defaultMode', description: 'The editing tab shown first.', type: '"visual" | "code"', default: '"visual"', required: false },
             { property: 'images', description: 'Images can be added (toolbar, paste, drop); they are compressed and embedded as base64.', type: 'boolean', default: true, required: false },
             { property: 'imageCompression', description: 'Limits of an added image: the longer side in px, the largest size in bytes, the starting quality (lowered until it fits). An image that does not fit is refused with a message.', type: 'ImageCompression', default: '{ maxSide: 1280, maxBytes: 200000, quality: 0.85 }', required: false },
@@ -154,6 +156,7 @@ Write **bold**, *italic* and \`code\`, or switch to **Code** for Markdown and HT
                             <InputsCheckBox slim v-model="slim" label="Slim" name="markdownSlim"/>
                             <InputsCheckBox slim v-model="codeOnly" label="Code only" name="markdownCodeOnly"/>
                             <InputsCheckBox slim v-model="images" label="Images" name="markdownImages"/>
+                            <InputsCheckBox slim v-model="previewSide" label="Preview beside" name="markdownPreviewSide"/>
                         </div>
                     </DocsPanel>
 
@@ -161,7 +164,7 @@ Write **bold**, *italic* and \`code\`, or switch to **Code** for Markdown and HT
                         <InputsMarkdownEditor :key="playKey" v-model="playText" name="markdownPlayground"
                             :label="label" :description="description" :placeholder="placeholder" :height="height"
                             :maxlength="maxlength" :default-mode="defaultMode" :required="required" :readonly="readonly"
-                            :slim="slim" :code-only="codeOnly" :images="images"/>
+                            :slim="slim" :code-only="codeOnly" :images="images" :preview-side="previewSide"/>
                     </DocsPanel>
                 </div>
             </DocsArticleSection>

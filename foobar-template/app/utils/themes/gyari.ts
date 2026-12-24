@@ -20,32 +20,32 @@ export const gyariTheme: ColorTheme = {
             {
                 "name": "Tekst na primarnoj",
                 "property": "--color-UI-text-light",
-                "value": "rgb(250, 250, 250)"
+                "value": "rgb(255,251,235)"
             },
             {
                 "name": "Primarna",
                 "property": "--color-UI-primary-light",
-                "value": "rgb(223,144,0)"
+                "value": "rgb(186,120,0)"
             },
             {
                 "name": "Sekundarna",
                 "property": "--color-UI-secondary-light",
-                "value": "rgb(193,174,203)"
+                "value": "rgb(167,134,184)"
             },
             {
                 "name": "Potvrdi",
                 "property": "--color-UI-confirm-light",
-                "value": "rgb(100,187,211)"
+                "value": "rgb(40,124,148)"
             },
             {
                 "name": "Upozorenje",
                 "property": "--color-UI-warning-light",
-                "value": "rgb(221,207,3)"
+                "value": "rgb(125,116,2)"
             },
             {
                 "name": "Greška",
                 "property": "--color-UI-error-light",
-                "value": "rgb(186,38,112)"
+                "value": "rgb(180,35,108)"
             },
             {
                 "name": "Traka",
@@ -72,22 +72,22 @@ export const gyariTheme: ColorTheme = {
             {
                 "name": "Tekst na pozadini",
                 "property": "--color-UI-text-light",
-                "value": "rgb(216, 217, 218)"
+                "value": "rgb(240,217,190)"
             },
             {
                 "name": "Tekst na primarnoj",
                 "property": "--color-UI-text-dark",
-                "value": "rgb(216, 217, 218)"
+                "value": "rgb(247,241,237)"
             },
             {
                 "name": "Primarna",
                 "property": "--color-UI-primary-dark",
-                "value": "rgb(204,133,0)"
+                "value": "rgb(173,117,13)"
             },
             {
                 "name": "Sekundarna",
                 "property": "--color-UI-secondary-dark",
-                "value": "rgb(180,141,201)"
+                "value": "rgb(156,112,178)"
             },
             {
                 "name": "Potvrdi",
@@ -97,12 +97,12 @@ export const gyariTheme: ColorTheme = {
             {
                 "name": "Upozorenje",
                 "property": "--color-UI-warning-dark",
-                "value": "rgb(160,157,64)"
+                "value": "rgb(150,147,58)"
             },
             {
                 "name": "Greška",
                 "property": "--color-UI-error-dark",
-                "value": "rgb(186,38,95)"
+                "value": "rgb(240,27,109)"
             },
             {
                 "name": "Traka",

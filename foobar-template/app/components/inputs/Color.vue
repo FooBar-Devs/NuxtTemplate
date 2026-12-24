@@ -1,4 +1,4 @@
-<!-- @version 1.4.0 (InputsColor, see utils/componentVersions.ts) -->
+<!-- @version 1.5.0 (InputsColor, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputStateProps } from '~/utils/inputs/props';
 
@@ -34,6 +34,11 @@
         showPickerMode: { type: Boolean, default: true,  required: false }, // Show picker mode toggle in the color picker
         showInputMenu:  { type: Boolean, default: true,  required: false }, // Show input menu in the color picker
         showInputSet:   { type: Boolean, default: true,  required: false }, // Show input set in the color picker
+
+        // picker placement
+        placement: { type: String as PropType<'bottom' | 'top' | 'left' | 'right'>, default: 'bottom', required: false }, // side of the swatch the picker opens on (the opposite one, then the others, when it does not fit)
+        draggable: { type: Boolean, default: false, required: false }, // a handle on top of the picker moves it; it stays where it is dropped until it closes
+        anchor:    { type: Object as PropType<HTMLElement | null>, default: null, required: false }, // element the picker opens next to instead of the swatch (e.g. the panel of colours, so it never covers them)
 
     });
 
@@ -91,6 +96,7 @@
     function close(returnFocus = false) {
         if (!active.value) return;
         active.value = false;
+        dragged.value = false;
         handleBlur();
         emit('leaveColor');
         if (returnFocus) swatchRef.value?.focus();
@@ -107,23 +113,85 @@
     let positionFrame: number | null = null;
     const GAP = 4;
 
-    // Positions the picker centered below the swatch (above when there is no room), kept inside the window
+    // the sides to try, in order: the chosen one, its opposite, then the other two
+    const PLACEMENT_ORDER = {
+        bottom: ['bottom', 'top', 'right', 'left'],
+        top:    ['top', 'bottom', 'right', 'left'],
+        left:   ['left', 'right', 'bottom', 'top'],
+        right:  ['right', 'left', 'bottom', 'top'],
+    } as const;
+
+    // Positions the picker on the first side of the swatch (or the anchor) where it fits, centred on it, kept inside the window.
+    // A dragged picker keeps its place and is only kept inside the window.
     function calculateGadgetPosition() {
         if (!active.value || !swatchRef.value || !pickerEl.value) return;
 
-        const parentRect = swatchRef.value.getBoundingClientRect();
+        const parentRect = (props.anchor ?? swatchRef.value).getBoundingClientRect();
         const childRect = pickerEl.value.getBoundingClientRect();
         const { innerWidth: windowWidth, innerHeight: windowHeight } = window;
+        const clamp = ({ top, left }: { top: number; left: number }) => ({
+            top: Math.min(windowHeight - childRect.height, Math.max(top, 0)),
+            left: Math.min(windowWidth - childRect.width, Math.max(left, 0)),
+        });
 
-        let left = parentRect.left + parentRect.width / 2 - childRect.width / 2;
-        let top = parentRect.bottom + GAP;
-        if (top + childRect.height > windowHeight) top = parentRect.top - childRect.height - GAP;
+        if (dragged.value) {
+            const { top, left } = clamp({ top: childRect.top, left: childRect.left });
+            gadgetStyles.value = { top: `${top}px`, left: `${left}px` };
+            return;
+        }
 
-        left = Math.min(windowWidth - childRect.width, Math.max(left, 0));
-        top = Math.min(windowHeight - childRect.height, Math.max(top, 0));
+        const centerX = parentRect.left + parentRect.width / 2 - childRect.width / 2;
+        const centerY = parentRect.top + parentRect.height / 2 - childRect.height / 2;
+        const sides = {
+            bottom: { top: parentRect.bottom + GAP, left: centerX },
+            top:    { top: parentRect.top - childRect.height - GAP, left: centerX },
+            right:  { top: centerY, left: parentRect.right + GAP },
+            left:   { top: centerY, left: parentRect.left - childRect.width - GAP },
+        };
+        // fits: the side's own axis stays inside the window (the other axis is clamped)
+        const fits = (side: keyof typeof sides) => side === 'bottom' || side === 'top'
+            ? sides[side].top >= 0 && sides[side].top + childRect.height <= windowHeight
+            : sides[side].left >= 0 && sides[side].left + childRect.width <= windowWidth;
 
+        const side = PLACEMENT_ORDER[props.placement].find(fits) ?? props.placement;
+        const { top, left } = clamp(sides[side]);
         gadgetStyles.value = { top: `${top}px`, left: `${left}px` };
     }
+
+    // ------------------------------------------------------------------ dragging (draggable)
+
+    const dragged = ref(false);          // moved by the user: no more automatic placement until it closes
+    let dragOffset: { x: number; y: number } | null = null;
+    let dragPoint: { x: number; y: number } | null = null;
+    let dragFrame: number | null = null;
+
+    // the handle is grabbed: remember where inside the picker
+    function startDrag(event: PointerEvent) {
+        if (!pickerEl.value || event.button !== 0) return;
+        const rect = pickerEl.value.getBoundingClientRect();
+        dragOffset = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        dragged.value = true;
+        (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+        event.preventDefault();
+    }
+
+    // follows the pointer, once per frame, inside the window
+    function moveDrag(event: PointerEvent) {
+        if (!dragOffset) return;
+        dragPoint = { x: event.clientX, y: event.clientY };
+        if (dragFrame !== null) return;
+        dragFrame = requestAnimationFrame(() => {
+            dragFrame = null;
+            if (!dragOffset || !dragPoint || !pickerEl.value) return;
+            const { width, height } = pickerEl.value.getBoundingClientRect();
+            const left = Math.min(window.innerWidth - width, Math.max(dragPoint.x - dragOffset.x, 0));
+            const top = Math.min(window.innerHeight - height, Math.max(dragPoint.y - dragOffset.y, 0));
+            gadgetStyles.value = { top: `${top}px`, left: `${left}px` };
+        });
+    }
+
+    // the handle is let go
+    const endDrag = () => { dragOffset = null; dragPoint = null; };
 
     // one measurement per frame
     function schedulePosition() {
@@ -159,6 +227,7 @@
         document.removeEventListener('keydown', onEscape);
         stopClickOutside?.();
         if (positionFrame !== null) cancelAnimationFrame(positionFrame);
+        if (dragFrame !== null) cancelAnimationFrame(dragFrame);
     });
 
     // ------------------------------------------------------------------ swatch, value text, copy
@@ -285,7 +354,16 @@
             <Transition enter-active-class="transition-opacity duration-300 ease-in-out" enter-from-class="opacity-0"
                 leave-active-class="transition-opacity duration-300 ease-in-out" leave-to-class="opacity-0">
                 <div v-if="active" ref="pickerEl" role="dialog" :aria-label="label ? $t('ui.color.pickerNamed', { label }) : $t('ui.color.picker')"
-                    class="ui-color-picker fixed z-10" :style="gadgetStyles">
+                    class="ui-color-picker fixed z-10 flex flex-col" :style="gadgetStyles">
+
+                    <!-- DRAG HANDLE (draggable) -->
+                    <div v-if="draggable" aria-hidden="true" v-tip="$t('ui.color.move')"
+                        class="flex-center h-5 rounded-t-lg cursor-grab active:cursor-grabbing touch-none select-none
+                            bg-UI-bg-light/80 dark:bg-UI-bg-dark/80 backdrop-blur-sm
+                            text-UI-text-dark/60 dark:text-UI-text-light/60 hover:text-UI-text-dark dark:hover:text-UI-text-light transition-300"
+                        @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag">
+                        <Icon name="tabler:grip-horizontal" class="text-base"/>
+                    </div>
 
                     <!-- theme variables inline on the picker root: they must beat the library's own [cp-theme] variables -->
                     <ColorPicker v-model="color"

@@ -72,7 +72,7 @@ export const bwTheme: ColorTheme = {
             {
                 "name": "Tekst na pozadini",
                 "property": "--color-UI-text-light",
-                "value": "rgb(238,238,238)"
+                "value": "rgb(245,245,245)"
             },
             {
                 "name": "Tekst na primarnoj",

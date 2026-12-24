@@ -1,4 +1,4 @@
-<!-- @version 1.0.0 (InputsFile, see utils/componentVersions.ts) -->
+<!-- @version 1.1.0 (InputsFile, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import { inputBaseProps } from '~/utils/inputs/props';
 
@@ -23,6 +23,7 @@
         icon:        { type: String,  default: "tabler:upload", required: false }, // Iconify icon in the dropzone
         placeholder: { type: String,  default: "",    required: false }, // dropzone text (default: "Choose or drop files")
         list:        { type: Boolean, default: true,  required: false }, // shows the chosen files under the dropzone
+        dropzoneClass: { type: String, default: "",   required: false }, // extra classes of the dropzone (e.g. aspect-video to fill a picture's place)
     });
 
     const emit = defineEmits<{
@@ -227,6 +228,7 @@
                         focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-UI-primary-light dark:focus-visible:ring-UI-primary-dark"
                     :class="[
                         slim ? 'gap-1.5 px-3 py-2' : 'gap-2 px-5 py-5',
+                        dropzoneClass,
 
                         // error vs normal colours; dragging tints the zone
                         errorMessage

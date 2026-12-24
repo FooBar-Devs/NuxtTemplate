@@ -17,6 +17,8 @@
     const editable = ref(false);
     const copyable = ref(true);
     const swatchSize = ref(16);
+    const placement = ref<'bottom' | 'top' | 'left' | 'right'>('bottom');
+    const draggable = ref(false);
 
     const documentedProps = [
         {
@@ -152,6 +154,27 @@
             default: true,
             required: false,
         },
+        {
+            property: 'placement',
+            description: 'Side of the swatch the picker opens on. When it does not fit there it opens on the opposite side, then on the other two.',
+            type: "'bottom' | 'top' | 'left' | 'right'",
+            default: "'bottom'",
+            required: false,
+        },
+        {
+            property: 'draggable',
+            description: 'A handle on top of the picker moves it (for example away from the fields it covers). It stays where it is dropped until it closes.',
+            type: 'boolean',
+            default: false,
+            required: false,
+        },
+        {
+            property: 'anchor',
+            description: 'Element the picker opens next to (with placement) instead of the swatch: for example the panel of colours, so the picker never covers the other colours being edited.',
+            type: 'HTMLElement | null',
+            default: 'null',
+            required: false,
+        },
     ];
 
     const documentedEvents = [
@@ -254,6 +277,12 @@
                                     <ButtonsTabs v-model="mode" :tabs="['solid', 'gradient']" slim/>
                                 </template>
                             </InputsHelpersInputWrapper>
+                            <InputsHelpersInputWrapper slim label="Placement" class="col-span-2">
+                                <template #input>
+                                    <ButtonsTabs v-model="placement" :tabs="['bottom', 'top', 'left', 'right']" slim/>
+                                </template>
+                            </InputsHelpersInputWrapper>
+                            <InputsCheckBox slim name="colorDraggable" label="Draggable" v-model="draggable"/>
                             
                             <InputsText slim :maxlength="100" name="colorLabel" label="Label" v-model="label"/>
                             <InputsCheckBox slim name="showAlpha" label="Alpha" v-model="showAlpha"/>
@@ -281,6 +310,8 @@
                                 :valueType="type"
                                 :input-type="inputType"
                                 :mode="mode"
+                                :placement="placement"
+                                :draggable="draggable"
                                 :show-alpha="showAlpha"
                                 :show-color-list="showColorList"
                                 :show-eye-drop="showEyeDrop"

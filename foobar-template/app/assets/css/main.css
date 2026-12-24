@@ -5,7 +5,8 @@
 @import "./atom-one-light.scss";
 
 @plugin "tailwind-scrollbar";
-@custom-variant dark (&:where(.dark, .dark *));
+/* dark: inside .dark (on <html>, or on a part of the page), unless a nearer .light puts that part back in light mode */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
 
 /* Theme tokens. The colour values live in root.css (:root) and the theme store overrides them at runtime.
    "reference": Tailwind only learns the names (generates bg-UI-…, text-UI-… utilities) and emits no :root variables, so

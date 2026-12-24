@@ -5,7 +5,7 @@ export const matrixTheme: ColorTheme = {
             {
                 "name": "Pozadina",
                 "property": "--color-UI-bg-gradient-light",
-                "value": "radial-gradient(175% 125% at 50% 0%, rgba(130, 72, 124, 0.5) 21%, rgba(203, 217, 148, 0.16) 73%)"
+                "value": "radial-gradient(175% 125% at 50% 0%, rgba(207, 159, 202, 0.5) 21%, rgba(203, 217, 148, 0.16) 73%)"
             },
             {
                 "name": "Druga pozadina",
@@ -25,27 +25,27 @@ export const matrixTheme: ColorTheme = {
             {
                 "name": "Primarna",
                 "property": "--color-UI-primary-light",
-                "value": "rgb(207,98,179)"
+                "value": "rgb(167,60,139)"
             },
             {
                 "name": "Sekundarna",
                 "property": "--color-UI-secondary-light",
-                "value": "rgb(224,131,255)"
+                "value": "rgb(163,82,190)"
             },
             {
                 "name": "Potvrdi",
                 "property": "--color-UI-confirm-light",
-                "value": "rgb(4, 175, 118)"
+                "value": "rgb(3,111,76)"
             },
             {
                 "name": "Upozorenje",
                 "property": "--color-UI-warning-light",
-                "value": "rgb(210,126,35)"
+                "value": "rgb(142,77,7)"
             },
             {
                 "name": "Greška",
                 "property": "--color-UI-error-light",
-                "value": "rgb(181,110,111)"
+                "value": "rgb(115,60,61)"
             },
             {
                 "name": "Traka",
@@ -72,7 +72,7 @@ export const matrixTheme: ColorTheme = {
             {
                 "name": "Tekst na pozadini",
                 "property": "--color-UI-text-light",
-                "value": "rgb(175,220,116)"
+                "value": "rgb(196,232,147)"
             },
             {
                 "name": "Tekst na primarnoj",
@@ -87,22 +87,22 @@ export const matrixTheme: ColorTheme = {
             {
                 "name": "Sekundarna",
                 "property": "--color-UI-secondary-dark",
-                "value": "rgb(210,126,35)"
+                "value": "rgb(240,198,65)"
             },
             {
                 "name": "Potvrdi",
                 "property": "--color-UI-confirm-dark",
-                "value": "rgb(6, 137, 65)"
+                "value": "rgb(111,255,176)"
             },
             {
                 "name": "Upozorenje",
                 "property": "--color-UI-warning-dark",
-                "value": "rgb(210,126,35)"
+                "value": "rgb(253,149,89)"
             },
             {
                 "name": "Greška",
                 "property": "--color-UI-error-dark",
-                "value": "rgb(153,31,60)"
+                "value": "rgb(255,71,158)"
             },
             {
                 "name": "Traka",

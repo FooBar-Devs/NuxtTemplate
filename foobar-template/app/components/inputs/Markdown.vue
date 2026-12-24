@@ -1,4 +1,4 @@
-<!-- @version 1.0.0 (InputsMarkdown, see utils/componentVersions.ts) -->
+<!-- @version 1.1.1 (InputsMarkdown, see utils/componentVersions.ts) -->
 <script lang="ts" setup>
     import { marked } from 'marked';
     import { gfmHeadingId } from "marked-gfm-heading-id";
@@ -123,9 +123,9 @@
         </template>
 
         <div ref="scrollContainer" class="wh-full overflow-auto" @scroll="handleScroll">
-            <div ref="markdown" :class="themeStore.isDarkMode ? 'md-dark' : 'md'" @wheel="handleScaleChange"
+            <div ref="markdown" @wheel="handleScaleChange"
                 :style="{ fontSize: `${mdFontSize}px`, lineHeight: mdLineHeight, letterSpacing: `${mdLetterSpacing}px`, fontFamily: readingFontCss(mdFontFamily) }"
-                class="mdSize text-left p-4 h-fit w-fit overflow-auto text-UI-text-dark dark:text-UI-text-light"/>
+                class="md mdSize text-left p-4 h-fit w-fit overflow-auto text-UI-text-dark dark:text-UI-text-light"/>
         </div>
     </div>
 </template>
@@ -242,7 +242,8 @@
 		}
 	}
 }
-.md {
+/* light / dark like Tailwind's dark: variant (a .dark above, unless a nearer .light), so the text follows the classes around it */
+.md:is(:not(:where(.dark, .dark *)), :where(.light, .light *)) {
     img {
 		max-width: 50em;
 		height: auto;
@@ -339,7 +340,7 @@
 	}
 }
 
-.md-dark {
+.md:where(.dark, .dark *):not(:where(.light, .light *)) {
     img {
 		max-width: 50em;
 		height: auto;

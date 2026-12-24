@@ -45,8 +45,9 @@
 </script>
 
 <template>
+    <!-- APP ROOT: only dark gets a class; .light is for a part of the page kept light inside dark mode (the dark: variant) -->
     <div id="app-root" data-app-root class="fixed flex-center-full transition-1000 overflow-auto scroll-smooth" 
-        :class="[globalStore.isDarkMode ? 'dark bg-dark-radial' : 'light bg-light-radial']">    
+        :class="[globalStore.isDarkMode ? 'dark bg-dark-radial' : 'bg-light-radial']">    
 
         <LazyAppDebugger v-if="isDev"/>
         <AppQuickActions/>

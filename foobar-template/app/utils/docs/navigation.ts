@@ -377,6 +377,13 @@ export const docsSections: DocsNavSection[] = [
                 icon: 'tabler:palette',
             },
             {
+                title: 'Theme Contrast',
+                description: 'One theme in light and dark mode side by side: live components, WCAG contrast of every text, fill and ring, colour vision simulation.',
+                path: '/components/app/themecontrast',
+                guide: 'GuideThemeContrast',
+                icon: 'tabler:contrast',
+            },
+            {
                 title: 'Background & Effects',
                 description: 'Decorative theme images behind the page, their visual editor, and the animated effect of each theme.',
                 path: '/components/app/fun',

@@ -25,7 +25,7 @@ export const takTheme: ColorTheme = {
             {
                 "name": "Primarna",
                 "property": "--color-UI-primary-light",
-                "value": "rgb(47,228,204)"
+                "value": "rgb(22,157,139)"
             },
             {
                 "name": "Sekundarna",
@@ -35,17 +35,17 @@ export const takTheme: ColorTheme = {
             {
                 "name": "Potvrdi",
                 "property": "--color-UI-confirm-light",
-                "value": "rgb(102,204,51)"
+                "value": "rgb(20,142,15)"
             },
             {
                 "name": "Upozorenje",
                 "property": "--color-UI-warning-light",
-                "value": "rgb(254,218,64)"
+                "value": "rgb(127,122,0)"
             },
             {
                 "name": "Greška",
                 "property": "--color-UI-error-light",
-                "value": "rgb(228,47,47)"
+                "value": "rgb(196,26,26)"
             },
             {
                 "name": "Traka",
@@ -72,22 +72,22 @@ export const takTheme: ColorTheme = {
             {
                 "name": "Tekst na pozadini",
                 "property": "--color-UI-text-light",
-                "value": "rgb(216, 217, 218)"
+                "value": "rgb(205,253,246)"
             },
             {
                 "name": "Tekst na primarnoj",
                 "property": "--color-UI-text-dark",
-                "value": "rgb(18, 45, 39)"
-            },                
+                "value": "rgb(193,243,232)"
+            },
             {
                 "name": "Primarna",
                 "property": "--color-UI-primary-dark",
-                "value": "rgb(37,187,167)"
+                "value": "rgb(22,136,121)"
             },
             {
                 "name": "Sekundarna",
                 "property": "--color-UI-secondary-dark",
-                "value": "rgb(119,98,84)"
+                "value": "rgb(151,113,87)"
             },
             {
                 "name": "Potvrdi",
@@ -97,12 +97,12 @@ export const takTheme: ColorTheme = {
             {
                 "name": "Upozorenje",
                 "property": "--color-UI-warning-dark",
-                "value": "rgb(217,186,48)"
+                "value": "rgb(180,153,30)"
             },
             {
                 "name": "Greška",
                 "property": "--color-UI-error-dark",
-                "value": "rgb(159,53,116)"
+                "value": "rgb(226,47,168)"
             },
             {
                 "name": "Traka",

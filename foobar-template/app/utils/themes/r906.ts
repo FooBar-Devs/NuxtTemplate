@@ -15,37 +15,37 @@ export const r906Theme: ColorTheme = {
             {
                 "name": "Tekst na pozadini",
                 "property": "--color-UI-text-dark",
-                "value": "rgb(46,67,71)"
+                "value": "rgb(39,58,61)"
             },
             {
                 "name": "Tekst na primarnoj",
                 "property": "--color-UI-text-light",
-                "value": "rgb(238,238,238)"
+                "value": "rgb(255,255,255)"
             },
             {
                 "name": "Primarna",
                 "property": "--color-UI-primary-light",
-                "value": "rgb(134,187,197)"
+                "value": "rgb(91,126,132)"
             },
             {
                 "name": "Sekundarna",
                 "property": "--color-UI-secondary-light",
-                "value": "rgb(205,195,116)"
+                "value": "rgb(144,139,106)"
             },
             {
                 "name": "Potvrdi",
                 "property": "--color-UI-confirm-light",
-                "value": "rgb(163,182,220)"
+                "value": "rgb(98,110,132)"
             },
             {
                 "name": "Upozorenje",
                 "property": "--color-UI-warning-light",
-                "value": "rgb(201,163,127)"
+                "value": "rgb(127,105,85)"
             },
             {
                 "name": "Greška",
                 "property": "--color-UI-error-light",
-                "value": "rgb(165,82,108)"
+                "value": "rgb(142,73,95)"
             },
             {
                 "name": "Traka",
@@ -72,22 +72,22 @@ export const r906Theme: ColorTheme = {
             {
                 "name": "Tekst na pozadini",
                 "property": "--color-UI-text-light",
-                "value": "rgb(168,198,203)"
+                "value": "rgb(165,219,226)"
             },
             {
                 "name": "Tekst na primarnoj",
                 "property": "--color-UI-text-dark",
-                "value": "rgb(168,198,203)"
+                "value": "rgb(202,243,249)"
             },
             {
                 "name": "Primarna",
                 "property": "--color-UI-primary-dark",
-                "value": "rgb(76,123,132)"
+                "value": "rgb(80,135,146)"
             },
             {
                 "name": "Sekundarna",
                 "property": "--color-UI-secondary-dark",
-                "value": "rgb(52, 111, 229)"
+                "value": "rgb(49,115,247)"
             },
             {
                 "name": "Potvrdi",
@@ -97,12 +97,12 @@ export const r906Theme: ColorTheme = {
             {
                 "name": "Upozorenje",
                 "property": "--color-UI-warning-dark",
-                "value": "rgb(123,89,56)"
+                "value": "rgb(151,119,87)"
             },
             {
                 "name": "Greška",
                 "property": "--color-UI-error-dark",
-                "value": "rgb(90,31,31)"
+                "value": "rgb(178,107,107)"
             },
             {
                 "name": "Traka",

@@ -1,4 +1,4 @@
-<!-- @version 1.2.0 (ContainersPanels, see utils/componentVersions.ts) -->
+<!-- @version 1.2.1 (ContainersPanels, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     import type { ComponentPublicInstance } from 'vue';
     import { getTabDrag } from '~/components/buttons/Tabs.vue';
@@ -101,7 +101,7 @@
         const overlayEl = useTemplateRef<HTMLElement>('overlayEl');
         let maxAnimation: Animation | null = null;
 
-        const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const reducedMotion = () => motionReduced();
 
         // the clip of the copy that shows only the group's place in the layout
         function clipOf(groupId: string): string | null {

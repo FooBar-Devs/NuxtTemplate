@@ -1,4 +1,4 @@
-<!-- @version 1.1.2 (GuideUI, see utils/componentVersions.ts) -->
+<!-- @version 1.2.0 (GuideUI, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     const pageSections = [
         { id: 'principles', title: 'Principles' },
@@ -548,8 +548,11 @@ pushPopup(getMessage(THEME_MSGS.THEME__ERROR));`;
                     optional background images. Both lists are written to <b>&lt;html&gt;</b> as CSS variables (the other
                     mode's first, the active one last, as they share the text and scrollbar names), so a token of the
                     other mode such as <b>bg-UI-bg-dark</b> in light mode follows the theme too. The
-                    <b>dark</b> class on body/app root enables the <b>dark:</b> variant
-                    (<b>@custom-variant dark (&amp;:where(.dark, .dark *))</b>).
+                    <b>dark</b> class on &lt;html&gt; and the app root enables the <b>dark:</b> variant; a part of the page
+                    can be put in one mode with the <b>dark</b> or <b>light</b> class (a <b>.light</b> inside dark mode
+                    turns <b>dark:</b> off again), with that mode's CSS variables on it
+                    (<b>@custom-variant dark (&amp;:where(.dark, .dark *):not(:where(.light, .light *)))</b>). The app
+                    root never gets <b>light</b>, so a <b>.dark</b> part works in light mode.
                 </template>
 
                 <DocsPanel icon="tabler:sun-moon" eyebrow="rules" title="Theming rules">

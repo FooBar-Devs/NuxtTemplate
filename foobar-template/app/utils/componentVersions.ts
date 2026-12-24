@@ -31,38 +31,38 @@ export const componentVersions = {
     InputsCheckBox:            { version: '1.4.0', since: '0.4.0',  file: 'inputs/CheckBox.vue'                },
     InputsRadioGroup:          { version: '1.4.0', since: '0.21.0', file: 'inputs/RadioGroup.vue'              },
     InputsDropdown:            { version: '1.7.0', since: '0.2.0',  file: 'inputs/Dropdown.vue'                },
-    InputsColor:               { version: '1.4.0', since: '0.2.0',  file: 'inputs/Color.vue'                   },
-    InputsFile:                { version: '1.0.0', since: '0.21.0', file: 'inputs/File.vue'                    },
+    InputsColor:               { version: '1.5.0', since: '0.2.0',  file: 'inputs/Color.vue'                   },
+    InputsFile:                { version: '1.1.0', since: '0.21.0', file: 'inputs/File.vue'                    },
     InputsListPicker:          { version: '1.2.1', since: '0.22.0', file: 'inputs/ListPicker.vue'              },
-    InputsMarkdown:            { version: '1.0.0', since: '0.25.0', file: 'inputs/Markdown.vue'                },
-    InputsMarkdownEditor:      { version: '1.1.0', since: '0.25.0', file: 'inputs/MarkdownEditor.vue'          },
+    InputsMarkdown:            { version: '1.1.1', since: '0.25.0', file: 'inputs/Markdown.vue'                },
+    InputsMarkdownEditor:      { version: '1.2.0', since: '0.25.0', file: 'inputs/MarkdownEditor.vue'          },
     InputsMonacoEditorWrapper: { version: '1.0.1', since: '0.25.0', file: 'inputs/MonacoEditorWrapper.vue'     },
 
     // Input helpers
     InputsHelpersInputWrapper: { version: '2.2.0', since: '0.5.0',  file: 'inputs/helpers/InputWrapper.vue'    },
     InputsHelpersLabel:        { version: '2.0.0', since: '0.2.0',  file: 'inputs/helpers/Label.vue'           },
-    InputsHelpersMessages:     { version: '1.1.1', since: '0.18.0',  file: 'inputs/helpers/Messages.vue'        },
-    InputsHelpersHint:         { version: '1.1.0', since: '0.18.0',  file: 'inputs/helpers/Hint.vue'            },
+    InputsHelpersMessages:     { version: '1.1.1', since: '0.18.0', file: 'inputs/helpers/Messages.vue'        },
+    InputsHelpersHint:         { version: '1.1.0', since: '0.18.0', file: 'inputs/helpers/Hint.vue'            },
     InputsHelpersErrorMessage: { version: '2.0.0', since: '0.2.0',  file: 'inputs/helpers/ErrorMessage.vue'    },
 
     // Buttons
     ButtonsButton:             { version: '2.1.1', since: '0.2.0',  file: 'buttons/Button.vue'                 },
     ButtonsToggleButton:       { version: '2.2.0', since: '0.2.0',  file: 'buttons/ToggleButton.vue'           },
-    ButtonsTabs:               { version: '1.6.0', since: '0.19.0',  file: 'buttons/Tabs.vue'                   },
+    ButtonsTabs:               { version: '1.6.1', since: '0.19.0', file: 'buttons/Tabs.vue'                   },
     ButtonsCollapseButton:     { version: '2.1.0', since: '0.2.0',  file: 'buttons/CollapseButton.vue'         },
 
     // Text
-    TextMark:                  { version: '1.1.0', since: '0.14.0',  file: 'text/Mark.vue'                      },
+    TextMark:                  { version: '1.1.0', since: '0.14.0', file: 'text/Mark.vue'                      },
     TextLine:                  { version: '1.1.0', since: '0.4.0',  file: 'text/Line.vue'                      },
 
     // Containers
-    ContainersBlock:           { version: '4.0.2', since: '0.17.0',  file: 'containers/Block.vue'               },
+    ContainersBlock:           { version: '4.0.2', since: '0.17.0', file: 'containers/Block.vue'               },
     ContainersCard:            { version: '1.0.0', since: '0.20.0', file: 'containers/Card.vue'                },
     ContainersBGEffect:        { version: '2.1.0', since: '0.4.0',  file: 'containers/BGEffect.vue'            },
     ContainersResizableDiv:    { version: '2.1.0', since: '0.5.0',  file: 'containers/ResizableDiv.vue'        },
-    ContainersPanels:          { version: '1.2.0', since: '0.21.0', file: 'containers/Panels.vue'              },
+    ContainersPanels:          { version: '1.2.1', since: '0.21.0', file: 'containers/Panels.vue'              },
     ContainersImagePreview:    { version: '1.2.0', since: '0.4.0',  file: 'containers/ImagePreview.vue'        },
-    ContainersImageLightbox:   { version: '1.2.0', since: '0.19.0',  file: 'containers/ImageLightbox.vue'       },
+    ContainersImageLightbox:   { version: '1.2.0', since: '0.19.0', file: 'containers/ImageLightbox.vue'       },
     ContainersVideoPreview:    { version: '1.0.0', since: '0.25.0', file: 'containers/VideoPreview.vue'        },
     ContainersSettingsPopover: { version: '1.0.0', since: '0.25.0', file: 'containers/SettingsPopover.vue'     },
 
@@ -73,7 +73,7 @@ export const componentVersions = {
     AppContextMenu:            { version: '1.1.0', since: '0.21.0', file: 'app/context-menu/ContextMenu.vue'   },
     AppTutorial:               { version: '1.1.1', since: '0.20.0', file: 'app/Tutorial.vue'                   },
     AppBackground:             { version: '2.0.1', since: '0.5.0',  file: 'app/Background.vue'                 },
-    AppSettings:               { version: '1.8.2', since: '0.2.0',  file: 'app/settings/Settings.vue'          },
+    AppSettings:               { version: '1.8.3', since: '0.2.0',  file: 'app/settings/Settings.vue'          },
     AppQuickActions:           { version: '1.5.0', since: '0.2.0',  file: 'app/QuickActions.vue'               },
     AppRunner:                 { version: '1.1.0', since: '0.20.0', file: 'app/Runner.vue'                     },
     AppReportBugDialog:        { version: '1.0.1', since: '0.20.0', file: 'app/report-bug/ReportBugDialog.vue' },
@@ -86,10 +86,11 @@ export const componentVersions = {
 // (major: a rule changes so existing code breaks it, minor: new rule or section, patch: correction);
 // `file` is relative to app/pages and carries the same `<!-- @version x.y.z -->` comment.
 export const guideVersions = {
-    GuideUI:                   { version: '1.1.2', since: '0.18.0',  file: 'components/guidelines/ui.vue'       },
-    GuideCode:                 { version: '1.1.1', since: '0.18.0',  file: 'components/guidelines/code.vue'     },
+    GuideUI:                   { version: '1.2.0', since: '0.18.0', file: 'components/guidelines/ui.vue'       },
+    GuideCode:                 { version: '1.1.1', since: '0.18.0', file: 'components/guidelines/code.vue'     },
     GuideI18n:                 { version: '1.0.0', since: '0.20.0', file: 'components/guidelines/i18n.vue'     },
     GuideThemes:               { version: '1.1.0', since: '0.20.0', file: 'components/app/themes.vue'          },
+    GuideThemeContrast:        { version: '2.6.4', since: '0.26.0', file: 'components/app/themecontrast.vue'   },
 } as const satisfies Record<string, ComponentVersion>;
 
 export type VersionedComponent = keyof typeof componentVersions;

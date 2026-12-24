@@ -639,7 +639,8 @@
             "copy": "Kopiraj vrijednost",
             "copied": "Kopirano",
             "picker": "Odabir boje",
-            "pickerNamed": "Odabir boje: {label}"
+            "pickerNamed": "Odabir boje: {label}",
+            "move": "Premjesti"
         },
         "resize": {
             "handle": "Promijeni veličinu: {edge}",

@@ -87,7 +87,8 @@
 		}
 	}
 }
-.md {
+/* light / dark like Tailwind's dark: variant (a .dark above, unless a nearer .light), so the text follows the classes around it */
+.md:is(:not(:where(.dark, .dark *)), :where(.light, .light *)) {
     img {
 		border-radius: 4px;
 		box-shadow: 0 1px 3px 0 rgba(var(--color-UI-bg-dark-rgb), 0.1), 0 1px 2px -1px rgba(var(--color-UI-bg-dark-rgb), 0.1);
@@ -182,7 +183,7 @@
 	}
 }
 
-.md-dark {
+.md:where(.dark, .dark *):not(:where(.light, .light *)) {
     img {
 		border-radius: 4px;
 		box-shadow: 0 1px 3px 0 rgba(var(--color-UI-bg-light-rgb), 0.1), 0 1px 2px -1px rgba(var(--color-UI-bg-light-rgb), 0.1);
