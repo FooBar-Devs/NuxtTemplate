@@ -54,11 +54,17 @@
 
     // theme images in the preview: a "mini viewport" the size of the window, scaled down to fit the card width. Its
     // transform makes it the containing block of the fixed images, so they sit where they do on the page.
-    // The preview has the window's aspect ratio, so the whole page fits exactly.
+    // The preview has the window's aspect ratio, so the whole page fits exactly, but it is never taller than
+    // MIN_PREVIEW_ASPECT allows (a narrow, upright window): then it shows the top of the page.
+    const MIN_PREVIEW_ASPECT = 4 / 3;
     const previewEls = ref<HTMLElement[]>([]);
     const { width: previewWidth } = useElementSize(() => previewEls.value[0], undefined, { box: 'border-box' });
     const { width: windowWidth, height: windowHeight } = useWindowSize();
-    const previewAspect = computed(() => `${Math.max(1, windowWidth.value)} / ${Math.max(1, windowHeight.value)}`);
+    const previewAspect = computed(() => {
+        const width = Math.max(1, windowWidth.value);
+        const height = Math.max(1, windowHeight.value);
+        return width / height < MIN_PREVIEW_ASPECT ? `${MIN_PREVIEW_ASPECT}` : `${width} / ${height}`;
+    });
     const miniViewport = computed(() => ({
         width: `${windowWidth.value}px`,
         height: `${windowHeight.value}px`,
@@ -80,7 +86,7 @@
 </script>
 
 <template>
-    <div id="tutorial-theme-selector" class="flex flex-col gap-3 mt-2 pb-3">
+    <div id="tutorial-theme-selector" class="@container flex flex-col gap-3 mt-2 pb-3">
         <div class="flex items-end gap-2">
             <ButtonsButton slim outline icon :aria-label="$t('settings.theme.import')"
                 @mouseenter="setTooltip($t('settings.theme.import'))" @mouseleave="setTooltip()" @click="themeStore.importTheme()">
@@ -105,8 +111,8 @@
         <div v-for="group in groups" :key="group.key" class="flex flex-col gap-1.5">
             <InputsHelpersLabel :label="group.label" class="ml-1"/>
 
-            <!-- at most two rows, the others scroll (row by row); p-1 / -m-1 keeps the rings and the hover lift visible -->
-            <div role="group" :aria-label="group.label" class="grid grid-cols-3 xl:grid-cols-4 auto-rows-max gap-2 -m-1 p-1 overflow-y-auto snap-y scroll-p-1"
+            <!-- columns by the panel's width (not the window's); at most two rows, the others scroll (row by row); p-1 / -m-1 keeps the rings and the hover lift visible -->
+            <div role="group" :aria-label="group.label" class="grid grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4 auto-rows-max gap-2 -m-1 p-1 overflow-y-auto snap-y scroll-p-1"
                 :style="{ maxHeight: gridMaxHeight }">
                 <button v-for="card in group.cards" :key="card.theme.name" ref="cardEls" type="button"
                     :aria-pressed="card.selected" :aria-label="card.theme.name"

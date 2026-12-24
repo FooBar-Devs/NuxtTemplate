@@ -1,4 +1,4 @@
-<!-- @version 2.1.0 (ContainersResizableDiv, see utils/componentVersions.ts) -->
+<!-- @version 2.1.1 (ContainersResizableDiv, see utils/componentVersions.ts) -->
 <script lang="ts">
     type ResizeDir = 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
@@ -184,10 +184,11 @@
         return animateSize(() => { width.value = 0; height.value = 0; });
     };
 
-    // Expand helpers restore the last remembered (measured) size
-    const expandWidth  = () => animateSize(() => { width.value = expandedWidth.value; });
-    const expandHeight = () => animateSize(() => { height.value = expandedHeight.value; });
-    const expand       = () => animateSize(() => { width.value = expandedWidth.value; height.value = expandedHeight.value; });
+    // Expand helpers restore the last remembered (measured) size, within the current limits (they may have changed
+    // while collapsed, e.g. a max size that follows the window)
+    const expandWidth  = () => animateSize(() => { width.value = clampSize(expandedWidth.value, null)[0]; });
+    const expandHeight = () => animateSize(() => { height.value = clampSize(null, expandedHeight.value)[1]; });
+    const expand       = () => animateSize(() => { [width.value, height.value] = clampSize(expandedWidth.value, expandedHeight.value); });
 
     // Resets to the initial props (within the limits), skipping the animation
     const resetSize = () => {
