@@ -77,13 +77,13 @@ export function useEditorLifecycle(ctx: UseEditorLifecycleDeps) {
         }
 
         // Ctrl+Z undo, Ctrl+Shift+Z / Ctrl+Y redo
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+        if ((event.ctrlKey || event.metaKey) && (event.key ?? '').toLowerCase() === 'z') {
             event.preventDefault();
             if (event.shiftKey) redo();
             else undo();
             return;
         }
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
+        if ((event.ctrlKey || event.metaKey) && (event.key ?? '').toLowerCase() === 'y') {
             event.preventDefault();
             redo();
             return;

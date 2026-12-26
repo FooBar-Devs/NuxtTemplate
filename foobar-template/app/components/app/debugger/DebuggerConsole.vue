@@ -123,8 +123,8 @@
         else if (event.key === 'Tab') { event.preventDefault(); complete(); }
         else if (event.key === 'ArrowUp') { event.preventDefault(); browseHistory(-1); }
         else if (event.key === 'ArrowDown') { event.preventDefault(); browseHistory(1); }
-        else if (event.ctrlKey && event.key.toLowerCase() === 'l') { event.preventDefault(); consoleClear(); }
-        else if (event.ctrlKey && event.key.toLowerCase() === 'c' && !window.getSelection()?.toString()) {
+        else if (event.ctrlKey && (event.key ?? '').toLowerCase() === 'l') { event.preventDefault(); consoleClear(); }
+        else if (event.ctrlKey && (event.key ?? '').toLowerCase() === 'c' && !window.getSelection()?.toString()) {
             event.preventDefault();
             consolePrint(`${draft.value}^C`, 'input');
             draft.value = '';

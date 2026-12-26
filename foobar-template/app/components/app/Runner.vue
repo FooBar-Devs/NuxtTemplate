@@ -1,4 +1,4 @@
-<!-- @version 1.1.0 (AppRunner, see utils/componentVersions.ts) -->
+<!-- @version 1.1.1 (AppRunner, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Runner (Spotlight / KRunner style): Ctrl+K or the search quick action. Finds app commands, themes and docs pages,
     // calculates ("= 2*21" or just "2*21"), and in development runs console commands ("> theme set Matrix").
@@ -27,7 +27,7 @@
 
     // Ctrl+K / ⌘K from anywhere
     useEventListener(window, 'keydown', (event: KeyboardEvent) => {
-        if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
+        if ((event.key ?? '').toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
         event.preventDefault();
         toggle();
     });

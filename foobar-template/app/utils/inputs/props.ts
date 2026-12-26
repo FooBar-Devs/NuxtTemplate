@@ -23,8 +23,8 @@ export type RadioOption = {
     disabled?: boolean;     // this option only
 };
 
-// InputsFile: a file that was not added (reject event), and why: not in accept, over maxSize, or over maxFiles
-export type FileRejection = { file: File; reason: 'type' | 'size' | 'count' };
+// InputsFile: a file that was not added (reject event), and why: not in accept, over maxSize, over maxFiles, or over maxTotalSize
+export type FileRejection = { file: File; reason: 'type' | 'size' | 'count' | 'total' };
 
 // interaction state
 export const inputStateProps = {

@@ -15,6 +15,9 @@
         // custom file row
         const customValue = ref<File[]>([]);
 
+        // thumbnails, paste, summary
+        const galleryValue = ref<File[]>([]);
+
         // validation
         const validationValue = ref<File[]>([]);
         const validationSchema = Yup.object({
@@ -35,6 +38,11 @@
         const accept = ref('.md,.markdown,.zip,.json,text/markdown,application/json');
         const multiple = ref(true);
         const list = ref(true);
+        const thumbnails = ref(true);
+        const paste = ref(true);
+        const summary = ref(true);
+        const maxFiles = ref(-1);
+        const maxTotalKb = ref(-1);
         const required = ref(false);
         const disabled = ref(false);
         const readonly = ref(false);
@@ -64,13 +72,22 @@
 `<!-- several files: only Markdown, ZIP and JSON, at most 3, each up to 1 MB -->
 <InputsFile v-model="files" name="imports" label="Import" multiple
     accept=".md,.markdown,.zip,.json,text/markdown,application/json"
-    :max-files="3" :max-size="1024 * 1024"
+    :max-files="3" :max-size="1024 * 1024" :max-total-size="2 * 1024 * 1024"
     @reject="onReject"/>
 
 <script setup lang="ts">
-    // files left out by accept / maxSize / maxFiles; the field also shows the first reason as its error
-    const onReject = (rejections: FileRejection[]) => { /* { file, reason: 'type' | 'size' | 'count' }[] */ };
+    // files left out by accept / maxSize / maxFiles / maxTotalSize; the field also shows the first reason as its error
+    const onReject = (rejections: FileRejection[]) => { /* { file, reason: 'type' | 'size' | 'count' | 'total' }[] */ };
 <\/script>`;
+
+        const galleryExample =
+`<!-- images get thumbnails; Ctrl+V pastes a copied file or a screenshot while the field has focus;
+     the summary under the list counts the files, adds up their size (with a bar for maxTotalSize) and has Remove all -->
+<InputsFile v-model="images" name="images" label="Pictures" multiple accept="image/*" icon="tabler:photo-up"
+    :max-files="6" :max-total-size="5 * 1024 * 1024"/>
+
+<!-- each of these can be turned off -->
+<InputsFile v-model="files" name="files" multiple :thumbnails="false" :paste="false" :summary="false"/>`;
 
         const slotExample =
 `<InputsFile v-model="images" name="images" label="Images" multiple accept="image/*" icon="tabler:photo-up">
@@ -113,6 +130,10 @@
             { property: 'icon', description: 'Iconify icon in the dropzone.', type: 'string', default: '"tabler:upload"', required: false },
             { property: 'placeholder', description: 'Dropzone text. Default: "Choose or drop a file" / "Choose or drop files" (translated).', type: 'string', default: '', required: false },
             { property: 'dropzoneClass', description: 'Extra classes of the dropzone, e.g. aspect-video to fill the place of a picture.', type: 'string', default: '', required: false },
+            { property: 'maxTotalSize', description: 'Largest sum of all file sizes in bytes; new files that would go over it are rejected (reason total). With multiple, the summary shows a bar of how full it is. -1 = no limit.', type: 'number', default: -1, required: false },
+            { property: 'paste', description: 'Files on the clipboard (a copied file, a screenshot) are added with Ctrl+V while the dropzone or the list has focus, with the same checks as picked files.', type: 'boolean', default: true, required: false },
+            { property: 'thumbnails', description: 'Images in the list show a thumbnail (an object URL, released when the file leaves the list) instead of their type icon.', type: 'boolean', default: true, required: false },
+            { property: 'summary', description: 'With multiple: the count (of maxFiles) and the total size (of maxTotalSize) under the list, and Remove all when there are two files or more.', type: 'boolean', default: true, required: false },
             { property: 'list', description: 'Shows the chosen files under the dropzone, each with its size and a remove button.', type: 'boolean', default: true, required: false },
             { property: 'label', description: 'Label text above the dropzone.', type: 'string', default: '', required: false },
             { property: 'description', description: 'Helper text under the label.', type: 'string', default: '', required: false },
@@ -130,7 +151,7 @@
 
         const documentedEvents = [
             { name: 'update:modelValue', description: 'The chosen files changed (picked, dropped, removed or cleared).', payload: 'File[]' },
-            { name: 'reject', description: 'Some picked or dropped files were left out. reason: type (accept), size (maxSize) or count (maxFiles / single mode).', payload: 'FileRejection[] ({ file, reason })' },
+            { name: 'reject', description: 'Some picked or dropped files were left out. reason: type (accept), size (maxSize), count (maxFiles / single mode) or total (maxTotalSize).', payload: 'FileRejection[] ({ file, reason })' },
         ];
 
         const documentedSlots = [
@@ -154,6 +175,7 @@
             { id: 'basic-usage', title: 'Basic Usage' },
             { id: 'live-example', title: 'Live Example' },
             { id: 'limits', title: 'Types, Size & Count' },
+            { id: 'gallery', title: 'Thumbnails, Paste & Summary' },
             { id: 'custom-file', title: 'Custom File Row' },
             { id: 'validation', title: 'Validation' },
             { id: 'accessibility', title: 'Accessibility' },
@@ -172,8 +194,11 @@
             <template #header>
                 <b>InputsFile</b> lets the user pick files with the system picker or drop them onto a dropzone. It is built
                 like the other inputs: the same base props (label, description, hint, required, disabled, readonly, slim,
-                error props), <b>v-model</b> and <b>vee-validate</b>. It filters files by type, size and count, reports the
-                ones it leaves out, and lists the chosen files with their size and a remove button.
+                error props), <b>v-model</b> and <b>vee-validate</b>. Files can also be pasted (Ctrl+V). It filters them by
+                type, size, count and total size, reports the ones it leaves out, and lists the chosen files with a type
+                icon or a thumbnail, their size and a remove button. Every step is animated: the dashed border runs around
+                the dropzone while files are dragged over it, added files show a check and "File added" in the confirm
+                colour (a shake in the error colour when files are left out), and files slide in and out of the list.
             </template>
 
             <!-- BASIC USAGE -->
@@ -204,6 +229,12 @@
                             <InputsText :maxlength="200" slim label="Accept" v-model="accept" name="fileAccept" class="col-span-2"/>
                             <InputsCheckBox slim v-model="multiple" label="Multiple" name="fileMultiple"/>
                             <InputsCheckBox slim v-model="list" label="List" name="fileList"/>
+                            <InputsCheckBox slim v-model="thumbnails" label="Thumbnails" name="fileThumbnails"/>
+                            <InputsCheckBox slim v-model="summary" label="Summary" name="fileSummary"/>
+                            <InputsCheckBox slim v-model="paste" label="Paste" name="filePaste"/>
+                            <div/>
+                            <InputsNumber slim v-model="maxFiles" label="Max files (-1 = none)" name="fileMaxFiles" :min="-1" :max="50"/>
+                            <InputsNumber slim v-model="maxTotalKb" label="Max total KB (-1 = none)" name="fileMaxTotal" :min="-1" :max="100000" :increment="100"/>
                             <InputsCheckBox slim v-model="required" label="Required" name="fileRequired"/>
                             <InputsCheckBox slim v-model="disabled" label="Disabled" name="fileDisabled"/>
                             <InputsCheckBox slim v-model="readonly" label="Readonly" name="fileReadonly"/>
@@ -224,6 +255,8 @@
                             <InputsFile v-model="playValue" name="filePlayground"
                                 :label="label" :description="description" :hint="hint" :placeholder="placeholder"
                                 :accept="accept" :multiple="multiple" :list="list" :required="required"
+                                :thumbnails="thumbnails" :summary="summary" :paste="paste"
+                                :max-files="maxFiles" :max-total-size="maxTotalKb < 0 ? -1 : maxTotalKb * 1024"
                                 :disabled="disabled" :readonly="readonly" :slim="slim"
                                 :error-absolute="errorAbsolute" :hint-absolute="hintAbsolute" :messages-absolute="messagesAbsolute"
                                 :error-position="errorPosition"/>
@@ -241,19 +274,38 @@
             <DocsArticleSection id="limits" title="Types, Size & Count">
                 <template #description>
                     <b>accept</b> limits the picker and is also checked for dropped files (extensions, MIME types and
-                    wildcards such as <b>image/*</b>). <b>maxSize</b> (bytes) and <b>maxFiles</b> add limits. Files that do
+                    wildcards such as <b>image/*</b>). <b>maxSize</b> (bytes, each file), <b>maxTotalSize</b> (bytes, all files
+                    together) and <b>maxFiles</b> add limits. Files that do
                     not pass are left out: the field shows the first reason as its error, and the <b>reject</b> event lists
                     every one of them.
                 </template>
 
-                <DocsCodeExample eyebrow="Example" title="accept, maxSize, maxFiles" description="Try a larger file, an image, or a fourth file.">
+                <DocsCodeExample eyebrow="Example" title="accept, maxSize, maxFiles, maxTotalSize" description="Try a larger file, an image, a fourth file, or more than 2 MB in all.">
                     {{ limitsExample }}
                 </DocsCodeExample>
 
                 <InputsFile v-model="limitsValue" name="fileLimits" label="Import" multiple
                     accept=".md,.markdown,.zip,.json,text/markdown,application/json"
-                    :max-files="3" :max-size="1024 * 1024"
+                    :max-files="3" :max-size="1024 * 1024" :max-total-size="2 * 1024 * 1024"
                     @reject="onReject"/>
+            </DocsArticleSection>
+
+            <!-- THUMBNAILS, PASTE & SUMMARY -->
+            <DocsArticleSection id="gallery" title="Thumbnails, Paste & Summary">
+                <template #description>
+                    Images in the list show a <b>thumbnail</b>, other files an icon of their type (document, spreadsheet,
+                    archive, code, PDF, audio, video…). Focus the field and press <b>Ctrl+V</b> to add a copied file or a
+                    screenshot. With <b>multiple</b>, a <b>summary</b> under the list counts the files, adds up their size
+                    (with a bar that turns warning at 80 % and error when <b>maxTotalSize</b> is full) and offers
+                    <b>Remove all</b>.
+                </template>
+
+                <DocsCodeExample eyebrow="Example" title="thumbnails, paste, summary" description="Pick or paste a few images.">
+                    {{ galleryExample }}
+                </DocsCodeExample>
+
+                <InputsFile v-model="galleryValue" name="fileGallery" label="Pictures" multiple accept="image/*" icon="tabler:photo-up"
+                    :max-files="6" :max-total-size="5 * 1024 * 1024"/>
             </DocsArticleSection>
 
             <!-- CUSTOM FILE ROW -->
@@ -305,7 +357,10 @@
                     <li>The dropzone is a real button: Tab focuses it, Enter / Space open the picker, and the label points to it.</li>
                     <li><b>aria-required</b>, <b>aria-invalid</b> and <b>aria-describedby</b> (description, hint, error) on the dropzone.</li>
                     <li>The chosen files are a labelled list; each remove button is named after its file, and focus returns to the dropzone after removing.</li>
-                    <li>Dropping is an extra: everything can be done with the picker alone.</li>
+                    <li>Dropping and pasting are extras: everything can be done with the picker alone.</li>
+                    <li>The summary's count and size are announced politely when they change; the size bar is a <b>meter</b> with its value and limit.</li>
+                    <li>"File added" / "N files added" is announced politely after files are added.</li>
+                    <li>With reduced motion, the list, the dropzone text and the drop feedback change without animating.</li>
                 </ul>
             </DocsArticleSection>
 

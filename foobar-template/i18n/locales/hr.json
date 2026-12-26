@@ -595,7 +595,14 @@
             "maxSize": "do {max}",
             "wrongType": "{name}: ova vrsta datoteke nije dopuštena",
             "tooBig": "{name} je veća od {max}",
-            "tooMany": "Najviše {max} datoteka | Najviše {max} datoteke | Najviše {max} datoteka"
+            "tooMany": "Najviše {max} datoteka | Najviše {max} datoteke | Najviše {max} datoteka",
+            "maxTotalSize": "ukupno {max}",
+            "tooBigTotal": "{name}: sve datoteke zajedno bile bi veće od {max}",
+            "count": "{files} datoteka | {files} datoteke | {files} datoteka",
+            "countOf": "{files} / {max} datoteka | {files} / {max} datoteke | {files} / {max} datoteka",
+            "totalSize": "Ukupna veličina",
+            "added": "Datoteka dodana | {files} datoteke dodane | {files} datoteka dodano",
+            "clear": "Ukloni sve"
         },
         "listPicker": {
             "list": "Stavke",

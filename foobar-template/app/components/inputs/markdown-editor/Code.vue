@@ -147,7 +147,7 @@
             const keyEvent = event.browserEvent;
             if (!(keyEvent.ctrlKey || keyEvent.metaKey) || keyEvent.altKey || keyEvent.shiftKey) return;
             const shortcuts: Record<string, MarkdownFormat> = { b: 'bold', i: 'italic', k: 'link' };
-            const action = shortcuts[keyEvent.key.toLowerCase()];
+            const action = shortcuts[(keyEvent.key ?? '').toLowerCase()];
             if (!action) return;
             event.preventDefault();
             event.stopPropagation();

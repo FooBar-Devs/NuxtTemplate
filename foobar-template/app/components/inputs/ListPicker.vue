@@ -1,4 +1,4 @@
-<!-- @version 1.2.1 (InputsListPicker, see utils/componentVersions.ts) -->
+<!-- @version 1.2.2 (InputsListPicker, see utils/componentVersions.ts) -->
 <script setup lang="ts" generic="T extends Record<string, unknown>">
     // T: the list item type (questions, groups, slides…); the picker never looks inside an item except for itemKey
     import type { ComponentPublicInstance } from 'vue';
@@ -335,7 +335,7 @@
                 event.preventDefault();
                 add();
                 focusChip(selected.value);
-            } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'd' && props.duplicable) {
+            } else if ((event.ctrlKey || event.metaKey) && (event.key ?? '').toLowerCase() === 'd' && props.duplicable) {
                 event.preventDefault(); // also stops the browser's bookmark shortcut
                 duplicateSelected();
                 focusChip(selected.value);

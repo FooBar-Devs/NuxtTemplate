@@ -201,7 +201,7 @@
                     return;
                 case 'Tab':       handled(); closeContextMenu(true); return;
             }
-            if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) { handled(); typeahead(event.key.toLowerCase()); }
+            if (event.key?.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) { handled(); typeahead((event.key ?? '').toLowerCase()); }
         }
 
     // #endregion

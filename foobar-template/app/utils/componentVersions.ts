@@ -32,10 +32,10 @@ export const componentVersions = {
     InputsRadioGroup:          { version: '1.4.0', since: '0.21.0', file: 'inputs/RadioGroup.vue'              },
     InputsDropdown:            { version: '1.7.0', since: '0.2.0',  file: 'inputs/Dropdown.vue'                },
     InputsColor:               { version: '1.5.0', since: '0.2.0',  file: 'inputs/Color.vue'                   },
-    InputsFile:                { version: '1.1.0', since: '0.21.0', file: 'inputs/File.vue'                    },
-    InputsListPicker:          { version: '1.2.1', since: '0.22.0', file: 'inputs/ListPicker.vue'              },
+    InputsFile:                { version: '1.3.0', since: '0.21.0', file: 'inputs/File.vue'                    },
+    InputsListPicker:          { version: '1.2.2', since: '0.22.0', file: 'inputs/ListPicker.vue'              },
     InputsMarkdown:            { version: '1.1.1', since: '0.25.0', file: 'inputs/Markdown.vue'                },
-    InputsMarkdownEditor:      { version: '1.2.0', since: '0.25.0', file: 'inputs/MarkdownEditor.vue'          },
+    InputsMarkdownEditor:      { version: '1.2.1', since: '0.25.0', file: 'inputs/MarkdownEditor.vue'          },
     InputsMonacoEditorWrapper: { version: '1.0.1', since: '0.25.0', file: 'inputs/MonacoEditorWrapper.vue'     },
 
     // Input helpers
@@ -70,15 +70,15 @@ export const componentVersions = {
     AppPopups:                 { version: '1.2.0', since: '0.4.0',  file: 'app/popups/Popups.vue'              },
     AppPromptDialog:           { version: '2.1.1', since: '0.20.0', file: 'app/PromptDialog.vue'               },
     AppTooltip:                { version: '1.2.0', since: '0.4.0',  file: 'app/Tooltip.vue'                    },
-    AppContextMenu:            { version: '1.1.0', since: '0.21.0', file: 'app/context-menu/ContextMenu.vue'   },
+    AppContextMenu:            { version: '1.1.1', since: '0.21.0', file: 'app/context-menu/ContextMenu.vue'   },
     AppTutorial:               { version: '1.1.1', since: '0.20.0', file: 'app/Tutorial.vue'                   },
     AppBackground:             { version: '2.0.1', since: '0.5.0',  file: 'app/Background.vue'                 },
-    AppSettings:               { version: '1.8.5', since: '0.2.0',  file: 'app/settings/Settings.vue'          },
+    AppSettings:               { version: '1.8.6', since: '0.2.0',  file: 'app/settings/Settings.vue'          },
     AppQuickActions:           { version: '1.5.0', since: '0.2.0',  file: 'app/QuickActions.vue'               },
-    AppRunner:                 { version: '1.1.0', since: '0.20.0', file: 'app/Runner.vue'                     },
+    AppRunner:                 { version: '1.1.1', since: '0.20.0', file: 'app/Runner.vue'                     },
     AppReportBugDialog:        { version: '1.0.1', since: '0.20.0', file: 'app/report-bug/ReportBugDialog.vue' },
     AppVersionHistoryDialog:   { version: '1.2.0', since: '0.20.0', file: 'app/VersionHistoryDialog.vue'       },
-    AppDebugger:               { version: '1.2.1', since: '0.20.0', file: 'app/debugger/Debugger.vue'          },
+    AppDebugger:               { version: '1.2.2', since: '0.20.0', file: 'app/debugger/Debugger.vue'          },
     Logo:                      { version: '1.0.0', since: '0.7.0',  file: 'Logo.vue'                           },
 } as const satisfies Record<string, ComponentVersion>;
 

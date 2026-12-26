@@ -1,4 +1,4 @@
-<!-- @version 1.2.0 (InputsMarkdownEditor, see utils/componentVersions.ts) -->
+<!-- @version 1.2.1 (InputsMarkdownEditor, see utils/componentVersions.ts) -->
 <script setup lang="ts">
     // Markdown field with three panels (ContainersPanels) over the same text: Visual (edit where it is shown: text, tables,
     // images; Milkdown) and Code (Markdown and raw HTML in Monaco, with a formatting toolbar) as tabs on top, and Preview

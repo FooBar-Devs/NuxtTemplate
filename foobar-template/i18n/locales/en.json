@@ -595,7 +595,14 @@
             "maxSize": "up to {max}",
             "wrongType": "{name}: this file type is not allowed",
             "tooBig": "{name} is larger than {max}",
-            "tooMany": "At most {max} file | At most {max} files"
+            "tooMany": "At most {max} file | At most {max} files",
+            "maxTotalSize": "{max} in all",
+            "tooBigTotal": "{name}: all files together would be larger than {max}",
+            "count": "{files} file | {files} files",
+            "countOf": "{files} / {max} file | {files} / {max} files",
+            "totalSize": "Total size",
+            "added": "File added | {files} files added",
+            "clear": "Remove all"
         },
         "listPicker": {
             "list": "Items",
