@@ -1,4 +1,4 @@
-<!-- @version 4.0.2 (ContainersBlock, see utils/componentVersions.ts) -->
+<!-- @version 4.0.3 (ContainersBlock, see utils/componentVersions.ts) -->
 
 <script setup lang="ts">
     import { normalizeClass } from 'vue';
@@ -20,8 +20,9 @@
     // collapse animation duration in ms (matches transition-500)
     const DURATION = 500;
 
-    // block root element
+    // block root element and its content
     const block = ref<HTMLElement | null>(null);
+    const content = ref<HTMLElement | null>(null);
 
     // current collapsed state
     const collapse = ref(false);
@@ -58,6 +59,10 @@
             el.style.setProperty(maxProp, `${size}px`, 'important');
         };
         const startSize = el.getBoundingClientRect()[dimension];
+        // the content keeps its expanded size while the block animates, so it slides in and out instead of squashing
+        const inner = content.value;
+        const innerMinProp = props.vertical ? 'minHeight' : 'minWidth';
+        let innerSize = value && inner ? inner.getBoundingClientRect()[dimension] : 0;
 
         // measure without transitions
         el.style.transition = 'none';
@@ -71,12 +76,14 @@
             collapse.value = false;
             await nextTick();
             targetSize = el.getBoundingClientRect()[dimension];
+            innerSize = inner?.getBoundingClientRect()[dimension] ?? 0;
             collapse.value = true;
             await nextTick();
         }
         if (id !== animationId) return;
 
         // pin the current size, force a reflow, then animate to the target size
+        if (inner && innerSize) inner.style[innerMinProp] = `${innerSize}px`;
         pin(startSize);
         void el.offsetHeight;
         el.style.transition = '';
@@ -88,6 +95,7 @@
             if (id !== animationId) return;
             el.style.removeProperty(minProp);
             if (!value) el.style.removeProperty(maxProp);
+            if (inner) inner.style[innerMinProp] = '';
         }, DURATION);
     };
 
@@ -156,7 +164,7 @@
                 : ['top-0 h-full', flip ? 'right-0' : 'left-0']"/>
 
         <!-- CONTENT (inert while collapsed: nothing hidden in it can take the focus) -->
-        <div class="relative overflow-y-auto overflow-x-hidden" :inert="collapsable && collapse"
+        <div ref="content" class="relative overflow-y-auto overflow-x-hidden" :inert="collapsable && collapse"
             :class="[
                 // fills the block by stretching (row) / growing (column), not h-full: a block limited only by max-h has
                 // no definite height, so h-full would grow with the content and the overflow would be clipped, not scrolled

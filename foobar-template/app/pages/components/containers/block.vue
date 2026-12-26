@@ -181,6 +181,7 @@
                     move the collapse button to the right or bottom edge.
                     To size the block by its content instead, add <b>fit</b> (or <b>h-fit</b> / <b>w-fit</b> in its class).
                     Collapsing and expanding animate smoothly in both modes, even when a neighbouring element pushes the block.
+                    The content keeps its expanded size during the animation, so it slides in and out instead of squashing and rewrapping.
                 </template>
 
                 <DocsCodeExample
